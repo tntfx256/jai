@@ -930,13 +930,13 @@ test("a row with a start and no end says the start alone", () => {
     change({
       action: "create",
       before: undefined,
-      day: "2026-12-20",
+      day: "2026-12-11",
       containerMain: true,
-      after: { title: "Gym", date: "2026-12-20", start: "13:00" },
+      after: { title: "Gym", date: "2026-12-11", start: "13:00" },
     }),
     "accent",
   );
-  assert.deepEqual(drawn.facts, ["Sun, Dec 20 13:00"]);
+  assert.deepEqual(drawn.facts, ["Fri, Dec 11 13:00"]);
 });
 
 const todoV = (id, extra = {}) => row(id, id, { todoAccount: "account-1", ...extra });

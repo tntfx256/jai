@@ -141,6 +141,8 @@ function background() {
 function backgroundWindow(options = {}, { onScreen = false } = {}) {
   const opts = { enableLargerThanScreen: true, ...options };
   const window = new BrowserWindow({ ...opts, show: false, focusable: false });
+  if (!onScreen && options.width != null && options.height != null)
+    window.setSize(options.width, options.height);
   if (onScreen) {
     const { screen } = require("electron");
     const display = screen.getPrimaryDisplay().bounds;
