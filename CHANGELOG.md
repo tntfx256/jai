@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.0 — first public developer preview (unreleased)
+## 0.1.0-preview.1 — initial public developer preview
 
-- Mac conversation workspace with local tools, connected providers, attachments, Planner and schedules.
-- Session-specific Bash approval and revocation, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
+- Portable JAI Core (`@tntfx/jai-core`, `@tntfx/jai-core-client`) and theme package (`@tntfx/jai-theme`), plus independent Node, Python and Tauri UI examples.
+- Signed and notarized Apple silicon (arm64) macOS desktop app with local workspace tools, attachments, Planner, schedules, themes and connected accounts.
+- Session-specific Bash approval and revocation, native consent for interactive Terminal sessions, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
+- In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages.
 - Search and read capability fixture contracts, public developer and contributor documentation, deterministic source checks and release packaging tooling.
-- Claude and Antigravity subscription routes remain disabled pending provider review. Mobile distribution and external plugin installation remain development work. Automatic background API-key billing is disabled.
-
-The release will identify the exact verified source commit, supported system matrix and signed artifacts when published.
+- Claude and Antigravity subscription routes remain disabled pending provider compliance review. Automatic system wake, mobile app-store distribution, and external plugin installation remain future work. Automatic background API-key billing is disabled.

@@ -247,3 +247,50 @@ test("started, queued and completed events remain ordered during a paged refresh
   assert.equal(seen[2].transition.reply.status, "complete");
   await client.close();
 });
+
+test("repeated valid invalidations during a paged refresh restart without disconnecting", async () => {
+  const pipe = transport();
+  const client = await connect(pipe);
+  const disconnected = [];
+  const snapshots = [];
+  client.onDisconnect((error) => disconnected.push(error.code));
+  client.onChange((event) => {
+    if (event.type === "snapshot") snapshots.push(event);
+  });
+  let seq = 0;
+  const invalidate = (type) =>
+    pipe.deliver({
+      jsonrpc: "2.0",
+      method: "core.change",
+      params: {
+        instanceId: "fixture",
+        sequence: ++seq,
+        event: { chatId: "chat", type, invalidated: true },
+      },
+    });
+  invalidate("draft");
+  // Interrupt five consecutive in-flight page reads with legitimate mutations (exceeding the old limit of 4).
+  for (let i = 0; i < 5; i++) {
+    const page = pipe.sent.at(-1);
+    assert.equal(page.method, "core.getChatPage");
+    invalidate(i % 2 === 0 ? "started" : "completed");
+    pipe.deliver({
+      jsonrpc: "2.0",
+      id: page.id,
+      result: { revision: `r${i}`, headerFragment: '{"id":"chat"}', entries: [], next: null },
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  const finalPage = pipe.sent.at(-1);
+  assert.equal(finalPage.method, "core.getChatPage");
+  pipe.deliver({
+    jsonrpc: "2.0",
+    id: finalPage.id,
+    result: { revision: "final", headerFragment: '{"id":"chat"}', entries: [], next: null },
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(disconnected, []);
+  assert.equal(snapshots.length, 1);
+  assert.equal(snapshots[0].chat.id, "chat");
+  await client.close();
+});
