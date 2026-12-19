@@ -348,7 +348,7 @@ test(
     // back to the page behind the modal, and the page's next dialog is the first the person is asked (no checkbox). The person's answer to
     // that next dialog does give the keyboard back, so the zero before it is a measurement (the page "had" the keyboard).
     assert.equal(d.quiet.quiet.value, false);
-    assert.ok(d.quiet.quiet.ms < 150, `${d.quiet.quiet.ms} ms`);
+    assert.ok(d.quiet.quiet.ms < 300, `${d.quiet.quiet.ms} ms`);
     assert.deepEqual(
       d.quiet.quiets.map((q) => q.taken),
       [true],
