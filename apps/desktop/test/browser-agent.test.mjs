@@ -273,7 +273,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 test("a size the driver failed at is told once more after a moment, not by every event; another size goes at once", async () => {
   mock.method(console, "error", () => {});
   try {
-    const env = agentSetup({ sizeRetryMs: 30 });
+    const env = agentSetup({ sizeRetryMs: 80 });
     await env.open("chat");
     const driver = driverFor(env, 0);
     let failing = true;
@@ -291,10 +291,10 @@ test("a size the driver failed at is told once more after a moment, not by every
     await flush();
     assert.equal(driver.sizes.length - before, 1, "not re-sent by each event");
     // Once more after the delay, and that one fails too: no more for this size.
-    await wait(80);
+    await wait(160);
     assert.equal(driver.sizes.length - before, 2, "one retry");
     for (let i = 0; i < 5; i++) show(env, rect);
-    await wait(80);
+    await wait(160);
     assert.equal(driver.sizes.length - before, 2, "and no more");
     // Another size is sent at once; the retry that then succeeds is the last word, and the size is not sent again.
     failing = false;
@@ -303,17 +303,17 @@ test("a size the driver failed at is told once more after a moment, not by every
     assert.deepEqual(driver.sizes.at(-1), { width: 450, height: 300 });
     assert.equal(driver.sizes.length - before, 3);
     show(env, { ...rect, width: 450 });
-    await wait(80);
+    await wait(160);
     assert.equal(driver.sizes.length - before, 3);
     // A quiet page whose first try failed and whose retry works: back at the size, and the same size does not fail afterwards.
     failing = true;
     show(env, rect);
     await flush();
     failing = false;
-    await wait(80);
+    await wait(160);
     assert.equal(driver.sizes.length - before, 5, "the retry of a quiet page");
     show(env, rect);
-    await wait(40);
+    await wait(100);
     assert.equal(driver.sizes.length - before, 5);
   } finally {
     mock.restoreAll();

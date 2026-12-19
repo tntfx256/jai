@@ -40,4 +40,10 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod
       - run: node scripts/source-inventory.mjs > "$RUNNER_TEMP/jai-source-sbom.json"
-      - run: pnpm check:release
+      - name: Use macOS overlay scrollbars on headless runner
+        run: defaults write NSGlobalDomain AppleShowScrollBars -string WhenScrolling
+      - name: Run release checks
+        env:
+          pnpm_config_workspace_concurrency: "1"
+          JAI_TEST_CONCURRENCY: "2"
+        run: pnpm check:release

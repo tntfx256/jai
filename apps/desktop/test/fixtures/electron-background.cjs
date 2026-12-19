@@ -139,7 +139,8 @@ function background() {
  * focus(), show() and moveTop() throw, on the window and on its contents.
  */
 function backgroundWindow(options = {}, { onScreen = false } = {}) {
-  const window = new BrowserWindow({ ...options, show: false, focusable: false });
+  const opts = { enableLargerThanScreen: true, ...options };
+  const window = new BrowserWindow({ ...opts, show: false, focusable: false });
   if (onScreen) {
     const { screen } = require("electron");
     const display = screen.getPrimaryDisplay().bounds;

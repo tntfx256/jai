@@ -90,10 +90,10 @@ window.__term = {
     const typeIn = (data: string) => window.jai.termWrite(activeId(), data);
     let n = 0;
     /** A command, then its end: the marker's number is made by the shell, so it is in the screen only once the command has run. */
-    const sh = async (command: string): Promise<string> => {
+    const sh = async (command: string, ms?: number): Promise<string> => {
       const nonce = 1000 + ++n * 7;
       await typeIn(`${command}; echo "<<$((${nonce}+1))>>"\r`);
-      await until(() => screen().includes(`<<${nonce + 1}>>`), `the end of ${command}`);
+      await until(() => screen().includes(`<<${nonce + 1}>>`), `the end of ${command}`, ms);
       return screen();
     };
     const pids: number[] = [];
@@ -213,7 +213,7 @@ window.__term = {
       last = now;
     }, 16);
     const started = performance.now();
-    await sh("yes | head -c 30000000 > /dev/null; yes 'flood line' | head -c 30000000");
+    await sh("yes | head -c 30000000 > /dev/null; yes 'flood line' | head -c 30000000", 30_000);
     clearInterval(timer);
     out.flood = {
       longestStallMs: Math.round(longest),
