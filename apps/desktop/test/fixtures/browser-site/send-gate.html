@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Send gate</title></head>
+<body>
+<script>window.sent = [];</script>
+<section aria-label="New message">
+  <div role="toolbar">
+    <button id="send" aria-label="Send" title="Send (Ctrl+Enter)" onclick="window.sent.push('mail')"><svg width="12" height="12"></svg><span>Send</span></button>
+    <button onclick="window.sent.push('discard')">Discard</button>
+  </div>
+  <label>To <input id="to"></label>
+  <label>Subject <input id="subject"></label>
+  <div id="body" role="textbox" aria-multiline="true" aria-label="Message body" contenteditable="true"></div>
+</section>
+<section aria-label="Chat">
+  <textarea id="chat" placeholder="Write something…" onkeydown="if (event.key === 'Enter') { event.preventDefault(); window.sent.push('chat:' + this.value); }"></textarea>
+  <button aria-label="Send" onclick="window.sent.push('chat-button')"><svg width="12" height="12"></svg></button>
+</section>
+<section aria-label="Notes">
+  <div id="doc" role="textbox" aria-multiline="true" aria-label="Document" contenteditable="true"></div>
+  <button onclick="window.sent.push('saved')">Save</button>
+</section>
+<form id="search" onsubmit="event.preventDefault(); window.sent.push('searched')">
+  <input type="search" aria-label="Search">
+  <button>Search</button>
+</form>
+<form id="contact" onsubmit="event.preventDefault(); window.sent.push('contact')">
+  <label>Your name <input id="name"></label>
+  <button type="submit">Send message</button>
+</form>
+<div role="menu" aria-label="More send options">
+  <div role="menuitem" tabindex="0" onclick="window.sent.push('scheduled')">Schedule send</div>
+</div>
+<chat-box></chat-box>
+<script>
+  // A chat drawn by a custom element: its box and its Send button are direct children of an open shadow root.
+  customElements.define("chat-box", class extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = '<textarea placeholder="Type here"></textarea><button aria-label="Send"></button>';
+      root.querySelector("textarea").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); window.sent.push("shadow:" + event.target.value); }
+      });
+    }
+  });
+</script>
+<section aria-label="Direct message">
+  <div id="cb" role="combobox" aria-expanded="false" aria-label="Write to Ada" contenteditable="true"
+    onkeydown="if (event.key === 'Enter') { event.preventDefault(); window.sent.push('cb:' + this.textContent); }"></div>
+  <button aria-label="Send" onclick="window.sent.push('cb-button')"></button>
+</section>
+<form id="msgsearch" onsubmit="event.preventDefault(); window.sent.push('msgsearch')">
+  <input aria-label="Search messages">
+</form>
+</body>
+</html>

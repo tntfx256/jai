@@ -1,0 +1,42 @@
+<!doctype html><title>Late render</title>
+<h1>Late render</h1>
+<div id="app">loading…</div>
+<button
+  id="t"
+  onclick="
+    setTimeout(() => {
+      document.getElementById('app').innerHTML = '<button id=timer-btn>Rendered by timer</button>';
+    }, 800)
+  "
+>
+  Render in 800ms (timer, no request)
+</button>
+<button
+  id="f"
+  onclick="
+    fetch('/slow?ms=1200')
+      .then((r) => r.json())
+      .then((j) => {
+        document.getElementById('app').innerHTML = j.items
+          .map((x) => '<a href=\'#' + x + '\'>' + x + '</a>')
+          .join(' ');
+      })
+  "
+>
+  Fetch in 1200ms
+</button>
+<button
+  id="h"
+  onclick="
+    fetch('/hang').catch(() => {});
+    document.getElementById('app').textContent = 'hang started';
+  "
+>
+  Start a never-ending request
+</button>
+<script>
+  setTimeout(() => {
+    document.getElementById("app").innerHTML =
+      '<a href="#ready">Ready link (timer 1500ms after load, no request)</a>';
+  }, 1500);
+</script>

@@ -1,0 +1,227 @@
+.fp-pointer {
+  position: absolute;
+  top: 82%;
+  z-index: 3;
+  translate: -50% -50%;
+  color: var(--fg);
+}
+.part-files.part-tree {
+  height: 340px;
+}
+.part-files.part-tree-split {
+  width: 488px;
+}
+.part-files.part-tree-narrow {
+  width: 428px;
+}
+.part-files.part-tree-head {
+  width: 308px;
+  height: 140px;
+}
+.tm-pane {
+  min-height: 0;
+}
+.tm-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 var(--panel-gap) var(--panel-gap);
+  border-radius: calc(var(--panel-radius) - var(--panel-gap));
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.tm-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  color: var(--fg);
+  font: 12px/1.45 var(--mono);
+  white-space: pre-wrap;
+}
+.tm-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+}
+.tm-ended {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 6px 6px 10px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.tm-ended > span {
+  flex: 1;
+}
+.tm-failed {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg2);
+}
+.tm-failed > strong {
+  color: var(--fg);
+}
+.tm-failed > p {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 12px;
+}
+.tm-parts {
+  display: grid;
+  gap: 16px;
+}
+.tm-ground {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.tm-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 10px 12px;
+  font: 12px/1.6 var(--mono);
+}
+.tm-cell {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  min-height: 90px;
+}
+.tm-black {
+  color: var(--term-black);
+}
+.tm-red {
+  color: var(--term-red);
+}
+.tm-green {
+  color: var(--term-green);
+}
+.tm-yellow {
+  color: var(--term-yellow);
+}
+.tm-blue {
+  color: var(--term-blue);
+}
+.tm-magenta {
+  color: var(--term-magenta);
+}
+.tm-cyan {
+  color: var(--term-cyan);
+}
+.tm-white {
+  color: var(--term-white);
+}
+.tm-bright-black {
+  color: var(--term-bright-black);
+}
+.tm-bright-red {
+  color: var(--term-bright-red);
+}
+.tm-bright-green {
+  color: var(--term-bright-green);
+}
+.tm-bright-yellow {
+  color: var(--term-bright-yellow);
+}
+.tm-bright-blue {
+  color: var(--term-bright-blue);
+}
+.tm-bright-magenta {
+  color: var(--term-bright-magenta);
+}
+.tm-bright-cyan {
+  color: var(--term-bright-cyan);
+}
+.tm-bright-white {
+  color: var(--term-bright-white);
+}
+.part-terminal {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.tm-pane > .br-tabset {
+  flex: none;
+}
+.br-tab-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  margin: 0 -2px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--inset);
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.ws-agent-refs {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  max-width: 420px;
+}
+.ws-agent-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+button.ws-agent-ref {
+  cursor: pointer;
+}
+button.ws-agent-ref:hover,
+button.ws-agent-ref[data-preview="hover"] {
+  background: var(--hover);
+}
+button.ws-agent-ref:focus-visible,
+button.ws-agent-ref[data-preview="focus"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ws-agent-ref[data-gone] {
+  color: var(--fg2);
+}
+.ws-agent-ref .ws-agent-state {
+  padding: 0;
+}
+.ws-agent-ref-name {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ws-agent-ref-chevron {
+  flex: none;
+  color: var(--fg3);
+}

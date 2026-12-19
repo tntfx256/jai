@@ -1,0 +1,4 @@
+/* The screens' Tailwind entry: the shared registry from @jai/ui, plus the sources that use its classes. */
+@import "@jai/ui/registry.css";
+@source "./";
+@source "../../../../packages/phone-ui/src";

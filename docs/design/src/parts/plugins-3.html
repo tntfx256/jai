@@ -1,0 +1,303 @@
+<!-- plugins/settings-pane-chatsmemorylessons-offnonelearn-2 -->
+<div class="settings-pane">
+  {{common/plugin-card-chats}}
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+    <h3 class="plugin-group">Tools</h3>
+    <div data-closed data-slot="collapsible" data-plugin="web" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+          {{icon/chevron-right-18}}<span class="plugin-name">Web</span>{{plugins/plugin-status-tavily-key-set}}
+        </button>
+        {{common/native-select-wrapper-tavily-default}}
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="bash" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Bash</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Bash">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-bash@2" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="files" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Files</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Files">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-files@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="images" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Images</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Images">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-images@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="browser" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Browser</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Browser">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai-browser@1" selected>Browser pane (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="MCP servers">
+    <h3 class="plugin-group">MCP servers</h3>
+    <div data-open data-slot="collapsible" data-plugin="mcp-github" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" data-panel-open aria-expanded="true" data-slot="collapsible-trigger" class="plugin-trigger">
+          {{icon/chevron-right-18}}<span class="plugin-name">GitHub</span>
+        </button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="GitHub">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="on" selected>On (default)</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="off">Off</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+      <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+        <div class="pb-3">
+          <p class="text-xs text-muted-foreground">Adds 12 tools: issues, pull requests and code search</p>
+          <div data-secret="github-token" class="mt-2">
+            <div class="flex items-center justify-between gap-4">
+              <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span>GitHub token set</span>
+              </p>
+              {{plugins/group-button-group-replace-keyremove-key}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+    <h3 class="plugin-group">Logs</h3>
+    <div data-closed data-slot="collapsible" data-plugin="logger" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+          {{icon/chevron-right-18}}<span class="plugin-name">Logger</span><span class="plugin-status"><span class="truncate">312 MB saved</span></span>
+        </button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- plugins/settings-pane-chatsmemorylessons-offnonelearn-3 -->
+<div class="settings-pane">
+  {{common/plugin-card-chats}}
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+    <h3 class="plugin-group">Tools</h3>
+    <div data-closed data-slot="collapsible" data-plugin="web" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+          {{icon/chevron-right-18}}<span class="plugin-name">Web</span>{{plugins/plugin-status-tavily-key-set}}
+        </button>
+        {{common/native-select-wrapper-tavily-default}}
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="bash" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Bash</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Bash">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-bash@2" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="files" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Files</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Files">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-files@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="images" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Images</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Images">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-images@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="browser" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Browser</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Browser">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai-browser@1" selected>Browser pane (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+    <h3 class="plugin-group">Logs</h3>
+    <div data-closed data-slot="collapsible" data-plugin="logger" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+          {{icon/chevron-right-18}}<span class="plugin-name">Logger</span><span class="plugin-status"><span class="truncate">312 MB saved</span></span>
+        </button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- plugins/settings-pane-chatsmemorynonelearned-1learned -->
+<div class="settings-pane">
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+    <h3 class="plugin-group">Chats</h3>
+    {{plugins/plugin-row-memorynonelearned-1learned-2lea}}
+    <div data-closed data-slot="collapsible" data-plugin="context" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Context</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="skills" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Skills</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2" selected>Workspace 2 (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="router" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Router</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Router">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="keywords@1">Keywords</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="cards@1" selected>Model cards (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    {{plugins/plugin-row-instructionsclaude-codecodexgem}}
+  </div>
+  <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+    <h3 class="plugin-group">Tools</h3>
+    {{plugins/plugin-row-webtavily-default-searches-and}}
+    <div data-closed data-slot="collapsible" data-plugin="bash" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Bash</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Bash">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-bash@2" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="files" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Files</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Files">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-files@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="images" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Images</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Images">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="mac-images@1" selected>This Mac (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+    <div data-closed data-slot="collapsible" data-plugin="browser" class="plugin-row">
+      <div class="plugin-line">
+        <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Browser</span></button>
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Browser">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai-browser@1" selected>Browser pane (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{plugins/plugin-card-logs}}
+</div>
+
+<!-- plugins/span-learn-from-workafter-an-agent-s -->
+<span class="min-w-0">
+  <span class="block text-sm">Learn from work</span><span class="block text-xs text-muted-foreground">After an agent’s turn with tools, sends the same model one more request at its lowest effort (the brief, the reply, a short trace and the lessons it saw); its answer adds, edits or rates lessons.</span>
+</span>
+
+<!-- plugins/span-use-lessonsadds-up-to-2-000-cha -->
+<span class="min-w-0">
+  <span class="block text-sm">Use lessons</span><span class="block text-xs text-muted-foreground">Adds up to 2,000 characters of matching lessons to each request.</span>
+</span>
+
+<!-- plugins/text-xs-group-saved-logs-312-mb-over-9-days -->
+<div class="flex items-center justify-between gap-4 py-2">
+  <span class="text-xs text-muted-foreground" role="status">Saved logs: 312 MB over 9 days, each kept 14 days</span>
+  {{plugins/button-show-logs-in-finder}}
+</div>
+
+<!-- plugins/text-xs-group-saved-logs-312-mb-over-9-dayss -->
+<div class="flex items-center justify-between gap-4 py-2">
+  <span class="text-xs text-muted-foreground" role="status">Saved logs: 312 MB over 9 days</span>
+  {{plugins/button-show-logs-in-finder}}
+</div>

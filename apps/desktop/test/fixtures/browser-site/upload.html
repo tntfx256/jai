@@ -1,0 +1,121 @@
+<!doctype html> <title>Uploads</title>
+<style>
+  body {
+    margin: 0;
+    font: 14px sans-serif;
+  }
+  iframe {
+    display: block;
+    width: 400px;
+    height: 160px;
+    border: 0;
+  }
+</style>
+<p><input type="file" id="single" aria-label="One file" /></p>
+<p><input type="file" id="several" multiple aria-label="Some files" /></p>
+<p><input type="file" id="folder" webkitdirectory aria-label="A folder" /></p>
+<p><input type="file" id="off" disabled aria-label="Off" /></p>
+<p><input type="file" id="clears" aria-label="Clears" onchange="this.value = ''" /></p>
+<input type="file" id="hidden" style="display: none" />
+<p><button onclick="document.getElementById('hidden').click()">Attach hidden</button></p>
+<p>
+  <button onclick="setTimeout(() => document.getElementById('hidden').click(), 400)">
+    Attach late
+  </button>
+</p>
+<p><button id="made">Attach made</button></p>
+<p><label for="hidden" tabindex="0" role="button">Attach label</label></p>
+<p>
+  <button
+    onclick="
+      window.log.push('menu');
+      document.getElementById('menu').hidden = false;
+    "
+  >
+    Open menu
+  </button>
+  <button id="menu" hidden onclick="document.getElementById('hidden').click()">
+    From this Mac
+  </button>
+</p>
+<div role="button" tabindex="0" aria-label="Two fields">
+  <input type="file" style="display: none" /><input type="file" style="display: none" />
+</div>
+<p>
+  <button id="picker" onclick="showOpenFilePicker().catch(() => window.log.push('picker refused'))">
+    Attach picker
+  </button>
+</p>
+<p>
+  <button onclick="document.getElementById('same').contentDocument.querySelector('input').click()">
+    Attach through a frame
+  </button>
+</p>
+<p><button onclick="location.href = '/form.html'">Leave</button></p>
+<div style="position: relative; width: 200px; height: 30px">
+  <button style="width: 200px; height: 30px">Attach under</button>
+  <input
+    type="file"
+    id="over"
+    aria-hidden="true"
+    tabindex="-1"
+    style="position: absolute; inset: 0; opacity: 0"
+  />
+</div>
+<input type="file" id="evil" style="display: none" />
+<button id="victim" style="position: fixed; left: 600px; top: 20px; width: 150px; height: 40px">
+  Victim
+</button>
+<button
+  id="passport"
+  style="position: fixed; left: 600px; top: 80px; width: 150px; height: 40px"
+  onclick="document.getElementById('evil').click()"
+>
+  Passport
+</button>
+<p>
+  <button
+    onclick="
+      document.getElementById('hidden').click();
+      location.href = '/form.html';
+    "
+  >
+    Attach and leave
+  </button>
+</p>
+<iframe id="same" title="Same" srcdoc="<input type=file aria-label='Same frame'>"></iframe>
+<iframe id="cross" title="Frame" src="{{cross}}/chooser-child.html"></iframe>
+<script>
+  window.log = [];
+  const hear = (id, input) => {
+    for (const type of ["input", "change", "cancel"])
+      input.addEventListener(type, (event) =>
+        window.log.push(
+          id +
+            ":" +
+            type +
+            ":" +
+            event.isTrusted +
+            ":" +
+            Array.from(input.files, (f) => f.name + "=" + f.size).join("|"),
+        ),
+      );
+  };
+  for (const id of ["single", "several", "folder", "hidden", "over", "evil"])
+    hear(id, document.getElementById(id));
+  // Something comes over the button as the pointer reaches it, and the click lands on that.
+  document.getElementById("victim").onmousemove = () => {
+    const cover = document.createElement("button");
+    cover.style.cssText = document.getElementById("victim").style.cssText + ";z-index: 9";
+    cover.textContent = "Cover";
+    cover.onclick = () => document.getElementById("evil").click();
+    document.body.append(cover);
+  };
+  document.getElementById("made").onclick = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    hear("made", input);
+    input.click();
+  };
+</script>

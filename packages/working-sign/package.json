@@ -1,0 +1,26 @@
+{
+  "name": "@jai/working-sign",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./working-sign.css": "./src/working-sign.css",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@jai/plugin-api": "workspace:*",
+    "lucide-react": "1.89.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

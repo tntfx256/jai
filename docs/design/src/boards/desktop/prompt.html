@@ -1,0 +1,64 @@
+<!-- board/prompt-parts -->
+<div class="parts-sheet">
+  {{prompt/part-time-of-day-and-region-onyour-i}}
+  {{prompt/part-everything-offyour-instructions}}
+  <figure class="part">
+    <figcaption class="board-label">Over the cap</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="prompt-settings">
+        {{prompt/section-your-instructionsthese-override-2}}
+        {{prompt/section-sent-with-your-messagesoperatin}}
+        {{prompt/section-what-the-model-getsenvironment}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/prompt-window -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">First opened: nothing of yours yet</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-81}}
+            {{prompt/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">With your instructions</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-82}}
+            {{prompt/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">At the end: what the model gets</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-83}}
+            {{prompt/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

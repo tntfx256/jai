@@ -1,0 +1,155 @@
+<!-- agentnotes/part-reports-the-icon-says-how-it-e -->
+<figure class="part">
+  <figcaption class="board-label">Reports: the icon says how it ended</figcaption>
+  <div class="part-cell part-msg">
+    <div class="ws-agent-refs">
+      <button type="button" class="ws-agent-ref">
+        <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-7}}</span><span class="ws-agent-ref-words">
+          <span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">Pass for 893c7c8; no outstanding findings.</span>
+        </span>{{icon/chevron-right-13}}
+      </button>
+    </div>
+    {{agentnotes/ws-agent-refs-report-from-review-nubex-monore}}
+    <div class="ws-agent-refs">
+      <button type="button" class="ws-agent-ref">
+        {{common/ws-agent-state-failed}}<span class="ws-agent-ref-words">
+          <span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">Google refused access to this model.</span>
+        </span>{{icon/chevron-right-13}}
+      </button>
+    </div>
+    <div class="ws-agent-refs">
+      <button type="button" class="ws-agent-ref">
+        {{common/ws-agent-state-unverified}}<span class="ws-agent-ref-words">
+          <span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">I looked at the diff.</span>
+        </span>{{icon/chevron-right-13}}
+      </button>
+    </div>
+    <div class="ws-agent-refs">
+      <button type="button" class="ws-agent-ref">
+        {{common/ws-agent-state-timed-out}}{{agentnotes/ws-agent-ref-words-report-from-review-nubex-monore}}{{icon/chevron-right-13}}
+      </button>
+    </div>
+    <div class="ws-agent-refs">
+      <button type="button" class="ws-agent-ref">
+        {{common/ws-agent-state-stopped}}{{agentnotes/ws-agent-ref-words-report-from-review-nubex-monore}}{{icon/chevron-right-13}}
+      </button>
+    </div>
+  </div>
+</figure>
+
+<!-- agentnotes/resizable-panel-group-todaymessage-from-review-nubex -->
+{{#mac/split-4}}
+  {{#mac/pane-10}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-conversations">
+        <section class="ws-session">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-day">Today</div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      <div class="ws-agent-refs">
+                        <button type="button" class="ws-agent-ref">{{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor}}{{icon/chevron-right-13}}</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">{{agentnotes/ws-agent-refs-report-from-review-nubex-monore}}</div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      <div class="ws-markdown">
+                        <p>The latest commit, <code>893c7c8</code>, is clean and awaiting independent review. <strong>The PR is still blocked.</strong> Nothing has been pushed or deployed.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">{{agentnotes/ws-agent-refs-message-from-review-nubex-monor}}</div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+          {{common/ws-composer-automaticlow-2}}
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-11}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-inspector-dock">
+        <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+          <div class="ws-agent-pane">
+            {{common/ws-agent-head-agentsreview-nubex-monorepo-dif}}
+            <div class="ws-agent-live">
+              <div class="ws-agent-scroll">
+                <div class="ws-agent-details">
+                  <section data-open data-slot="collapsible" aria-label="Message to this chat" class="ws-box">
+                    <header class="ws-box-head">
+                      <button type="button" data-panel-open aria-expanded="true" data-slot="collapsible-trigger" class="ws-box-toggle">
+                        {{icon/message-square-4}}<h3 class="ws-box-title">Message to this chat</h3>{{icon/chevron-right-15}}
+                      </button>
+                    </header>
+                    <div data-open data-slot="collapsible-content" class="ws-box-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+                      <div class="ws-brief-body">{{agentnotes/ws-markdown-fix-findings-on-893c7c8-reprod}}</div>
+                    </div>
+                  </section>
+                  {{common/ws-agent-run-modelgpt-6-2-sol-hightokensco}}
+                  {{common/ws-user-brief}}
+                </div>
+              </div>
+            </div>
+            {{common/ws-agent-composer-automaticlow}}
+          </div>
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{/}}
+
+<!-- agentnotes/ws-agent-ref-words-message-from-review-nubex-monor -->
+<span class="ws-agent-ref-words">
+  <span class="ws-agent-ref-name ws-notice-name">Message from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">Pass for committed 24300f2; no outstanding findings. An independent read-only harness executed its committed handlers.</span>
+</span>
+
+<!-- agentnotes/ws-agent-ref-words-message-from-review-nubex-monor-2 -->
+<span class="ws-agent-ref-words">
+  <span class="ws-agent-ref-name ws-notice-name">Message from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">Fix findings on 893c7c8, reproduced in real Chrome: src/main.tsx:64: load /site/#%ZZ, open the assistant, click Architecture then Back. decodeURIComponent throws and React removes the assistant. src/main.tsx:36: from /site/#content go to Architecture, go offline, then Back. The page</span>
+</span>
+
+<!-- agentnotes/ws-agent-ref-words-report-from-review-nubex-monore -->
+<span class="ws-agent-ref-words"><span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span></span>
+
+<!-- agentnotes/ws-agent-refs-message-from-review-nubex-monor -->
+<div class="ws-agent-refs">
+  <button type="button" class="ws-agent-ref">{{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor-2}}{{icon/chevron-right-13}}</button>
+</div>
+
+<!-- agentnotes/ws-agent-refs-report-from-review-nubex-monore -->
+<div class="ws-agent-refs">
+  <button type="button" class="ws-agent-ref">
+    <span class="ws-agent-state" data-tone="orange" role="img" aria-label="Blocked" title="Blocked">{{icon/ban}}</span><span class="ws-agent-ref-words">
+      <span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">Standing by for the new commit. The worktree is still at 24300f2 with uncommitted changes, so the earlier pass does not cover the new scope.</span>
+    </span>{{icon/chevron-right-13}}
+  </button>
+</div>
+
+<!-- agentnotes/ws-markdown-fix-findings-on-893c7c8-reprod -->
+<div class="ws-markdown">
+  <p>Fix findings on 893c7c8, reproduced in real Chrome:</p>&#10;<ol>
+    &#10;<li>
+      <code>src/main.tsx:64</code>: load <code>/site/#%ZZ</code>, open the assistant, click Architecture then Back. <code>decodeURIComponent</code> throws and React removes the assistant.
+    </li>&#10;<li><code>src/main.tsx:36</code>: from <code>/site/#content</code> go to Architecture, go offline, then Back. The page stays on Architecture.</li>&#10;
+  </ol>
+</div>

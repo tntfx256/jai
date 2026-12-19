@@ -1,0 +1,558 @@
+<!-- phone/animate-pulse-group -->
+<div class="flex min-h-16 items-center gap-3 px-3 py-2">
+  <div data-slot="skeleton" class="animate-pulse bg-muted size-2.5 rounded-full"></div>
+  <div class="flex flex-1 flex-col gap-2">
+    <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-muted h-4 w-2/5"></div>
+    <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-muted h-3 w-4/5"></div>
+  </div>
+</div>
+
+<!-- phone/button-add -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Add" class="{{look/button-icon-sm}}">{{icon/plus}}</button>
+
+<!-- phone/button-add-2 -->
+<button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Add" class="{{look/button-icon-sm}}">{{icon/plus}}</button>
+
+<!-- phone/button-back-to-chats -->
+<button type="button" data-slot="button" aria-label="Back to Chats" class="{{look/button-base-40}}">{{icon/arrow-left}}</button>
+
+<!-- phone/button-back-to-settings -->
+<button type="button" data-slot="button" aria-label="Back to Settings" class="{{look/button-base-40}}">{{icon/arrow-left}}</button>
+
+<!-- phone/button-chats -->
+<button type="button" data-slot="button" class="{{look/button-base-38}}">
+  <span class="flex h-8 w-16 items-center justify-center rounded-full">{{icon/messages-square}}</span><span>Chats</span>
+</button>
+
+<!-- phone/button-model -->
+<button type="button" data-slot="button" data-size="xs" aria-label="Model" class="{{look/button-xs}}">Automatic{{icon/chevron-down-3}}</button>
+
+<!-- phone/button-more -->
+<button type="button" data-slot="button" aria-label="More" aria-haspopup="menu" class="{{look/button-base-35}}">{{icon/ellipsis-2}}</button>
+
+<!-- phone/button-new-chat -->
+<button type="button" data-slot="button" aria-label="New chat" class="{{look/button-base-35}}">{{icon/square-pen}}</button>
+
+<!-- phone/button-planner -->
+<button type="button" data-slot="button" class="{{look/button-base-38}}">
+  <span class="flex h-8 w-16 items-center justify-center rounded-full">{{icon/calendar-days-7}}</span><span>Planner</span>
+</button>
+
+<!-- phone/button-settings -->
+<button type="button" data-slot="button" class="{{look/button-base-38}}">
+  <span class="flex h-8 w-16 items-center justify-center rounded-full">{{icon/settings-2}}</span><span>Settings</span>
+</button>
+
+<!-- phone/card-chat-deletedundo -->
+<div data-slot="card" data-size="sm" class="{{look/card-sm-9}}" role="status">
+  <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-11}}">
+    <div data-slot="item-content" class="{{look/item-content-base-2}}">
+      <div data-slot="item-title" class="line-clamp-1 flex w-fit items-center gap-2 underline-offset-4 text-base font-normal text-background">Chat deleted</div>
+    </div>
+    <div data-slot="item-actions" class="flex items-center gap-2"><button type="button" data-slot="button" class="{{look/button-base-54}}">Undo</button></div>
+  </div>
+</div>
+
+<!-- phone/card-content-tomaya-example-comsubjectinvoic -->
+<div data-slot="card-content" class="px-(--card-spacing)">
+  <div data-slot="item" data-variant="muted" data-size="sm" class="{{look/item-sm-3}}">
+    <div data-slot="item-content" class="{{look/item-content-base-2}}">
+      <p data-slot="item-description" class="{{look/item-description-base-2}}">To</p>
+      <div data-slot="item-title" class="{{look/item-title-base-7}}">maya@example.com</div>
+      <p data-slot="item-description" class="{{look/item-description-base-4}}">Subject</p>
+      <div data-slot="item-title" class="{{look/item-title-base-7}}">Invoice 118, November</div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/card-footer-canceldisconnect -->
+<div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+  <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-50}}">Disconnect</button>
+</div>
+
+<!-- phone/card-footer-cancelerase -->
+<div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+  <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-50}}">Erase</button>
+</div>
+
+<!-- phone/card-footer-cancelsave -->
+<div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+  <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+  <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-42}}">Save</button>
+</div>
+
+<!-- phone/card-footer-cancelsave-2 -->
+<div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+  <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-42}}">Save</button>
+</div>
+
+<!-- phone/card-header-erase-all-data-on-this-phone-th -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="font-medium text-lg">Erase all data on this phone?</div>
+  <div data-slot="card-description" class="text-sm text-muted-foreground">The chats, accounts and keys stored on this phone are deleted. This can’t be undone.</div>
+</div>
+
+<!-- phone/card-header-openrouter-keypaste-a-key-it-s -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="font-medium text-lg">OpenRouter key</div>
+  <div data-slot="card-description" class="text-sm text-muted-foreground">Paste a key. It stays in this phone’s secure storage.</div>
+</div>
+
+<!-- phone/card-header-the-browser-on-alex-s-macbook-i -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-description" class="text-sm text-muted-foreground">The browser on Alex’s MacBook is waiting</div>
+  <div data-slot="card-title" class="font-medium text-base">Send this email?</div>
+</div>
+
+<!-- phone/div-9-41 -->
+<div class="{{look/div-base-2}}">
+  <span>9:41</span>
+  <span class="flex items-center gap-1.5">{{icon/signal}}{{icon/wifi}}{{icon/battery-full-2}}</span>
+  <span aria-hidden="true" class="{{look/span-base-2}}"></span>
+</div>
+
+<!-- phone/div-9-41-2 -->
+<div class="{{look/div-base-3}}">
+  <span>9:41</span>
+  <span class="flex items-center gap-1.5">{{icon/signal-2}}{{icon/wifi-2}}{{icon/battery-full}}</span>
+  <span aria-hidden="true" class="{{look/span-base-4}}"></span>
+</div>
+
+<!-- phone/empty-content-try-again -->
+<div data-slot="empty-content" class="{{look/empty-content-base}}"><button type="button" data-slot="button" class="{{look/button-base-48}}">Try again</button></div>
+
+<!-- phone/empty-icon -->
+<div data-slot="empty-icon" data-variant="icon" class="{{look/empty-icon-icon}}">{{icon/triangle-exclamation-point-7}}</div>
+
+<!-- phone/flex-group -->
+<div class="flex h-12 items-center gap-2">
+  <span class="flex min-w-fit flex-1 basis-0 justify-start"></span>
+  <span class="flex min-w-fit flex-1 basis-0 items-center justify-end gap-2"></span>
+</div>
+
+<!-- phone/flex-group-add-a-model-to-startsign-in-to -->
+<div class="{{look/group-input-group-group-base}}">
+  <div data-slot="empty" class="{{look/empty-base}}">
+    <div data-slot="empty-header" class="flex flex-col items-center gap-2 max-w-none">
+      <div data-slot="empty-icon" data-variant="icon" class="{{look/empty-icon-icon}}">{{icon/key-round-2}}</div>
+      <div data-slot="empty-title" class="font-heading tracking-tight text-xl font-semibold">Add a model to start</div>
+      <div data-slot="empty-description" class="{{look/empty-description-base}}">Sign in to ChatGPT, or paste an OpenRouter or OrcaRouter key. Have a Mac? Linking it comes in a later version.</div>
+    </div>
+    <div data-slot="empty-content" class="{{look/empty-content-base}}">
+      <button type="button" data-slot="button" class="{{look/button-base-48}}">{{icon/key-round-2}} Add a model</button>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-book-the-ferry-for-us-read-the -->
+<div class="{{look/flex-group-base-2}}">
+  <div class="flex justify-end px-4">
+    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+      <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Book the ferry for us.</div>
+    </div>
+  </div>
+  <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-3}}">
+    <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-5}}">Read the ferry timetable</div></div>
+    <div data-slot="item-actions" class="flex items-center gap-2 text-xs">on this phone</div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">Two sailings fit your days.</div>
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-7}}" role="group" aria-label="Question">
+    <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-base">Which day should I book the ferry?</div></div>
+    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+      <button type="button" data-slot="button" class="{{look/button-base-44}}">
+        Saturday morning<em class="font-normal text-muted-foreground not-italic"> · Recommended</em>
+      </button>
+      <button type="button" data-slot="button" class="{{look/button-base-44}}">Sunday afternoon</button>
+      <button type="button" data-slot="button" class="{{look/button-base-44}}">Show me both</button>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-confirm-on-the-macalex-s-macboo -->
+<div class="{{look/m-0-group-base-2}}">
+  <div class="{{look/div-base-4}}">
+    {{icon/loader-circle-9}}
+    <h2 class="m-0 text-xl font-semibold">Confirm on the Mac</h2>
+    <p class="m-0 text-base text-muted-foreground">
+      Alex’s MacBook is asking whether to link this phone. The code on both screens is <b class="font-mono text-foreground">4F2-9KQ</b>.
+    </p>
+    <button type="button" data-slot="button" class="{{look/button-base-46}}">Cancel</button>
+  </div>
+</div>
+
+<!-- phone/flex-group-jai-couldn-t-startjai-couldn-t -->
+<div class="relative flex min-h-0 flex-1 flex-col">
+  <div class="flex min-h-0 flex-1 flex-col bg-background">
+    <div class="{{look/group-input-group-group-base}}">
+      <div data-slot="empty" class="{{look/empty-base}}">
+        <div data-slot="empty-header" class="flex flex-col items-center gap-2 max-w-none">
+          {{phone/empty-icon}}
+          <div data-slot="empty-title" class="font-heading tracking-tight text-xl font-semibold">JAI couldn’t start</div>
+          <div data-slot="empty-description" class="{{look/empty-description-base}}">JAI couldn’t open its data on this phone. Close JAI and open it again, or try again here.</div>
+        </div>
+        {{phone/empty-content-try-again}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-linked-to-alex-s-macbookyour-ch -->
+<div class="{{look/m-0-group-base-2}}">
+  <div class="{{look/div-base-4}}">
+    {{icon/check-11}}
+    <h2 class="m-0 text-xl font-semibold">Linked to Alex’s MacBook</h2>
+    <p class="m-0 text-base text-muted-foreground">Your chats are copying over. Sign in to ChatGPT on this phone when you want its plan here.</p>
+    <button type="button" data-slot="button" class="{{look/button-base-47}}">Done</button>
+  </div>
+</div>
+
+<!-- phone/flex-group-plan-two-days-for-us-saturday -->
+<div class="{{look/flex-group-base-2}}">
+  {{phone/group-bubble-group-plan-two-days-for-us-saturday}}
+  {{phone/item-read-the-calendar-for-saturday}}
+  <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-3}}">
+    <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">{{icon/laptop-2}}</div>
+    <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-5}}">npm run build in jai</div></div>
+    <div data-slot="item-actions" class="flex items-center gap-2 text-xs">on the Mac</div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">
+    <p class="m-0 mb-2">Saturday is <b>Sultanahmet</b>: Hagia Sophia at opening, the Cistern after lunch. Sunday is <b>Galata</b>, and the ferry fits in the afternoon.</p>
+    <p class="m-0">Your calendar is free both days except Sunday at 18:00.</p>
+  </div>
+</div>
+
+<!-- phone/flex-group-plan-two-days-for-us-saturday-2 -->
+<div class="{{look/flex-group-base-2}}">
+  {{phone/group-bubble-group-plan-two-days-for-us-saturday}}
+  {{phone/item-read-the-calendar-for-saturday}}
+  {{phone/m-0-group-saturday-is-sultanahmet-hagia}}
+  <div class="px-4">
+    <div class="wk-line" data-state="write">
+      <span class="jf-stack"><span>{{icon/working-face-8}}</span></span>
+      <span class="wk-text"><span class="wk-words">Writing…</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-plan-two-days-for-us-saturday-3 -->
+<div class="{{look/flex-group-base-2}}">
+  {{phone/group-bubble-group-plan-two-days-for-us-saturday}}
+  {{phone/item-read-the-calendar-for-saturday}}
+  {{phone/m-0-group-saturday-is-sultanahmet-hagia-2}}
+  {{phone/p-chatgpt-stopped-answering-the}}
+</div>
+
+<!-- phone/flex-group-plan-two-days-for-us-saturday-4 -->
+<div class="{{look/flex-group-base-2}}">
+  {{phone/group-bubble-group-plan-two-days-for-us-saturday}}
+  {{phone/m-0-group-saturday-is-sultanahmet-hagia-2}}
+</div>
+
+<!-- phone/flex-group-put-the-ferry-in-my-calendar-fo -->
+<div class="{{look/flex-group-base-2}}">
+  <div class="flex justify-end px-4">
+    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+      <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Put the ferry in my calendar for Saturday at 10:30.</div>
+    </div>
+  </div>
+  <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-3}}">
+    <div data-slot="item-content" class="{{look/item-content-base-2}}">
+      <div data-slot="item-title" class="{{look/item-title-base-5}}">Read the calendar for Saturday</div>
+    </div>
+    <div data-slot="item-actions" class="flex items-center gap-2 text-xs">on this phone</div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">It’s ready. Nothing changes until you pick Apply.</div>
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+    <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+      <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+      {{phone/item-content-addferry-to-kad-k-y-sat-19-dec}}
+      <div data-slot="item-footer" class="flex basis-full items-center justify-between gap-2">
+        <button type="button" data-slot="button" class="{{look/button-base-41}}">Don’t Apply</button>
+        <button type="button" data-slot="button" class="{{look/button-base-42}}">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-send-maya-the-november-invoice -->
+<div class="{{look/flex-group-base-2}}">
+  <div class="flex justify-end px-4">
+    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+      <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Send Maya the November invoice.</div>
+    </div>
+  </div>
+  <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-3}}">
+    <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">{{icon/laptop-2}}</div>
+    <div data-slot="item-content" class="{{look/item-content-base-2}}">
+      <div data-slot="item-title" class="{{look/item-title-base-5}}">Opened Gmail and filled in the message</div>
+    </div>
+    <div data-slot="item-actions" class="flex items-center gap-2 text-xs">on the Mac</div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">I’ve filled it in. It goes out only when you say so.</div>
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-7}}">
+    {{phone/card-header-the-browser-on-alex-s-macbook-i}}
+    {{phone/card-content-tomaya-example-comsubjectinvoic}}
+    <div data-slot="card-footer" class="{{look/card-footer-base-5}}">
+      <div class="flex w-full gap-2">
+        <button type="button" data-slot="button" class="{{look/button-base-41}}">Don’t Send</button>
+        <button type="button" data-slot="button" class="{{look/button-base-42}}">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-the-mac-didn-t-link-this-phonei -->
+<div class="{{look/m-0-group-base-2}}">
+  <div class="{{look/div-base-4}}">
+    {{icon/triangle-exclamation-point-6}}
+    <h2 class="m-0 text-xl font-semibold">The Mac didn’t link this phone</h2>
+    <p class="m-0 text-base text-muted-foreground">It was declined, or the code ran out. Show a new code on the Mac and try again.</p>
+    <button type="button" data-slot="button" class="{{look/button-base-47}}">Try again</button>
+  </div>
+</div>
+
+<!-- phone/flex-group-what-are-we-working-on-this-pho -->
+<div class="{{look/flex-group-base-3}}">
+  <div class="flex flex-col gap-4 pt-6">
+    <h2 class="m-0 px-4 text-xl font-semibold">What are we working on?</h2>
+    <div data-slot="card" data-size="sm" class="{{look/card-sm-6}}">
+      <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}">
+        {{phone/item-this-phonecalendar-web-files}}
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-2}}" role="listitem">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/laptop-3}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-2}}">
+            <div data-slot="item-title" class="{{look/item-title-base-6}}">Alex’s MacBook</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Shell, files and folders on the Mac.</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2">
+            <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="default" aria-label="Use Alex’s MacBook" class="{{look/switch-sm}}">
+              <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-what-are-we-working-on-this-pho-2 -->
+<div class="{{look/flex-group-base-3}}">
+  <div class="flex flex-col gap-4 pt-6">
+    <h2 class="m-0 px-4 text-xl font-semibold">What are we working on?</h2>
+    <div data-slot="card" data-size="sm" class="{{look/card-sm-6}}">
+      <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}">
+        {{phone/item-this-phonecalendar-web-files}}
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-2}}" role="listitem">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/laptop-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-2}}">
+            <div data-slot="item-title" class="{{look/item-title-base-11}}">Alex’s MacBook</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Off. It runs again when the Mac is on.</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2">
+            <span data-disabled data-unchecked role="switch" aria-disabled="true" aria-checked="false" data-slot="switch" data-size="default" aria-label="Use Alex’s MacBook" class="{{look/switch-sm}}">
+              <span data-disabled data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/flex-group-which-of-these-ferries-is-it-se -->
+<div class="{{look/flex-group-base-2}}">
+  <div class="flex justify-end px-4">
+    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+      <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Which of these ferries is it?</div>
+    </div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">Send me the timetable photo and I’ll read it.</div>
+</div>
+
+<!-- phone/flex-group-your-day-shows-hereconnect-a-go -->
+<div class="{{look/group-input-group-group-base}}">
+  <div data-slot="empty" class="{{look/empty-base}}">
+    <div data-slot="empty-header" class="flex flex-col items-center gap-2 max-w-none">
+      <div data-slot="empty-icon" data-variant="icon" class="{{look/empty-icon-icon}}">{{icon/calendar-days-5}}</div>
+      <div data-slot="empty-title" class="font-heading tracking-tight text-xl font-semibold">Your day shows here</div>
+      <div data-slot="empty-description" class="{{look/empty-description-base}}">Connect a Google or Outlook account to see your events and to-dos.</div>
+    </div>
+    <div data-slot="empty-content" class="{{look/empty-content-base}}">
+      <button type="button" data-slot="button" class="{{look/button-base-48}}">Connect an account</button>
+    </div>
+  </div>
+</div>
+
+<!-- phone/group-alert-group-no-model-yetadd-one-to-send-a-m -->
+<div class="flex flex-col gap-2 pb-2">
+  <div data-slot="alert" role="alert" class="{{look/alert-base-2}}">
+    <div data-slot="alert-title" class="{{look/alert-title-base}}">No model yet</div>
+    <div data-slot="alert-description" class="{{look/alert-description-base}}">Add one to send a message.</div>
+    <button type="button" data-slot="button" class="{{look/button-base-49}}">{{icon/key-round-2}} Add a model</button>
+  </div>
+  {{phone/input-group-no-model}}
+</div>
+
+<!-- phone/group-bubble-group-plan-two-days-for-us-saturday -->
+<div class="flex justify-end px-4">
+  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+    <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Plan two days for us, Saturday and Sunday. We land Friday evening.</div>
+  </div>
+</div>
+
+<!-- phone/group-card-group-erase-all-data-on-this-phone-th -->
+<div class="absolute inset-0 z-10 flex flex-col justify-end bg-black/30">
+  <div data-slot="card" data-size="default" class="{{look/card-default}}">
+    {{phone/card-header-erase-all-data-on-this-phone-th}}
+    {{phone/card-footer-cancelerase}}
+  </div>
+</div>
+
+<!-- phone/group-card-group-modelautomaticpicks-a-model-for -->
+<div class="absolute inset-0 z-10 flex flex-col justify-end bg-black/30">
+  <div data-slot="card" data-size="default" class="{{look/card-default}}">
+    <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-lg">Model</div></div>
+    <div data-slot="card-content" class="px-(--card-spacing)">
+      <div role="radiogroup" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Model">
+        <button type="button" role="radio" aria-checked="true" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-7}}">
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">Automatic</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Picks a model for each message</p>
+          </div><div data-slot="item-actions" class="flex items-center gap-2">{{icon/check-10}}</div>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-7}}">
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">GPT-5.5</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">ChatGPT</p>
+          </div><div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-7}}">
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">GPT-5.5 mini</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">ChatGPT</p>
+          </div><div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-7}}">
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">Llama 4 Maverick</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">OpenRouter key</p>
+          </div><div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </button>
+        <button type="button" role="radio" aria-checked="false" disabled data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-8}}">
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">Claude Opus</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Runs on the Mac</p>
+          </div><div data-slot="item-actions" class="flex items-center gap-2">{{icon/laptop-2}}</div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- phone/group-card-group-openrouter-keypaste-a-key-it-s -->
+<div class="absolute inset-0 z-10 flex flex-col justify-end bg-black/30">
+  <div data-slot="card" data-size="default" class="{{look/card-default}}">
+    {{phone/card-header-openrouter-keypaste-a-key-it-s}}
+    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+      <input data-slot="input" aria-label="OpenRouter key" placeholder="Key" readonly aria-invalid="false" class="{{look/input-base-2}}" type="password" value>
+    </div>
+    {{phone/card-footer-cancelsave}}
+  </div>
+</div>
+
+<!-- phone/group-input-group-group-automaticpictures-can-be-added -->
+<div class="flex flex-col gap-2">
+  {{phone/input-group-automatic-2}}
+  {{phone/p-pictures-can-be-added-once-the}}
+</div>
+
+<!-- phone/group-input-group-group-workingweekend-in-istanbulsatur -->
+<div class="{{look/group-input-group-group-base}}">
+  <div data-slot="input-group" role="group" class="{{look/input-group-base-4}}">
+    {{common/input-group-addon}}
+    <input data-slot="input-group-control" aria-label="Search chats" placeholder="Search chats" readonly class="{{look/input-group-control-base-2}}" type="search" value>
+  </div>
+  <div>
+    <section class="px-4">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}">
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm}}">
+              <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-2}}">
+                <span aria-hidden="true" class="size-2 rounded-full animate-pulse bg-primary"></span>
+                <span class="sr-only">Working</span>
+              </div>
+              <div data-slot="item-content" class="{{look/item-content-base-3}}">
+                <div data-slot="item-title" class="{{look/item-title-base-3}}">Weekend in Istanbul</div>
+                <p data-slot="item-description" class="{{look/item-description-base-3}}">Saturday is Sultanahmet, Sunday is Galata.</p>
+              </div>
+              <div data-slot="item-actions" class="{{look/item-actions-base}}">9:38</div>
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm}}">
+              <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-2}}">
+                <span aria-hidden="true" class="size-2 rounded-full bg-primary"></span>
+                <span class="sr-only">Unread</span>
+              </div>
+              <div data-slot="item-content" class="{{look/item-content-base-3}}">
+                <div data-slot="item-title" class="{{look/item-title-base-3}}">Reading notes</div>
+                <p data-slot="item-description" class="{{look/item-description-base-3}}">The three chapters I marked for Monday</p>
+              </div>
+              <div data-slot="item-actions" class="{{look/item-actions-base}}">Yesterday</div>
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm}}">
+              {{phone/item-media}}
+              <div data-slot="item-content" class="{{look/item-content-base-3}}">
+                <div data-slot="item-title" class="{{look/item-title-base-3}}">A quick question</div>
+                <p data-slot="item-description" class="{{look/item-description-base-3}}">No, the ferry runs every 20 minutes.</p>
+              </div>
+              <div data-slot="item-actions" class="{{look/item-actions-base}}">Sun</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="mt-3">
+    <section class="px-4">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}">
+          <div data-slot="item" data-variant="default" data-size="xs" class="{{look/item-xs-2}}" role="listitem">
+            <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">
+              {{icon/chevron-right-19}}
+              {{icon/folder-3}}
+            </div>
+            <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-4}}">Work</div></div>
+            <div data-slot="item-actions" class="flex items-center gap-2">2<span class="sr-only"> chats</span></div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm}}">
+              {{phone/item-media}}
+              <div data-slot="item-content" class="{{look/item-content-base-3}}">
+                <div data-slot="item-title" class="{{look/item-title-base-3}}">Plan the launch</div>
+                <p data-slot="item-description" class="{{look/item-description-base-3}}">Two things left before Friday.</p>
+              </div>
+              <div data-slot="item-actions" class="{{look/item-actions-base}}">Sat</div>
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm}}">
+              {{phone/item-media}}
+              <div data-slot="item-content" class="{{look/item-content-base-3}}">
+                <div data-slot="item-title" class="{{look/item-title-base-3}}">Invoices, November</div>
+                <p data-slot="item-description" class="{{look/item-description-base-3}}">Sent from the Mac on Thursday.</p>
+              </div>
+              <div data-slot="item-actions" class="{{look/item-actions-base}}">Thu</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

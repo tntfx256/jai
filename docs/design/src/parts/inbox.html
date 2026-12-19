@@ -1,0 +1,95 @@
+<!-- inbox/resizable-panel-agentsreview-pcm-paper-evaluati -->
+{{#mac/pane-11}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="ws-inspector-dock">
+      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+        <div class="ws-inspector ws-work-inspector">
+          <div class="ws-inspector-head"><h2>Agents</h2></div>
+          <ul class="ws-agent-cards" aria-label="Agents">
+            <li class="ws-agent-card" data-work-kind="agent" data-work-id="a3">
+              <div class="ws-agent select-none" data-state="unverified" role="group" aria-label="Review PCM paper evaluation plan. Assess the baselines and the held-out split" data-slot="context-menu-trigger">
+                <div class="ws-agent-top">
+                  {{common/ws-agent-state-unverified}}
+                  <button type="button" class="ws-agent-open" data-agent="a3" aria-label="Open the work of Review PCM paper evaluation plan. Assess the baselines and the held-out split">
+                    <span class="ws-agent-name" title="Review PCM paper evaluation plan. Assess the baselines and the held-out split">Review PCM paper evaluation plan. Assess the baselines and the held-out split</span>{{icon/chevron-right-6}}
+                  </button>
+                </div>
+              </div>
+            </li>
+          </ul>
+          {{common/ws-completed-completed-work-2}}
+        </div>
+      </section>
+    </div>
+  </div>
+{{/}}
+
+<!-- inbox/resizable-panel-jairesearch-ethicsadvanced-aijo -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="ethics">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="ethics">
+                  <span class="cl-title">Research Ethics</span>
+                </button>{{common/cl-more-more-for-research-ethics}}
+              </li>
+              {{common/cl-row-advanced-ai}}
+              {{common/cl-row-jobs}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- inbox/ws-inbox-reports-waiting -->
+<section class="ws-inbox" aria-label="Reports waiting">
+  <span class="ws-inbox-status" role="status">Reports waiting · paused: going in circles</span>
+  <button type="button" data-slot="button" class="{{look/button-base-14}}">Resume</button>
+</section>
+
+<!-- inbox/ws-inbox-reports-waiting-2 -->
+<section class="ws-inbox" aria-label="Reports waiting">
+  <span class="ws-inbox-status" role="status">Reports waiting</span>
+  <button type="button" data-slot="button" class="{{look/button-base-14}}">Resume</button>
+</section>
+
+<!-- inbox/ws-toolbar-research-ethics -->
+<header class="ws-toolbar">
+  <div class="ws-titles"><h1 class="ws-title">Research Ethics</h1></div>
+  {{common/ws-titlebar-actions}}
+</header>
+
+<!-- inbox/ws-transcript-todaycheck-the-pcm-paper-before -->
+<div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+  <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+    <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+      <div class="ws-day">Today</div>
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+              <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                <div>Check the PCM paper before I send it: the citations, the experiment claims and the evaluation plan.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div class="ws-markdown"><p>Three agents took the parts. Their reports come back here.</p></div>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+    </div>
+  </div>
+  {{common/ws-jump-latest-scroll-to-end}}
+</div>

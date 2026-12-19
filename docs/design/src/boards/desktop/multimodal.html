@@ -1,0 +1,158 @@
+<!-- board/mm-composer -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Empty with attach control</figcaption>
+    <div class="part-cell part-composer">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{common/input-group-control-message-jai}}
+        {{multimodal/ws-composer-actions-automatichigh}}
+      </div>
+    </div>
+  </figure>
+  {{multimodal/part-draft-strip-image-pdf-proces}}
+  <figure class="part">
+    <figcaption class="board-label">Draft strip — PDF error blocks send</figcaption>
+    <div class="part-cell part-composer">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-draft-strip" role="list" aria-label="Attached files">
+          <div role="listitem" class="mm-draft-thumb" data-status="ready">
+            <img alt="hero-capture.png" class="mm-draft-thumb-img" src="{{image/composer-focus-ring-png}}">
+            <button type="button" class="mm-thumb-remove" aria-label="Remove hero-capture.png">{{icon/x-2}}</button>
+          </div>
+          <div role="listitem" class="mm-draft-chip" data-kind="pdf" data-status="error">
+            <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/circle-exclamation-point-6}}</span>
+            <span class="mm-draft-chip-body">
+              <span class="mm-draft-chip-name" title="annual-report-2026.pdf">annual-report-2026.pdf</span><span class="mm-draft-chip-meta" title="128 pages exceeds 100-page limit — remove to send">128 pages exceeds 100-page limit — remove to send</span>
+            </span>
+            <button type="button" data-slot="button" aria-label="Remove annual-report-2026.pdf" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+          </div>
+        </div>
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Extract the Q4 metrics from this report.</textarea>
+        {{multimodal/ws-composer-actions-automatichigh}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Drag-over drop target</figcaption>
+    <div class="part-cell part-composer">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}" data-drag-over="true">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Check how this layout behaves on resize.</textarea>
+        {{multimodal/ws-composer-actions-automatichigh-2}}
+        <div class="mm-drop-overlay" aria-hidden="true">
+          {{icon/paperclip-2}}
+          <div class="mm-drop-copy">
+            <strong>Drop files to attach</strong>
+            <span>Images, PDFs, or UTF-8 text and code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{multimodal/part-pinned-incompatible-model-warni}}
+  <figure class="part">
+    <figcaption class="board-label">Validation &amp; size-limit error notice</figcaption>
+    <div class="part-cell part-composer">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-composer-banners">
+          <div class="mm-banner mm-banner-error" role="alert">
+            {{icon/circle-exclamation-point-9}}
+            <p class="mm-banner-text">Couldn’t attach “raw-capture.tiff” (unsupported format) or “design-archive.zip” (exceeds 25 MB limit). Supported: PNG, JPEG, WebP, GIF, PDF, UTF-8 text.</p>
+            <button type="button" data-slot="button" aria-label="Dismiss attachment error" class="{{look/mm-banner-dismiss-base}}">{{icon/x-2}}</button>
+          </div>
+        </div>
+        <div class="mm-draft-strip" role="list" aria-label="Attached files">{{multimodal/mm-draft-thumb}}</div>
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Here are the latest captures from QA.</textarea>
+        {{multimodal/ws-composer-actions-automatichigh-2}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/mm-transcript -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Single screenshot + text</figcaption>
+    <div class="part-cell part-transcript">
+      <div class="mm-bubble-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                  <div class="mm-transcript-attachments">{{multimodal/mm-media-grid}}</div>
+                  <div class="ws-user-text">Why is the composer border clipping on the right edge here?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{multimodal/part-multi-image-grid-3-pdf-co}}
+  <figure class="part">
+    <figcaption class="board-label">Image-only bubble</figcaption>
+    <div class="part-cell part-transcript">
+      <div class="mm-bubble-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base-3}}">
+                  <div class="mm-transcript-attachments mm-transcript-attachments-only">{{multimodal/mm-media-grid}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{multimodal/part-waiting-message-with-attachment}}
+  <figure class="part">
+    <figcaption class="board-label">Image lightbox preview</figcaption>
+    <div class="part-cell part-lightbox">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/mm-preview-dialog-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5 mm-preview-header">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium truncate pr-8">trace-overlap-retina.png</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">PNG · 1440×900 · 380 KB · Attached Today</p>
+          </div>
+          <div class="mm-lightbox-stage"><img alt="trace-overlap-retina.png" class="mm-lightbox-img" src="{{image/trace-overlap-retina-png}}"></div>
+          {{common/dialog-footer-done}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Text / PDF excerpt preview</figcaption>
+    <div class="part-cell part-lightbox">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/mm-preview-dialog-base-2}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5 mm-preview-header">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium truncate pr-8">spec-v3.pdf</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">PDF · 18 pages · 2.4 MB · Extracted text</p>
+          </div>
+          <div class="mm-excerpt-wrap">
+            <p class="mm-excerpt-note">Showing extracted text sent to the model (section 4, pages 7–8 of 18).</p>
+            <pre class="mm-excerpt-pane">
+              <code>4. Layout &amp; Inset Geometry&#10;   Every Mac window keeps a 4 px outer inset between the window frame&#10;   (16 px corner radius), the card surface (12 px), and nested panels (8 px).&#10;&#10;4.1 Trace Row Bounds&#10;   - Right-aligned status pills must stay inside the 600 px reading column.&#10;   - Do not apply fixed widths that exceed the parent BubbleContent box.&#10;   - Interactive trace triggers require at least 24 px vertical hit height.&#10;&#10;4.2 Attachment Chips&#10;   - Wrap chips across lines instead of horizontal scroll clipping.&#10;   - Keep remove actions visible at rest with a 24 x 24 px target.</code>
+            </pre>
+          </div>
+          {{common/dialog-footer-done}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/mm-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{multimodal/resizable-panel-group-jaidesign-reviewsreview-pdf-ing}}
+  {{/}}
+{{/}}

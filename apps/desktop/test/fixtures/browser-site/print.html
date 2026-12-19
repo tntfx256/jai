@@ -1,0 +1,12 @@
+<!doctype html><title>Print</title>
+<h1>Print</h1>
+<button
+  id="p"
+  onclick="
+    window.print();
+    document.getElementById('log').textContent = 'printed';
+  "
+>
+  Print this page
+</button>
+<p id="log" role="status">idle</p>

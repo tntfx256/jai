@@ -1,0 +1,286 @@
+<!-- board/files-states -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">This chat has no folder</figcaption>
+    <div class="part-cell part-files">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <div class="fp-empty">
+            {{icon/folder-search}}
+            <p class="fp-empty-title">No folder</p>
+            <p class="fp-empty-detail">Choose a folder to see its files here.</p>
+            <button type="button" data-slot="button" class="{{look/button-base-25}}">Choose Folder…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The folder is gone</figcaption>
+    <div class="part-cell part-files">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <div class="fp-empty">
+            {{icon/folder-search}}
+            <p class="fp-empty-title">This folder is not there</p>
+            <p class="fp-empty-detail">/Users/example/Projects/jai could not be found.</p>
+            <button type="button" data-slot="button" class="{{look/button-base-25}}">Choose Another Folder…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">An empty folder</figcaption>
+    <div class="part-cell part-files">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="fp-head">
+            {{icon/folder-open-5}}
+            <h3 title="/Users/example/Notes/notes">notes</h3>
+            {{common/button-refresh}}
+            {{common/button-collapse-all-folders}}
+          </header>
+          <div class="fp-scroll"><p class="fp-note fp-empty-note">This folder is empty.</p></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading the first list</figcaption>
+    <div class="part-cell part-files">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          {{common/fp-head-jai}}
+          <div class="fp-scroll">
+            <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in jai">
+              <div role="treeitem" data-slot="file-tree-item" data-kind="folder" aria-level="1" aria-expanded="false" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                {{icon/chevron-right-11}}
+                <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/folder}}</span>
+                {{common/file-tree-name-apps}}
+                {{icon/loader-circle-6}}
+              </div>
+              {{common/file-tree-item-docs}}
+              {{common/file-tree-item-packages}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{files/part-not-a-git-repository-no-colour}}
+  <figure class="part">
+    <figcaption class="board-label">Git was too slow: the tree stays, a note says why</figcaption>
+    <div class="part-cell part-files">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          {{common/fp-head-jai}}
+          <div class="fp-scroll">
+            <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in jai">
+              {{common/file-tree-item-githooks}}
+              {{common/file-tree-item-apps-contains-modified-files}}
+              {{common/file-tree-item-desktop-contains-modified-file}}
+              {{common/file-tree-item-dist-ignored}}
+              {{common/file-tree-item-node-modules-ignored}}
+              {{common/file-tree-item-renderer-contains-modified-fil}}
+            </div>
+          </div>
+          <p class="fp-foot">Git status took too long. Refresh to try again.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/files-toggle -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Tree open, at its 150 px minimum</figcaption>
+    <div class="part-cell part-files part-tree part-tree-split"><div class="ws-inspector-body" data-flush="true">{{files/fp-split-jai-githooksapps-contains-modi}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tree hidden: the toggle stays at the top left</figcaption>
+    <div class="part-cell part-files part-tree part-tree-split">
+      <div class="ws-inspector-body" data-flush="true">{{files/fp-single-skill-mdpreviewsourceproperties}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Dragging in: the tree holds at 150 px</figcaption>
+    <div class="part-cell part-files part-tree part-tree-split">
+      <div class="ws-inspector-body" data-flush="true">
+        {{files/fp-split-jai-githooksapps-contains-modi}}
+        <span class="fp-pointer" aria-hidden="true" style="left: 100px;">{{icon/move-horizontal}}</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Past 75 px it closes; dragged back out, it returns</figcaption>
+    <div class="part-cell part-files part-tree part-tree-split">
+      <div class="ws-inspector-body" data-flush="true">
+        {{files/fp-single-skill-mdpreviewsourceproperties}}
+        <span class="fp-pointer" aria-hidden="true" style="left: 40px;">{{icon/move-horizontal}}</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tree hidden, no file open</figcaption>
+    <div class="part-cell part-files part-tree part-tree-split">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">{{files/fp-tree-toggle-show-file-tree}}</header>
+          <div class="fp-preview-body">
+            <div class="fp-empty">
+              {{icon/folder-search}}
+              <p class="fp-empty-title">No file open</p>
+              <button type="button" data-slot="button" class="{{look/button-base-25}}">Show File Tree</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow pane, tree hidden before: the tree, no toggle</figcaption>
+    <div class="part-cell part-files part-tree part-tree-narrow">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          {{common/fp-head-jai}}
+          {{files/fp-scroll-githooksapps-contains-modifie}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow pane, a file: Back, as today</figcaption>
+    <div class="part-cell part-files part-tree part-tree-narrow">{{files/ws-inspector-body-filesskill-mdpreviewsourceprope}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Toggle, tree open: rest, hover, keyboard focus</figcaption>
+    <div class="part-cell part-files part-tree part-tree-head">
+      <div class="ws-inspector-body" data-flush="true">
+        {{files/fp-head-jai}}
+        <header class="fp-head">
+          <button type="button" data-slot="button" aria-label="Hide File Tree" aria-pressed="true" title="Hide File Tree (⌥⌘B)" data-preview="hover" data-tree-toggle="true" class="{{look/fp-tree-toggle-base}}">
+            {{icon/panel-left-2}}
+          </button>
+          <h3 title="/Users/example/Projects/jai">jai</h3>
+          {{common/button-refresh}}
+          {{common/button-collapse-all-folders}}
+        </header>
+        <header class="fp-head">
+          <button type="button" data-slot="button" aria-label="Hide File Tree" aria-pressed="true" title="Hide File Tree (⌥⌘B)" data-preview="focus" data-tree-toggle="true" class="{{look/fp-tree-toggle-base}}">
+            {{icon/panel-left-2}}
+          </button>
+          <h3 title="/Users/example/Projects/jai">jai</h3>
+          {{common/button-refresh}}
+          {{common/button-collapse-all-folders}}
+        </header>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Toggle, tree hidden: rest, hover, keyboard focus</figcaption>
+    <div class="part-cell part-files part-tree part-tree-head">
+      <div class="ws-inspector-body" data-flush="true">
+        <header class="ws-agent-head fp-preview-head">
+          {{files/fp-tree-toggle-show-file-tree}}
+          <h2 class="fp-title" title="AGENTS.md">AGENTS.md</h2>
+          {{common/button-more}}
+          {{common/button-close}}
+        </header>
+        <header class="ws-agent-head fp-preview-head">
+          <button type="button" data-slot="button" aria-label="Show File Tree" aria-pressed="false" title="Show File Tree (⌥⌘B)" data-preview="hover" data-tree-toggle="true" class="{{look/fp-tree-toggle-base}}">
+            {{icon/panel-left-2}}
+          </button>
+          <h2 class="fp-title" title="AGENTS.md">AGENTS.md</h2>
+          {{common/button-more}}
+          {{common/button-close}}
+        </header>
+        <header class="ws-agent-head fp-preview-head">
+          <button type="button" data-slot="button" aria-label="Show File Tree" aria-pressed="false" title="Show File Tree (⌥⌘B)" data-preview="focus" data-tree-toggle="true" class="{{look/fp-tree-toggle-base}}">
+            {{icon/panel-left-2}}
+          </button>
+          <h2 class="fp-title" title="AGENTS.md">AGENTS.md</h2>
+          {{common/button-more}}
+          {{common/button-close}}
+        </header>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/files-tree -->
+<div class="parts-sheet">
+  {{files/part-rows-rest-hover-keyboard-foc}}
+  {{files/part-folders-closed-open-loadingp}}
+  {{files/part-a-long-name-keeps-its-extension}}
+  {{files/part-a-folder-with-many-entries-and}}
+</div>
+
+<!-- board/files-tree-hidden -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{files/resizable-panel-todaypeople-get-sent-back-to-si-2}}
+              {{|}}
+                {{#mac/pane-13}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+                        <div class="fp-single">
+                          <div class="fp-pane fp-split-view">
+                            <header class="ws-agent-head fp-preview-head">
+                              {{files/fp-tree-toggle-show-file-tree}}
+                              <h2 class="fp-title" title="InspectorPanes.tsx">InspectorPanes.tsx</h2>
+                              {{common/button-more}}
+                              {{common/button-close}}
+                            </header>
+                            {{common/fp-preview-body-1import-type-reactnode-from}}
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/files-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{common/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{common/resizable-panel-jai-githooksapps-contains-modi}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

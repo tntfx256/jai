@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Frame origins</title>
+<h1>Frame origins</h1>
+<iframe
+  id="same"
+  name="same"
+  title="Same origin"
+  src="/frame.html"
+  width="300"
+  height="60"
+></iframe>
+<iframe
+  id="sibling"
+  name="sibling"
+  title="Sibling"
+  src="{{sibling}}/frame.html"
+  width="300"
+  height="60"
+></iframe>
+<iframe
+  id="cross"
+  name="cross"
+  title="Pay"
+  src="{{cross}}/frame.html"
+  width="300"
+  height="60"
+></iframe>
+<iframe
+  id="srcdoc"
+  name="srcdoc"
+  title="Srcdoc"
+  srcdoc="<button>Srcdoc button</button>"
+  width="300"
+  height="40"
+></iframe>
+<iframe
+  id="data"
+  name="data"
+  title="Data"
+  src="data:text/html,<button>Data button</button>"
+  width="300"
+  height="40"
+></iframe>
+<iframe
+  id="sandboxed"
+  name="sandboxed"
+  title="Sandboxed"
+  sandbox="allow-scripts"
+  src="/frame.html"
+  width="300"
+  height="60"
+></iframe>
+<iframe id="blob" name="blob" title="Blob" width="300" height="40"></iframe>
+<iframe
+  id="idn"
+  name="idn"
+  title="Wide"
+  src="{{cross3}}/frame.html"
+  width="300"
+  height="60"
+></iframe>
+<script>
+  document.getElementById("blob").src = URL.createObjectURL(
+    new Blob(["<button>Blob button</button>"], { type: "text/html" }),
+  );
+</script>

@@ -1,0 +1,415 @@
+{
+  "page": "late",
+  "url": "http://127.0.0.1:8790/late.html",
+  "title": "Late render",
+  "electron": "45.5.0",
+  "chrome": "156.0.8078.109",
+  "root": "main",
+  "frames": {
+    "main": {
+      "scope": "|main|1",
+      "url": "http://127.0.0.1:8790/late.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 9,
+          "childIds": ["10"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Late render"
+          },
+          "nodeId": "9",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/late.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 10,
+          "childIds": ["13"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "10",
+          "parentId": "9",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": ["14", "15", "16", "17", "18"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "13",
+          "parentId": "10",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 14,
+          "childIds": ["2"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Late render"
+          },
+          "nodeId": "14",
+          "parentId": "13",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 15,
+          "childIds": ["20"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "15",
+          "parentId": "13",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 16,
+          "childIds": ["4"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Render in 800ms (timer, no request)"
+          },
+          "nodeId": "16",
+          "parentId": "13",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 17,
+          "childIds": ["5"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Fetch in 1200ms"
+          },
+          "nodeId": "17",
+          "parentId": "13",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 18,
+          "childIds": ["6"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Start a never-ending request"
+          },
+          "nodeId": "18",
+          "parentId": "13",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 2,
+          "childIds": ["-1000000007"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Late render"
+          },
+          "nodeId": "2",
+          "parentId": "14",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 20,
+          "childIds": ["21"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Ready link (timer 1500ms after load, no request)"
+          },
+          "nodeId": "20",
+          "parentId": "15",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/late.html#ready"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 4,
+          "childIds": ["-1000000009"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Render in 800ms (timer, no request)"
+          },
+          "nodeId": "4",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 5,
+          "childIds": ["-1000000010"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Fetch in 1200ms"
+          },
+          "nodeId": "5",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 6,
+          "childIds": ["-1000000011"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Start a never-ending request"
+          },
+          "nodeId": "6",
+          "parentId": "18",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Late render"
+          },
+          "nodeId": "-1000000007",
+          "parentId": "2",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 21,
+          "childIds": ["-1000000013"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Ready link (timer 1500ms after load, no request)"
+          },
+          "nodeId": "21",
+          "parentId": "20",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Render in 800ms (timer, no request)"
+          },
+          "nodeId": "-1000000009",
+          "parentId": "4",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Fetch in 1200ms"
+          },
+          "nodeId": "-1000000010",
+          "parentId": "5",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Start a never-ending request"
+          },
+          "nodeId": "-1000000011",
+          "parentId": "6",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Ready link (timer 1500ms after load, no request)"
+          },
+          "nodeId": "-1000000013",
+          "parentId": "21",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {},
+      "session": ""
+    }
+  }
+}

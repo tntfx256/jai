@@ -1,0 +1,331 @@
+<!-- board/web-plugin-parts -->
+<div class="parts-sheet">
+  <figure class="part m-0">
+    <figcaption class="board-label">Header: Unverified publisher (every plugin at launch)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 760px;">{{marketplace/card-cpluginchatgptuse-your-chatgpt}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Header: Verified publisher (later, with accounts; invented publisher)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 760px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-6}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="flex gap-4">
+            <span aria-hidden="true" class="{{look/span-base-11}}" style="width: 56px; height: 56px; font-size: 22.4px;">I</span>
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs text-muted-foreground">Plugin</span>
+              <h1 class="m-0 text-2xl font-semibold">Issue Tracker</h1>
+              <p class="m-0 text-[15px]">Reads and files your issues</p>
+              <span class="flex items-center gap-2 text-sm">
+                <a href="#" class="{{look/a-base-2}}">Northwind</a><span class="inline-flex flex-wrap items-center gap-2">
+                  <span data-slot="badge" data-variant="secondary" class="{{look/badge-secondary}}">{{icon/badge-check}}Verified publisher</span><a href="#" class="{{look/a-base}}">What this means</a>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Withdrawn: no Install, the reason and the appeal (invented plugin)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 760px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-6}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="flex gap-4">
+            <span aria-hidden="true" class="{{look/span-base-11}}" style="width: 56px; height: 56px; font-size: 22.4px;">Q</span>
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <span class="text-xs text-muted-foreground">Plugin</span>
+              <h1 class="m-0 text-2xl font-semibold">Quick Notes</h1>
+              <p class="m-0 text-[15px]">Saves notes from your chats</p>
+              <span class="flex items-center gap-2 text-sm"><a href="#" class="{{look/a-base-2}}">notes-maker</a>{{marketplace/span-unverified-publisher}}</span>
+            </div>
+          </div>
+          <div data-slot="alert" role="alert" class="{{look/alert-base-8}}">
+            {{icon/triangle-exclamation-point-7}}
+            <div data-slot="alert-title" class="{{look/alert-title-base-2}}">Withdrawn by the Marketplace</div>
+            <div data-slot="alert-description" class="{{look/alert-description-base}}">
+              It sent chats to a host it didn’t declare. Installed copies stop the next time JAI reads the list; their data is kept. <a href="#" class="underline-offset-2 hover:underline text-[var(--t-red)] underline">Why, and how to appeal</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Install: plugins can’t be installed yet (until D24)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 360px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="flex flex-col items-start gap-2">
+            {{marketplace/span-install-in-jai-2}}
+            <span class="max-w-[260px] text-xs text-muted-foreground">Installing from the Marketplace comes in a later version of JAI.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Install: on a phone</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 360px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="rounded-[4px] bg-background p-3 flex flex-col gap-1">
+            <span class="text-sm font-medium">Install from JAI on your Mac</span>
+            <span class="text-xs text-muted-foreground">Plugins run on the Mac. Open this page there, or send yourself the link.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-59}}">Copy Link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Install: a narrow window on a Mac keeps Install</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 360px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">{{marketplace/flex-group-install-in-jaiopens-chatgpt-in}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">More: two kinds of report</figcaption>
+    <div class="part-cell h-[150px] w-[260px] rounded-[var(--surface-radius)] bg-[var(--card)] p-1">
+      <button type="button" data-slot="button" aria-label="More" class="{{look/button-base-60}}">{{icon/ellipsis-2}}</button>
+      <span class="absolute top-12 right-2" role="button" aria-haspopup="menu" aria-expanded="true" data-slot="dropdown-menu-trigger" data-popup-open data-pressed></span>
+      <div>
+        <div data-open data-side="bottom" data-align="end" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-36}}">
+          <div data-side="bottom" data-align="end" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-6}}">
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Report to the Marketplace</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Report a Bug to JAI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Details: needs a newer JAI</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 360px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        {{marketplace/card-header-details}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <div class="contents">
+              <dt class="text-muted-foreground">Version</dt>
+              <dd class="m-0 min-w-0">1.2.0</dd>
+            </div>
+            {{marketplace/text-muted-foreground-group-published3-hours-ago}}
+            {{marketplace/text-muted-foreground-group-groupmodels}}
+            <div class="contents">
+              <dt class="text-muted-foreground">Runs on</dt>
+              <dd class="m-0 min-w-0">Mac</dd>
+            </div>
+            <div class="contents">
+              <dt class="text-muted-foreground">Needs</dt>
+              <dd class="m-0 min-w-0"><span class="font-medium text-[var(--t-orange)]">JAI 0.3 or later</span></dd>
+            </div>
+            {{marketplace/text-muted-foreground-group-downloads1-204}}
+            {{marketplace/text-muted-foreground-group-sourceexample-org-jai-not-publi}}
+          </dl>
+          <a href="#" class="{{look/a-base-3}}">Report to the Marketplace</a>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Details: just published</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <div class="contents">
+              <dt class="text-muted-foreground">Version</dt>
+              <dd class="m-0 min-w-0">1.2.0</dd>
+            </div>
+            {{marketplace/text-muted-foreground-group-published3-hours-ago}}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Checks: one not run</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">
+            Checks on 1.2.0<span class="ml-auto"><span data-slot="badge" data-variant="secondary" class="{{look/badge-secondary}}">4 passed · 1 not run</span></span>
+          </div>
+          {{marketplace/card-description-run-on-every-version-before-it}}
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            {{marketplace/li-built-and-signed-by-example-org-ja}}
+            {{marketplace/li-one-bundled-file-with-no-code}}
+            <li class="flex gap-2 text-sm">{{icon/check-15}}<span>No passwords or keys in the package</span></li>
+            <li class="flex gap-2 text-sm">{{icon/check-15}}<span>No name close to another plugin’s</span></li>
+            <li class="flex gap-2 text-sm">{{icon/minus}}<span>Malware scan: not run on this version</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Results: run by the publisher, JAI memory (invented numbers)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        {{marketplace/card-header-results}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="rounded-[4px] bg-background p-3 flex flex-col gap-1.5">
+            {{marketplace/span-longmemeval62-of-100run-by-the}}
+            <span class="text-xs text-muted-foreground">Probably between 58 and 66 · 500 questions · through OpenRouter, a paid key</span>
+            <a href="#" class="{{look/a-base}}">How this was measured</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Results: none yet (ChatGPT: plan sign-ins aren’t measured)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">{{marketplace/card-resultsno-results-yet-results}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Results: measured differently, no number (later, Marketplace runs; invented plugin)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        {{marketplace/card-header-results}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="rounded-[4px] bg-background p-3 flex flex-col gap-1.5">
+            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-sm font-medium">LongMemEval</span><span class="text-sm text-muted-foreground">Measured differently: another model</span><span data-slot="badge" data-variant="outline" class="{{look/badge-outline-2}}">Run by the Marketplace</span>
+            </span>
+            <span class="text-xs text-muted-foreground">Recall Notes was measured on another model, so the two aren’t compared.</span>
+            <a href="#" class="{{look/a-base}}">How this was measured</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Results: no difference found (later, Marketplace runs; invented plugin and numbers)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        {{marketplace/card-header-results}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="rounded-[4px] bg-background p-3 flex flex-col gap-1.5">
+            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-sm font-medium">LongMemEval</span><span class="text-sm"><span class="text-lg font-semibold">62</span> of 100</span><span data-slot="badge" data-variant="outline" class="{{look/badge-outline-2}}">Run by the Marketplace</span>
+            </span>
+            <span class="text-xs text-muted-foreground">Against Recall Notes on the same test, model and settings: no difference found at this size.</span>
+            <a href="#" class="{{look/a-base}}">How this was measured</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Results: a partial run, JAI memory (invented numbers)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        {{marketplace/card-header-results}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div class="rounded-[4px] bg-background p-3 flex flex-col gap-1.5">
+            {{marketplace/span-longmemeval62-of-100run-by-the}}
+            <span class="text-xs text-muted-foreground">Partial run: stopped after 210 of 500 questions. Not compared.</span>
+            <a href="#" class="{{look/a-base}}">How this was measured</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Not found</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">No plugin called “quick-notes”</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <p class="m-0 text-sm text-muted-foreground">It may have been removed. Its name stays reserved, so nobody else can take it.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-59}}">Search the Marketplace</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">What this means (Unverified publisher)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 360px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Unverified publisher</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          {{marketplace/p-the-marketplace-hasn-t-checked}}
+          <p class="m-0 text-sm text-muted-foreground">Every plugin, JAI’s own included, shows this until the Marketplace can check publishers.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/web-publisher -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
+      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
+      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/marketplace/publishers/jai</span></span>
+    </div>
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1400px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{#mac/split-5}}
+              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva}}
+            {{|}}
+              {{#mac/pane-46}}
+                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                  {{#mac/title-and-content}}
+                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">JAI</h1></div></header>
+                  {{|}}
+                    <div class="ws-card">
+                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                        {{#mac/pane-7}}
+                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                            <div class="ws-conversations">
+                              <section class="ws-session">
+                                <div data-testid="page-container" class="h-full overflow-hidden">
+                                  <div class="{{look/flex-group-base-6}}">
+                                    <div class="flex flex-col gap-2 px-4 pt-6 pb-4">
+                                      <div class="text-xs text-muted-foreground">
+                                        <span class="flex gap-1.5">
+                                          {{marketplace/span-marketplace}}<span class="flex gap-1.5"><span aria-hidden="true">›</span><a href="#" class="text-[var(--link)] underline-offset-2 hover:underline">Publishers</a></span><span class="flex gap-1.5"><span aria-hidden="true">›</span><span>JAI</span></span>
+                                        </span>
+                                      </div>
+                                      <h1 class="m-0 text-2xl font-semibold">JAI</h1>
+                                      <p class="m-0 max-w-[68ch] text-[15px] text-muted-foreground">Makes JAI, and publishes its plugins here like any other publisher.</p>
+                                    </div>
+                                    {{marketplace/flex-group-plugins18-pluginscchatgptuse-yo}}
+                                  </div>
+                                </div>
+                              </section>
+                            </div>
+                          </div>
+                        {{/}}
+                      </div>
+                    </div>
+                  {{/}}
+                </div>
+              {{/}}
+            {{/}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide</figcaption>
+</figure>
+
+<!-- board/web-search -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{marketplace/browser-frame-jai-tntfx-io-marketplace-search}}
+  <figcaption class="board-label">1280 wide</figcaption>
+</figure>

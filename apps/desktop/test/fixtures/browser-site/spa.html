@@ -1,0 +1,29 @@
+<!doctype html><title>SPA</title>
+<nav>
+  <a href="#/one" id="l1">One</a> <a href="#/two" id="l2">Two</a>
+  <button id="push">Push state</button>
+</nav>
+<main id="view"></main>
+<script>
+  function route() {
+    const r = location.hash.slice(2) || "one";
+    const v = document.getElementById("view");
+    v.innerHTML = "<h2>View " + r + "</h2><p>loading data…</p>";
+    fetch("/slow?ms=700")
+      .then((x) => x.json())
+      .then((j) => {
+        v.innerHTML =
+          "<h2>View " +
+          r +
+          "</h2><ul>" +
+          j.items.map((i) => "<li><button>" + i + " " + r + "</button></li>").join("") +
+          "</ul>";
+      });
+  }
+  addEventListener("hashchange", route);
+  route();
+  document.getElementById("push").onclick = () => {
+    history.pushState({}, "", "/spa.html?p=1#/pushed");
+    route();
+  };
+</script>

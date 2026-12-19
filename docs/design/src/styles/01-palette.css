@@ -1,0 +1,171 @@
+/* Resolve the installed faces by name so 300 selects IBM Plex Light on Apple platforms. */
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond-Light"), local("IBM Plex Sans Condensed Light");
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond-LightItalic"), local("IBM Plex Sans Condensed Light Italic");
+  font-weight: 300;
+  font-style: italic;
+}
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond"), local("IBM Plex Sans Condensed Regular");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond-Medm"), local("IBM Plex Sans Condensed Medium");
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond-SmBld"), local("IBM Plex Sans Condensed SemiBold");
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: "JAI Plex Condensed";
+  src: local("IBMPlexSansCond-Bold"), local("IBM Plex Sans Condensed Bold");
+  font-weight: 700;
+  font-style: normal;
+}
+/* Nested Mac surfaces share one inset. Each radius follows its parent. */
+:root {
+  --panel-gap: 4px;
+  --window-radius: 16px;
+  --surface-radius: calc(var(--window-radius) - var(--panel-gap));
+  --panel-radius: calc(var(--surface-radius) - var(--panel-gap));
+}
+/* Colours for both themes. Every component reads these and nothing else. */
+:root {
+  --body-weight: 300;
+  --font:
+    "JAI Plex Condensed", "IBM Plex Sans Condensed", -apple-system, BlinkMacSystemFont, system-ui,
+    sans-serif;
+  --mono: Menlo, ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141415;
+  --ground: #272728;
+  --card: #2f2f30;
+  --inset: #39393b;
+  --raise: #454547;
+  --hover: rgba(255, 255, 255, 0.055);
+  --sel: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.1);
+  --edge: rgba(255, 255, 255, 0.14);
+  --fg: rgba(255, 255, 255, 0.9);
+  --fg2: rgba(255, 255, 255, 0.6);
+  --fg3: rgba(255, 255, 255, 0.38);
+  --accent: #0a84ff;
+  --link: #70b8ff;
+  --t-orange: #ffbd5c;
+  --t-accent: #8ac3ff;
+  --t-green: #6be58a;
+  --t-red: #ffa8a0;
+  /* Git status in a file tree: VS Code's gitDecoration defaults (extensions/git/package.json, read 2026-12-06). Deleted is the app's own red:
+     VS Code's #c74e39 is 2.5:1 on this pane. */
+  --git-added: #81b88b;
+  --git-modified: #e2c08d;
+  --git-deleted: var(--t-red);
+  --git-renamed: #73c991;
+  --git-untracked: #73c991;
+  --git-ignored: #8c8c8c;
+  --git-conflicted: #e4676b;
+  /* The terminal's 16 colours (docs/design/terminal.md): the app's own hues, each at least 4.5:1 on the pane's --card ground (3:1 for the two blacks). */
+  --term-black: #78787d;
+  --term-red: #ffa8a0;
+  --term-green: #6be58a;
+  --term-yellow: #ffbd5c;
+  --term-blue: #8ac3ff;
+  --term-magenta: #e2b0ff;
+  --term-cyan: #74e4e4;
+  --term-white: #d8d8dc;
+  --term-bright-black: #98989d;
+  --term-bright-red: #ffc2bc;
+  --term-bright-green: #93f0ac;
+  --term-bright-yellow: #ffd28a;
+  --term-bright-blue: #b0d7ff;
+  --term-bright-magenta: #ecccff;
+  --term-bright-cyan: #9bf0f0;
+  --term-bright-white: #ffffff;
+  --t-muted: rgba(255, 255, 255, 0.8);
+  --on: #fff;
+  --orange: #ff9f0a;
+  --green: #30d158;
+  --red: #ff453a;
+  --purple: #bf5af2;
+  --teal: #64d2ff;
+  --ph: #000;
+  --pcard: #1c1c1e;
+  --pcard2: #2c2c2e;
+  --glass: rgba(44, 44, 46, 0.82);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.42);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #dcdcde;
+  --ground: #e8e8ea;
+  --card: #f6f6f7;
+  --inset: #fff;
+  --raise: #fff;
+  --hover: rgba(0, 0, 0, 0.04);
+  --sel: rgba(0, 0, 0, 0.075);
+  --line: rgba(0, 0, 0, 0.1);
+  --edge: rgba(0, 0, 0, 0.16);
+  --fg: rgba(0, 0, 0, 0.86);
+  --fg2: rgba(0, 0, 0, 0.58);
+  --fg3: rgba(0, 0, 0, 0.38);
+  --accent: #007aff;
+  --link: #005fcc;
+  --t-orange: #8a4400;
+  --t-accent: #0055b8;
+  --t-green: #146028;
+  --t-red: #a00018;
+  /* Git status in a file tree: VS Code's gitDecoration defaults for light themes. */
+  --git-added: #587c0c;
+  --git-modified: #895503;
+  --git-deleted: #ad0707;
+  --git-renamed: #007100;
+  --git-untracked: #007100;
+  --git-ignored: #8e8e90;
+  --git-conflicted: #ad0707;
+  /* The terminal's 16 colours (docs/design/terminal.md): the app's own hues, each at least 4.5:1 on the pane's --card ground (3:1 for the two blacks). */
+  --term-black: #3a3a3c;
+  --term-red: #a00018;
+  --term-green: #146028;
+  --term-yellow: #8a4400;
+  --term-blue: #0055b8;
+  --term-magenta: #7a2fa8;
+  --term-cyan: #006a70;
+  --term-white: #6a6a70;
+  --term-bright-black: #5a5a5e;
+  --term-bright-red: #c4152e;
+  --term-bright-green: #1d7a36;
+  --term-bright-yellow: #9c5200;
+  --term-bright-blue: #1a6fd1;
+  --term-bright-magenta: #9140c4;
+  --term-bright-cyan: #00777e;
+  --term-bright-white: #48484c;
+  --t-muted: rgba(0, 0, 0, 0.72);
+  --on: #fff;
+  --orange: #c46200;
+  --green: #1f8a3a;
+  --red: #d70015;
+  --purple: #8a3fb5;
+  --teal: #00739c;
+  --ph: #f2f2f7;
+  --pcard: #fff;
+  --pcard2: #e9e9ee;
+  --glass: rgba(255, 255, 255, 0.84);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  --scrim: rgba(0, 0, 0, 0.2);
+}

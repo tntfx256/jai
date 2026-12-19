@@ -1,0 +1,451 @@
+<!-- board/browser-closed -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">{{browser/ws-inspector-body-browser}}</div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/browser-closed-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Closed to save memory, with its last view</figcaption>
+    <div class="part-cell part-browser">{{browser/ws-inspector-body-browser}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Closed to save memory, no last view</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="evicted">
+          {{browser/br-toolbar-ferry-timetableferries-example}}
+          {{browser/br-page-b-y-kada-ferriesferries-example}}
+          {{browser/br-strip-that-page-was-closed-to-save-me-2}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reload pressed: the last view stays until the page has painted</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="evicted">
+          {{browser/br-toolbar-ferry-timetableferries-example-3}}
+          {{browser/br-page-b-y-kada-ferriesstill-of-the-pa}}
+          {{browser/br-strip-that-page-was-closed-to-save-me-3}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reload pressed, no last view: the name stays until the page has painted</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="evicted">
+          {{browser/br-toolbar-ferry-timetableferries-example-3}}
+          {{browser/br-page-b-y-kada-ferriesferries-example}}
+          <div class="br-strip br-notice" data-tone="info" role="status">
+            {{icon/globe-3}}
+            <span>That page was closed to save memory.</span>
+            {{browser/br-notice-action-reloading}}
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reload failed: the last view stays</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="evicted">
+          {{browser/br-toolbar-ferry-timetableferries-example}}
+          {{browser/br-page-b-y-kada-ferriesstill-of-the-pa}}
+          {{browser/br-strip-couldn-t-reload-that-page-the}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reloaded: the page is live, the notice is gone</figcaption>
+    <div class="part-cell part-browser">{{common/ws-inspector-body-browser}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Closed, at the pane’s minimum width</figcaption>
+    <div class="part-cell part-browser part-browser-min">{{browser/ws-inspector-body-browser}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, with a last view</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-that-page-was-closed-to-save-me}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, no last view</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-that-page-was-closed-to-save-me-2}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, Reload hovered</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-notice" data-tone="info" role="status">
+          {{icon/globe-3}}
+          <span>That page was closed to save memory. This is how it looked.</span>
+          <button type="button" data-slot="button" data-preview="hover" class="{{look/br-notice-action-base}}">Reload</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, Reload focus-visible</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-notice" data-tone="info" role="status">
+          {{icon/globe-3}}
+          <span>That page was closed to save memory. This is how it looked.</span>
+          <button type="button" data-slot="button" data-preview="focus" class="{{look/br-notice-action-base}}">Reload</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, Reload pressed</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-notice" data-tone="info" role="status">
+          {{icon/globe-3}}
+          <span>That page was closed to save memory. This is how it looked.</span>
+          <button type="button" data-slot="button" data-preview="pressed" class="{{look/br-notice-action-base}}">Reload</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, reloading</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-that-page-was-closed-to-save-me-3}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, reload failed</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-couldn-t-reload-that-page-the}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, reload failed, offline</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-notice" data-tone="warn" role="status">
+          {{icon/triangle-exclamation-point}}
+          <span>You’re offline. That page can’t reload yet.</span>
+          <button type="button" data-slot="button" class="{{look/br-notice-action-base}}">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-device -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+                        <section class="br-pane" aria-label="Browser" data-page="page">
+                          {{common/br-toolbar-ferry-timetableferries-example}}
+                          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+                            {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+                            {{browser/br-device-size}}
+                            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">87%</span>{{browser/br-btn-fit-pane}}</span>
+                          </div>
+                          <div class="br-page" data-kind="page">
+                            <div class="br-stage">
+                              <div class="br-stage-box" style="width: 353.58px; height: 628px;">
+                                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(0.879552);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+                              </div>
+                            </div>
+                          </div>
+                        </section>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/browser-device-parts -->
+<div class="parts-sheet">
+  {{browser/part-menu-device-size-the-same-l}}
+  <figure class="part">
+    <figcaption class="board-label">A phone, at actual size</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 920px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{browser/br-strip-device-size}}
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 402px; height: 714px;">
+                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(1);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A phone, scaled to fit</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 560px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+            {{browser/br-device-size}}
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">60%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 244.353px; height: 434px;">
+                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(0.607843);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A computer size in the docked pane</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 460px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18-2}}
+            {{browser/br-device-size-2}}
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">28%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 412px; height: 257.5px;">
+                <div class="br-stage-page" style="width: 1440px; height: 900px; transform: scale(0.286111);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The same, widened</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="width: 900px; height: 760px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18-2}}
+            {{browser/br-device-size-2}}
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">61%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 892px; height: 557.5px;">
+                <div class="br-stage-page" style="width: 1440px; height: 900px; transform: scale(0.619444);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Very tall: scaled until all of it shows</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 620px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18-3}}
+            <span class="br-device-size">
+              <input data-slot="input" aria-label="Width" inputmode="numeric" class="{{look/br-device-field-base}}" value="402"><span aria-hidden="true">×</span><input data-slot="input" aria-label="Height" inputmode="numeric" class="{{look/br-device-field-base}}" value="8192">{{browser/br-btn-rotate}}
+            </span>
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">6%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 24.2417px; height: 494px;">
+                <div class="br-stage-page" style="width: 402px; height: 8192px; transform: scale(0.0603027);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  {{browser/part-a-size-that-can-t-be-the-field}}
+  <figure class="part">
+    <figcaption class="board-label">The site answered before the change: one press reloads</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 620px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+            {{browser/br-device-size}}
+            <span class="br-device-end">
+              <span class="br-device-scale" title="Shown scaled down to fit the pane">64%</span><button type="button" data-slot="button" class="{{look/button-base-14}}">Reload for This Device</button>{{browser/br-btn-fit-pane}}
+            </span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 260.118px; height: 462px;">
+                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(0.647059);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  {{browser/part-an-agent-set-it-its-strip-as-e}}
+  <figure class="part">
+    <figcaption class="board-label">Under a menu or a dialog: the still, in the same box</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 620px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="still">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+            {{browser/br-device-size}}
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">69%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="still">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 278.134px; height: 494px;">
+                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(0.691877);">
+                  <div class="br-sketch" data-still="true" aria-hidden="true">
+                    <div class="br-sketch-nav">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                      <b></b>
+                    </div>
+                    {{browser/br-sketch-body-release-calendar}}
+                    <span class="br-sketch-tag">Still of the page</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="br-still-veil"></div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The narrowest pane</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="width: 260px; height: 620px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          <div class="br-strip br-device-bar" role="group" aria-label="Device size">
+            {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+            {{browser/br-device-size}}
+            <span class="br-device-end"><span class="br-device-scale" title="Shown scaled down to fit the pane">62%</span>{{browser/br-btn-fit-pane}}</span>
+          </div>
+          <div class="br-page" data-kind="page">
+            <div class="br-stage">
+              <div class="br-stage-box" style="width: 252px; height: 447.582px;">
+                <div class="br-stage-page" style="width: 402px; height: 714px; transform: scale(0.626866);">{{browser/br-sketch-release-calendarpage-native-v}}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No page to draw: the state takes the whole area, the bar stays</figcaption>
+    <div class="part-cell part-browser part-browser-docked" style="height: 520px;">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="offline">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            <div class="br-strip br-address" data-security="secure">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{common/br-btn-reload}}
+              {{common/br-field-ferries-example-timetable-buyuk}}
+              {{browser/br-btn-point-at-an-element}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          {{browser/br-strip-device-size}}
+          {{browser/br-page-you-re-offlinepages-can-t-load}}
+        </section>
+      </section>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-dialog -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  {{browser/ws-inspector-dock-group-ferry-timetableferries-example}}
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

@@ -1,0 +1,44 @@
+<!doctype html><title>Frames</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+  iframe {
+    display: block;
+    margin: 10px 0;
+  }
+</style>
+<h1>Frames</h1>
+<input id="pi" aria-label="Parent field" oninput="plog('parent=' + this.value)" />
+<button id="pb" onclick="plog('parent button')">Parent button</button>
+<p id="pl" role="status"></p>
+<iframe
+  id="same"
+  name="same"
+  title="Same origin"
+  src="/frames-child.html"
+  width="520"
+  height="270"
+></iframe>
+<iframe
+  id="srcdoc"
+  name="srcdoc"
+  title="Srcdoc"
+  srcdoc="<button onclick=&quot;document.getElementById('o').textContent += 'srcdoc clicked;'&quot;>Srcdoc button</button><input aria-label=&quot;Srcdoc input&quot; oninput=&quot;document.getElementById('o').textContent = 'srcdoc input=' + this.value&quot;><p id=o></p>"
+  width="520"
+  height="90"
+></iframe>
+<iframe
+  id="sibling"
+  name="sibling"
+  title="Sibling"
+  src="{{sibling}}/frames-child.html"
+  width="520"
+  height="270"
+></iframe>
+<script>
+  function plog(text) {
+    document.getElementById("pl").textContent += text + ";";
+  }
+</script>

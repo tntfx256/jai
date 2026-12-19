@@ -1,0 +1,25 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+// The plugin's Swift package. `Package.swift` is made from this file (apps/mobile/scripts/native-prepare.mjs), because `cap sync` rewrites
+// the Capacitor dependency to the app's own path and that must not change a tracked file.
+let package = Package(
+    name: "JaiMobileNative",
+    platforms: [.iOS(.v16)],
+    products: [
+        .library(name: "JaiMobileNative", targets: ["JaiNativePlugin"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "9.0.0")
+    ],
+    targets: [
+        .target(
+            name: "JaiNativePlugin",
+            dependencies: [
+                .product(name: "Capacitor", package: "capacitor-swift-pm"),
+                .product(name: "Cordova", package: "capacitor-swift-pm")
+            ],
+            path: "ios/Sources/JaiNativePlugin"
+        )
+    ]
+)

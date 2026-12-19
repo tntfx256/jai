@@ -1,0 +1,33 @@
+<!doctype html><title>Stale refs</title>
+<h1>Stale refs</h1>
+<div id="list">
+  <ul>
+    <li><button id="a">Item A</button></li>
+    <li><button id="b">Item B</button></li>
+  </ul>
+</div>
+<button
+  id="rerender"
+  onclick="
+    document.getElementById('list').innerHTML =
+      '<ul><li><button id=a>Item A</button></li><li><button id=b>Item B</button></li><li><button id=c>Item C (new)</button></li></ul>'
+  "
+>
+  Re-render list
+</button>
+<button id="remove" onclick="document.getElementById('b').remove()">Remove B</button>
+<button
+  id="addone"
+  onclick="
+    const li = document.createElement('li');
+    li.innerHTML = '<button>Extra ' + (Date.now() % 1000) + '</button>';
+    document.querySelector('#list ul').appendChild(li);
+  "
+>
+  Add one
+</button>
+<button id="counter" onclick="this.textContent = 'Counter ' + ++window.c">Counter 0</button>
+<script>
+  window.c = 0;
+</script>
+<a href="/spa.html#/two" id="nav">Go</a>

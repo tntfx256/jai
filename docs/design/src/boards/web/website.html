@@ -1,0 +1,414 @@
+<!-- board/web-chrome-parts -->
+<div class="parts-sheet">
+  <figure class="part m-0">
+    <figcaption class="board-label">The sidebar's places, on the Marketplace (as the app draws Schedules)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 260px;">{{common/sc-entry-block-marketplacedocsdownloadprivacy}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">The JAI menu on the site: its places, not New Chat or Settings</figcaption>
+    <div class="part-cell h-[220px] w-[260px] rounded-[var(--surface-radius)] bg-[var(--ground)] p-1">
+      <button type="button" data-slot="dropdown-menu-trigger" aria-label="JAI menu" aria-haspopup="menu" aria-expanded="true" class="{{look/ws-brand-menu-base}}" data-popup-open data-pressed>
+        <span class="ws-bird" aria-hidden="true">&#10;{{icon/jai}}&#10;</span>JAI{{icon/chevron-down}}
+      </button>
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-35}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-2}}">
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">{{icon/store-3}} Marketplace</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">{{icon/book-open-3}} Docs</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">{{icon/download-3}} Download</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">{{icon/shield-check}} Privacy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">The places on a small screen: Android form, the fallback</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 390px;">{{common/nav-site}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">The places on a small screen: iPhone form, macOS and iOS</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 390px;">{{website/nav-site}}</div>
+  </figure>
+  {{website/part-not-found-jaimarketplacedocsdow}}
+</div>
+
+<!-- board/web-docs -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
+      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
+      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/docs/plugins</span></span>
+    </div>
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 760px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{#mac/split-5}}
+              {{#mac/pane-45}}
+                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                  <div class="h-full">
+                    {{#mac/sidebar-3}}
+                      <div class="sc-entry-block">
+                        {{website/pl-plain-marketplace}}
+                        <button type="button" data-slot="button" data-active="true" aria-current="page" class="{{look/pl-plain-base}}">{{icon/book-open}}<span>Docs</span></button>
+                        {{common/pl-plain-download}}
+                        {{common/pl-plain-privacy}}
+                        <hr class="sc-rule">
+                      </div>
+                    {{|}}
+                      {{common/cl-list-chats-2}}
+                    {{/}}
+                  </div>
+                </div>
+              {{/}}
+            {{|}}
+              {{#mac/pane-46}}
+                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{website/ws-main-docsplugin-guidethe-rules-in-on}}</div>
+              {{/}}
+            {{/}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide</figcaption>
+</figure>
+
+<!-- board/web-download -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    {{website/flex-group-jai-tntfx-io-download}}
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 600px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{#mac/split-5}}
+              {{website/resizable-panel-jaimarketplacedocsdownloadpriva-2}}
+            {{|}}
+              {{#mac/pane-46}}
+                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                  {{#mac/title-and-content}}
+                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Download</h1></div></header>
+                  {{|}}
+                    <div class="ws-card">
+                      {{#mac/split-4}}
+                        {{#mac/pane-49}}
+                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                            <div class="ws-conversations">
+                              <section class="ws-session">
+                                <div data-testid="page-container" class="h-full overflow-hidden">
+                                  <div class="{{look/flex-group-base-6}}">
+                                    {{website/m-0-group-download-jaiyour-system-is-chos}}
+                                    <div class="flex min-h-0 flex-1 flex-col [&amp;&gt;*]:flex-1">{{website/card-jai-for-macmacwindowslinuxiphon}}</div>
+                                  </div>
+                                </div>
+                              </section>
+                            </div>
+                          </div>
+                        {{/}}
+                      {{|}}
+                        {{website/resizable-panel-after-you-open-it1choose-a-mode}}
+                      {{/}}
+                    </div>
+                  {{/}}
+                </div>
+              {{/}}
+            {{/}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide · A Mac visitor: Mac chosen</figcaption>
+</figure>
+
+<!-- board/web-download-narrow -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  <div data-testid="phone-site" class="{{look/phone-site-base}}">{{website/shrink-0-group-download-jaijai-for-iphonemacwi}}</div>
+  <figcaption class="board-label max-w-[390px]">390 × 844 · An iPhone visitor: iPhone form, iPhone chosen</figcaption>
+</figure>
+
+<!-- board/web-download-parts -->
+<div class="parts-sheet">
+  <figure class="part m-0">
+    <figcaption class="board-label">A Windows visitor: Windows chosen, not available, Mac offered (launch state)</figcaption>
+    {{website/part-cell-jai-for-windowsmacwindowslinuxi}}
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Windows visitor, once the Mac app is out</figcaption>
+    {{website/part-cell-jai-for-windowsmacwindowslinuxi}}
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Mac visitor who picked Windows (Mac app out)</figcaption>
+    {{website/part-cell-jai-for-windowsmacwindowslinuxi-2}}
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Mac visitor who picked Windows (launch state)</figcaption>
+    {{website/part-cell-jai-for-windowsmacwindowslinuxi-2}}
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Linux visitor</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 480px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="text-base font-medium flex items-center gap-2">JAI for Linux</div></div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-variant="outline" data-spacing="0" aria-label="System" class="{{look/toggle-group-outline}}" style="--gap: 0;">
+            {{website/toggle-group-item-mac}}
+            {{website/toggle-group-item-windows}}
+            <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="outline" data-size="sm" data-spacing="0" class="{{look/toggle-group-item-sm}}">Linux</button>
+            {{website/toggle-group-item-iphone}}
+            {{website/toggle-group-item-android}}
+          </div>
+          <div class="flex flex-col items-start gap-2">
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-56}}">Download for Linux</button>
+            <span class="text-xs text-muted-foreground">Not available yet. JAI is a Mac app for now.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Show Mac</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">An Android visitor</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 480px;">
+      <div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">JAI for Android</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+          <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-variant="outline" data-spacing="0" aria-label="System" class="{{look/toggle-group-outline}}" style="--gap: 0;">
+            {{website/toggle-group-item-mac}}
+            {{website/toggle-group-item-windows}}
+            {{website/toggle-group-item-linux}}
+            {{website/toggle-group-item-iphone}}
+            <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="outline" data-size="sm" data-spacing="0" class="{{look/toggle-group-item-sm}}">Android</button>
+          </div>
+          <div class="flex flex-col items-start gap-2">
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-56}}">Download for Android</button>
+            <span class="text-xs text-muted-foreground">Not available yet. The phone app comes later.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Show Mac</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Mac visitor: not available yet (the launch state)</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 480px;">{{website/card-jai-for-macmacwindowslinuxiphon}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Mac visitor: available</figcaption>
+    <div class="{{look/part-cell-base-3}}" style="width: 480px;">{{website/card-jai-for-macmacwindowslinuxiphon-2}}</div>
+  </figure>
+</div>
+
+<!-- board/web-download-ready -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    {{website/flex-group-jai-tntfx-io-download}}
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 600px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{#mac/split-5}}
+              {{website/resizable-panel-jaimarketplacedocsdownloadpriva-2}}
+            {{|}}
+              {{#mac/pane-46}}
+                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                  {{#mac/title-and-content}}
+                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Download</h1></div></header>
+                  {{|}}
+                    <div class="ws-card">
+                      {{#mac/split-4}}
+                        {{#mac/pane-49}}
+                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                            <div class="ws-conversations">
+                              <section class="ws-session">
+                                <div data-testid="page-container" class="h-full overflow-hidden">
+                                  <div class="{{look/flex-group-base-6}}">
+                                    {{website/m-0-group-download-jaiyour-system-is-chos}}
+                                    <div class="flex min-h-0 flex-1 flex-col [&amp;&gt;*]:flex-1">{{website/card-jai-for-macmacwindowslinuxiphon-2}}</div>
+                                  </div>
+                                </div>
+                              </section>
+                            </div>
+                          </div>
+                        {{/}}
+                      {{|}}
+                        {{website/resizable-panel-after-you-open-it1choose-a-mode}}
+                      {{/}}
+                    </div>
+                  {{/}}
+                </div>
+              {{/}}
+            {{/}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide · A Mac visitor: Mac chosen</figcaption>
+</figure>
+
+<!-- board/web-home -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
+      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
+      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io</span></span>
+    </div>
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 820px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{#mac/split-5}}
+              {{#mac/pane-45}}
+                {{website/h-full-group-jaimarketplacedocsdownloadpriva}}
+              {{/}}
+            {{|}}
+              {{#mac/pane-46}}
+                {{website/ws-main-group-what-is-jai-what-is-jai-i-m-jai}}
+              {{/}}
+            {{/}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide · Replies are scripted; typed text is matched to the nearest one by meaning (not built). The name and origin text is a draft.</figcaption>
+</figure>
+
+<!-- board/web-home-narrow -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  <div data-testid="phone-site" class="{{look/phone-site-base}}">
+    <div class="flex min-h-0 flex-1 flex-col bg-background">
+      <header class="flex h-16 shrink-0 items-center gap-1 px-4">
+        <h1 class="m-0 min-w-0 flex-1 truncate text-xl font-normal">What is JAI?</h1>
+        <span class="flex items-center gap-2"></span>
+      </header>
+      {{website/flex-group-what-is-jai-i-m-jai-your-ai-as}}
+      {{website/input-group-what-can-it-do-which-models-doe}}
+      <nav aria-label="Site" class="flex h-20 shrink-0 items-center bg-card px-2">
+        <span class="{{look/span-base-8}}"><span class="{{look/span-base-5}}">{{icon/messages-square}}</span><span class="font-semibold text-foreground">Chat</span></span>
+        <span class="{{look/span-base-8}}"><span class="flex h-8 w-16 items-center justify-center rounded-full">{{icon/store-2}}</span><span>Marketplace</span></span>
+        {{common/span-docs}}
+        {{common/span-download}}
+      </nav>
+    </div>
+  </div>
+  <figcaption class="board-label max-w-[390px]">390 × 844 · Android form, the fallback. Replies are scripted; the origin text is a draft.</figcaption>
+</figure>
+
+<!-- board/web-home-parts -->
+<div class="parts-sheet">
+  <p class="board-label m-0 w-full">Replies are scripted; typed text is matched to the nearest one by meaning (not built). The name and origin text is a draft.</p>
+  {{website/part-after-is-my-data-private-it}}
+  {{website/part-after-where-do-i-get-it-dow}}
+  {{website/part-typed-and-close-to-a-scripted}}
+  {{website/part-typed-and-close-to-nothing-on}}
+</div>
+
+<!-- board/web-privacy -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  {{#web/browser}}
+    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
+      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
+      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/privacy</span></span>
+    </div>
+  {{|}}
+    <div class="flex flex-col bg-[var(--ground)]">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 560px;">
+        {{#mac/window}}
+          {{#mac/body}}
+            {{website/resizable-panel-group-jaimarketplacedocsdownloadpriva}}
+          {{/}}
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+  <figcaption class="board-label">1280 wide</figcaption>
+</figure>
+
+<!-- board/web-small-parts -->
+<div class="flex flex-col gap-3">
+  <p class="board-label m-0">The visitor’s system decides the form: macOS and iOS get the iPhone form; every other system (Android, Windows, Linux, unknown) gets the Android form.</p>
+  <div class="flex flex-wrap items-start gap-8">
+    <figure class="m-0 inline-flex flex-col gap-2">
+      <div data-testid="phone-site" class="{{look/phone-site-base}}">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          <header class="shrink-0 px-4 pb-1">
+            <div class="flex h-12 items-center gap-2">
+              <span class="flex min-w-fit flex-1 basis-0 justify-start"></span>
+              <h1 class="m-0 min-w-0 truncate text-center text-base font-semibold">What is JAI?</h1>
+              <span class="flex min-w-fit flex-1 basis-0 items-center justify-end gap-2"></span>
+            </div>
+          </header>
+          {{website/flex-group-what-is-jai-i-m-jai-your-ai-as}}
+          {{website/input-group-what-can-it-do-which-models-doe}}
+          <nav aria-label="Site" class="{{look/nav-base-2}}">
+            <span class="{{look/span-base-9}}">{{icon/messages-square}}Chat</span>
+            <span class="{{look/span-base-10}}">{{icon/store-2}}Marketplace</span>
+            <span class="{{look/span-base-10}}">{{icon/book-open-2}}Docs</span>
+            <span class="{{look/span-base-10}}">{{icon/download-2}}Download</span>
+          </nav>
+        </div>
+      </div>
+      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: macOS and iOS. Replies are scripted; the origin text is a draft.</figcaption>
+    </figure>
+    {{website/figure-what-is-jai-what-is-jai-i-m-jai}}
+    <figure class="m-0 inline-flex flex-col gap-2">
+      <div data-testid="phone-site" class="{{look/phone-site-base}}">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{website/header-modelschatgpt}}
+          {{common/flex-group-cuse-your-chatgpt-plan-in-jaija-2}}
+          {{website/nav-site}}
+        </div>
+      </div>
+      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: an iPhone visitor</figcaption>
+    </figure>
+    <figure class="m-0 inline-flex flex-col gap-2">
+      <div data-testid="phone-site" class="{{look/phone-site-base}}">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{website/header-modelschatgpt}}
+          <div class="{{look/flex-group-base-5}}">
+            {{common/flex-group-cuse-your-chatgpt-plan-in-jaija}}
+            <div class="px-4">
+              <div class="flex flex-col items-start gap-2">
+                <span class="flex gap-2"><button type="button" data-slot="button" class="{{look/button-base-56}}">Install in JAI</button></span>
+                {{common/span-opens-chatgpt-in-jai-on-your-ma}}
+              </div>
+            </div>
+            {{common/section-detailsversion1-2-0-published}}
+            {{common/section-what-it-usesconnects-toapi-open}}
+            {{common/section-checks-on-1-2-0passed5-checks}}
+            {{common/section-versionsreport-to-the-marketpla}}
+          </div>
+          {{website/nav-site}}
+        </div>
+      </div>
+      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: a narrowed window on a Mac keeps Install in JAI</figcaption>
+    </figure>
+    {{common/figure-chatgptcuse-your-chatgpt-plan-i}}
+  </div>
+</div>
+
+<!-- board/web-solid-parts -->
+<div class="parts-sheet">
+  <figure class="part m-0">
+    <figcaption class="board-label">Reduce Transparency on: a solid window (the same rule applies to the Desktop app; not drawn there yet)</figcaption>
+    <div class="{{look/part-cell-base-2}}">
+      <div data-testid="wallpaper" data-solid="true" class="{{look/wallpaper-base-2}}" style="--page-h: 620px;">{{website/workspace-jaimarketplacedocsdownloadpriva}}</div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Reduce Transparency off: the window over the wallpaper, blurred</figcaption>
+    <div class="{{look/part-cell-base-2}}">
+      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 620px;">{{website/workspace-jaimarketplacedocsdownloadpriva}}</div>
+    </div>
+  </figure>
+</div>

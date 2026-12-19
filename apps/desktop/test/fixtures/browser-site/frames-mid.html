@@ -1,0 +1,20 @@
+<!doctype html> <title>Mid</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+</style>
+<button id="mb" onclick="document.getElementById('ml').textContent += 'mid clicked;'">
+  Mid button
+</button>
+<p id="ml" role="status"></p>
+<iframe
+  id="inner"
+  name="inner"
+  title="Inner"
+  src="/frames-child.html"
+  width="440"
+  height="270"
+  style="margin: 30px 0 0 40px"
+></iframe>

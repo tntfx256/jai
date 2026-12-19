@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Core independent UI</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <h1>Core chat</h1>
+      <p id="connection" role="status">Connecting…</p>
+      <button id="create" type="button">New chat</button>
+      <nav id="chats" aria-label="Chats"></nav>
+      <details>
+        <summary>Provider settings</summary>
+        <form id="provider-form">
+          <label for="provider">Provider</label>
+          <select id="provider">
+            <option value="openrouter">OpenRouter</option>
+            <option value="orcarouter">OrcaRouter</option>
+          </select>
+          <label for="key">Your key (fixture: synthetic key)</label>
+          <input id="key" type="password" autocomplete="off" required maxlength="4096">
+          <button type="submit">Save key</button>
+          <button id="remove-key" type="button">Remove key</button>
+        </form>
+        <p id="routes" role="status">Loading models…</p>
+      </details>
+      <details>
+        <summary>Appearance</summary>
+        <label for="theme-mode">Mode</label>
+        <select id="theme-mode"><option value="light">Light</option><option value="dark">Dark</option></select>
+        <label for="theme-file">Theme file</label>
+        <input id="theme-file" type="file" accept=".jaitheme,application/json">
+        <p id="theme-message" role="status"></p>
+        <div id="theme-preview" aria-label="Theme preview"></div>
+        <button id="apply-theme" type="button" hidden>Apply theme</button>
+        <button id="reset-theme" type="button">Use default</button>
+      </details>
+      <small id="limits">Native tools unavailable in this example.</small>
+    </aside>
+    <main>
+      <header><h2 id="title">Choose a chat</h2><div class="actions"><button id="refresh" type="button">Refresh</button><button id="reload-ui" type="button">Reload UI</button></div></header>
+      <div id="messages" role="log" aria-label="Conversation" aria-live="off"></div>
+      <section id="decision" hidden aria-label="Decision required"></section>
+      <section id="queued" hidden aria-label="Queued messages"></section>
+      <p id="status" role="status"></p>
+      <form id="composer">
+        <label for="message">Message</label>
+        <textarea id="message" rows="3" maxlength="65536" required disabled></textarea>
+        <div class="actions"><button id="send" type="submit" disabled>Send</button><button id="stop" type="button" disabled>Stop</button></div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

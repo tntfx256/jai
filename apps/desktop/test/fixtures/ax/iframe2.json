@@ -1,0 +1,1009 @@
+{
+  "page": "iframe2",
+  "url": "http://127.0.0.1:8790/iframe2.html",
+  "title": "Iframes",
+  "electron": "45.5.0",
+  "chrome": "156.0.8078.109",
+  "root": "main",
+  "frames": {
+    "main": {
+      "scope": "|main|1",
+      "url": "http://127.0.0.1:8790/iframe2.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 7,
+          "childIds": ["13"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Iframes"
+          },
+          "nodeId": "7",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/iframe2.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": ["16"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "13",
+          "parentId": "7",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 16,
+          "childIds": ["17", "18", "19", "20", "21", "22"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "16",
+          "parentId": "13",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 17,
+          "childIds": ["2"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Iframes"
+          },
+          "nodeId": "17",
+          "parentId": "16",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 18,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Same origin frame"
+          },
+          "nodeId": "18",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "Iframe"
+          }
+        },
+        {
+          "backendDOMNodeId": 19,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Cross origin frame"
+          },
+          "nodeId": "19",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "Iframe"
+          }
+        },
+        {
+          "backendDOMNodeId": 20,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Srcdoc frame"
+          },
+          "nodeId": "20",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "Iframe"
+          }
+        },
+        {
+          "backendDOMNodeId": 21,
+          "childIds": ["5"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "21",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 22,
+          "childIds": ["6"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Top button"
+          },
+          "nodeId": "22",
+          "parentId": "16",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 2,
+          "childIds": ["-1000000005"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Iframes"
+          },
+          "nodeId": "2",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 5,
+          "childIds": ["-1000000006"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Top text"
+          },
+          "nodeId": "5",
+          "parentId": "21",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 6,
+          "childIds": ["-1000000007"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Top button"
+          },
+          "nodeId": "6",
+          "parentId": "22",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Iframes"
+          },
+          "nodeId": "-1000000005",
+          "parentId": "2",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Top text"
+          },
+          "nodeId": "-1000000006",
+          "parentId": "5",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Top button"
+          },
+          "nodeId": "-1000000007",
+          "parentId": "6",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {
+        "18": "f1",
+        "19": "f2",
+        "20": "f3"
+      },
+      "attributes": {},
+      "session": ""
+    },
+    "f1": {
+      "scope": "|f1|1",
+      "url": "http://127.0.0.1:8790/frame.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 11,
+          "childIds": ["23"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame"
+          },
+          "nodeId": "11",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/frame.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 23,
+          "childIds": ["26"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "23",
+          "parentId": "11",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 26,
+          "childIds": ["27", "28", "29"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "26",
+          "parentId": "23",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 27,
+          "childIds": ["31"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "27",
+          "parentId": "26",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 28,
+          "childIds": ["32"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "28",
+          "parentId": "26",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 29,
+          "childIds": ["30"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame input"
+          },
+          "nodeId": "29",
+          "parentId": "26",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "plaintext"
+              }
+            },
+            {
+              "name": "settable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "multiline",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "textbox"
+          }
+        },
+        {
+          "backendDOMNodeId": 31,
+          "childIds": ["-1000000008"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Inside the frame"
+          },
+          "nodeId": "31",
+          "parentId": "27",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 32,
+          "childIds": ["-1000000009"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "32",
+          "parentId": "28",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 30,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "30",
+          "parentId": "29",
+          "properties": [
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "plaintext"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Inside the frame"
+          },
+          "nodeId": "-1000000008",
+          "parentId": "31",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "-1000000009",
+          "parentId": "32",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {
+        "29": ["aria-label", "Frame input", "id", "fi"]
+      },
+      "session": ""
+    },
+    "f2": {
+      "scope": "|f2|1",
+      "url": "http://127.0.0.1:8791/frame.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 12,
+          "childIds": ["34"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame"
+          },
+          "nodeId": "12",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8791/frame.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 34,
+          "childIds": ["37"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "34",
+          "parentId": "12",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 37,
+          "childIds": ["38", "39", "40"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "37",
+          "parentId": "34",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 38,
+          "childIds": ["42"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "38",
+          "parentId": "37",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 39,
+          "childIds": ["43"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "39",
+          "parentId": "37",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 40,
+          "childIds": ["41"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame input"
+          },
+          "nodeId": "40",
+          "parentId": "37",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "plaintext"
+              }
+            },
+            {
+              "name": "settable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "multiline",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "textbox"
+          }
+        },
+        {
+          "backendDOMNodeId": 42,
+          "childIds": ["-1000000010"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Inside the frame"
+          },
+          "nodeId": "42",
+          "parentId": "38",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 43,
+          "childIds": ["-1000000011"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "43",
+          "parentId": "39",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 41,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "41",
+          "parentId": "40",
+          "properties": [
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "plaintext"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Inside the frame"
+          },
+          "nodeId": "-1000000010",
+          "parentId": "42",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Frame button"
+          },
+          "nodeId": "-1000000011",
+          "parentId": "43",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {
+        "40": ["aria-label", "Frame input", "id", "fi"]
+      },
+      "session": ""
+    },
+    "f3": {
+      "scope": "|f3|1",
+      "url": "about:srcdoc",
+      "nodes": [
+        {
+          "backendDOMNodeId": 10,
+          "childIds": ["45"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "10",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "about:srcdoc"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 45,
+          "childIds": ["47"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "45",
+          "parentId": "10",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 47,
+          "childIds": ["48"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "47",
+          "parentId": "45",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 48,
+          "childIds": ["49"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Srcdoc button"
+          },
+          "nodeId": "48",
+          "parentId": "47",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 49,
+          "childIds": ["-1000000012"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Srcdoc button"
+          },
+          "nodeId": "49",
+          "parentId": "48",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Srcdoc button"
+          },
+          "nodeId": "-1000000012",
+          "parentId": "49",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {},
+      "session": ""
+    }
+  }
+}

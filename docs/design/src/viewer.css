@@ -1,0 +1,12 @@
+/* Keep the header usable even when a large drawing overflows. */
+.design-tools [hidden] {
+  display: none !important;
+}
+/* Draw focus without moving the viewer's keyboard focus or scroll position. */
+.board[data-mode="jobs-narrow"] .ws-inspector-sheet {
+  outline: -webkit-focus-ring-color auto 1px;
+}
+.board[data-mode="new-chat"] input[placeholder="Automatic title"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent);
+}

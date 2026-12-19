@@ -1,0 +1,724 @@
+<!-- board/perm-parts -->
+<div class="parts-sheet">
+  <p class="parts-note">Status</p>
+  <figure class="part">
+    <figcaption class="board-label">Checking</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Full Disk Access</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Full Disk Access, </span><span>Checking…</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+          </div>
+          {{permissions/button-request-full-disk-access}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Granted</figcaption>
+    {{permissions/part-cell-full-disk-accessfull-disk-acces}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Refused: denied, not asked or stale look the same</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-full-disk-accessfull-disk-acces}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Not asked · Microphone only</figcaption>
+    {{permissions/part-cell-microphonemicrophone-not-asked}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Denied · Microphone only</figcaption>
+    {{common/part-cell-microphonemicrophone-deniedlet}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Restricted or managed · Microphone only</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Microphone</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Microphone, </span><span>Restricted on this Mac</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Unknown</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Full Disk Access</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Full Disk Access, </span><span>Couldn’t check</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Check Again Full Disk Access" class="{{look/button-base-13}}">Check Again</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Screen Recording, off</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-screen-recordingscreen-recordin}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Screen Recording, on</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-screen-recordingscreen-recordin}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Device Control, off</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-device-control-and-data-accessd}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Device Control, on</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-device-control-and-data-accessd}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Automation</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-automationautomation-set-for-e}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Local Network</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-local-networklocal-network-set}}</div>
+  </figure>
+  <p class="parts-note">Request</p>
+  <figure class="part">
+    <figcaption class="board-label">Microphone, macOS is asking</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Microphone</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Microphone, </span><span>Waiting for your answer to macOS</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+          </div>
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Request Microphone" class="{{look/button-base-13}}">Request</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Microphone, denied before</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          {{common/text-sm-group-microphonemicrophone-waiting-f}}
+          <button type="button" data-slot="button" aria-label="Open Again Microphone" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        {{common/br-steps-choose-privacy-security-then}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Full Disk Access</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        {{permissions/min-w-0-group-full-disk-accessfull-disk-acces}}
+        <ol class="br-steps perm-below text-xs">
+          <li>Choose Privacy &amp; Security, then Full Disk Access.</li>
+          <li>Turn on JAI. Not listed? Add it with +. Already on? Remove it with −, then add it.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Screen Recording</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Screen Recording">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Screen Recording</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Screen Recording, </span><span>Waiting for you in System Settings</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI and agents’ commands see the screen.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Open Again Screen Recording" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        <ol class="br-steps perm-below text-xs">
+          <li>Choose Privacy &amp; Security, then Screen &amp; System Audio Recording.</li>
+          <li>Turn on JAI. Not in the list? Add it with +.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Device Control, macOS is asking</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Device Control and Data Access">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Device Control and Data Access</h3>
+            <p class="{{look/p-base}}" role="status">
+              {{icon/loader-circle-4}}<span class="sr-only">Device Control and Data Access, </span><span>Waiting for you in System Settings</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands click, type and read in any app.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Open Again Device Control and Data Access" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        <ol class="br-steps perm-below text-xs">
+          <li>In the macOS alert, choose Open System Settings.</li>
+          <li>Turn on JAI under Device Control and Data Access.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Automation</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Automation">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Automation</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Automation, </span><span>Waiting for you in System Settings</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands send orders to one app at a time.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Open Again Automation" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        <ol class="br-steps perm-below text-xs">
+          <li>Choose Privacy &amp; Security, then Automation.</li>
+          <li>Turn apps on or off under JAI.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Local Network</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Local Network">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Local Network</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Local Network, </span><span>Waiting for you in System Settings</span></p>
+            {{common/p-lets-agents-commands-reach-dev}}
+          </div>
+          <button type="button" data-slot="button" aria-label="Open Again Local Network" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        <ol class="br-steps perm-below text-xs">
+          <li>Choose Privacy &amp; Security, then Local Network.</li>
+          <li>Turn on JAI. Not listed? Run the command again: macOS asks the first time, and lists JAI then.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Back, and it worked</figcaption>
+    {{permissions/part-cell-full-disk-accessfull-disk-acces}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Back, refused: may need JAI reopened</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Screen Recording">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-screen-recordingscreen-recordin-2}}
+          {{common/button-request-screen-recording}}
+        </div>
+        {{common/br-warn-turned-it-on-reopen-jai}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Back, refused: may be an older build’s entry</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-full-disk-accessfull-disk-acces}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reopen asks first</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Screen Recording">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-screen-recordingscreen-recordin-2}}
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Request Screen Recording" class="{{look/button-base-13}}">Request…</button>
+        </div>
+        <div class="provider-prompt perm-ask" role="group" aria-label="Reopen JAI">
+          <p>Reopening stops the 2 agents at work.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-34}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-13}}">Reopen JAI</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        {{common/min-w-0-group-full-disk-accessfull-disk-acces}}
+        <p role="alert" class="perm-failed mt-2 text-xs">System Settings didn’t open. Open it yourself, then Privacy &amp; Security, then Full Disk Access.</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Local Network, failed</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Local Network">
+        {{common/min-w-0-group-local-networklocal-network-set}}
+        <p role="alert" class="perm-failed mt-2 text-xs">System Settings didn’t open. Open it yourself, then Privacy &amp; Security, then Local Network.</p>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Revoke</p>
+  <figure class="part">
+    <figcaption class="board-label">Full Disk Access asks first</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-full-disk-accessfull-disk-acces}}
+          {{permissions/button-revoke-full-disk-access-2}}
+        </div>
+        <div class="provider-prompt perm-ask" role="group" aria-label="Revoke Full Disk Access">
+          <p>Agents’ commands lose Mail, Messages and Safari data. Turn JAI off in System Settings.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-34}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-13}}">Open System Settings</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Screen Recording asks first</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Screen Recording">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-screen-recordingscreen-recordin}}
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Revoke Screen Recording" class="{{look/button-base-13}}">Revoke…</button>
+        </div>
+        <div class="provider-prompt perm-ask" role="group" aria-label="Revoke Screen Recording">
+          <p>Agents’ commands stop seeing the screen. Turn JAI off in System Settings.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-34}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-13}}">Open System Settings</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Device Control asks first</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Device Control and Data Access">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-device-control-and-data-accessd}}
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Revoke Device Control and Data Access" class="{{look/button-base-13}}">Revoke…</button>
+        </div>
+        <div class="provider-prompt perm-ask" role="group" aria-label="Revoke Device Control and Data Access">
+          <p>Agents’ commands stop controlling other apps. Turn JAI off in System Settings.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-34}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-13}}">Open System Settings</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Waiting for System Settings</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        {{permissions/min-w-0-group-full-disk-accessfull-disk-acces}}
+        <ol class="br-steps perm-below text-xs">
+          <li>Choose Privacy &amp; Security, then Full Disk Access.</li>
+          <li>Turn off JAI, or remove it with −.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Back, still on</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Full Disk Access</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Full Disk Access, </span><span>Still on</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+          </div>
+          {{permissions/button-revoke-full-disk-access}}
+        </div>
+        <div class="br-warn perm-below">
+          {{icon/shield-exclamation-point-2}}
+          <div class="grid flex-1 gap-1">
+            <span class="flex items-center justify-between gap-3 self-stretch">
+              Turned it off?<button type="button" data-slot="button" class="{{look/button-base-13}}">Reopen JAI…</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Microphone, revoking</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Microphone</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Microphone, </span><span>Revoking…</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+          </div>
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Revoke Microphone" class="{{look/button-base-13}}">Revoke</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Microphone, revoked at once</figcaption>
+    {{permissions/part-cell-microphonemicrophone-not-asked}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        {{permissions/min-w-0-group-microphonemicrophone-onlets-ag}}
+        <p role="alert" class="perm-failed mt-2 text-xs">macOS didn’t revoke it. Turn JAI off in System Settings.</p>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">For schedules · Wake the Mac</p>
+  <figure class="part">
+    <figcaption class="board-label">Checking</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Wake the Mac, </span><span>Checking…</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Allow Wake the Mac" class="{{look/button-base-13}}">Allow…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Not allowed yet</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-wake-the-macwake-the-mac-offle}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listed, not approved</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>Needs your approval</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+          {{permissions/button-approve-wake-the-mac}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Waiting in Login Items</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-wake-the-macwake-the-mac-waiti}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Back, still not approved</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>Still off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+          {{permissions/button-approve-wake-the-mac}}
+        </div>
+        <div class="br-warn perm-below">
+          {{icon/shield-exclamation-point-2}}
+          <div class="grid flex-1 gap-1"><span>Not under Allow in the Background? Choose Approve… again, and JAI lists it.</span></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On, a wake set</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-wake-the-macwake-the-mac-on}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On, no schedule wakes</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>On · no wakes set</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+          {{permissions/button-turn-off-wake-the-mac}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Turn off asks first</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          {{permissions/text-sm-group-wake-the-macwake-the-mac-on}}
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Turn Off Wake the Mac" class="{{look/button-base-13}}">Turn Off…</button>
+        </div>
+        <div class="provider-prompt perm-ask" role="group" aria-label="Turn off Wake the Mac">
+          <p>Schedules set to wake the Mac run when it’s next awake instead. Turning it on again needs System Settings.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-34}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-13}}">Turn Off</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Development build</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>Not in this build</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Unknown</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Wake the Mac</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>Couldn’t check</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Check Again Wake the Mac" class="{{look/button-base-13}}">Check Again</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Wake the Mac">
+        {{permissions/min-w-0-group-wake-the-macwake-the-mac-offle}}
+        <p role="alert" class="perm-failed mt-2 text-xs">macOS didn’t list the wake helper. Quit JAI, open it, and try again.</p>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">For schedules · Open at Login</p>
+  <figure class="part">
+    <figcaption class="board-label">On</figcaption>
+    <div class="part-cell part-perm settings-pane">{{permissions/flex-group-open-at-loginopen-at-login-ono}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Off, no schedules on</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Open at Login">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Open at Login</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Open at Login, </span><span>Off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+          </div>
+          {{permissions/button-turn-on-open-at-login}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Off, schedules on</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Open at Login">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Open at Login</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Open at Login, </span><span>Off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+          </div>
+          {{permissions/button-turn-on-open-at-login}}
+        </div>
+        <div class="br-warn perm-below">
+          {{icon/shield-exclamation-point-2}}
+          <div class="grid flex-1 gap-1"><span>Schedules don’t run until you open JAI.</span></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Turned off in Login Items</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Open at Login">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Open at Login</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Open at Login, </span><span>Off in System Settings</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Turn On Open at Login" class="{{look/button-base-13}}">Turn On…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Waiting in Login Items</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Open at Login">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Open at Login</h3>
+            <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Open at Login, </span><span>Waiting for you in System Settings</span></p>
+            <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Open Again Open at Login" class="{{look/button-base-13}}">Open Again</button>
+        </div>
+        <ol class="br-steps perm-below text-xs">
+          <li>Under Open at Login, add JAI with +.</li>
+          <li>Come back here.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Development build</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Open at Login">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Open at Login</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Open at Login, </span><span>Not in this build</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Choices · not chosen</p>
+  {{permissions/part-automation-listed-by-app-need}}
+  <figure class="part">
+    <figcaption class="board-label">macOS 27.3, first half</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="System &amp; App Protection Override">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">System &amp; App Protection Override</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">System &amp; App Protection Override, </span><span>Set for each app</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands control the apps you choose.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Manage System &amp; App Protection Override" class="{{look/button-base-13}}">Manage…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">macOS 27.3, second half</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Accessibility">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Accessibility</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Accessibility, </span><span>Off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands click, type and read in any app.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Request Accessibility" class="{{look/button-base-13}}">Request…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">macOS 27.3, some folders</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Full Disk Access">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Full Disk Access</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Full Disk Access, </span><span>On for some folders</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+          </div>
+          {{permissions/button-revoke-full-disk-access}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Button</p>
+  <figure class="part">
+    <figcaption class="board-label">Request</figcaption>
+    <div class="part-cell part-perm settings-pane perm-looks flex gap-3">
+      <div class="grid justify-items-center gap-2 py-2">
+        {{common/button-request-full-disk-access}}
+        <span class="text-xs text-muted-foreground">Rest</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="hover" aria-label="Request Full Disk Access" class="{{look/button-base-13}}">Request…</button>
+        <span class="text-xs text-muted-foreground">Hover</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="focus" aria-label="Request Full Disk Access" class="{{look/button-base-13}}">Request…</button>
+        <span class="text-xs text-muted-foreground">Focus</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="pressed" aria-label="Request Full Disk Access" class="{{look/button-base-13}}">Request…</button>
+        <span class="text-xs text-muted-foreground">Pressed</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        {{permissions/button-request-full-disk-access}}
+        <span class="text-xs text-muted-foreground">Disabled</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Revoke</figcaption>
+    <div class="part-cell part-perm settings-pane perm-looks flex gap-3">
+      <div class="grid justify-items-center gap-2 py-2">
+        {{permissions/button-revoke-full-disk-access}}
+        <span class="text-xs text-muted-foreground">Rest</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="hover" aria-label="Revoke Full Disk Access" class="{{look/button-base-13}}">Revoke…</button>
+        <span class="text-xs text-muted-foreground">Hover</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="focus" aria-label="Revoke Full Disk Access" class="{{look/button-base-13}}">Revoke…</button>
+        <span class="text-xs text-muted-foreground">Focus</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <button type="button" data-slot="button" data-preview="pressed" aria-label="Revoke Full Disk Access" class="{{look/button-base-13}}">Revoke…</button>
+        <span class="text-xs text-muted-foreground">Pressed</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        {{permissions/button-revoke-full-disk-access-2}}
+        <span class="text-xs text-muted-foreground">Disabled</span>
+      </div>
+    </div>
+  </figure>
+</div>

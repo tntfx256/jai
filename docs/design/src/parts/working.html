@@ -1,0 +1,460 @@
+<!-- working/jf-stack-group-running-bash -->
+<div class="wk-line" data-state="tool">
+  <span class="jf-stack"><span>{{icon/working-face}}</span></span>
+  <span class="wk-text"><span class="wk-words">Running Bash</span></span>
+</div>
+
+<!-- working/part-one-tool-to-threerunning-bashru -->
+<figure class="part">
+  <figcaption class="board-label">One tool to three</figcaption>
+  <div class="part-cell part-working">
+    <div class="wk-frames">
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-9}}</span>
+          <span style="opacity: 0; transform: scale(1.1);">{{icon/working-face-10}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 1;">Running Bash</span>
+          <span style="opacity: 0;">Running 3 tools</span>
+        </div>
+        <figcaption>0 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.5625; transform: scale(0.95625);">{{icon/working-face-9}}</span>
+          <span style="opacity: 0.4375; transform: scale(1.05625);">{{icon/working-face-10}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0.5;">Running Bash</span>
+          <span style="opacity: 0;">Running 3 tools</span>
+        </div>
+        <figcaption>70 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.25; transform: scale(0.925);">{{icon/working-face-9}}</span>
+          <span style="opacity: 0.75; transform: scale(1.025);">{{icon/working-face-10}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running Bash</span>
+          <span style="opacity: 0;">Running 3 tools</span>
+        </div>
+        <figcaption>140 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.0625; transform: scale(0.90625);">{{icon/working-face-9}}</span>
+          <span style="opacity: 0.9375; transform: scale(1.00625);">{{icon/working-face-10}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running Bash</span>
+          <span style="opacity: 0.5;">Running 3 tools</span>
+        </div>
+        <figcaption>210 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0; transform: scale(0.9);">{{icon/working-face-9}}</span>
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-10}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running Bash</span>
+          <span style="opacity: 1;">Running 3 tools</span>
+        </div>
+        <figcaption>280 ms</figcaption>
+      </figure>
+    </div>
+  </div>
+</figure>
+
+<!-- working/part-opened-the-failed-call2-bash -->
+<figure class="part">
+  <figcaption class="board-label">Opened: the failed call</figcaption>
+  <div class="part-cell part-working">
+    <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+      <div data-open data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+        <button type="button" data-panel-open aria-expanded="true" data-slot="trace-collapsible-trigger" aria-label="2 Bash, 1 Web, 1 failed" class="{{look/trace-collapsible-trigger-base-2}}">
+          <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+            <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">2 Bash, 1 Web</span><span class="ws-tool-failed">1 failed</span>
+          </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+        </button>
+        <div data-open data-slot="trace-collapsible-content" class="{{look/trace-collapsible-content-base}}" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <div data-slot="trace-collapsible-content-inner" class="{{look/trace-collapsible-content-inner-base}}">
+            <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+              <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="bash, Completed" class="{{look/trace-collapsible-trigger-base}}">
+                <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                  <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/terminal}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">bash</span><span data-slot="trace-description" class="shrink-0 text-muted-foreground/70 tabular-nums">2.0 s</span>
+                </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+              </button>
+            </div>
+            {{working/trace-collapsible-bashfailed}}
+            <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+              <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="web_fetch, Completed" class="{{look/trace-collapsible-trigger-base}}">
+                <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                  <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/globe-2}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">web_fetch</span><span data-slot="trace-description" class="shrink-0 text-muted-foreground/70 tabular-nums">2.0 s</span>
+                </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- working/part-thinking-to-writingthinking-wri -->
+<figure class="part">
+  <figcaption class="board-label">Thinking to Writing</figcaption>
+  <div class="part-cell part-working">
+    <div class="wk-frames">
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-7}}</span>
+          <span style="opacity: 0; transform: scale(1.1);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 1;">Thinking…</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>0 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.5625; transform: scale(0.95625);">{{icon/working-face-7}}</span>
+          <span style="opacity: 0.4375; transform: scale(1.05625);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0.5;">Thinking…</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>70 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.25; transform: scale(0.925);">{{icon/working-face-7}}</span>
+          <span style="opacity: 0.75; transform: scale(1.025);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Thinking…</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>140 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.0625; transform: scale(0.90625);">{{icon/working-face-7}}</span>
+          <span style="opacity: 0.9375; transform: scale(1.00625);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Thinking…</span>
+          <span style="opacity: 0.5;">Writing…</span>
+        </div>
+        <figcaption>210 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0; transform: scale(0.9);">{{icon/working-face-7}}</span>
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Thinking…</span>
+          <span style="opacity: 1;">Writing…</span>
+        </div>
+        <figcaption>280 ms</figcaption>
+      </figure>
+    </div>
+  </div>
+</figure>
+
+<!-- working/part-three-tools-to-writingrunning-3 -->
+<figure class="part">
+  <figcaption class="board-label">Three tools to Writing</figcaption>
+  <div class="part-cell part-working">
+    <div class="wk-frames">
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-10}}</span>
+          <span style="opacity: 0; transform: scale(1.1);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 1;">Running 3 tools</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>0 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.5625; transform: scale(0.95625);">{{icon/working-face-10}}</span>
+          <span style="opacity: 0.4375; transform: scale(1.05625);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0.5;">Running 3 tools</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>70 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.25; transform: scale(0.925);">{{icon/working-face-10}}</span>
+          <span style="opacity: 0.75; transform: scale(1.025);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running 3 tools</span>
+          <span style="opacity: 0;">Writing…</span>
+        </div>
+        <figcaption>140 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.0625; transform: scale(0.90625);">{{icon/working-face-10}}</span>
+          <span style="opacity: 0.9375; transform: scale(1.00625);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running 3 tools</span>
+          <span style="opacity: 0.5;">Writing…</span>
+        </div>
+        <figcaption>210 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0; transform: scale(0.9);">{{icon/working-face-10}}</span>
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-8}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Running 3 tools</span>
+          <span style="opacity: 1;">Writing…</span>
+        </div>
+        <figcaption>280 ms</figcaption>
+      </figure>
+    </div>
+  </div>
+</figure>
+
+<!-- working/part-writing-to-one-toolwriting-runn -->
+<figure class="part">
+  <figcaption class="board-label">Writing to one tool</figcaption>
+  <div class="part-cell part-working">
+    <div class="wk-frames">
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0; transform: scale(1.1);">{{icon/working-face-9}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 1;">Writing…</span>
+          <span style="opacity: 0;">Running Bash</span>
+        </div>
+        <figcaption>0 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.5625; transform: scale(0.95625);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.4375; transform: scale(1.05625);">{{icon/working-face-9}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0.5;">Writing…</span>
+          <span style="opacity: 0;">Running Bash</span>
+        </div>
+        <figcaption>70 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.25; transform: scale(0.925);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.75; transform: scale(1.025);">{{icon/working-face-9}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 0;">Running Bash</span>
+        </div>
+        <figcaption>140 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.0625; transform: scale(0.90625);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.9375; transform: scale(1.00625);">{{icon/working-face-9}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 0.5;">Running Bash</span>
+        </div>
+        <figcaption>210 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0; transform: scale(0.9);">{{icon/working-face-8}}</span>
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-9}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 1;">Running Bash</span>
+        </div>
+        <figcaption>280 ms</figcaption>
+      </figure>
+    </div>
+  </div>
+</figure>
+
+<!-- working/part-writing-to-waits-for-your-answe -->
+<figure class="part">
+  <figcaption class="board-label">Writing to Waits for your answer</figcaption>
+  <div class="part-cell part-working">
+    <div class="wk-frames">
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0; transform: scale(1.1);">{{icon/working-face-11}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 1;">Writing…</span>
+          <span style="opacity: 0;">Waits for your answer</span>
+        </div>
+        <figcaption>0 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.5625; transform: scale(0.95625);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.4375; transform: scale(1.05625);">{{icon/working-face-11}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0.5;">Writing…</span>
+          <span style="opacity: 0;">Waits for your answer</span>
+        </div>
+        <figcaption>70 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.25; transform: scale(0.925);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.75; transform: scale(1.025);">{{icon/working-face-11}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 0;">Waits for your answer</span>
+        </div>
+        <figcaption>140 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0.0625; transform: scale(0.90625);">{{icon/working-face-8}}</span>
+          <span style="opacity: 0.9375; transform: scale(1.00625);">{{icon/working-face-11}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 0.5;">Waits for your answer</span>
+        </div>
+        <figcaption>210 ms</figcaption>
+      </figure>
+      <figure class="wk-frame">
+        <div class="wk-blend">
+          <span style="opacity: 0; transform: scale(0.9);">{{icon/working-face-8}}</span>
+          <span style="opacity: 1; transform: scale(1);">{{icon/working-face-11}}</span>
+        </div>
+        <div class="wk-blend-words">
+          <span style="opacity: 0;">Writing…</span>
+          <span style="opacity: 1;">Waits for your answer</span>
+        </div>
+        <figcaption>280 ms</figcaption>
+      </figure>
+    </div>
+  </div>
+</figure>
+
+<!-- working/resizable-panel-group-jaiadvanced-airesearch-ethicsjo -->
+{{#mac/split-5}}
+  {{#mac/pane}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="h-full">
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="ai">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="ai">
+                    <span class="cl-title">Advanced AI</span>
+                  </button>{{common/cl-more-more-for-advanced-ai}}
+                </li>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="ethics">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="ethics">
+                    <span class="cl-title">Research Ethics</span>
+                  </button>{{common/cl-more-more-for-research-ethics}}
+                </li>
+                {{common/cl-row-jobs}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Advanced AI</h1></div></header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <section class="ws-session">
+                    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                        <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                          <div class="ws-day">Today</div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                  <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>check prof's email from the web panel I opened and let's do what he asked for</div></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                {{working/trace-tool-activity}}
+                                <div class="ws-markdown">
+                                  <p>Prof. Güneş recommends the TÜBİTAK journal and asks you to add the GitHub link and adapt the manuscript to its guidelines. I'll check the manuscript, repository and journal requirements; he also asks you to send him the updated manuscript before he works on it.</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          {{working/jf-stack-group-running-bash}}
+                          <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                        </div>
+                      </div>
+                      {{common/ws-jump-latest-scroll-to-end}}
+                    </div>
+                    {{common/ws-composer-automaticlow-3}}
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- working/trace-collapsible-bashfailed -->
+<div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+  <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="bash, Failed" class="{{look/trace-collapsible-trigger-base}}">
+    <span data-slot="trace-line" class="{{look/trace-line-base}}">
+      <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/terminal}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">bash</span><span class="ws-tool-failed">Failed</span>
+    </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+  </button>
+</div>
+
+<!-- working/trace-tool-activity -->
+<div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+  <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+    <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="5 Browser actions, 8 Bash, 7 Web, 1 failed, 1 running" class="{{look/trace-collapsible-trigger-base-2}}">
+      <span data-slot="trace-line" data-status="running" class="{{look/trace-line-base-2}}">
+        <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">5 Browser actions, 8 Bash, 7 Web</span><span class="ws-tool-failed">1 failed</span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/loader-circle}}</span>
+      </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+    </button>
+  </div>
+</div>

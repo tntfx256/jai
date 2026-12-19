@@ -1,0 +1,80 @@
+<!doctype html> <title>Choosers</title>
+<style>
+  body {
+    margin: 0;
+    font: 14px sans-serif;
+  }
+  button {
+    position: absolute;
+    width: 200px;
+    height: 36px;
+  }
+  iframe {
+    position: absolute;
+    left: 20px;
+    top: 300px;
+    width: 400px;
+    height: 120px;
+    border: 0;
+  }
+</style>
+<input
+  type="file"
+  id="single"
+  aria-label="One file"
+  style="position: absolute; left: 600px; top: 10px"
+/>
+<input
+  type="file"
+  id="several"
+  multiple
+  accept="image/*,.pdf"
+  aria-label="Some files"
+  style="position: absolute; left: 600px; top: 60px"
+/>
+<input
+  type="file"
+  id="folder"
+  webkitdirectory
+  aria-label="A folder"
+  style="position: absolute; left: 600px; top: 110px"
+/>
+<button id="one" style="left: 10px; top: 10px" onclick="document.getElementById('single').click()">
+  Choose one
+</button>
+<button
+  id="many"
+  style="left: 10px; top: 60px"
+  onclick="document.getElementById('several').click()"
+>
+  Choose several
+</button>
+<button id="dir" style="left: 10px; top: 110px" onclick="document.getElementById('folder').click()">
+  Choose a folder
+</button>
+<button
+  id="later"
+  style="left: 10px; top: 160px"
+  onclick="setTimeout(() => document.getElementById('single').click(), 1500)"
+>
+  Choose one later
+</button>
+<button id="plain" style="left: 10px; top: 210px" onclick="window.log.push('plain')">
+  Do nothing
+</button>
+<iframe id="cross" title="Frame" src="{{cross}}/chooser-child.html"></iframe>
+<script>
+  window.log = [];
+  // What the frame says: it asks to be removed, or something a page that took its place (chooser-trap.html) got.
+  window.addEventListener("message", (e) => {
+    if (e.data === "remove") document.getElementById("cross").remove();
+    else window.log.push("message " + new URL(e.origin).hostname + " " + e.data);
+  });
+  for (const id of ["single", "several", "folder"]) {
+    const input = document.getElementById(id);
+    for (const type of ["input", "change", "cancel"])
+      input.addEventListener(type, () =>
+        window.log.push(id + ":" + type + ":" + Array.from(input.files, (f) => f.name).join("|")),
+      );
+  }
+</script>

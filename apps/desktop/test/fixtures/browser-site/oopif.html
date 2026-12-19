@@ -1,0 +1,37 @@
+<!doctype html><title>Cross-site frames</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+  iframe {
+    display: block;
+    margin: 10px 0;
+  }
+</style>
+<h1>Cross-site frames</h1>
+<input id="pi" aria-label="Parent field" oninput="plog('parent=' + this.value)" />
+<button id="pb" onclick="plog('parent button')">Parent button</button>
+<p id="pl" role="status"></p>
+<iframe
+  id="cross"
+  name="cross"
+  title="Pay"
+  src="{{cross}}/oopif-child.html"
+  width="520"
+  height="270"
+></iframe>
+<iframe
+  id="bordered"
+  name="bordered"
+  title="Bordered"
+  src="{{cross}}/oopif-child.html"
+  width="520"
+  height="270"
+  style="border: 6px solid #888; padding: 9px; margin-left: 30px"
+></iframe>
+<script>
+  function plog(text) {
+    document.getElementById("pl").textContent += text + ";";
+  }
+</script>

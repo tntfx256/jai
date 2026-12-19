@@ -1,0 +1,60 @@
+<!-- voice/input-group-control-message-jai -->
+<textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Listening… Esc to stop" rows="2"></textarea>
+
+<!-- voice/input-group-control-message-jai-2 -->
+<textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" data-pending rows="2">When does the Basilica Cistern open on Sundays, and is there a queue early</textarea>
+
+<!-- voice/input-group-control-message-jai-3 -->
+<textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">When does the Basilica Cistern open on Sundays,</textarea>
+
+<!-- voice/mm-banner-dismiss-dismiss-dictation-message -->
+<button type="button" data-slot="button" aria-label="Dismiss dictation message" class="{{look/mm-banner-dismiss-base}}">{{icon/x-2}}</button>
+
+<!-- voice/ws-composer-actions-automaticlowdictation-stopped -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-mic-dictate}}
+  <span class="sr-only" role="status">Dictation stopped</span>
+  {{common/ws-send-send-message-2}}
+</div>
+
+<!-- voice/ws-draft-overlay-when-does-the-basilica-cistern -->
+<div class="ws-draft-overlay" aria-hidden="true" style="width: 530px; height: 40px; margin-top: -40px;">
+  When does the Basilica Cistern open on Sundays,<span class="ws-draft-pending"> and is there a queue early</span>​
+</div>
+
+<!-- voice/ws-mic-dictate -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-busy="true" title="Waiting for your answer to the macOS microphone question" data-state="asking" class="{{look/ws-mic-icon-sm}}">
+  {{icon/loader-circle-2}}
+</button>
+
+<!-- voice/ws-mic-dictate-2 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-busy="true" title="Downloading English dictation." data-state="installing" class="{{look/ws-mic-icon-sm}}">
+  {{icon/loader-circle-2}}
+</button>
+
+<!-- voice/ws-mic-dictate-3 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="The microphone is off for JAI" data-state="denied" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic-off}}
+</button>
+
+<!-- voice/ws-mic-dictate-4 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-disabled="true" title="This Mac does not let JAI use the microphone" data-state="denied" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic-off}}
+</button>
+
+<!-- voice/ws-mic-dictate-5 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-disabled="true" title="Dictation is not available on this Mac" data-state="unavailable" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic-off}}
+</button>
+
+<!-- voice/ws-mic-dictate-6 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. English dictation is not installed." data-state="asset-needed" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic}}
+</button>
+
+<!-- voice/ws-mic-dictate-7 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. Dictation stopped working." data-state="failed" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic}}
+</button>

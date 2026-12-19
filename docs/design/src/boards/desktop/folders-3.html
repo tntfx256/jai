@@ -1,0 +1,314 @@
+<!-- board/folders-sidebar -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Folders, one inside another</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{folders/ws-side-jainubexreleaserelease-notesfix}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Closed, a chat inside needs you</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              <section role="none" class="cl-folder" data-folder="nubex" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-slot="context-menu-trigger">
+                  <div class="cl-heading" role="treeitem" aria-level="1" aria-expanded="false">
+                    {{icon/chevron-right-9}}
+                    <span class="cl-title">Nubex</span>
+                    <span class="cl-dot" data-kind="question" role="img" aria-label="Needs you"></span>
+                  </div>
+                  {{folders/cl-folder-more-more-for-folder-nubex}}
+                </div>
+              </section>
+              {{folders/cl-folder-travel}}
+              {{folders/cl-folder-a-quick-question-2}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              <section role="none" class="cl-folder cl-folder-chats" data-folder="nubex" style="--tree-depth: 0;">
+                <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="nubex">
+                  {{folders/cl-row-fix-the-sign-in-loop}}
+                  <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="pricing" data-preview="hover">
+                    {{folders/ws-chat-compare-pricing-pages-needs-yo}}{{common/cl-more-more-for-compare-pricing-pages}}
+                  </li>
+                </ul>
+              </section>
+              <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-preview="hover" data-slot="context-menu-trigger">
+                  {{folders/cl-heading-travel}}
+                  {{folders/cl-folder-more-more-for-folder-travel}}
+                </div>
+              </section>
+              {{folders/cl-folder-a-quick-question}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus, a folder</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-preview="focus" data-slot="context-menu-trigger">
+                  {{folders/cl-heading-travel}}
+                  {{folders/cl-folder-more-more-for-folder-travel}}
+                </div>
+              </section>
+              {{folders/cl-folder-a-quick-question}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus, a chat</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              {{folders/cl-folder-travel}}
+              <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                  <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="q" data-preview="focus">
+                    {{common/ws-chat-a-quick-question}}{{common/cl-more-more-for-a-quick-question}}
+                  </li>
+                </ul>
+              </section>
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Drag a chat into a folder</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              <section role="none" class="cl-folder cl-drop-target" data-folder="travel" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-preview="target" data-slot="context-menu-trigger">
+                  {{folders/cl-heading-travel}}
+                  {{folders/cl-folder-more-more-for-folder-travel}}
+                </div>
+              </section>
+              {{folders/cl-folder-a-quick-question-3}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Drag a chat between chats</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              <section role="none" class="cl-folder cl-folder-chats" data-folder="nubex" style="--tree-depth: 0;">
+                <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="nubex">
+                  {{folders/cl-row-fix-the-sign-in-loop}}
+                  <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row cl-drop-before select-none" role="none" data-id="pricing" data-preview="before">
+                    {{folders/ws-chat-compare-pricing-pages-needs-yo}}{{common/cl-more-more-for-compare-pricing-pages}}
+                  </li>
+                </ul>
+              </section>
+              {{folders/cl-folder-travel}}
+              {{folders/cl-folder-a-quick-question-3}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Drag a folder into a folder</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              <section role="none" class="cl-folder cl-drop-target" data-folder="nubex" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-preview="target" data-slot="context-menu-trigger">
+                  {{folders/cl-heading-nubex}}
+                  {{folders/cl-folder-more-more-for-folder-nubex}}
+                </div>
+              </section>
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              <section role="none" class="cl-folder cl-dragging" data-folder="travel" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-preview="dragging" data-slot="context-menu-trigger">
+                  {{folders/cl-heading-travel}}
+                  {{folders/cl-folder-more-more-for-folder-travel}}
+                </div>
+              </section>
+              {{folders/cl-folder-a-quick-question}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Rename</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;"><form class="cl-rename-inline">{{folders/input-folder-name}}</form></section>
+              {{folders/cl-folder-a-quick-question}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Rename, name taken</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              {{folders/cl-folder-nubex}}
+              {{folders/cl-folder-releaserelease-notes}}
+              {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+              <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;">
+                <form class="cl-rename-inline">
+                  {{folders/input-folder-name}}
+                  <span class="cl-error" role="status">A folder named “Nubex” already exists. Choose another name.</span>
+                </form>
+              </section>
+              {{folders/cl-folder-a-quick-question}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Empty folder</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;">
+                <div class="cl-heading-row select-none" data-slot="context-menu-trigger">
+                  <div class="cl-heading" role="treeitem" aria-level="1" aria-expanded="true">
+                    {{icon/chevron-right-8}}
+                    <span class="cl-title">Travel</span>
+                  </div>
+                  {{folders/cl-folder-more-more-for-folder-travel}}
+                </div>
+                <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="travel">
+                  <li class="cl-empty" role="none">No chats yet</li>
+                </ul>
+              </section>
+              {{folders/cl-folder-a-quick-question-2}}
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No chats</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{#mac/body}}
+          {{#mac/sidebar-4}}
+            <div class="cl-list" role="tree" aria-label="Chats">
+              <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                  <li class="cl-empty" role="none">No chats yet. <span class="cl-nowrap">⌘N starts one.</span></li>
+                </ul>
+              </section>
+            </div>
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  {{folders/part-long-names-many-chats-jainubex}}
+</div>
+
+<!-- board/folders-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{folders/resizable-panel-jainubexreleaserelease-notesfix}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{folders/ws-toolbar-fix-the-sign-in-loopnubex}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{folders/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-11}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                        <div class="ws-inspector ws-work-inspector">
+                          <div class="ws-inspector-head"><h2>Agents</h2></div>
+                          <ul class="ws-agent-cards" aria-label="Agents">{{common/ws-agent-card-trace-where-the-session-is-lost}}</ul>
+                          {{common/ws-completed-completed-work}}
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

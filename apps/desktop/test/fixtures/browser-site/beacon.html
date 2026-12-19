@@ -1,0 +1,7 @@
+<!doctype html><title>Page with analytics beacon</title>
+<h1>Page with a background request</h1>
+<a href="#x">A link</a>
+<script>
+  fetch("/hang").catch(() => {});
+  setInterval(() => navigator.sendBeacon("/slow?ms=10", "x"), 1500);
+</script>

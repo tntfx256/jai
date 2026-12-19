@@ -1,0 +1,35 @@
+<!-- notifications/article-reply-failed -->
+<article class="nt" data-kind="failed" aria-label="Reply failed">
+  {{icon/circle-exclamation-point-8}}
+  <div class="nt-text">
+    <strong class="nt-title">Reply failed</strong>
+    <span class="nt-source">Release notes</span>
+  </div>
+  <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+  <p class="nt-body">The model did not answer. Two messages are waiting.</p>
+  {{notifications/nt-actions-resumeopen-chat}}
+</article>
+
+<!-- notifications/nt-actions-resumeopen-chat -->
+<div class="nt-actions">
+  <button type="button" data-slot="button" class="{{look/button-base-16}}">Resume</button>
+  <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+</div>
+
+<!-- notifications/nt-stack-notifications -->
+<section class="nt-stack" aria-label="Notifications">
+  {{common/article-question}}
+  {{notifications/article-reply-failed}}
+  {{common/article-reply-ready}}
+  <div class="nt-more">
+    <span>2 more</span>
+    <button type="button" data-slot="button" class="{{look/button-base-3}}">Show All</button>
+    <button type="button" data-slot="button" class="{{look/button-base-3}}">Dismiss All</button>
+  </div>
+</section>
+
+<!-- notifications/nt-text-reports-waitingnotes -->
+<div class="nt-text">
+  <strong class="nt-title">Reports waiting</strong>
+  <span class="nt-source">Notes</span>
+</div>

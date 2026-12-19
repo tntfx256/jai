@@ -1,0 +1,2 @@
+Inside the frame
+[1 button "Frame button"] [2 textbox "Frame input"]

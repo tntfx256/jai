@@ -1,0 +1,317 @@
+<!-- board/planner-chat-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">No messages yet</figcaption>
+    <div class="part-cell part-sc-chat">
+      <div class="pl-chat-page">
+        <section class="ws-session">
+          {{planner/sc-chat-empty-ask-about-your-days-or-have-ja}}
+          {{common/ws-composer-automaticlow}}
+        </section>
+      </div>
+    </div>
+  </figure>
+  {{planner/part-events-and-todos-in-the-box-o}}
+  {{planner/part-lists-events-and-todos-those}}
+  <figure class="part">
+    <figcaption class="board-label">Sent with context · the changes in the reply</figcaption>
+    <div class="part-cell part-sc-chat">
+      <div class="pl-chat-page">
+        <section class="ws-session">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}" data-autoscrolling data-scrollable="start">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}" data-autoscrolling data-scrollable="start" data-top="298">
+              {{planner/ws-transcript-content-todayprepare-questions-for-arcd}}
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+          {{common/ws-composer-automaticlow}}
+        </section>
+      </div>
+    </div>
+  </figure>
+  {{planner/part-changes-done-with-undo-done}}
+  <figure class="part">
+    <figcaption class="board-label">Changes · undone, refused, undo failed</figcaption>
+    <div class="part-cell part-planner">
+      <div data-slot="card" data-size="sm" class="{{look/pl-change-list-sm}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base}}">
+          <div class="contents">
+            <div data-slot="item" data-variant="default" data-size="xs" class="{{look/pl-change-xs}}" role="listitem" data-state="undone">
+              {{common/item-media-3}}
+              <div data-slot="item-content" class="{{look/item-content-base}}">
+                <div data-slot="item-title" class="{{look/item-title-base}}">
+                  <span class="shrink-0 text-[13px] font-normal text-muted-foreground">Changed</span>
+                  <button type="button" data-slot="button" title="Dinner with Arash" class="{{look/button-base-2}}"><span class="truncate line-through">Dinner with Arash</span></button>
+                </div>
+                <p data-slot="item-description" class="{{look/item-description-base}}">{{planner/span-starts-sat-19-00-sat-20-00}}{{common/span-example-org-gmail-com}}</p>
+              </div>
+              {{common/item-actions-undone}}
+            </div>
+          </div>
+          {{planner/shrink-0-group-not-changedpcm-article-reviewe}}
+          <div class="contents">
+            {{common/item-separator}}
+            {{common/pl-change-deletedgymtoday-08-00-09-00-tn-2}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/planner-open -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Planner</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <div class="pl-chat-page">
+                        <section class="ws-session">
+                          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                                      <div class="ws-markdown"><p>Good afternoon. Here is today, and what is due.</p></div>
+                                      {{planner/sc-card-todayfri-dec-1108-00-09-00gym1}}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                              </div>
+                            </div>
+                            {{common/ws-jump-latest-scroll-to-end}}
+                          </div>
+                          {{common/ws-composer-automaticlow}}
+                        </section>
+                      </div>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/planner-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Sidebar: Planner above Schedules · not open, open, hover, focus</figcaption>
+    <div class="part-cell part-planner">
+      <div class="ws-side sc-side">
+        <button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/calendar-days}}<span>Planner</span></button>
+        {{common/pl-plain-planner}}
+        <button type="button" data-slot="button" data-look="hover" class="{{look/pl-plain-base}}">{{icon/calendar-days}}<span>Planner</span></button>
+        <button type="button" data-slot="button" data-look="focus" class="{{look/pl-plain-base}}">{{icon/calendar-days}}<span>Planner</span></button>
+      </div>
+    </div>
+  </figure>
+  {{planner/part-event-rest-selected-invited}}
+  <figure class="part">
+    <figcaption class="board-label">Todo · rest, hover, focus, done, overdue</figcaption>
+    <div class="part-cell part-planner">
+      <ul class="pl-todo-sample">
+        {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+        <li class="pl-todo" data-look="hover">{{common/pl-check-done-reply-to-the-reviewer-on}}{{planner/pl-todo-main-reply-to-the-reviewer-on-figure}}</li>
+        <li class="pl-todo" data-look="focus">{{common/pl-check-done-reply-to-the-reviewer-on}}{{planner/pl-todo-main-reply-to-the-reviewer-on-figure}}</li>
+        {{planner/pl-todo-pay-hetzner-invoicewed-my-tas}}
+        {{planner/pl-todo-send-the-signed-form-to-the-reg-2}}
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todo · Delete on hover, on a shared list, a repeating one as one row</figcaption>
+    <div class="part-cell part-planner">
+      <ul class="pl-todo-sample">
+        <li class="pl-todo" data-look="hover">
+          {{common/pl-check-done-reply-to-the-reviewer-on}}{{planner/pl-todo-main-reply-to-the-reviewer-on-figure}}{{common/pl-todo-ask-delete-reply-to-the-reviewer-on}}
+        </li>
+        <li class="pl-todo" data-look="hover">
+          <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="accent" aria-label="Done: Reply to the reviewer on figure 3" title="On a shared or assigned list, so JAI doesn’t change it." class="{{look/pl-check-base}}"></span><div class="pl-todo-main">
+            <span class="pl-todo-title">Reply to the reviewer on figure 3</span>
+            <span class="pl-todo-meta"><span role="status"></span>Today · To Do · shared</span>
+          </div><button type="button" data-slot="button" aria-label="Delete Reply to the reviewer on figure 3" aria-disabled="true" aria-description="On a shared or assigned list, so JAI doesn’t change it." title="On a shared or assigned list, so JAI doesn’t change it." class="{{look/pl-todo-ask-base-2}}">
+            {{icon/trash}}
+          </button>
+        </li>
+        <li class="pl-todo">
+          {{planner/pl-check-done-send-the-signed-form-to-t}}{{planner/pl-todo-main-send-the-signed-form-to-the-reg-2}}{{planner/pl-todo-ask-delete-send-the-signed-form-to}}
+        </li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event opened · your own, with Edit and Delete</figcaption>
+    <div class="part-cell part-planner">
+      <div class="pl-pop" role="dialog" aria-label="Write thesis outline">
+        <div class="pl-pop-head">
+          <span class="pl-swatch" data-tone="accent"></span>
+          <h3>Write thesis outline</h3>
+          {{planner/pl-pop-actions-2}}
+        </div>
+        <dl class="pl-pop-facts">
+          <div>
+            <dt>{{icon/clock}}</dt>
+            <dd>Friday, Dec 11 · 10:00–12:30</dd>
+          </div>
+          {{planner/div-calendar-nick-tntfx-io}}
+        </dl>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event opened · invited, not answered yet</figcaption>
+    <div class="part-cell part-planner">{{planner/pl-pop-interview-arc-screening}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event opened · repeating, and a read-only calendar</figcaption>
+    <div class="part-cell part-planner">
+      <div class="pl-pop" role="dialog" aria-label="Algorithms lecture">
+        <div class="pl-pop-head">
+          <span class="pl-swatch" data-tone="purple"></span>
+          <h3>Algorithms lecture</h3>
+          {{planner/pl-pop-actions-2}}
+        </div>
+        <dl class="pl-pop-facts">
+          <div>
+            <dt>{{icon/clock}}</dt>
+            <dd>Monday, Dec 7 · 10:00–12:00<span class="pl-repeats">{{icon/repeat}} Every Monday</span></dd>
+          </div>
+          <div>
+            <dt>{{icon/map-pin}}</dt>
+            <dd>B-204</dd>
+          </div>
+          <div>
+            <dt>{{icon/calendar-days-4}}</dt>
+            <dd><span class="inline-flex min-w-0 items-center gap-1">Atlas lectures · alex@example.test</span></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="pl-pop" role="dialog" aria-label="New Year’s Eve">
+        <div class="pl-pop-head">
+          <span class="pl-swatch" data-tone="orange"></span>
+          <h3>New Year’s Eve</h3>
+          {{planner/pl-pop-actions}}
+        </div>
+        <dl class="pl-pop-facts">
+          <div>
+            <dt>{{icon/clock}}</dt>
+            <dd>Thursday, Dec 31 · all day</dd>
+          </div>
+          <div>
+            <dt>{{icon/calendar-days-4}}</dt>
+            <dd><span class="inline-flex min-w-0 items-center gap-1">Holidays in Türkiye · alex@example.test</span><span class="pl-ro"> · read-only</span></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Calendars menu · by account, Birthdays hidden</figcaption>
+    <div class="part-cell part-planner">{{planner/pl-cals-nick-tntfx-iocalendarbirthdayst}}</div>
+  </figure>
+  {{planner/part-colour-a-calendar-s-and-an-a}}
+  {{planner/part-date-picker-opendecember-2026}}
+  {{planner/part-edit-one-of-a-repeating-event}}
+  <figure class="part">
+    <figcaption class="board-label">Event opened · yours, with other people on it: read-only</figcaption>
+    <div class="part-cell part-planner">
+      <div class="pl-pop" role="dialog" aria-label="Thesis planning">
+        <div class="pl-pop-head">
+          <span class="pl-swatch" data-tone="accent"></span>
+          <h3>Thesis planning</h3>
+          {{planner/pl-pop-actions}}
+        </div>
+        <dl class="pl-pop-facts">
+          <div>
+            <dt>{{icon/clock}}</dt>
+            <dd>Friday, Dec 18 · 13:00–14:00</dd>
+          </div>
+          <div>
+            <dt>{{icon/users-2}}</dt>
+            <dd><span class="pl-who" data-response="accepted">Dr. Selin Kaya</span><span class="pl-who" data-response="none">Emre Aydın</span></dd>
+          </div>
+          {{planner/div-calendar-nick-tntfx-io}}
+        </dl>
+        <p class="pl-pop-note">Has other people on it, so JAI doesn’t change it. <a href="#">Open in Outlook {{icon/external-link}}</a></p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete · your own event</figcaption>
+    <div class="part-cell part-planner">
+      <div class="part-cell ">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Delete “Gym”?</h2>
+              <div data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}"><p>It’s removed from alex@example.test. No one is told.</p></div>
+            </div>
+            {{common/alert-dialog-footer-canceldelete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete · a todo</figcaption>
+    <div class="part-cell part-planner">
+      <div class="part-cell ">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Delete “Pay rent”?</h2>
+              <div data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">
+                <p>It’s removed from alex@example.test. No one is told.</p>
+                <p>It can’t be undone.</p>
+              </div>
+            </div>
+            {{common/alert-dialog-footer-canceldelete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete · overdue todos that look the same (Google)</figcaption>
+    <div class="part-cell part-planner">{{planner/part-cell-delete-water-plants-it-s-remo}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete · a repeating task’s overdue copies (Microsoft)</figcaption>
+    <div class="part-cell part-planner">
+      <div class="part-cell ">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Delete “Stretch”?</h2>
+              <div data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">
+                <p>It’s removed from person12@example.test. No one is told.</p>
+                <p>It can’t be undone.</p>
+                <p>It repeats: this deletes all 5 overdue copies of it. Copies not yet due stay.</p>
+              </div>
+            </div>
+            {{common/alert-dialog-footer-canceldelete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

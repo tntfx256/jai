@@ -1,0 +1,27 @@
+(dialog "Cookies")
+We use cookies.
+[15 button "No, thank you"]
+(banner)
+[1 link "Home"]
+(navigation "Site")
+- [2 link "Pricing"]
+- [3 link "Docs" /docs]
+- [4 link "Docs" /docs]
+(main)
+# Guide
+## The iframe element
+An [5 link "external link" example.com/spec] and an [6 link "in-page link"] in a paragraph, then an [7 link "Settings"] with no text.
+### Lists
+- First [8 button "Expand"]
+- Second
+### A table
+Plans
+| Name | Price
+| Free | $0 [9 link "Choose" /buy/free]
+| Pro | $9 [10 link "Choose" /buy/pro]
+### Controls
+Country [11 combobox "Country" value="Turkey" options="Austria|Turkey|Iran" collapsed] [12 checkbox "Remember me" checked]
+[13 button "More" collapsed]
+[14 button "Menu" collapsed]
+(contentinfo)
+Footer text

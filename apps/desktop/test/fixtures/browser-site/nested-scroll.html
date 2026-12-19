@@ -1,0 +1,25 @@
+<!doctype html><title>Nested scroll</title>
+<style>
+  #box {
+    height: 120px;
+    overflow: auto;
+    border: 1px solid;
+  }
+  li {
+    height: 40px;
+  }
+</style>
+<h1>Nested scroll</h1>
+<div id="box" tabindex="0" role="region" aria-label="Inner list">
+  <ul>
+    <li>Row 1 <a href="#r1">open 1</a></li>
+    <li>Row 2 <a href="#r2">open 2</a></li>
+    <li>Row 3 <a href="#r3">open 3</a></li>
+    <li>Row 4 <a href="#r4">open 4</a></li>
+    <li>Row 5 <a href="#r5">open 5</a></li>
+    <li>Row 6 <a href="#r6">open 6</a></li>
+    <li>Row 7 <a href="#r7">open 7</a></li>
+    <li>Row 8 <a href="#r8">open 8</a></li>
+  </ul>
+</div>
+<p>After the box</p>

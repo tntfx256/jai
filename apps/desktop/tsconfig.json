@@ -1,0 +1,67 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../packages/accounts"
+    },
+    {
+      "path": "../../packages/chat-state"
+    },
+    {
+      "path": "../../packages/engine"
+    },
+    {
+      "path": "../../packages/providers"
+    },
+    {
+      "path": "../../packages/plugins/logger"
+    },
+    {
+      "path": "../../packages/plugins/instructions"
+    },
+    {
+      "path": "../../packages/plugin-api"
+    },
+    {
+      "path": "../../packages/plugins/skills"
+    },
+    {
+      "path": "../../packages/plugins/memory"
+    },
+    {
+      "path": "../../packages/plugins/context"
+    },
+    {
+      "path": "../../packages/plugins/router"
+    },
+    {
+      "path": "../../packages/plugins/bash"
+    },
+    {
+      "path": "../../packages/plugins/files"
+    },
+    {
+      "path": "../../packages/plugins/browser"
+    },
+    {
+      "path": "../../packages/plugins/images"
+    },
+    {
+      "path": "../../packages/plugins/web"
+    },
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/theme"
+    }
+  ]
+}

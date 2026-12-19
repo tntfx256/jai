@@ -1,0 +1,520 @@
+<!-- board/browser-import-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Import, choose a browser: Chrome only in 4a</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-import-cookiesbring-in-the-site}}
+          {{browser/br-choices-browser}}
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-cancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, one Chrome profile: the profile step is skipped</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-import-cookiesbring-in-the-site}}
+          <div role="radiogroup" aria-label="Browser" class="br-choices">
+            <label class="br-choice" data-checked="true"><input type="radio" checked value="on"><span><strong>Google Chrome</strong><em>Profile “Personal”</em></span></label>
+          </div>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-cancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, Chrome not installed: nothing to choose</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-import-cookiesbring-in-the-site}}
+          <div role="radiogroup" aria-label="Browser" class="br-choices">
+            <label class="br-choice" data-disabled="true"><input disabled type="radio" value="on"><span><strong>Google Chrome</strong><em>Not installed</em></span></label>
+          </div>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-10}}">Continue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, in a run from source</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-import-cookiesbring-in-the-site}}
+          {{browser/br-choices-browser}}
+          <p class="br-warn">{{icon/shield-exclamation-point-2}}<span>Cookies are stored unencrypted in a run from source.</span></p>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-cancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, Chrome profile</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-choose-a-chrome-profileeach-chr}}
+          <div role="radiogroup" aria-label="Chrome profile" class="br-choices">
+            {{browser/br-choice-personal}}
+            <label class="br-choice"><input type="radio" value="on"><span><strong>Work</strong></span></label>
+          </div>
+          {{browser/br-dialog-footer-backcancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, profiles with the same name, and one with no cookies</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          {{browser/dialog-header-choose-a-chrome-profileeach-chr}}
+          <div role="radiogroup" aria-label="Chrome profile" class="br-choices">
+            {{browser/br-choice-personal}}
+            <label class="br-choice"><input type="radio" value="on"><span><strong>Work</strong><em>Folder “Profile 1”</em></span></label>
+            <label class="br-choice"><input type="radio" value="on"><span><strong>Work</strong><em>Folder “Profile 2”</em></span></label>
+            <label class="br-choice" data-disabled="true"><input disabled type="radio" value="on"><span><strong>Testing</strong><em>No cookies in this profile</em></span></label>
+          </div>
+          {{browser/br-dialog-footer-backcancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, the one profile has no cookies</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">No Cookies in This Profile</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Chrome has no cookie file for Personal. Sign in to a site in that profile, then try again.</p>
+          </div>
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="button" class="{{look/button-base-23}}">Back</button>
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, what will be imported</figcaption>
+    <div class="part-cell part-import">{{browser/dialog-portal-import-from-chrome-personalja}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, nothing in the profile can be imported</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Import from Chrome · Personal</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">None of the cookies in this profile can be imported.</p>
+          </div>
+          <div class="br-summary">
+            {{icon/cookie}}
+            <span><strong>Nothing to import</strong><em>4 cookies on 1 site can’t be imported</em></span>
+          </div>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="button" class="{{look/button-base-23}}">Back</button>
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-10}}">Import</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{browser/part-import-before-the-keychain-pro}}
+  <figure class="part">
+    <figcaption class="board-label">Import, waiting for macOS</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Waiting for macOS</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Answer the macOS prompt about “Chrome Safe Storage”: choose Allow (or Allow Once). Never Always Allow.</p>
+          </div>
+          <p class="br-wait">{{icon/loader-circle-5}}Waiting for your answer…</p>
+          {{browser/br-dialog-footer-cancel}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, cancelled while waiting for macOS</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Import Cancelled</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Nothing was imported.</p>
+          </div>
+          <p class="br-warn">{{icon/shield-exclamation-point-2}}<span>If the macOS prompt is still open, choose Deny.</span></p>
+          {{browser/br-dialog-footer-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, importing</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Importing 214 Sites</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Nothing in Chrome is changed. Cancel keeps the sites already imported.</p>
+          </div>
+          <div class="br-wait br-progress-box">
+            <span class="br-progress-text"><span>Importing linear.app…</span><span class="br-progress-count">58 of 214</span></span>
+            <span class="br-meter" role="progressbar" aria-label="Sites imported"><span style="width: 27%;"></span></span>
+          </div>
+          {{browser/br-dialog-footer-cancel}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, done, every site imported</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 214 Sites</h2></div>
+          <ul class="br-results" aria-label="Summary">
+            <li data-status="ok">{{icon/check-7}}<span class="br-result-name"><strong>214 sites imported</strong></span><span class="br-result-count">3,120 cookies</span></li>
+          </ul>
+          <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-done}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{browser/part-import-done-some-partly-some}}
+  <figure class="part">
+    <figcaption class="board-label">Import, done after Cancel while importing</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 58 of 214 Sites</h2></div>
+          <ul class="br-results" aria-label="Summary">
+            <li data-status="ok">{{icon/check-7}}<span class="br-result-name"><strong>57 sites imported</strong></span><span class="br-result-count">862 cookies</span></li>
+            <li data-status="partial">{{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>1 site partly imported</strong></span></li>
+            <li data-status="cancelled">{{icon/circle-minus}}<span class="br-result-name"><strong>156 sites not imported: cancelled</strong></span></li>
+          </ul>
+          <section class="br-problems" aria-label="Sites to look at">
+            <h4>Sites to look at</h4>
+            <ul class="br-results">{{browser/li-linear-app1-couldn-t-be-read}}</ul>
+          </section>
+          <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-done}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, done: many sites to look at, the list scrolls</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 194 of 196 Sites</h2></div>
+          <ul class="br-results" aria-label="Summary">
+            <li data-status="ok">{{icon/check-7}}<span class="br-result-name"><strong>170 sites imported</strong></span><span class="br-result-count">2,768 cookies</span></li>
+            <li data-status="partial">{{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>24 sites partly imported</strong></span></li>
+            {{browser/li-2-sites-with-nothing-imported}}
+          </ul>
+          <section class="br-problems" aria-label="Sites to look at">
+            <h4>Sites to look at</h4>
+            {{browser/br-results-linear-app1-couldn-t-be-read}}
+          </section>
+          <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-done}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, nothing imported</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Nothing Was Imported</h2></div>
+          <ul class="br-results" aria-label="Summary">{{browser/li-2-sites-with-nothing-imported}}</ul>
+          <section class="br-problems" aria-label="Sites to look at">
+            <h4>Sites to look at</h4>
+            <ul class="br-results">
+              {{browser/li-notion-so11-not-accepted-by-jai}}
+              {{browser/li-old-forum-example4-couldn-t-be}}
+            </ul>
+          </section>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-done}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, done: a site whose cookies in JAI may have changed</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 3 of 4 Sites</h2></div>
+          <ul class="br-results" aria-label="Summary">
+            {{browser/li-3-sites-imported45-cookies}}
+            <li data-status="failed">{{icon/circle-x}}<span class="br-result-name"><strong>1 site with nothing imported</strong></span></li>
+          </ul>
+          <section class="br-problems" aria-label="Sites to look at">
+            <h4>Sites to look at</h4>
+            <ul class="br-results">
+              <li data-status="failed">
+                {{icon/circle-x}}<span class="br-result-name"><strong>pinterest.com</strong><em>2 not accepted by JAI Browser</em><em>Its cookies in JAI may have changed</em></span><span class="br-result-count">Nothing imported</span>
+              </li>
+            </ul>
+          </section>
+          <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-done}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{browser/part-import-done-a-site-whose-cook}}
+  <figure class="part">
+    <figcaption class="board-label">Import, Chrome’s file is in use</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Chrome’s Cookie File Is in Use</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Quit Chrome and try again. Nothing was imported.</p>
+          </div>
+          <p class="br-fail" role="alert">{{icon/circle-x-2}}<span>Chrome changed the file while JAI was reading it.</span></p>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, no key from the Keychain: Try Again goes to the guidance</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">JAI Didn’t Get Chrome’s Key</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Nothing was imported. Try again, and choose Allow (or Allow Once) when macOS asks.</p>
+          </div>
+          <p class="br-fail" role="alert">{{icon/circle-x-2}}<span>No cookies were read.</span></p>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, the key doesn’t decrypt</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Couldn’t Decrypt These Cookies</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Chrome’s key didn’t unlock them. Chrome may have changed how it stores cookies. Nothing was imported. You can sign in to the site in the Browser instead.</p>
+          </div>
+          <p class="br-fail" role="alert">{{icon/circle-x-2}}<span>Decrypting failed for every cookie.</span></p>
+          {{browser/br-dialog-footer-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, Chrome too old</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">This Chrome Is Too Old</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">It keeps cookies in an older format that JAI doesn’t read. Update Chrome, open it once, then try again. Nothing was imported.</p>
+          </div>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, another import is running</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Can’t Import Right Now</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Another import is running. Try again when it has finished.</p>
+          </div>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, Chrome’s cookies could not be read: a scan, or the list of profiles, failed</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Couldn’t Read Chrome’s Cookies</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Nothing was imported.</p>
+          </div>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, macOS keeps Chrome’s cookies from JAI</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">JAI Needs Full Disk Access</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">macOS keeps Chrome’s cookies from other apps. Turn on Full Disk Access for JAI, reopen JAI, then import again. Nothing was imported.</p>
+          </div>
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-slot="button" class="{{look/button-base-9}}">Try Again</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Open Permissions</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, an import failed with no other state to say so</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Import Didn’t Finish</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Something went wrong. Try again.</p>
+          </div>
+          {{browser/br-dialog-footer-canceltry-again}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, the list is out of date</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">The List Is Out of Date</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Chrome’s cookies were read a while ago. Scan again to read them as they are now. Nothing was imported.</p>
+          </div>
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Scan Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, choose a browser, with Safari · 4b, after the probe</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Import Cookies</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Bring in the sites you’re signed in to, so pages and agents can use them. Chrome and Safari are not changed.</p>
+          </div>
+          <div role="radiogroup" aria-label="Browser" class="br-choices">
+            {{browser/br-choice-google-chrome2-profiles}}
+            <label class="br-choice"><input type="radio" value="on"><span><strong>Safari</strong><em>Needs Full Disk Access</em></span></label>
+          </div>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          {{browser/br-dialog-footer-cancelcontinue}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{browser/part-import-safari-needs-full-disk}}
+  <figure class="part">
+    <figcaption class="board-label">Import, Safari file was blocked · 4b, after the probe</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">macOS Blocked That File</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Nothing was imported. Turn on Full Disk Access instead.</p>
+          </div>
+          <p class="br-fail" role="alert">{{icon/circle-x-2}}<span>JAI could not open Cookies.binarycookies.</span></p>
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Open System Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Import, what will be imported from Safari · 4b, after the probe</figcaption>
+    <div class="part-cell part-import">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Import from Safari</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">JAI imports every site with cookies in Safari. Cookies JAI already has for these sites are replaced.</p>
+          </div>
+          <div class="br-summary">
+            {{icon/cookie}}
+            <span><strong>38 sites, 412 cookies</strong></span>
+          </div>
+          {{browser/br-risk-imported-sessions-may-not-work}}
+          <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+            <button type="button" data-slot="button" class="{{look/button-base-23}}">Back</button>
+            <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Import 38 Sites</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

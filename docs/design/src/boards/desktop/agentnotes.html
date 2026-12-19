@@ -1,0 +1,62 @@
+<!-- board/notes-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">A message while it works</figcaption>
+    <div class="part-cell part-msg">{{agentnotes/ws-agent-refs-message-from-review-nubex-monor}}</div>
+  </figure>
+  {{agentnotes/part-reports-the-icon-says-how-it-e}}
+  <figure class="part">
+    <figcaption class="board-label">Hovered, keyboard focus</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" data-preview="hover">
+          {{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor}}{{icon/chevron-right-13}}
+        </button>
+      </div>
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" data-preview="focus">
+          {{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor}}{{icon/chevron-right-13}}
+        </button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow chat</figcaption>
+    <div class="part-cell part-msg part-msg-narrow">{{agentnotes/ws-agent-refs-report-from-review-nubex-monore}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Agent archived: opens in place</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" aria-expanded="false">
+          {{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor}}{{icon/chevron-right-13}}
+        </button>
+      </div>
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" aria-expanded="true">
+          {{icon/message-square-3}}{{agentnotes/ws-agent-ref-words-message-from-review-nubex-monor-2}}{{icon/chevron-down-5}}
+        </button>
+        <div class="ws-notice-body">{{agentnotes/ws-markdown-fix-findings-on-893c7c8-reprod}}</div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/notes-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jainubexjobs}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-nubex}}
+          {{|}}
+            <div class="ws-card">{{agentnotes/resizable-panel-group-todaymessage-from-review-nubex}}</div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

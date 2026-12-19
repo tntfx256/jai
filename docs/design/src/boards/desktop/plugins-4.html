@@ -1,0 +1,532 @@
+<!-- board/plugins-search -->
+<div class="sz-sheet">
+  <figure class="part">
+    <figcaption class="board-label">(a) Search, empty, as Settings opens · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-2}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “lgr” · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-3}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “key” · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-4}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “scpoe” · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5 settings-toolbar">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Settings</h2>
+            <div class="plugin-search">
+              <div data-slot="input-group" role="group" class="{{look/input-group-base-2}}">
+                {{common/input-group-addon}}
+                <input data-slot="input-group-control" aria-label="Search plugins" placeholder="Search plugins" class="{{look/input-group-control-base-2}}" type="search" value="scpoe">
+                {{plugins/input-group-addon}}
+              </div>
+            </div>
+          </div>
+          {{#mac/body-75}}
+            {{common/settings-nav-settings-sections-2}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “zebra” · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-5}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search, empty, as Settings opens · window 680 × 500</figcaption>
+    <div class="sz-window" style="width: 680px; height: 500px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-2}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “lgr” · window 680 × 500</figcaption>
+    <div class="sz-window" style="width: 680px; height: 500px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-3}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “key” · window 680 × 500</figcaption>
+    <div class="sz-window" style="width: 680px; height: 500px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-4}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Search: typed “zebra” · window 680 × 500</figcaption>
+    <div class="sz-window" style="width: 680px; height: 500px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi-5}}
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-skills -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">None</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+              {{plugins/native-select-option-none}}
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+              {{plugins/native-select-option-workspace-2-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">No skill is listed or read, and / offers none.</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Workspace 1</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1" selected>Workspace 1</option>
+              {{plugins/native-select-option-workspace-2-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Every skill found in .agents/skills is listed and can be read.</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Workspace 2 (default)</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-skillsnoneworkspace-1workspace}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Skills menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Skills menu">
+        <li class="rounded-md px-2 py-1">None</li>
+        <li class="rounded-md px-2 py-1">Workspace 1</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Workspace 2 (default)</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          <div class="{{look/native-select-wrapper-default-4}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2" selected>Workspace 2 (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-like-1-and-it-can-search-skill}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          <div class="{{look/native-select-wrapper-default-5}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2" selected>Workspace 2 (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-like-1-and-it-can-search-skill}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          {{plugins/native-select-wrapper-noneworkspace-1workspace-2-def}}
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Checking…</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set by --jai-skills</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-skills}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2" selected>Workspace 2 (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-and-it-can-search-skill}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-skills=workspace@2</code> for this launch.</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved choice not in this version</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        {{plugins/plugin-line-skillsnoneworkspace-1workspace}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-and-it-can-search-skill}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">The saved skill system workspace@3 isn’t in this version, so JAI uses Workspace 2.</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="skills" class="plugin-row">
+        {{plugins/plugin-line-skillsnoneworkspace-1workspace}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          {{plugins/p-like-1-and-it-can-search-skill}}
+          {{plugins/p-applies-from-each-chat-s-next-m-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-tools -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Web, key set</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-webtavily-default-searches-and}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web, no key</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+        {{common/plugin-line-webtavily-default}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <div class="pb-3">
+            <p class="text-xs text-muted-foreground">Searches and reads pages</p>
+            <div data-secret="tavily" class="mt-2">
+              <div class="flex items-center justify-between gap-4">
+                <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                  <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span>No Tavily key yet</span>
+                </p>
+                <div class="flex shrink-0 gap-1.5"><button type="button" data-slot="button" class="{{look/button-base-5}}">Add key</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web, adding a key</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-webtavily-default-searches-and-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web, saving</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+        {{common/plugin-line-webtavily-default}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <div class="pb-3">
+            <p class="text-xs text-muted-foreground">Searches and reads pages</p>
+            <div data-secret="tavily" class="mt-2">
+              {{plugins/flex-group-no-tavily-key-yetadd-key}}
+              <form class="mt-2 flex items-center gap-1.5">
+                <input data-disabled disabled data-slot="input" maxlength="1024" aria-label="Tavily key" placeholder="API key" class="{{look/input-base}}" type="password" value="tvly-dev-0000">
+                <button type="submit" data-disabled disabled data-slot="button" class="{{look/button-base-11}}">Saving…</button>
+                <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-4}}">Cancel</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web, save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-webtavily-default-searches-and-3}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web, key can’t be read</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-webtavily-default-searches-and-4}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Web menu, today</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Web menu, today"><li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Tavily (default)</li></ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: Web menu with a second provider</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Made up: Web menu with a second provider">
+        <li class="rounded-md px-2 py-1">Tavily (default)</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Example search</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: Example search chosen, its key in place of Tavily’s</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+        {{plugins/plugin-line-webtavily-default-example-sear}}
+        {{plugins/plugin-body-searches-with-example-searchexa}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Bash</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-bashthis-mac-default-runs-comm}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Files, on</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-filesthis-mac-default-reads-e}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Files, off</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-filesoffnot-on-for-this-launch}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Images</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-imagesthis-mac-default-looks-a}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-browserbrowser-pane-default-op}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: switching Bash to a second provider with jobs running</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Switch Bash to Example shell?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Switching stops 2 background jobs.</p>
+          </div>
+          <div data-slot="alert-dialog-footer" class="{{look/alert-dialog-footer-base}}">
+            <button type="button" data-slot="alert-dialog-cancel" class="{{look/button-base-9}}">Cancel</button>
+            <button type="button" data-slot="alert-dialog-action" class="{{look/button-base-10}}">Switch</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-window -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Defaults: Learned 4 with lessons off, Context JAI, Workspace 2, JAI, Global, and File</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-61}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Scrolled to the tool plugins: Tavily key set, Files off</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-62}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Scrolled to the tool plugins: no Tavily key, Files on</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-63}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: a second Web provider, Example search, chosen, with its own key</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-64}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Context: Codex</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-65}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Memory None: no lessons</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-66}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Claude Code</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-67}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Logger set at launch</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-68}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

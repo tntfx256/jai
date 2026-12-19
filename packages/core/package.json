@@ -1,0 +1,31 @@
+{
+  "name": "@tntfx/jai-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host.ts",
+    "./package.json": "./package.json",
+    "./services": "./src/services.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@jai/accounts": "workspace:*",
+    "@jai/chat-state": "workspace:*",
+    "@tntfx/jai-core-client": "workspace:*",
+    "@jai/engine": "workspace:*",
+    "@jai/instructions-plugin": "workspace:*",
+    "@jai/logger-plugin": "workspace:*",
+    "@jai/memory-plugin": "workspace:*",
+    "@jai/plugin-api": "workspace:*",
+    "@jai/providers": "workspace:*",
+    "@jai/router-plugin": "workspace:*",
+    "@jai/skills-plugin": "workspace:*"
+  }
+}

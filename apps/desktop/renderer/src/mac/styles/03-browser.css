@@ -1,0 +1,635 @@
+/* Browser pane. Nothing is drawn inside the page rectangle: the web view is native and paints above the DOM. Strips above and below it are the pane's own. */
+.ws-inspector-body[data-flush] {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+/* The container's hairline is drawn above its content, since the content reaches the edges and would cover it. */
+.ws-inspector-body[data-flush]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+.ws-inspector[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+.br-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--fg);
+}
+.br-toolbar {
+  flex: none;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  /* The toolbar's width, not the window's, decides what the address row can hold (a docked pane, the sheet and the panel over the chat all differ). */
+  container: br-toolbar / inline-size;
+}
+/* At the narrowest pane (240 px: the toolbar is 236) Forward gives its place to the address field, which would be left with the site name cut to a
+   letter. It returns from a 260 px pane, as soon as the field has room again; Back and the menu bar's Forward (⌘]) are unchanged. */
+@container br-toolbar (width < 256px) {
+  .br-forward {
+    display: none;
+  }
+}
+.br-toolbar .br-address {
+  padding: 0 8px 8px;
+}
+.br-tabrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 0;
+}
+.br-pane[data-picking] .br-page::after {
+  border: 2px solid var(--accent) !important;
+}
+.br-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.br-address {
+  position: relative;
+}
+.br-btn {
+  flex: none;
+  color: var(--fg2);
+}
+.br-btn:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.br-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sel);
+  color: var(--fg);
+}
+.br-btn:disabled {
+  opacity: 0.4;
+}
+.br-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 2px;
+  border-radius: var(--radius-lg);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.br-field:hover {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.br-field:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.br-site {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg2);
+}
+.br-field[data-security="insecure"] .br-site,
+.br-field[data-security="insecure"] .br-sec {
+  color: var(--t-orange);
+}
+.br-field[data-security="certificate"] .br-site,
+.br-field[data-security="certificate"] .br-sec {
+  color: var(--t-red);
+}
+.br-sec {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.br-url {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.br-url b {
+  font-weight: 500;
+  color: var(--fg);
+}
+.br-url span {
+  color: var(--fg2);
+}
+.br-url:disabled {
+  cursor: default;
+}
+.br-url:disabled b {
+  color: var(--fg2);
+}
+.br-url mark {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--fg);
+}
+.br-url i {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--accent);
+}
+.br-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.br-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--t-accent);
+}
+.br-btn[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.br-btn[aria-pressed="true"]:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.br-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Tabs beyond an edge: the strip fades out there (TabStrip sets `data-cut`). */
+.br-tabs[data-cut="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+}
+.br-tabs[data-cut="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent);
+}
+.br-tabs[data-cut="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent
+  );
+}
+/* "+" after the tabs, outside their scroll (and alone when there is no tab). */
+.br-tabset {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.br-tabset > .br-tabs {
+  flex: 0 1 auto;
+}
+.br-tabset > .br-tabs:not(:last-child) {
+  padding-right: 2px;
+}
+.br-tabset > .br-newtab:first-child {
+  margin-left: 6px;
+}
+.br-tab {
+  /* A width, not a flex basis: the tab is a size container (so the × can ask how wide its tab is), and the strip is as wide as its tabs
+     only through their widths. */
+  flex: 0 1 auto;
+  width: 190px;
+  min-width: 64px;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--radius-lg);
+  color: var(--fg2);
+  font-size: 12px;
+}
+.br-tab[data-selectable] {
+  cursor: pointer;
+}
+.br-tab[aria-selected="true"] {
+  background: var(--sel);
+  color: var(--fg);
+  /* The tab on show keeps room to read its title, whatever else the strip holds (the others give way down to 64 px, and the strip scrolls). */
+  min-width: 116px;
+}
+/* A mark on it keeps the room the mark takes, so its title reads as wide as a tab without one (116 + the mark and its gap). */
+.br-tab[aria-selected="true"]:has(.br-busy) {
+  min-width: 130px;
+}
+.br-tab:not([aria-selected="true"]):hover {
+  background: var(--hover);
+}
+/* The globe does not give way to the title. */
+.br-tab > svg {
+  flex: none;
+}
+/* "+" held off at the limit: dimmed, still reachable so its reason can be read. */
+.br-newtab[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The site's icon in the place of the globe. A hairline and a faint ground keep an icon the colour of the tab visible. */
+.br-tab-mark {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+}
+.br-tab-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent);
+}
+/* The title is as wide as its text, so the working mark sits against it and not at the far end of the tab; × is pushed to the end. */
+.br-tab-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  /* A title reads from its own start, in either direction: a long one is cut at its end. */
+  unicode-bidi: plaintext;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.br-tab-close {
+  margin-left: auto;
+  /* Never squeezed by the title: it is 18 px wide, or it is not there. The tab on show always has it; another has it under the pointer or the
+     keyboard (below), so the titles have the room otherwise. */
+  flex: none;
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg2);
+  cursor: pointer;
+}
+.br-tab[aria-selected="true"] .br-tab-close {
+  display: inline-flex;
+}
+/* 24 px to aim at around the 18 px drawn. */
+.br-tab-close::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+.br-tab-close:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.br-tab-close:active {
+  background: var(--sel);
+  color: var(--fg);
+}
+.br-tab-close:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: -1px;
+}
+/* Under 96 px a tab that is not on show has no ×: there is no room for it beside the title, and the tab, once chosen, has one (Delete closes
+   a tab that has the keyboard). The query measures the tab's content box, 14 px less than the tab (its padding): 96 - 14 = 82. */
+@container (min-width: 82px) {
+  .br-tab:hover .br-tab-close,
+  .br-tab:focus-within .br-tab-close {
+    display: inline-flex;
+  }
+}
+/* The one sign that an agent works in a tab: its name is in the tooltip, and a 7 px dot is a poor target, so the tooltip's hit area reaches
+   5 px beyond it (inside the gaps, clear of the title and ×). The text accent, not the fill: the fill is 2.7:1 on the tab on show in dark. */
+.br-busy {
+  position: relative;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--t-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 25%, transparent);
+}
+.br-busy::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-busy {
+    animation: br-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes br-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* The addresses visited, under the field. It drops over the page, so the page is a still while it is open: laid out hidden until the still is
+   there (the page's view paints over everything in the DOM, so the list is never shown over it), and at once over a page with no view. */
+.br-suggest-anchor {
+  position: relative;
+  height: 0;
+}
+.br-suggest-anchor[data-pending] .br-suggest {
+  visibility: hidden;
+}
+.br-suggest {
+  position: absolute;
+  z-index: 4;
+  top: -5px;
+  left: 8px;
+  right: 8px;
+  padding: 4px;
+  /* Eight rows, and in the smallest window as much as it holds, scrolling for the rest. */
+  max-height: min(364px, calc(100vh - 200px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-xl);
+  background: var(--raise);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 10px 28px color-mix(in srgb, var(--fg) 16%, transparent);
+}
+/* Under the agent strip, which stays whole, with Stop in reach. */
+.br-suggest-anchor[data-below] .br-suggest {
+  top: 6px;
+}
+.br-sg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 4px 8px;
+  border-radius: var(--radius-lg);
+  cursor: default;
+}
+.br-sg:hover {
+  background: var(--hover);
+}
+.br-sg[data-active] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--raise));
+}
+.br-sg-title,
+.br-sg-url {
+  unicode-bidi: plaintext;
+}
+.br-sg-remove {
+  flex: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg2);
+  cursor: pointer;
+}
+.br-sg-remove:hover {
+  background: var(--sel);
+  color: var(--fg);
+}
+.br-sg:hover .br-sg-remove,
+.br-sg[data-active] .br-sg-remove {
+  display: inline-flex;
+}
+/* The search row: one line, what was typed in the app's own words. */
+.br-sg[data-search] {
+  height: 34px;
+}
+.br-sg[data-search] .br-sg-text {
+  justify-content: center;
+}
+.br-sg-icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--fg2);
+}
+.br-sg-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.br-sg-title,
+.br-sg-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.br-sg-title {
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--fg);
+}
+.br-sg-url {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--fg2);
+}
+.br-sg[data-active] .br-sg-url,
+.br-sg:hover .br-sg-url {
+  color: var(--t-muted);
+}
+.br-sg-url[data-only] {
+  font-size: 13px;
+  line-height: 17px;
+}
+.br-sg mark {
+  background: none;
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.br-drive {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.br-drive[data-mode="working"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+.br-drive-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.br-drive-top strong {
+  font-weight: 600;
+}
+/* The strip leads with the tab's own mark: solid and pulsing while the agent works, a hollow ring once it stopped. */
+.br-drive-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+}
+.br-drive-mark::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--t-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 25%, transparent);
+}
+.br-drive-mark[data-mode="stopped"]::before {
+  background: transparent;
+  box-shadow: none;
+  border: 1.5px solid var(--fg2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-drive-mark[data-mode="working"]::before {
+    animation: br-pulse 1.6s ease-in-out infinite;
+  }
+}
+.br-drive-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Three lines at most (a name comes first and may be long, and the narrowest pane is narrow): the rest is cut with an ellipsis, and the whole of it is the tooltip. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.br-drive-action {
+  color: var(--fg2);
+}
+.br-drive-button {
+  flex: none;
+  margin-left: auto;
+}
+
+.br-page {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  overflow: hidden;
+  background: var(--inset);
+}
+/* The page is drawn without an edge of its own: the dashed outline it had sat on the container's border and hid it. The "native view" tag marks it. */
+.br-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+.br-still-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(1px);
+}
+.br-state {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg2);
+}
+.br-state svg {
+  color: var(--fg3);
+}
+.br-state[data-kind="certificate"] svg {
+  color: var(--t-red);
+}
+.br-state[data-kind="blocked"] svg {
+  color: var(--t-orange);
+}
+.br-state h3 {
+  margin: 0;
+  font: 600 15px var(--font);
+  color: var(--fg);
+}
+.br-state p {
+  margin: 0;
+  max-width: 34ch;
+}
+.br-state-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.br-state-hint {
+  font-size: 12px;
+}
+.br-notice {
+  font-size: 12px;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.br-notice svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--fg2);
+}
+.br-notice[data-tone="warn"] svg {
+  color: var(--t-orange);
+}
+.br-notice span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-inspector-sheet[data-wide] {
+  width: calc(100% - 40px);
+}

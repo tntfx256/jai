@@ -1,0 +1,77 @@
+<!-- board/agentstab-closed -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jainubexjobs}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Nubex</h1></div>
+              {{common/ws-titlebar-actions-3}}
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-6}}
+                {{agentstab/resizable-panel-todaydesign-the-nubex-pilot-sta}}
+              {{|}}
+                {{#mac/pane-11}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock" hidden>
+                      <section class="ws-inspector-body" role="tabpanel" aria-labelledby="pane-tab-agents" aria-label="Agents" style="display: none !important;">
+                        {{common/ws-inspector-no-jobs-or-agents-yet-they-app}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/agentstab-open -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jainubexjobs}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Nubex</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  {{common/ws-tip-anchor-9}}
+                  {{common/ws-tip-anchor-4}}
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{agentstab/resizable-panel-todaydesign-the-nubex-pilot-sta}}
+              {{|}}
+                {{#mac/pane-11}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                        {{common/ws-inspector-no-jobs-or-agents-yet-they-app}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

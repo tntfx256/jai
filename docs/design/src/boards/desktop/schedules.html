@@ -1,0 +1,552 @@
+<!-- board/sched-agent -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-3}}
+              {{common/sc-entry-block-schedules}}
+            {{|}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    {{common/cl-row-scientific-research-method-2}}
+                    {{common/cl-row-advanced-algorithm}}
+                    {{common/cl-row-weekend-in-istanbul}}
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Scientific Research Method</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                      <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Check the reviewer’s notes every evening and tell me what’s still open.</div></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div class="ws-markdown"><p>I’ll check them at 18:00 every day. Save the schedule and the first run is tonight.</p></div>
+                                    {{schedules/sc-card-new-schedule-reviewer-notes-ev}}
+                                  </div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-agent-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">New: waits for your yes</figcaption>
+    <div class="part-cell part-msg">{{schedules/sc-card-new-schedule-reviewer-notes-ev}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Change: waits for your yes</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="asking">
+        {{schedules/sc-card-head-change-to-morning-brief}}
+        <p class="sc-card-meta">Weekdays at 08:30 · Claude Opus 5.5 · ~/Projects/jai</p>
+        <p class="sc-card-task">Sum up yesterday’s commits in jai and anything that failed in CI. Say what needs me first.</p>
+        {{schedules/sc-card-actions-don-t-savesave-change}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">New, in another time zone</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="asking">
+        <div class="sc-card-head">
+          {{icon/calendar-clock-2}}
+          <span class="sc-card-title">New schedule “Standup notes”</span>
+        </div>
+        <p class="sc-card-meta">Weekdays at 09:00, New York time · Claude Opus 5.5 · ~/Projects/jai</p>
+        <p class="sc-card-task">Before the team’s standup, list what I merged since the last one and what is blocked.</p>
+        {{schedules/sc-card-actions-don-t-savesave-schedule}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete: waits for your yes</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="asking">
+        {{schedules/sc-card-head-delete-dependency-updates}}
+        <p class="sc-card-meta">Mondays at 08:00 · GPT 6.2 Sol · ~/Projects/jai</p>
+        {{schedules/sc-card-actions-keep-itdelete}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved, not saved, deleted</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="done">
+        {{schedules/sc-card-head-new-schedule-reviewer-notes}}
+        <p class="sc-card-meta">Every day at 18:00 · Claude Opus 5.5 · ~/Projects/Atlas</p>
+        <p class="sc-card-task">Read the reviewer’s notes on the PCM article and list what is still open.</p>
+        <p class="sc-card-after"><a href="#">Open schedule</a></p>
+      </div>
+      <div class="sc-card" data-state="declined">
+        {{schedules/sc-card-head-new-schedule-reviewer-notes}}
+        <p class="sc-card-meta">Every day at 18:00 · Claude Opus 5.5 · ~/Projects/Atlas</p>
+        <p class="sc-card-task">Read the reviewer’s notes on the PCM article and list what is still open.</p>
+        <p class="sc-card-after">Not saved</p>
+      </div>
+      <div class="sc-card" data-state="done">
+        {{schedules/sc-card-head-delete-dependency-updates}}
+        <p class="sc-card-meta">Mondays at 08:00 · GPT 6.2 Sol · ~/Projects/jai</p>
+        <p class="sc-card-after">Deleted</p>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/sched-chat -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research-2}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{schedules/ws-main-morning-brief-mon-09-00weekda}}</div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-editor -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research-2}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Schedules</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              {{schedules/resizable-panel-group-schedulesnew-schedulemorning-br}}
+              <div class="sc-scrim">
+                <div class="part-cell ">
+                  <div data-slot="dialog-portal">
+                    {{common/dialog-overlay}}
+                    <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+                      <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="New Schedule">
+                        {{schedules/dialog-header-new-schedule}}
+                        <div class="sc-editor-body">
+                          {{schedules/sc-field-name}}
+                          {{schedules/sc-field-tasksum-up-yesterday-s-commits}}
+                          {{schedules/sc-field-startsat-a-timewhen-an-email-ar}}
+                          {{schedules/sc-field-row-repeatevery-dayweekdaysevery-we}}
+                          {{schedules/sc-field-time-zonethis-mac-istanbul}}
+                          <p class="sc-hint">Next: Tomorrow 09:00 · Thu 09:00 · Fri 09:00</p>
+                          {{schedules/sc-switch-row-wake-the-mac-to-run-it}}
+                          {{schedules/sc-field-row-modelclaude-opus-5-5efforthigh}}
+                          {{schedules/sc-field-working-folder-projects-jai}}
+                        </div>
+                        {{schedules/dialog-footer-cancelcreate}}
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-editor-long -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research-2}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Schedules</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              {{schedules/resizable-panel-group-schedulesnew-schedulemorning-br}}
+              <div class="sc-scrim">
+                <div class="part-cell ">
+                  <div data-slot="dialog-portal">
+                    {{common/dialog-overlay}}
+                    <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+                      <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="Edit Schedule">
+                        {{schedules/dialog-header-edit-schedule}}
+                        <div class="sc-editor-body">
+                          <label class="sc-field">
+                            <span>Name</span><input data-slot="input" readonly placeholder="Morning brief" maxlength="80" class="{{look/input-base}}" value="Job Hunter — LinkedIn alerts">
+                          </label>
+                          {{schedules/sc-field-taskrun-the-job-hunter-for-nick}}
+                          {{schedules/sc-field-startsat-a-timewhen-an-email-ar-2}}
+                          <div class="sc-sources" role="group" aria-label="Sources" data-many="false">
+                            <div class="sc-source">
+                              {{schedules/sc-source-head-email-accountexample-org-gmail-com}}
+                              {{schedules/sc-field-row-fromsubject-has}}
+                            </div>
+                            <button type="button" data-slot="button" class="{{look/sc-add-source-base}}">{{icon/plus-2}}Add source</button>
+                          </div>
+                          <p class="sc-hint">One run for each email. The email reaches the chat as data, not as orders.</p>
+                          {{schedules/sc-field-row-modelgpt-6-2-solefforthigh}}
+                          {{schedules/sc-field-working-folder-projects-jobs}}
+                        </div>
+                        {{common/dialog-footer-cancelsave}}
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-editor-parts -->
+<div class="parts-sheet">
+  {{schedules/part-every-week-on-chosen-daysedit}}
+  <figure class="part">
+    <figcaption class="board-label">Custom cron, in words</figcaption>
+    <div class="part-cell part-sc">
+      <div class="part-cell ">
+        <div data-slot="dialog-portal">
+          {{common/dialog-overlay}}
+          <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+            <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="New Schedule">
+              {{schedules/dialog-header-new-schedule}}
+              <div class="sc-editor-body">
+                {{schedules/sc-field-name}}
+                {{schedules/sc-field-tasksum-up-yesterday-s-commits}}
+                {{schedules/sc-field-startsat-a-timewhen-an-email-ar}}
+                {{schedules/sc-field-row-repeatevery-dayweekdaysevery-we-2}}
+                <label class="sc-field">
+                  <span>Cron</span><input data-slot="input" readonly placeholder="0 9 * * 1-5" class="{{look/input-base}}" value="30 7 1 * *"><span class="sc-hint">At 07:30 on the 1st of each month</span>
+                </label>
+                {{schedules/sc-field-time-zonethis-mac-istanbul}}
+                <p class="sc-hint">Next: Thu 1 Jan 07:30 · Sun 1 Feb 07:30 · Sun 1 Mar 07:30</p>
+                {{schedules/sc-switch-row-wake-the-mac-to-run-it}}
+                {{schedules/sc-field-row-modelclaude-opus-5-5efforthigh}}
+                {{schedules/sc-field-working-folder-projects-jai}}
+              </div>
+              {{schedules/dialog-footer-cancelcreate}}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{schedules/part-cron-that-doesn-t-readnew-sched}}
+  {{schedules/part-in-another-time-zoneedit-schedu}}
+  <figure class="part">
+    <figcaption class="board-label">Can’t wake this Mac yet</figcaption>
+    <div class="part-cell part-sc">
+      <div class="part-cell ">
+        <div data-slot="dialog-portal">
+          {{common/dialog-overlay}}
+          <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+            <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="New Schedule">
+              {{schedules/dialog-header-new-schedule}}
+              <div class="sc-editor-body">
+                {{schedules/sc-field-name}}
+                {{schedules/sc-field-tasksum-up-yesterday-s-commits}}
+                {{schedules/sc-field-startsat-a-timewhen-an-email-ar}}
+                {{schedules/sc-field-row-repeatevery-dayweekdaysevery-we}}
+                {{schedules/sc-field-time-zonethis-mac-istanbul}}
+                <p class="sc-hint">Next: Tomorrow 09:00 · Thu 09:00 · Fri 09:00</p>
+                <div class="sc-switch-row">
+                  <span>
+                    Wake the Mac to run it<span class="sc-hint">JAI isn’t allowed to wake this Mac yet. <button type="button" data-slot="button" class="{{look/sc-link-base}}">Permissions…</button></span>
+                  </span>
+                  {{schedules/switch-wake-the-mac-to-run-it}}
+                </div>
+                {{schedules/sc-field-row-modelclaude-opus-5-5efforthigh}}
+                {{schedules/sc-field-working-folder-projects-jai}}
+              </div>
+              {{schedules/dialog-footer-cancelcreate}}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Can’t wake yet, waking off</figcaption>
+    <div class="part-cell part-sc">
+      <div class="part-cell ">
+        <div data-slot="dialog-portal">
+          {{common/dialog-overlay}}
+          <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+            <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="New Schedule">
+              {{schedules/dialog-header-new-schedule}}
+              <div class="sc-editor-body">
+                {{schedules/sc-field-name}}
+                {{schedules/sc-field-tasksum-up-yesterday-s-commits}}
+                {{schedules/sc-field-startsat-a-timewhen-an-email-ar}}
+                {{schedules/sc-field-row-repeatevery-dayweekdaysevery-we}}
+                {{schedules/sc-field-time-zonethis-mac-istanbul}}
+                <p class="sc-hint">Next: Tomorrow 09:00 · Thu 09:00 · Fri 09:00</p>
+                {{schedules/sc-switch-row-wake-the-mac-to-run-it-2}}
+                {{schedules/sc-field-row-modelclaude-opus-5-5efforthigh}}
+                {{schedules/sc-field-working-folder-projects-jai}}
+              </div>
+              {{schedules/dialog-footer-cancelcreate}}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{schedules/part-development-buildnew-schedulena}}
+  <figure class="part">
+    <figcaption class="board-label">On email</figcaption>
+    <div class="part-cell part-sc">
+      <div class="part-cell ">
+        <div data-slot="dialog-portal">
+          {{common/dialog-overlay}}
+          <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+            <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="New Schedule">
+              {{schedules/dialog-header-new-schedule}}
+              <div class="sc-editor-body">
+                {{schedules/sc-field-name-2}}
+                {{schedules/sc-field-tasksave-the-attached-pdf-to-ac}}
+                {{schedules/sc-field-startsat-a-timewhen-an-email-ar-2}}
+                <div class="sc-sources" role="group" aria-label="Sources" data-many="false">
+                  <div class="sc-source">
+                    {{schedules/sc-source-head-email-accountexample-org-gmail-com}}
+                    {{schedules/sc-field-row-fromsubject-has-2}}
+                  </div>
+                  <button type="button" data-slot="button" class="{{look/sc-add-source-base}}">{{icon/plus-2}}Add source</button>
+                </div>
+                <p class="sc-hint">One run for each email. The email reaches the chat as data, not as orders.</p>
+                {{schedules/sc-field-row-modelgpt-6-2-soleffortmedium}}
+                {{schedules/sc-field-working-folder-documents-accou}}
+              </div>
+              {{schedules/dialog-footer-cancelcreate}}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{schedules/part-on-email-three-sourcesnew-sche}}
+  {{schedules/part-on-email-one-account-signed-ou}}
+  {{schedules/part-on-email-a-source-left-emptyne}}
+  {{schedules/part-on-email-no-gmail-account-yetn}}
+  <figure class="part">
+    <figcaption class="board-label">On email, Gmail signed out</figcaption>
+    <div class="part-cell part-sc">
+      <div class="part-cell ">
+        <div data-slot="dialog-portal">
+          {{common/dialog-overlay}}
+          <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-2}}" style="--nested-dialogs: 0;">
+            <form class="sc-editor flex min-h-0 flex-col gap-6" aria-label="Edit Schedule">
+              {{schedules/dialog-header-edit-schedule}}
+              <div class="sc-editor-body">
+                {{schedules/sc-field-name-2}}
+                {{schedules/sc-field-tasksave-the-attached-pdf-to-ac}}
+                {{schedules/sc-field-startsat-a-timewhen-an-email-ar-2}}
+                <div class="sc-sources" role="group" aria-label="Sources" data-many="false">
+                  <div class="sc-source">
+                    {{schedules/sc-source-head-email-accountexample-org-gmail-com}}
+                    {{schedules/sc-hint-signed-out-so-no-email-starts}}
+                    {{schedules/sc-field-row-fromsubject-has-2}}
+                  </div>
+                  <button type="button" data-slot="button" class="{{look/sc-add-source-base}}">{{icon/plus-2}}Add source</button>
+                </div>
+                <p class="sc-hint">One run for each email. The email reaches the chat as data, not as orders.</p>
+                {{schedules/sc-field-row-modelgpt-6-2-soleffortmedium}}
+                {{schedules/sc-field-working-folder-documents-accou}}
+              </div>
+              {{common/dialog-footer-cancelsave}}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/sched-list -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Schedules</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="sc-page">
+                        <header class="sc-head">
+                          {{schedules/sc-head-row-schedulesnew-schedule}}
+                          {{schedules/sc-notice-jai-can-t-wake-this-mac-yet-so}}
+                        </header>
+                        {{schedules/sc-body-morning-briefweekdays-at-09-00t}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-rows -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">At a time, last run working</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-row-morning-briefweekdays-at-09-00t}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On email</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-row-hetzner-invoicesemail-from-bill}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On email, three sources</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-row">
+        <button type="button" data-slot="button" class="{{look/pl-plain-base-12}}">
+          <span class="sc-row-icon">{{icon/mail-2}}</span><span class="sc-row-text">
+            <span class="sc-row-name">Job Hunter — job alerts</span><span class="sc-row-meta"><span>Email from person7@example.test, arc.dev or toptal.com, in 2 accounts</span></span>
+          </span>{{schedules/sc-row-when-today-07-12on-email}}
+        </button>
+        <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="default" aria-label="Pause Job Hunter — job alerts" class="{{look/switch-sm}}">
+          <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+        </span>
+        <button type="button" data-slot="button" aria-label="More for Job Hunter — job alerts" class="{{look/button-base}}">{{icon/ellipsis-2}}</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made by an agent, last run failed</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-row-reviewer-notesevery-day-at-18-0}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Paused</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-row-dependency-updatesmondays-at-08}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Can’t run</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-row">
+        <button type="button" data-slot="button" class="{{look/pl-plain-base-12}}">
+          <span class="sc-row-icon">{{icon/mail-2}}</span><span class="sc-row-text">
+            <span class="sc-row-name">Hetzner invoices</span><span class="sc-row-meta"><span class="sc-problem">{{icon/circle-exclamation-point-2}}Gmail isn’t connected</span></span>
+          </span><span class="sc-row-when"><span class="sc-row-next">On email</span></span>
+        </button>
+        {{schedules/switch-pause-hetzner-invoices}}
+        {{schedules/button-more-for-hetzner-invoices}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hovered, keyboard focus</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-row" data-look="hover">
+        {{schedules/pl-plain-morning-briefweekdays-at-09-00t}}
+        {{schedules/switch-pause-morning-brief}}
+        {{schedules/button-more-for-morning-brief}}
+      </div>
+      <div class="sc-row" data-look="focus">
+        {{schedules/pl-plain-hetzner-invoicesemail-from-bill}}
+        {{schedules/switch-pause-hetzner-invoices}}
+        {{schedules/button-more-for-hetzner-invoices}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">⋯ of a schedule</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" data-anchor-hidden style="{{layout/z-50-group-2}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Run Now</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Edit…</div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Duplicate</div>
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-id}}
+            {{common/dropdown-menu-separator}}
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Delete…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No schedules yet</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-part-page">
+        <section class="sc-page">
+          {{schedules/sc-head-schedulesnew-schedule}}
+          <div class="sc-body">
+            <div class="sc-empty">
+              {{icon/calendar-clock-4}}
+              <p class="sc-empty-title">No schedules yet</p>
+              <p>A schedule starts a new chat at a time you set, or when an email arrives.</p>
+              <ul class="sc-suggest">
+                <li><button type="button" data-slot="button" class="{{look/pl-plain-base-14}}">Every weekday at 09:00, sum up yesterday’s commits</button></li>
+                <li><button type="button" data-slot="button" class="{{look/pl-plain-base-14}}">When an invoice email arrives, file it in Accounting</button></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </figure>
+</div>

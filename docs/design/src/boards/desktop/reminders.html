@@ -1,0 +1,266 @@
+<!-- board/reminders-card -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Not connected</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+            <p class="provider-detail" role="status">Not connected.</p>
+            {{reminders/p-macos-gives-full-access-comman}}
+          </div>
+          <div data-slot="card-footer" class="{{look/card-footer-base-2}}"><button type="button" data-slot="button" class="{{look/button-base-11}}">Connect</button></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Connect · macOS is asking</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+            <p class="provider-detail" role="status">Answer macOS to let JAI read your reminders…</p>
+            {{reminders/p-macos-gives-full-access-comman}}
+          </div>
+          <div data-slot="card-footer" class="{{look/card-footer-base-2}}">
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-11}}">Connect</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Connected · a list switched off</figcaption>
+    <div class="part-cell part-provider settings-pane">{{reminders/article-apple-reminders}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Connected · no lists</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">No reminder lists.</p></div>
+          {{reminders/card-footer-macos-gives-full-access-comman}}
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Refused, or turned off in macOS</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">macOS access is off.</p></div>
+          <div data-slot="card-footer" class="{{look/card-footer-base-3}}">
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Open System Settings…</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Restricted on this Mac</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">This Mac doesn’t let apps read Reminders.</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t read</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">Couldn’t read Reminders.</p></div>
+          <div data-slot="card-footer" class="{{look/card-footer-base-2}}"><button type="button" data-slot="button" class="{{look/button-base-5}}">Try Again</button></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Older macOS</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">Needs macOS 14 or later.</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Disconnected · macOS kept the access</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+            <p class="provider-detail" role="status">Disconnected. macOS kept the access: remove it in System Settings.</p>
+            {{reminders/p-macos-gives-full-access-comman}}
+          </div>
+          <div data-slot="card-footer" class="{{look/card-footer-base-3}}">
+            <button type="button" data-slot="button" class="{{look/button-base-4}}">Connect</button>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Open System Settings…</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Checking</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card" aria-label="Apple Reminders">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{reminders/card-header-apple-reminderson-this-mac-ja}}
+          <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2"><p class="provider-detail" role="status">Checking…</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+</div>
+
+<!-- board/reminders-planner -->
+<div class="parts-sheet">
+  {{reminders/part-todos-pane-reminders-among-to}}
+  <figure class="part">
+    <figcaption class="board-label">Todos pane · a reminder under the pointer</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <section class="pl-todo-group">
+                <h3>Upcoming</h3>
+                <ul>
+                  <li class="pl-todo" data-look="hover">
+                    {{reminders/pl-check-done-renew-the-library-card}}{{reminders/pl-todo-main-renew-the-library-carddec-25}}{{reminders/pl-todo-ask-add-renew-the-library-card-to-c}}{{reminders/pl-todo-ask-delete-renew-the-library-card}}
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+        <span class="ws-toolbar-tip pl-pane-tip" role="tooltip">JAI only reads Apple Reminders. Change it in the Reminders app.</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos pane · connected, but macOS access was turned off</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="sc-notice" data-tone="red" role="status">
+            {{icon/shield-exclamation-point}}
+            <span>Couldn’t read Apple Reminders: macOS access is off.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Settings…</button>
+          </div>
+          <div class="pl-pane-body"><div class="pl-todos">{{common/pl-todo-group-todayreply-to-the-reviewer-on-f}}</div></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos pane · nothing connected</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <div class="pl-pane-empty">
+                <p class="pl-empty-title">No todo lists yet</p>
+                <p class="pl-empty">Add an Outlook or Google account, or connect Apple Reminders, to see your todos here.</p>
+                <button type="button" data-slot="button" class="{{look/button-base-11}}">Open Accounts…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos card in the chat</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{common/sc-card-head-todos3-open}}
+        <ul class="pl-agenda-todos">
+          {{common/pl-todo-reply-to-the-reviewer-on-figure-2}}
+          <li class="pl-todo">
+            <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="teal" aria-label="Done: Renew the library card" title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-check-base}}"></span>{{reminders/pl-todo-main-renew-the-library-carddec-25}}
+          </li>
+          <li class="pl-todo">
+            <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="teal" aria-label="Done: Buy batteries" title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-check-base}}"></span>{{reminders/pl-todo-main-buy-batterieserrands-apple-re}}
+          </li>
+          {{common/pl-todo-add-new-todomy-tasks-example-org-gma}}
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Settings, Permissions · not asked</figcaption>
+    <div class="part-cell part-perm settings-pane">{{common/flex-group-remindersreminders-not-askedyo}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Settings, Permissions · granted</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Reminders">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Reminders</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Reminders, </span><span>On</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Your agents’ commands can read and change them.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Revoke Reminders" class="{{look/button-base-13}}">Revoke…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Settings, Permissions · refused</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Reminders">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Reminders</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Reminders, </span><span>Off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Your agents’ commands can read and change them.</p>
+          </div>
+          <button type="button" data-slot="button" aria-label="Manage Reminders" class="{{look/button-base-13}}">Manage…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/reminders-window -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Settings, Accounts · Apple Reminders under Outlook and Google</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-50}}
+            {{common/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

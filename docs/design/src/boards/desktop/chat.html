@@ -1,0 +1,420 @@
+<!-- board/agents-chat -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{chat/agents-chat}}
+  {{/}}
+{{/}}
+
+<!-- board/conversation -->
+{{#mac/window}}
+  {{chat/conversation}}
+{{/}}
+
+<!-- board/empty -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-4}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="a">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="a">
+                        <span class="cl-title">New chat</span>
+                      </button>{{common/cl-more-more-for-new-chat}}
+                    </li>
+                    {{common/cl-row-review-the-chat-workspace}}
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">New chat</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session" data-session="a" data-offline="false">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div class="chatempty"><strong>What’s on your mind?</strong>Start a conversation with JAI.</div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                      {{chat/review-session}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/failed -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbulreview-th}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session" data-session="a" data-offline="false">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+                              {{common/ws-transcript-item-start-with-a-slow-morning-by-th}}
+                              <div data-slot="alert" role="alert" class="{{look/alert-base}}">
+                                 Couldn’t finish the reply. <button type="button" data-slot="button" class="{{look/ws-retry-base}}">Try again</button>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                      {{chat/review-session}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/loading -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbulreview-th}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session" data-session="a" data-offline="true">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <p>Thinking…</p>
+                                    {{common/ws-message-footer-automatic-view-route-details}}
+                                  </div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                      {{chat/review-session}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/model -->
+<div class="workspace" data-sidebar-collapsed="false">
+  {{chat/conversation}}
+  <div data-slot="dialog-portal">
+    {{common/dialog-overlay}}
+    <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+      <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+        <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Route details</h2>
+        <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Details for this request.</p>
+      </div>
+      <p class="text-sm leading-relaxed text-muted-foreground">
+        <strong class="text-foreground">Model:</strong> GPT-5<br><strong class="text-foreground">Reason:</strong> Automatic routing for this request. These details are illustrative.
+      </p>
+      <div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-slot="dialog-close" class="{{look/button-base-10}}">Done</button>
+      </div>
+      {{common/dialog-close-close}}
+    </div>
+  </div>
+</div>
+
+<!-- board/offline -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbulreview-th}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session" data-session="a" data-offline="true">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="alert" role="alert" class="{{look/alert-base}}">You’re offline. Your draft stays here until you reconnect.</div>
+                              {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+                              {{common/ws-transcript-item-start-with-a-slow-morning-by-th}}
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                      <section class="ws-session" data-session="b" data-offline="true" hidden>
+                        {{common/ws-transcript-todayreview-the-chat-workspace}}
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/tw-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Control, at rest</figcaption>
+    <div class="part-cell part-tw part-tw-strip"><div class="tw-ground">{{chat/group-button-group-show-earlier-messages142-not-sh}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Control, hovered</figcaption>
+    <div class="part-cell part-tw part-tw-strip">
+      <div class="tw-ground">
+        <div class="tw-earlier">
+          <button type="button" data-slot="button" data-preview="hover" class="{{look/button-base-20}}">{{icon/arrow-up-2}}Show Earlier Messages</button>
+          <span class="tw-earlier-count">142 not shown</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Control, focus-visible</figcaption>
+    <div class="part-cell part-tw part-tw-strip">
+      <div class="tw-ground">
+        <div class="tw-earlier">
+          <button type="button" data-slot="button" data-preview="focus" class="{{look/button-base-20}}">{{icon/arrow-up-2}}Show Earlier Messages</button>
+          <span class="tw-earlier-count">142 not shown</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Control, pressed</figcaption>
+    <div class="part-cell part-tw part-tw-strip">
+      <div class="tw-ground">
+        <div class="tw-earlier">
+          <button type="button" data-slot="button" data-preview="pressed" class="{{look/button-base-20}}">{{icon/arrow-up-2}}Show Earlier Messages</button>
+          <span class="tw-earlier-count">142 not shown</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After one more: the count goes down</figcaption>
+    <div class="part-cell part-tw part-tw-strip"><div class="tw-ground">{{chat/group-button-group-show-earlier-messages82-not-sho}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Fewer than a step left: one click shows them all</figcaption>
+    <div class="part-cell part-tw part-tw-strip">
+      <div class="tw-ground">
+        <div class="tw-earlier">
+          {{chat/button-show-earlier-messages}}
+          <span class="tw-earlier-count">22 not shown</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A very long chat</figcaption>
+    <div class="part-cell part-tw part-tw-strip">
+      <div class="tw-ground">
+        <div class="tw-earlier">
+          {{chat/button-show-earlier-messages}}
+          <span class="tw-earlier-count">12,480 not shown</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Top of a long chat</figcaption>
+    <div class="part-cell part-tw part-tw-chat"><section class="ws-session">{{chat/ws-transcript-show-earlier-messages142-not-sh}}</section></div>
+  </figure>
+  {{chat/part-after-a-click-the-control-keep}}
+  <figure class="part">
+    <figcaption class="board-label">Top of an agent’s long work, in the inspector</figcaption>
+    <div class="part-cell part-tw part-tw-agent"><div class="ws-agent-live">{{chat/ws-transcript-show-earlier-messages142-not-sh}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Compacted in the middle of the work</figcaption>
+    <div class="part-cell part-tw part-tw-chat">
+      <section class="ws-session">
+        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+              {{chat/ws-transcript-item-compare-every-ferry-we-could-ta}}
+              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                    <div class="ws-markdown"><p>I have the timetables of three of the five lines.</p></div>
+                    <details class="ws-compacted">
+                      <summary class="ws-disclosure-summary">{{icon/chevron-right-5}}Compacted the conversation</summary>
+                      {{chat/ws-notice-body-read-the-timetables-of-the-kaba}}
+                    </details>
+                  </div>
+                </div>
+              </div>
+              {{chat/ws-transcript-item-the-plan-now-lists-all-five-lin}}
+              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The same, opened</figcaption>
+    <div class="part-cell part-tw part-tw-chat">
+      <section class="ws-session">
+        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+              {{chat/ws-transcript-item-compare-every-ferry-we-could-ta}}
+              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                    <div class="ws-markdown"><p>I have the timetables of three of the five lines.</p></div>
+                    <details class="ws-compacted" open>
+                      <summary class="ws-disclosure-summary">{{icon/chevron-right-5}}Compacted the conversation</summary>
+                      {{chat/ws-notice-body-read-the-timetables-of-the-kaba}}
+                    </details>
+                  </div>
+                </div>
+              </div>
+              {{chat/ws-transcript-item-the-plan-now-lists-all-five-lin}}
+              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </figure>
+  {{chat/part-after-the-last-expansion-no-co}}
+</div>
+
+<!-- board/unavailable -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbulreview-th}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session" data-session="a" data-offline="true">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="alert" role="alert" class="{{look/alert-base}}">
+                                 The service is unavailable. Your draft is still here. <button type="button" data-slot="button" class="{{look/ws-retry-base}}">Try again</button>
+                              </div>
+                              {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+                              {{common/ws-transcript-item-start-with-a-slow-morning-by-th}}
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticmedium}}
+                      </section>
+                      {{chat/review-session}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/workspace -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{chat/workspace}}
+  {{/}}
+{{/}}

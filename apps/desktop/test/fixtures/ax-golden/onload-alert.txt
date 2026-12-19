@@ -1,0 +1,2 @@
+# After the alert
+[1 button "Continue"]

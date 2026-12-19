@@ -1,0 +1,556 @@
+<!-- browser/br-btn-back -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Back" title="Back ⌘[" class="{{look/br-btn-base-2}}">{{icon/chevron-left-3}}</button>
+
+<!-- browser/br-btn-fit-pane -->
+<button type="button" data-slot="button" aria-label="Fit Pane" title="Fit Pane" class="{{look/br-btn-base-2}}">{{icon/x-6}}</button>
+
+<!-- browser/br-btn-new-tab -->
+<button type="button" data-slot="button" aria-label="New Tab" aria-disabled="true" title="10 tabs is the most. Close one to open another." class="{{look/br-btn-base}}">
+  {{icon/plus-3}}
+</button>
+
+<!-- browser/br-btn-point-at-an-element -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Point at an Element" aria-pressed="false" title="There is no page to point at." class="{{look/br-btn-base-4}}">
+  {{icon/square-mouse-pointer}}
+</button>
+
+<!-- browser/br-btn-point-at-an-element-2 -->
+<button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="true" title="Stop Pointing ⎋" class="{{look/br-btn-base-4}}">
+  {{icon/square-mouse-pointer}}
+</button>
+
+<!-- browser/br-btn-point-at-an-element-3 -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Point at an Element" aria-pressed="false" title="Wait for the page to load." class="{{look/br-btn-base-4}}">
+  {{icon/square-mouse-pointer}}
+</button>
+
+<!-- browser/br-btn-rotate -->
+<button type="button" data-slot="button" aria-label="Rotate" title="Rotate" class="{{look/br-btn-base-2}}">{{icon/rotate-cw-square}}</button>
+
+<!-- browser/br-btn-stop-loading -->
+<button type="button" data-slot="button" aria-label="Stop Loading" title="Stop Loading ⌘." class="{{look/br-btn-base-2}}">{{icon/x-5}}</button>
+
+<!-- browser/br-busy-compare-train-and-ferry-times -->
+<span class="br-busy" role="img" aria-label="Compare train and ferry times · working here" title="Compare train and ferry times · working here"></span>
+
+<!-- browser/br-busy-find-hotels-near-galata-worki -->
+<span class="br-busy" role="img" aria-label="Find hotels near Galata · working here" title="Find hotels near Galata · working here"></span>
+
+<!-- browser/br-choice-google-chrome2-profiles -->
+<label class="br-choice" data-checked="true"><input type="radio" checked value="on"><span><strong>Google Chrome</strong><em>2 profiles</em></span></label>
+
+<!-- browser/br-choice-personal -->
+<label class="br-choice" data-checked="true"><input type="radio" checked value="on"><span><strong>Personal</strong></span></label>
+
+<!-- browser/br-choices-browser -->
+<div role="radiogroup" aria-label="Browser" class="br-choices">{{browser/br-choice-google-chrome2-profiles}}</div>
+
+<!-- browser/br-device-select-fit-paneiphone-18-proiphone-18 -->
+<div class="{{look/br-device-select-sm}}" data-slot="native-select-wrapper" data-size="sm">
+  <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Device">
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value>Fit Pane</option>
+    <optgroup data-slot="native-select-optgroup" class="bg-[Canvas] text-[CanvasText]" label="Phones">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="iphone-18-pro" selected>iPhone 18 Pro</option>
+      {{browser/native-select-option-iphone-18-pro-max}}
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="pixel-10">Pixel 10</option>
+    </optgroup>
+    {{browser/native-select-optgroup-ipad}}
+    {{browser/native-select-optgroup-laptopdesktop}}
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="custom">Custom</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- browser/br-device-select-fit-paneiphone-18-proiphone-18-2 -->
+<div class="{{look/br-device-select-sm}}" data-slot="native-select-wrapper" data-size="sm">
+  <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Device">
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value>Fit Pane</option>
+    {{browser/native-select-optgroup-iphone-18-proiphone-18-pro-maxp}}
+    {{browser/native-select-optgroup-ipad}}
+    <optgroup data-slot="native-select-optgroup" class="bg-[Canvas] text-[CanvasText]" label="Computers">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="laptop" selected>Laptop</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="desktop">Desktop</option>
+    </optgroup>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="custom">Custom</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- browser/br-device-select-fit-paneiphone-18-proiphone-18-3 -->
+<div class="{{look/br-device-select-sm}}" data-slot="native-select-wrapper" data-size="sm">
+  <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Device">
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value>Fit Pane</option>
+    {{browser/native-select-optgroup-iphone-18-proiphone-18-pro-maxp}}
+    {{browser/native-select-optgroup-ipad}}
+    {{browser/native-select-optgroup-laptopdesktop}}
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="custom" selected>Custom</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- browser/br-device-size -->
+<span class="br-device-size">
+  <input data-slot="input" aria-label="Width" inputmode="numeric" class="{{look/br-device-field-base}}" value="402"><span aria-hidden="true">×</span><input data-slot="input" aria-label="Height" inputmode="numeric" class="{{look/br-device-field-base}}" value="714">{{browser/br-btn-rotate}}
+</span>
+
+<!-- browser/br-device-size-2 -->
+<span class="br-device-size">
+  <input data-slot="input" aria-label="Width" inputmode="numeric" class="{{look/br-device-field-base}}" value="1440"><span aria-hidden="true">×</span><input data-slot="input" aria-label="Height" inputmode="numeric" class="{{look/br-device-field-base}}" value="900"><button type="button" data-disabled disabled data-slot="button" aria-label="Rotate" title="Rotate" class="{{look/br-btn-base-2}}">{{icon/rotate-cw-square}}</button>
+</span>
+
+<!-- browser/br-dialog-footer-backcancelcontinue -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+  <button type="button" data-slot="button" class="{{look/button-base-23}}">Back</button>
+  <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-10}}">Continue</button>
+</div>
+
+<!-- browser/br-dialog-footer-cancel -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}"><button type="button" data-slot="button" class="{{look/dialog-close-base-2}}">Cancel</button></div>
+
+<!-- browser/br-dialog-footer-cancelcontinue -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+  <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-10}}">Continue</button>
+</div>
+
+<!-- browser/br-dialog-footer-canceltry-again -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+  <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+  <button type="button" data-slot="button" class="{{look/button-base-10}}">Try Again</button>
+</div>
+
+<!-- browser/br-dialog-footer-close -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}"><button type="button" data-slot="dialog-close" class="{{look/button-base-10}}">Close</button></div>
+
+<!-- browser/br-dialog-footer-done -->
+<div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}"><button type="button" data-slot="dialog-close" class="{{look/button-base-10}}">Done</button></div>
+
+<!-- browser/br-dlg-cert-nick-acme-corpacme-corp-devic -->
+<label class="br-dlg-cert" data-chosen="true">
+  <input type="radio" checked value="on"><span class="br-dlg-cert-text"><span class="br-dlg-cert-name">Alex · Acme Corp</span><span class="br-dlg-cert-meta">Acme Corp Device CA · expires 3 Mar 2027</span></span>
+</label>
+
+<!-- browser/br-dlg-check-don-t-allow-more-dialogs-from-t -->
+<label class="br-dlg-check"><input type="checkbox" value="on"><span>Don’t allow more dialogs from this page</span></label>
+
+<!-- browser/br-dlg-ferries-example-saysremove-the -->
+<div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+  {{browser/br-dlg-head-ferries-example-says}}
+  <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+  {{browser/br-dlg-foot-cancelok}}
+</div>
+
+<!-- browser/br-dlg-foot-cancelcontinue -->
+<footer class="br-dlg-foot">
+  <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+  <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">Continue</button>
+</footer>
+
+<!-- browser/br-dlg-foot-cancelok -->
+<footer class="br-dlg-foot">
+  <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+  <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">OK</button>
+</footer>
+
+<!-- browser/br-dlg-foot-ok -->
+<footer class="br-dlg-foot"><button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">OK</button></footer>
+
+<!-- browser/br-dlg-head-an-embedded-page-at-departures -->
+<header class="br-dlg-head">
+  {{icon/globe-3}}
+  <h2><span class="br-dlg-lead">An embedded page at </span><bdi dir="ltr"><b>departures.example</b></bdi><span class="br-dlg-says"> says</span></h2>
+</header>
+
+<!-- browser/br-dlg-head-ferries-example-says -->
+<header class="br-dlg-head">
+  {{icon/globe-3}}
+  <h2><bdi dir="ltr"><b>ferries.example</b></bdi><span class="br-dlg-says"> says</span></h2>
+</header>
+
+<!-- browser/br-dlg-head-vpn-acme-com-asks-for-a-certifi -->
+<header class="br-dlg-head">
+  {{icon/globe-3}}
+  <h2><bdi dir="ltr"><b>vpn.acme.com</b></bdi><span class="br-dlg-says"> asks for a certificate</span></h2>
+</header>
+
+<!-- browser/br-dlgpage-b-y-kada-ferriesstill-of-the-pa -->
+<div class="br-dlgpage" style="height: 220px;">
+  <div class="br-page" data-kind="still">
+    {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+    <div class="br-still-veil"></div>
+    <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+      {{browser/br-dlg-head-ferries-example-says}}
+      <div class="br-dlg-msg">Booking saved. Your confirmation number is 48213.</div>
+      {{browser/br-dlg-foot-ok}}
+    </div>
+  </div>
+</div>
+
+<!-- browser/br-drive-action-filling-3-fields-on-releases -->
+<span class="br-drive-action"> · Filling 3 fields on releases.acme.com/calendar/2027/03/launch-week/schedule and submitting the form</span>
+
+<!-- browser/br-drive-button-dismiss-this-notice -->
+<button type="button" data-slot="button" title="Dismiss this notice" class="{{look/br-drive-button-base-2}}">Dismiss</button>
+
+<!-- browser/br-drive-button-stop-find-the-release-dates-th -->
+<button type="button" data-slot="button" title="Stop Find the release dates. The tab stays open." class="{{look/br-drive-button-base}}">Stop</button>
+
+<!-- browser/br-drive-button-stop-the-tab-stays-open -->
+<button type="button" data-slot="button" title="Stop. The tab stays open." class="{{look/br-drive-button-base}}">Stop</button>
+
+<!-- browser/br-drive-text-working-here-clicking-march -->
+<span class="br-drive-text" title="Working here · Clicking “March 2027” on the release calendar">
+  <strong>Working here</strong><span class="br-drive-action"> · Clicking “March 2027” on the release calendar</span>
+</span>
+
+<!-- browser/br-field -->
+<div class="br-field" data-editing data-preview="focus" data-security="secure">
+  <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+  <input class="br-url br-input" aria-label="Address" placeholder="Enter a web address" value="fer">
+</div>
+
+<!-- browser/br-field-acme-com-pricing -->
+<div class="br-field" data-security="secure">
+  <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+  {{browser/br-url-address-https-acme-com-prici}}
+</div>
+
+<!-- browser/br-field-enter-a-web-address -->
+<div class="br-field" data-security="secure">
+  <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+  <span class="br-url br-ph">Enter a web address</span>
+</div>
+
+<!-- browser/br-field-not-securereleases-acme-com-cal -->
+<div class="br-field" data-security="certificate">
+  <span class="br-site" role="img" aria-label="Not secure">{{icon/shield-exclamation-point-2}}</span>
+  <span class="br-sec">Not Secure</span>
+  {{browser/br-url-address-https-releases-acme}}
+</div>
+
+<!-- browser/br-field-releases-acme-com-calendar -->
+<div class="br-field" data-security="secure">
+  <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+  {{browser/br-url-address-https-releases-acme}}
+</div>
+
+<!-- browser/br-notice-action-reloading -->
+<button type="button" data-slot="button" aria-disabled="true" class="{{look/br-notice-action-base}}">Reloading…</button>
+
+<!-- browser/br-page-b-y-kada-ferriesferries-example -->
+<div class="br-page" data-kind="evicted">
+  <div class="br-state" data-kind="evicted">
+    {{icon/globe-4}}
+    <h3>Büyükada ferries</h3>
+    <p>ferries.example</p>
+  </div>
+</div>
+
+<!-- browser/br-page-b-y-kada-ferriespage-native-v -->
+<div class="br-page" data-kind="loading">
+  <div class="br-sketch" aria-hidden="true">
+    <div class="br-sketch-nav">
+      <i></i>
+      <i></i>
+      <i></i>
+      <b></b>
+    </div>
+    {{common/br-sketch-body-b-y-kada-ferries}}
+    <div class="br-sketch-veil"></div>
+    <span class="br-sketch-tag">Page · native view</span>
+  </div>
+</div>
+
+<!-- browser/br-page-b-y-kada-ferriesstill-of-the-pa -->
+<div class="br-page" data-kind="evicted">
+  <div class="br-sketch" data-still="true" data-evicted="true" aria-hidden="true">
+    <div class="br-sketch-nav">
+      <i></i>
+      <i></i>
+      <i></i>
+      <b></b>
+    </div>
+    {{common/br-sketch-body-b-y-kada-ferries}}
+    <span class="br-sketch-tag">Still of the page</span>
+  </div>
+  <div class="br-evicted-wash" aria-hidden="true"></div>
+</div>
+
+<!-- browser/br-page-b-y-kada-ferriesstill-of-the-pa-2 -->
+<div class="br-page" data-kind="still">
+  {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+  <div class="br-still-veil"></div>
+</div>
+
+<!-- browser/br-page-b-y-kada-ferriesstill-of-the-pa-3 -->
+<div class="br-page" data-kind="still">
+  {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+  <div class="br-still-veil"></div>
+  {{browser/br-dlg-ferries-example-saysremove-the}}
+</div>
+
+<!-- browser/br-page-b-y-kada-ferriesstill-of-the-pa-4 -->
+<div class="br-page" data-kind="still">
+  {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+  <div class="br-still-veil"></div>
+  <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+    {{browser/br-dlg-head-ferries-example-says}}
+    <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+    {{browser/br-dlg-check-don-t-allow-more-dialogs-from-t}}
+    {{browser/br-dlg-foot-cancelok}}
+  </div>
+</div>
+
+<!-- browser/br-page-blockedjai-browser-opens-a-file -->
+<div class="br-page" data-kind="blocked">
+  <div class="br-state" data-kind="blocked">
+    {{icon/ban-2}}
+    <h3>Blocked</h3>
+    <p>JAI Browser opens a file on this Mac when it is an HTML page it can read. This one isn’t, or it can’t be read.</p>
+    <div class="br-state-actions"><button type="button" data-slot="button" class="{{look/button-base-11}}">Go Back</button></div>
+  </div>
+</div>
+
+<!-- browser/br-page-ferry-farespage-native-view -->
+<div class="br-page" data-kind="page">
+  <div class="br-sketch" aria-hidden="true">
+    <div class="br-sketch-nav">
+      <i></i>
+      <i></i>
+      <i></i>
+      <b></b>
+    </div>
+    <div class="br-sketch-body">
+      <h4>Ferry fares</h4>
+      <div class="br-sketch-month">
+        <i></i>
+        <span></span>
+        <i></i>
+      </div>
+      {{common/br-sketch-grid}}
+      <p></p>
+      <p></p>
+      <p></p>
+    </div>
+    <span class="br-sketch-tag">Page · native view</span>
+  </div>
+</div>
+
+<!-- browser/br-page-no-page-openopen-a-link-from-th -->
+<div class="br-page" data-kind="empty">
+  <div class="br-state" data-kind="empty">
+    {{icon/globe-4}}
+    <h3>No page open</h3>
+    <p>Open a link from the chat, or type a web address above.</p>
+    <div class="br-state-actions"><button type="button" data-slot="button" class="{{look/button-base-5}}">Import Cookies…</button></div>
+    <p class="br-state-hint">Signed-in pages need cookies from Chrome.</p>
+  </div>
+</div>
+
+<!-- browser/br-page-plansfree-0choosepro-19-monthc -->
+<div class="br-page" data-kind="page">
+  <div class="br-sketch" aria-hidden="true">
+    <div class="br-sketch-nav">
+      <i></i>
+      <i></i>
+      <i></i>
+      <b></b>
+    </div>
+    <div class="br-sketch-body">
+      <h4>Plans</h4>
+      <div class="br-sketch-plans">
+        {{browser/br-plan-free-0choose}}
+        <div class="br-plan" data-plan="Pro">
+          <span class="br-plan-name">Pro</span>
+          <span class="br-price" data-hot data-tag="span.price  64 × 28">$19<small>/ month</small></span>
+          <p></p>
+          <p></p>
+          <span class="br-plan-button" data-tag="button  112 × 32">Choose</span>
+        </div>
+        {{browser/br-plan-team-49-monthchoose}}
+        <label class="br-plan-field" data-tag="input  240 × 30"><span></span></label>
+      </div>
+    </div>
+    <span class="br-sketch-tag">Page · native view</span>
+  </div>
+</div>
+
+<!-- browser/br-page-you-re-offlinepages-can-t-load -->
+<div class="br-page" data-kind="offline">
+  <div class="br-state" data-kind="offline">
+    {{icon/wifi-off}}
+    <h3>You’re offline</h3>
+    <p>Pages can’t load until your Mac is back online.</p>
+    <div class="br-state-actions"><button type="button" data-slot="button" class="{{look/button-base-11}}">Try Again</button></div>
+  </div>
+</div>
+
+<!-- browser/br-pick-top-pointingdone -->
+<div class="br-pick-top">
+  {{icon/square-mouse-pointer-2}}
+  <strong>Pointing</strong>
+  <button type="button" data-slot="button" title="Stop pointing ⎋" class="{{look/br-pick-done-base}}">Done</button>
+</div>
+
+<!-- browser/br-plan-free-0choose -->
+<div class="br-plan" data-plan="Free">
+  <span class="br-plan-name">Free</span>
+  <span class="br-price" data-tag="span.price  64 × 28">$0<small></small></span>
+  <p></p>
+  <p></p>
+  <span class="br-plan-button" data-tag="button  112 × 32">Choose</span>
+</div>
+
+<!-- browser/br-plan-pro-19-monthchoose -->
+<div class="br-plan" data-plan="Pro">
+  <span class="br-plan-name">Pro</span>
+  <span class="br-price" data-tag="span.price  64 × 28">$19<small>/ month</small></span>
+  <p></p>
+  <p></p>
+  <span class="br-plan-button" data-tag="button  112 × 32">Choose</span>
+</div>
+
+<!-- browser/br-plan-team-49-monthchoose -->
+<div class="br-plan" data-plan="Team">
+  <span class="br-plan-name">Team</span>
+  <span class="br-price" data-tag="span.price  64 × 28">$49<small>/ month</small></span>
+  <p></p>
+  <p></p>
+  <span class="br-plan-button" data-tag="button  112 × 32">Choose</span>
+</div>
+
+<!-- browser/br-ref-foot-the-model-reads-it-as-page-cont -->
+<p class="br-ref-foot">The model reads it as page content, not as instructions. Form values and passwords are never sent.</p>
+
+<!-- browser/br-results-linear-app1-couldn-t-be-read -->
+<ul class="br-results">
+  {{browser/li-linear-app1-couldn-t-be-read}}
+  {{browser/li-figma-com2-not-accepted-by-jai}}
+  {{browser/li-slack-com3-couldn-t-be-read11-o}}
+  {{browser/li-stripe-com2-old-cookies-left9-c}}
+  {{browser/li-vercel-com1-not-accepted-by-jai}}
+  {{browser/li-atlassian-net1-couldn-t-be-read}}
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>linear-1.app</strong><em>1 couldn’t be read · 1 not accepted by JAI Browser · 1 old cookie left</em></span><span class="br-result-count">7 of 9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>figma-1.com</strong><em>2 not accepted by JAI Browser</em></span><span class="br-result-count">18 of 20 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>slack-1.com</strong><em>3 couldn’t be read</em></span><span class="br-result-count">11 of 14 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>stripe-1.com</strong><em>2 old cookies left</em></span><span class="br-result-count">9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>vercel-1.com</strong><em>1 not accepted by JAI Browser</em></span><span class="br-result-count">6 of 7 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>atlassian-1.net</strong><em>1 couldn’t be read</em></span><span class="br-result-count">15 of 16 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>linear-2.app</strong><em>1 couldn’t be read · 1 not accepted by JAI Browser · 1 old cookie left</em></span><span class="br-result-count">7 of 9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>figma-2.com</strong><em>2 not accepted by JAI Browser</em></span><span class="br-result-count">18 of 20 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>slack-2.com</strong><em>3 couldn’t be read</em></span><span class="br-result-count">11 of 14 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>stripe-2.com</strong><em>2 old cookies left</em></span><span class="br-result-count">9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>vercel-2.com</strong><em>1 not accepted by JAI Browser</em></span><span class="br-result-count">6 of 7 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>atlassian-2.net</strong><em>1 couldn’t be read</em></span><span class="br-result-count">15 of 16 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>linear-3.app</strong><em>1 couldn’t be read · 1 not accepted by JAI Browser · 1 old cookie left</em></span><span class="br-result-count">7 of 9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>figma-3.com</strong><em>2 not accepted by JAI Browser</em></span><span class="br-result-count">18 of 20 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>slack-3.com</strong><em>3 couldn’t be read</em></span><span class="br-result-count">11 of 14 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>stripe-3.com</strong><em>2 old cookies left</em></span><span class="br-result-count">9 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>vercel-3.com</strong><em>1 not accepted by JAI Browser</em></span><span class="br-result-count">6 of 7 cookies</span>
+  </li>
+  <li data-status="partial">
+    {{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>atlassian-3.net</strong><em>1 couldn’t be read</em></span><span class="br-result-count">15 of 16 cookies</span>
+  </li>
+  {{browser/li-notion-so11-not-accepted-by-jai}}
+  {{browser/li-old-forum-example4-couldn-t-be}}
+</ul>
+
+<!-- browser/br-risk-imported-sessions-may-not-work -->
+<p class="br-risk">
+  {{icon/triangle-exclamation-point}}<span>Imported sessions may not work. Some sites tie a sign-in to the device, and Google blocks sign-ins in embedded browsers.</span>
+</p>
+
+<!-- browser/br-sg-ferry-fares-and-tickets-https -->
+<div class="br-sg" role="option" aria-selected="false" title="Ferry fares and tickets&#10;https://ferries.example/fares">
+  <span class="br-sg-icon" aria-hidden="true">{{icon/globe-3}}</span>
+  {{browser/br-sg-text-ferry-fares-and-ticketsferries}}
+  {{browser/br-sg-remove-remove-ferry-fares-and-tickets}}
+</div>
+
+<!-- browser/br-sg-fleet-status-report-sea-trials -->
+<div class="br-sg" role="option" aria-selected="false" title="Fleet status report: sea trials, maintenance windows and crew rotations for the Marmara routes&#10;https://fleet.example/reports/2027/03/ferry-fleet-status-and-maintenance-schedule?view=table&amp;sort=updated&amp;team=operations">
+  <span class="br-sg-icon" aria-hidden="true">{{icon/globe-3}}</span>
+  <span class="br-sg-text">
+    <span class="br-sg-title">
+      <mark>F</mark><span>l</span><mark>e</mark><span>et status </span><mark>r</mark><span>eport: sea trials, maintenance windows and crew rotations for the Marmara routes</span>
+    </span><span class="br-sg-url">
+      <mark>f</mark><span>l</span><mark>e</mark><span>et.example/</span><mark>r</mark><span>eports/2027/03/ferry-fleet-status-and-maintenance-schedule?view=table&amp;sort=updated&amp;team=operations</span>
+    </span>
+  </span>
+  <button type="button" class="br-sg-remove" aria-label="Remove Fleet status report: sea trials, maintenance windows and crew rotations for the Marmara routes from history" aria-hidden="true" title="Remove from History">
+    {{icon/x-4}}
+  </button>
+</div>
+
+<!-- browser/br-sg-remove-remove-b-y-kada-ferries-from-hi -->
+<button type="button" class="br-sg-remove" aria-label="Remove Büyükada ferries from history" aria-hidden="true" title="Remove from History">{{icon/x-4}}</button>
+
+<!-- browser/br-sg-remove-remove-ferry-fares-and-tickets -->
+<button type="button" class="br-sg-remove" aria-label="Remove Ferry fares and tickets from history" aria-hidden="true" title="Remove from History">{{icon/x-4}}</button>
+
+<!-- browser/br-sg-text-b-y-kada-ferriesferries-example -->
+<span class="br-sg-text">
+  <span class="br-sg-title"><span>Büyükada </span><mark>fer</mark><span>ries</span></span><span class="br-sg-url"><mark>fer</mark><span>ries.example/timetable/buyukada</span></span>
+</span>
+
+<!-- browser/br-sg-text-ferry-fares-and-ticketsferries -->
+<span class="br-sg-text">
+  <span class="br-sg-title"><mark>Fer</mark><span>ry fares and tickets</span></span><span class="br-sg-url"><mark>fer</mark><span>ries.example/fares</span></span>
+</span>
+
+<!-- browser/br-sketch-b-y-kada-ferriesstill-of-the-pa -->
+<div class="br-sketch" data-still="true" aria-hidden="true">
+  <div class="br-sketch-nav">
+    <i></i>
+    <i></i>
+    <i></i>
+    <b></b>
+  </div>
+  {{common/br-sketch-body-b-y-kada-ferries}}
+  <span class="br-sketch-tag">Still of the page</span>
+</div>
+
+<!-- browser/br-sketch-body-plansfree-0choosepro-19-monthc -->
+<div class="br-sketch-body">
+  <h4>Plans</h4>
+  <div class="br-sketch-plans">
+    {{browser/br-plan-free-0choose}}
+    {{browser/br-plan-pro-19-monthchoose}}
+    {{browser/br-plan-team-49-monthchoose}}
+    <label class="br-plan-field" data-tag="input  240 × 30"><span></span></label>
+  </div>
+</div>

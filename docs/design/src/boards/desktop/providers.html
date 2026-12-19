@@ -1,0 +1,519 @@
+<!-- board/prov-chatgpt -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Two accounts</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{providers/min-w-0-group-work-example-testconnected-in}}
+              {{providers/min-w-0-group-personal-example-testconnectedu}}
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">One account, as today</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><div class="provider-accounts">{{providers/min-w-0-group-work-example-testconnected}}</div></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Use, hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{providers/min-w-0-group-work-example-testconnected-in}}
+              <div class="provider-account">
+                {{common/provider-account-name-group-personal-example-testconnect}}
+                <div class="provider-actions">
+                  <button type="button" data-slot="button" aria-label="Use personal@example.test" class="{{look/button-base-29}}">Use</button>
+                  {{providers/span-button-2}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Use, focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{providers/min-w-0-group-work-example-testconnected-in}}
+              <div class="provider-account">
+                {{common/provider-account-name-group-personal-example-testconnect}}
+                <div class="provider-actions">
+                  <button type="button" data-slot="button" aria-label="Use personal@example.test" class="{{look/button-base-30}}">Use</button>
+                  {{providers/span-button-2}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Switching</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{providers/min-w-0-group-work-example-testconnected-in}}
+              <div class="provider-account">
+                {{common/provider-account-name-group-personal-example-testconnect}}
+                <div class="provider-actions">
+                  <button type="button" data-disabled disabled data-slot="button" aria-label="Use personal@example.test" class="{{look/button-base-14}}">Use</button>
+                  {{providers/span-button-2}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The one in use signed out</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-openai}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                <div class="min-w-0">
+                  <div class="provider-account-name">work@example.test</div>
+                  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Signed out<span class="font-medium text-foreground">· In use</span>
+                  </div>
+                </div>
+                <div class="provider-actions">
+                  <span class="relative inline-flex">
+                    <button type="button" data-slot="button" aria-label="Sign back in work@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+                  </span>
+                  {{providers/span-button}}
+                </div>
+              </div>
+              {{providers/min-w-0-group-personal-example-testconnectedu}}
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">At its usage limit</figcaption>
+    <div class="part-cell part-provider">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <p role="alert">work@example.test reached its ChatGPT usage limit. It resets at 6:40 PM.</p>
+                  {{providers/button-use-personal-example-test-and-s}}
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Its sign-in was rejected</figcaption>
+    <div class="part-cell part-provider">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <p role="alert">ChatGPT rejected the sign-in for work@example.test. Sign back in from Settings, Providers.</p>
+                  {{providers/button-use-personal-example-test-and-s}}
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">At its limit, no other account</figcaption>
+    <div class="part-cell part-provider">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}"><p role="alert">work@example.test reached its ChatGPT usage limit. It resets at 6:40 PM.</p></div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/prov-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Add account</figcaption>
+    <div class="part-cell part-provider settings-pane flex gap-10 pb-4">
+      <div class="grid justify-items-center gap-2 py-2">
+        {{common/span-button}}
+        <span class="mt-6 text-xs text-muted-foreground">Rest</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <span class="relative inline-flex">
+          <button type="button" data-slot="button" aria-label="Add Google account" class="{{look/button-base-26}}">{{icon/plus}}</button><span role="tooltip" class="{{look/span-base}}">Add Google account</span>
+        </span>
+        <span class="mt-6 text-xs text-muted-foreground">Hover</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Add Google account" class="{{look/button-base-27}}">{{icon/plus}}</button></span>
+        <span class="mt-6 text-xs text-muted-foreground">Focus</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Add Google account" class="{{look/button-base-28}}">{{icon/plus}}</button></span>
+        <span class="mt-6 text-xs text-muted-foreground">Pressed</span>
+      </div>
+      <div class="grid justify-items-center gap-2 py-2">
+        {{common/span-button-3}}
+        <span class="mt-6 text-xs text-muted-foreground">Disabled</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Connected</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{providers/min-w-0-group-work-example-testconnected}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Claude Code's own sign-in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{providers/min-w-0-group-work-example-testconnected-cl}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Antigravity CLI's own sign-in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{providers/min-w-0-group-google-ai-proconnected-antigr}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            {{common/provider-account-name-group-personal-example-testconnect}}
+            <div class="provider-actions">
+              <span class="relative inline-flex">
+                <button type="button" data-slot="button" aria-label="Remove personal@example.test" class="{{look/button-base-26}}">{{icon/trash}}</button><span role="tooltip" class="{{look/span-base}}">Remove personal@example.test</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">work@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Claude Code in Terminal
+              </div>
+            </div>
+            <div class="provider-actions">
+              <span class="relative inline-flex">
+                <button type="button" data-slot="button" aria-label="Remove work@example.test" class="{{look/button-base-27}}">{{icon/trash}}</button><span role="tooltip" class="{{look/span-base}}">Remove work@example.test</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, pressed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            {{common/provider-account-name-group-personal-example-testconnect}}
+            <div class="provider-actions">
+              <span class="relative inline-flex">
+                <button type="button" data-slot="button" aria-label="Remove personal@example.test" class="{{look/button-base-28}}">{{icon/trash}}</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Signed out</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{providers/min-w-0-group-personal-example-testsigned-out}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Plan access required (OpenAI)</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">personal@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Plan access required
+              </div>
+            </div>
+            <div class="provider-actions">
+              <span class="relative inline-flex">
+                <button type="button" data-slot="button" aria-label="Authorize plan access for personal@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+              </span>
+              {{providers/span-button-2}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Sign-in could not be read</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">work@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Unavailable · Could not check this sign-in
+              </div>
+            </div>
+            {{providers/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No subscription on this sign-in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-4}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">work@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Unavailable · Signed in without a Claude subscription
+              </div>
+            </div>
+            {{providers/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Checking</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail">Checking…</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No accounts</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail">No accounts added.</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">CLI missing</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail">Install or update Google Antigravity CLI to use it in JAI.</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  {{providers/part-signing-in-in-the-browseranthr}}
+  <figure class="part">
+    <figcaption class="board-label">Account already added</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{providers/card-header-anthropic}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">{{providers/min-w-0-group-work-example-testconnected-cl}}</div>
+            <p role="alert" class="mt-2 text-sm break-words text-destructive">work@example.test is already in JAI.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Sign-in failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">{{providers/min-w-0-group-google-ai-proconnected-antigr}}</div>
+            <p role="alert" class="mt-2 text-sm break-words text-destructive">Sign-in was cancelled.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, an account JAI added</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove personal@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI signs it out and stops using it.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, Claude Code's own sign-in</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove work@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI stops using it. Claude Code in Terminal stays signed in.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, an account already signed out</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove personal@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI stops using it.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, Antigravity CLI's own sign-in</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove Google AI Pro?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI stops using it. Antigravity CLI in Terminal stays signed in.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/prov-window -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Three subscriptions, one card</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-53}}
+            {{providers/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Adding a Google account</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-54}}
+            {{providers/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

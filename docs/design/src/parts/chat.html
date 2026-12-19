@@ -1,0 +1,306 @@
+<!-- chat/button-show-earlier-messages -->
+<button type="button" data-slot="button" class="{{look/button-base-20}}">{{icon/arrow-up-2}}Show Earlier Messages</button>
+
+<!-- chat/group-button-group-show-earlier-messages142-not-sh -->
+<div class="tw-earlier">
+  {{chat/button-show-earlier-messages}}
+  <span class="tw-earlier-count">142 not shown</span>
+</div>
+
+<!-- chat/group-button-group-show-earlier-messages82-not-sho -->
+<div class="tw-earlier">
+  {{chat/button-show-earlier-messages}}
+  <span class="tw-earlier-count">82 not shown</span>
+</div>
+
+<!-- chat/part-after-a-click-the-control-keep -->
+<figure class="part">
+  <figcaption class="board-label">After a click: the control keeps its place, the earlier messages open under it</figcaption>
+  <div class="part-cell part-tw part-tw-chat">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          {{chat/group-button-group-show-earlier-messages82-not-sho}}
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Do we need to book the ferry ahead?</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div class="ws-markdown"><p>No, tickets are sold at the pier until departure. Saturday mornings fill up, so arrive half an hour early.</p></div>
+                </div>
+              </div>
+            </div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Then we’ll take the 10:00.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</figure>
+
+<!-- chat/part-after-the-last-expansion-no-co -->
+<figure class="part">
+  <figcaption class="board-label">After the last expansion: no control</figcaption>
+  <div class="part-cell part-tw part-tw-chat">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}"><div class="ws-markdown">{{common/p-start-with-a-slow-morning-by-th}}</div></div>
+              </div>
+            </div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Somewhere without crowds. We arrive on Friday evening.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</figure>
+
+<!-- chat/workspace -->
+{{#mac/split-5}}
+  {{chat/workspace-sidebar}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Plan the context system</h1></div></header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <section class="ws-session" data-session="a" data-offline="false">
+                    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                        <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                          <div class="ws-day">Today</div>
+                          <div class="ws-agents" role="group" aria-label="Running agents">
+                            <strong>Running agents</strong>
+                            <div class="ws-agent">
+                              <span>Check the context notes</span>
+                              <button type="button" data-slot="button" class="{{look/button-base-9}}">Stop</button>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                  <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Help me plan how context should work across chats.</div></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <p>I’ll map what each chat needs to keep, then check how switching between them should feel.</p>
+                                {{common/trace-tool-activity}}
+                                <p>Each conversation should retain its own draft and messages. Switching chats should bring you back to the same place.</p>
+                                <div data-slot="card" data-size="default" class="{{look/ws-plan-default}}">
+                                  <strong>Proposed approach</strong>
+                                  <ol>
+                                    <li>Keep session state with the conversation.</li>
+                                    <li>Restore the draft and scroll position on return.</li>
+                                    <li>Keep each conversation independent.</li>
+                                  </ol>
+                                </div>
+                                {{common/ws-message-footer-automatic-view-route-details}}
+                              </div>
+                            </div>
+                          </div>
+                          <div class="ws-update">Planning the session hand-off <span>Working</span></div>
+                          <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                        </div>
+                      </div>
+                      {{common/ws-jump-latest-scroll-to-end}}
+                    </div>
+                    {{common/ws-composer-automaticmedium}}
+                  </section>
+                  {{chat/review-session}}
+                </div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- chat/agents-chat -->
+{{#mac/split-5}}
+  {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar">
+          <div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div>
+          {{common/ws-titlebar-actions}}
+        </header>
+      {{|}}
+        <div class="ws-card">
+          {{#mac/split-4}}
+            {{#mac/pane-10}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <section class="ws-session">
+                    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                        <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                          <div class="ws-day">Today</div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                  <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>How do I get to the islands, and where could I stay?</div></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div class="ws-markdown"><p>Two agents are on it. One has four hotels near the tower; the other is still comparing train and ferry times.</p></div>
+                              </div>
+                            </div>
+                          </div>
+                          <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                        </div>
+                      </div>
+                      {{common/ws-jump-latest-scroll-to-end}}
+                    </div>
+                    {{common/ws-composer-automaticlow-2}}
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          {{|}}
+            {{#mac/pane-11}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-inspector-dock">
+                  <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                    <div class="ws-inspector ws-work-inspector">
+                      <div class="ws-inspector-head"><h2>Agents</h2></div>
+                      <ul class="ws-agent-cards" aria-label="Agents">
+                        <li class="ws-agent-card" data-work-kind="agent" data-work-id="c1">
+                          <div class="ws-agent select-none" data-state="working" role="group" aria-label="Compare train and ferry times" data-slot="context-menu-trigger">
+                            <div class="ws-agent-top">
+                              {{common/ws-agent-state-working}}
+                              <button type="button" class="ws-agent-open" data-agent="c1" aria-label="Open the work of Compare train and ferry times">
+                                <span class="ws-agent-name" title="Compare train and ferry times">Compare train and ferry times</span>{{icon/chevron-right-6}}
+                              </button>
+                              <button type="button" data-slot="button" aria-label="Stop Compare train and ferry times" title="Stop" class="{{look/button-base}}">{{icon/square-2}}</button>
+                            </div>
+                          </div>
+                        </li>
+                      </ul>
+                      {{common/ws-completed-completed-work}}
+                    </div>
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          {{/}}
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- chat/ws-notice-body-read-the-timetables-of-the-kaba -->
+<div class="ws-notice-body">
+  <div class="ws-markdown">
+    <p>Read the timetables of the Kabataş, Beşiktaş and Kadıköy lines. The last Sunday ferry is the 20:15 from Büyükada.</p>&#10;<p>Next: read the Bostancı and Maltepe lines, then update the plan.</p>
+  </div>
+</div>
+
+<!-- chat/ws-transcript-item-compare-every-ferry-we-could-ta -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}">
+      <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+        <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Compare every ferry we could take on Sunday and put them in the plan.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- chat/ws-transcript-item-the-plan-now-lists-all-five-lin -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}"><div class="ws-markdown"><p>The plan now lists all five lines. The 18:45 fits best.</p></div></div>
+  </div>
+</div>
+
+<!-- chat/ws-transcript-show-earlier-messages142-not-sh -->
+<div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+  <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+    {{chat/group-button-group-show-earlier-messages142-not-sh}}
+    <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+              <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>And the Sunday ferry back, does it run later than the Saturday one?</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div class="ws-markdown">
+              <p>Yes. The last Sunday departure from Büyükada is at 20:15, an hour later than on Saturday. If you want to see the sunset from the deck, take the 18:45.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+              <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Good. Add that to the plan, and move the dinner to Kadıköy.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- chat/demo-reply -->
+<div class="ws-user-bubble ml-auto w-fit"><div class="ws-user"></div></div>
+<p class="mt-4">I’ll help you work through that. This reply is simulated.</p>

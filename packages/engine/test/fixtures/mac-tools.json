@@ -1,0 +1,2124 @@
+{
+ "default": [
+  {
+   "slot": "bash",
+   "implementation": "mac-managed-bash@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "6157f40a55ba26c1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_search",
+   "implementation": "tavily-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "0ab9396891e6747d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_fetch",
+   "implementation": "tavily-extract@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "c8fdccd7d3f5a027",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_start",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "6cc7a9539154b79f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_message",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "a4dff771a61d3b70",
+   "definitions": "63f8321f68cc3d8f"
+  },
+  {
+   "slot": "ask_user",
+   "implementation": "jai-questions@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat"
+   ],
+   "capability": "questions",
+   "usesWorkspace": false,
+   "definition": "3403233043c6db2b",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "notify_user",
+   "implementation": "jai-announcements@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "announcements",
+   "usesWorkspace": false,
+   "definition": "50b5f3cca9d339cb",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "work_in",
+   "implementation": "jai-folder@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "folder",
+   "usesWorkspace": false,
+   "definition": "f5793d8201105037",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_write",
+   "implementation": "jai-learning@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "learning",
+   "usesWorkspace": false,
+   "definition": "1613144c4aecbf7f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_list",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "692d34012ca40ec0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_runs",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "scheduleRuns",
+   "usesWorkspace": false,
+   "definition": "cd59bdef04f8b92e",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_create",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "14329c2809342f6c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_change",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "568a2e85ae29f74d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_delete",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "d8ee408296368d0c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_search",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "44adbda200a6511a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "99d16550fdb52ad0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "0e8769a88047cfaa",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "3ef2a5ec04f7ae0a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a83284594f403f91",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "1156c597f96fac9a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "da0ac788406f8083",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_answer",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "91eb0bf446be1e7c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "c1ef07d9745430d2",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "99f758088dde8f20",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "51b9e9be7d92c4c4",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_draft",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "d1d5ba8eb8d3ffd0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_mark",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a627c9077163cb33",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_move",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "4e7a8a2c819e37cc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_trash",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "aad4092741426d19",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_read",
+   "implementation": "jai-workspace-skill@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "knowledge",
+   "usesWorkspace": false,
+   "definition": "3b7d5cf7c06f7058",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_search",
+   "implementation": "jai-workspace-skill-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "skillSearch",
+   "usesWorkspace": false,
+   "definition": "6308e9307e952b47",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_write",
+   "implementation": "jai-workspace-skill-write@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "skillWrite",
+   "usesWorkspace": false,
+   "definition": "ffb372c850a582b1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_read",
+   "implementation": "jai-workspace-memory@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "b1b86a3b3b1c61ba",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_search",
+   "implementation": "jai-workspace-memory-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "1ac4970aae1aa056",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_search",
+   "implementation": "jai-chat-history-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "history",
+   "usesWorkspace": false,
+   "definition": "b449f22acd5e9379",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_read",
+   "implementation": "jai-chat-ref-read@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "chatRefs",
+   "usesWorkspace": false,
+   "definition": "f0a3d974ed79ced0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "attachment_read",
+   "implementation": "jai-chat-attachments@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "attachments",
+   "usesWorkspace": false,
+   "definition": "498efacffc9ee1ad",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "view_image",
+   "implementation": "mac-images@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "319920730d7f7d55",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": true,
+   "definition": "55531612dd7179dc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser_screenshot",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": false,
+   "definition": "9a8fd84b1962a26f",
+   "definitions": "44136fa355b3678a"
+  }
+ ],
+ "fileTools": [
+  {
+   "slot": "bash",
+   "implementation": "mac-managed-bash@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "6157f40a55ba26c1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_search",
+   "implementation": "tavily-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "0ab9396891e6747d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_fetch",
+   "implementation": "tavily-extract@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "c8fdccd7d3f5a027",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_start",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "6cc7a9539154b79f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_message",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "a4dff771a61d3b70",
+   "definitions": "63f8321f68cc3d8f"
+  },
+  {
+   "slot": "ask_user",
+   "implementation": "jai-questions@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat"
+   ],
+   "capability": "questions",
+   "usesWorkspace": false,
+   "definition": "3403233043c6db2b",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "notify_user",
+   "implementation": "jai-announcements@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "announcements",
+   "usesWorkspace": false,
+   "definition": "50b5f3cca9d339cb",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "work_in",
+   "implementation": "jai-folder@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "folder",
+   "usesWorkspace": false,
+   "definition": "f5793d8201105037",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_write",
+   "implementation": "jai-learning@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "learning",
+   "usesWorkspace": false,
+   "definition": "1613144c4aecbf7f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_list",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "692d34012ca40ec0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_runs",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "scheduleRuns",
+   "usesWorkspace": false,
+   "definition": "cd59bdef04f8b92e",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_create",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "14329c2809342f6c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_change",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "568a2e85ae29f74d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_delete",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "d8ee408296368d0c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_search",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "44adbda200a6511a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "99d16550fdb52ad0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "0e8769a88047cfaa",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "3ef2a5ec04f7ae0a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a83284594f403f91",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "1156c597f96fac9a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "da0ac788406f8083",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_answer",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "91eb0bf446be1e7c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "c1ef07d9745430d2",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "99f758088dde8f20",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "51b9e9be7d92c4c4",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_draft",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "d1d5ba8eb8d3ffd0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_mark",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a627c9077163cb33",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_move",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "4e7a8a2c819e37cc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_trash",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "aad4092741426d19",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_read",
+   "implementation": "jai-workspace-skill@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "knowledge",
+   "usesWorkspace": false,
+   "definition": "3b7d5cf7c06f7058",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_search",
+   "implementation": "jai-workspace-skill-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "skillSearch",
+   "usesWorkspace": false,
+   "definition": "6308e9307e952b47",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_write",
+   "implementation": "jai-workspace-skill-write@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "skillWrite",
+   "usesWorkspace": false,
+   "definition": "ffb372c850a582b1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_read",
+   "implementation": "jai-workspace-memory@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "b1b86a3b3b1c61ba",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_search",
+   "implementation": "jai-workspace-memory-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "1ac4970aae1aa056",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_search",
+   "implementation": "jai-chat-history-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "history",
+   "usesWorkspace": false,
+   "definition": "b449f22acd5e9379",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_read",
+   "implementation": "jai-chat-ref-read@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "chatRefs",
+   "usesWorkspace": false,
+   "definition": "f0a3d974ed79ced0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "attachment_read",
+   "implementation": "jai-chat-attachments@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "attachments",
+   "usesWorkspace": false,
+   "definition": "498efacffc9ee1ad",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "view_image",
+   "implementation": "mac-images@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "319920730d7f7d55",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": true,
+   "definition": "55531612dd7179dc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser_screenshot",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": false,
+   "definition": "9a8fd84b1962a26f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "read_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "765f88d90096e581",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "edit_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "b9080cc6e17ff199",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "search_files",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "117a4f67c6ea1c9f",
+   "definitions": "44136fa355b3678a"
+  }
+ ],
+ "jobs": [
+  {
+   "slot": "bash",
+   "implementation": "mac-managed-bash@2",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "50ea10f61981d675",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_search",
+   "implementation": "tavily-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "0ab9396891e6747d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_fetch",
+   "implementation": "tavily-extract@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "c8fdccd7d3f5a027",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_start",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "6cc7a9539154b79f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_message",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "a4dff771a61d3b70",
+   "definitions": "63f8321f68cc3d8f"
+  },
+  {
+   "slot": "ask_user",
+   "implementation": "jai-questions@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat"
+   ],
+   "capability": "questions",
+   "usesWorkspace": false,
+   "definition": "3403233043c6db2b",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "notify_user",
+   "implementation": "jai-announcements@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "announcements",
+   "usesWorkspace": false,
+   "definition": "50b5f3cca9d339cb",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "work_in",
+   "implementation": "jai-folder@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "folder",
+   "usesWorkspace": false,
+   "definition": "f5793d8201105037",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_write",
+   "implementation": "jai-learning@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "learning",
+   "usesWorkspace": false,
+   "definition": "1613144c4aecbf7f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_list",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "692d34012ca40ec0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_runs",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "scheduleRuns",
+   "usesWorkspace": false,
+   "definition": "cd59bdef04f8b92e",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_create",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "14329c2809342f6c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_change",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "568a2e85ae29f74d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_delete",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "d8ee408296368d0c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_search",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "44adbda200a6511a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "99d16550fdb52ad0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "0e8769a88047cfaa",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "3ef2a5ec04f7ae0a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a83284594f403f91",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "1156c597f96fac9a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "da0ac788406f8083",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_answer",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "91eb0bf446be1e7c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "c1ef07d9745430d2",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "99f758088dde8f20",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "51b9e9be7d92c4c4",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_draft",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "d1d5ba8eb8d3ffd0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_mark",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a627c9077163cb33",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_move",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "4e7a8a2c819e37cc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_trash",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "aad4092741426d19",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_read",
+   "implementation": "jai-workspace-skill@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "knowledge",
+   "usesWorkspace": false,
+   "definition": "3b7d5cf7c06f7058",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_search",
+   "implementation": "jai-workspace-skill-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "skillSearch",
+   "usesWorkspace": false,
+   "definition": "6308e9307e952b47",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_write",
+   "implementation": "jai-workspace-skill-write@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "skillWrite",
+   "usesWorkspace": false,
+   "definition": "ffb372c850a582b1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_read",
+   "implementation": "jai-workspace-memory@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "b1b86a3b3b1c61ba",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_search",
+   "implementation": "jai-workspace-memory-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "1ac4970aae1aa056",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_search",
+   "implementation": "jai-chat-history-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "history",
+   "usesWorkspace": false,
+   "definition": "b449f22acd5e9379",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_read",
+   "implementation": "jai-chat-ref-read@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "chatRefs",
+   "usesWorkspace": false,
+   "definition": "f0a3d974ed79ced0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "attachment_read",
+   "implementation": "jai-chat-attachments@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "attachments",
+   "usesWorkspace": false,
+   "definition": "498efacffc9ee1ad",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "view_image",
+   "implementation": "mac-images@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "319920730d7f7d55",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": true,
+   "definition": "55531612dd7179dc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser_screenshot",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": false,
+   "definition": "9a8fd84b1962a26f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "read_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "765f88d90096e581",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "edit_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "b9080cc6e17ff199",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "search_files",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "117a4f67c6ea1c9f",
+   "definitions": "44136fa355b3678a"
+  }
+ ],
+ "findPaths": [
+  {
+   "slot": "bash",
+   "implementation": "mac-managed-bash@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "6157f40a55ba26c1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_search",
+   "implementation": "tavily-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "0ab9396891e6747d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "web_fetch",
+   "implementation": "tavily-extract@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": false,
+   "definition": "c8fdccd7d3f5a027",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_start",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "6cc7a9539154b79f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "agent_message",
+   "implementation": "jai-agents@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "agents",
+   "usesWorkspace": false,
+   "definition": "a4dff771a61d3b70",
+   "definitions": "63f8321f68cc3d8f"
+  },
+  {
+   "slot": "ask_user",
+   "implementation": "jai-questions@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat"
+   ],
+   "capability": "questions",
+   "usesWorkspace": false,
+   "definition": "3403233043c6db2b",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "notify_user",
+   "implementation": "jai-announcements@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "announcements",
+   "usesWorkspace": false,
+   "definition": "50b5f3cca9d339cb",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "work_in",
+   "implementation": "jai-folder@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "folder",
+   "usesWorkspace": false,
+   "definition": "f5793d8201105037",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_write",
+   "implementation": "jai-learning@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "learning",
+   "usesWorkspace": false,
+   "definition": "1613144c4aecbf7f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_list",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "692d34012ca40ec0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_runs",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "scheduleRuns",
+   "usesWorkspace": false,
+   "definition": "cd59bdef04f8b92e",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_create",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "14329c2809342f6c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_change",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "568a2e85ae29f74d",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "schedule_delete",
+   "implementation": "jai-schedules@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "schedules",
+   "usesWorkspace": false,
+   "definition": "d8ee408296368d0c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_search",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "44adbda200a6511a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "99d16550fdb52ad0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "0e8769a88047cfaa",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_read",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "planner",
+   "usesWorkspace": false,
+   "definition": "3ef2a5ec04f7ae0a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a83284594f403f91",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "1156c597f96fac9a",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "da0ac788406f8083",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "calendar_answer",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "91eb0bf446be1e7c",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_create",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "c1ef07d9745430d2",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_change",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "99f758088dde8f20",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "todo_delete",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "51b9e9be7d92c4c4",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_draft",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "d1d5ba8eb8d3ffd0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_mark",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "a627c9077163cb33",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_move",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "4e7a8a2c819e37cc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "email_trash",
+   "implementation": "jai-planner@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "plannerWrite",
+   "usesWorkspace": false,
+   "definition": "aad4092741426d19",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_read",
+   "implementation": "jai-workspace-skill@2",
+   "contractVersion": "2",
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "knowledge",
+   "usesWorkspace": false,
+   "definition": "3b7d5cf7c06f7058",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_search",
+   "implementation": "jai-workspace-skill-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "skillSearch",
+   "usesWorkspace": false,
+   "definition": "6308e9307e952b47",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "skill_write",
+   "implementation": "jai-workspace-skill-write@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "skillWrite",
+   "usesWorkspace": false,
+   "definition": "ffb372c850a582b1",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_read",
+   "implementation": "jai-workspace-memory@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "b1b86a3b3b1c61ba",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "memory_search",
+   "implementation": "jai-workspace-memory-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "memory",
+   "usesWorkspace": false,
+   "definition": "1ac4970aae1aa056",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_search",
+   "implementation": "jai-chat-history-search@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "history",
+   "usesWorkspace": false,
+   "definition": "b449f22acd5e9379",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "chat_read",
+   "implementation": "jai-chat-ref-read@1",
+   "contractVersion": null,
+   "roles": [
+    "chat"
+   ],
+   "capability": "chatRefs",
+   "usesWorkspace": false,
+   "definition": "f0a3d974ed79ced0",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "attachment_read",
+   "implementation": "jai-chat-attachments@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "attachments",
+   "usesWorkspace": false,
+   "definition": "498efacffc9ee1ad",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "view_image",
+   "implementation": "mac-images@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "319920730d7f7d55",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": true,
+   "definition": "55531612dd7179dc",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "browser_screenshot",
+   "implementation": "jai-browser@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": "browser",
+   "usesWorkspace": false,
+   "definition": "9a8fd84b1962a26f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "read_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "765f88d90096e581",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "edit_file",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "b9080cc6e17ff199",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "search_files",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "117a4f67c6ea1c9f",
+   "definitions": "44136fa355b3678a"
+  },
+  {
+   "slot": "find_paths",
+   "implementation": "mac-files@1",
+   "contractVersion": null,
+   "roles": [
+    "chat",
+    "agent"
+   ],
+   "capability": null,
+   "usesWorkspace": true,
+   "definition": "4bc700815daee4fd",
+   "definitions": "44136fa355b3678a"
+  }
+ ]
+}

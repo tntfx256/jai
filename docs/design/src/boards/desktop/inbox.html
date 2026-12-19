@@ -1,0 +1,97 @@
+<!-- board/inbox-agents -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{inbox/resizable-panel-jairesearch-ethicsadvanced-aijo}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{inbox/ws-toolbar-research-ethics}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-10}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        {{inbox/ws-transcript-todaycheck-the-pcm-paper-before}}
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{inbox/resizable-panel-agentsreview-pcm-paper-evaluati}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/inbox-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Reports wait</figcaption>
+    <div class="part-cell part-inbox ">{{inbox/ws-inbox-reports-waiting-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Paused: going in circles</figcaption>
+    <div class="part-cell part-inbox ">{{inbox/ws-inbox-reports-waiting}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Resuming</figcaption>
+    <div class="part-cell part-inbox ">
+      <section class="ws-inbox" aria-label="Reports waiting">
+        <span class="ws-inbox-status" role="status">Resuming reports…</span>
+        <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-14}}">Resume</button>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus: Resume</figcaption>
+    <div class="part-cell part-inbox part-inbox-focus">{{inbox/ws-inbox-reports-waiting-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow window</figcaption>
+    <div class="part-cell part-inbox part-inbox-narrow">{{inbox/ws-inbox-reports-waiting}}</div>
+  </figure>
+</div>
+
+<!-- board/inbox-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{inbox/resizable-panel-jairesearch-ethicsadvanced-aijo}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{inbox/ws-toolbar-research-ethics}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-10}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        {{inbox/ws-transcript-todaycheck-the-pcm-paper-before}}
+                        <div class="ws-above-composer">{{inbox/ws-inbox-reports-waiting}}</div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{inbox/resizable-panel-agentsreview-pcm-paper-evaluati}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

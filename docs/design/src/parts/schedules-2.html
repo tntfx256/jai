@@ -1,0 +1,556 @@
+<!-- schedules/pl-plain-wed-16-40run-now40s -->
+<button type="button" data-slot="button" class="{{look/pl-plain-base-13}}">
+  <span class="ws-agent-state" data-tone="neutral" role="img" aria-label="Stopped" title="Stopped">{{icon/circle-stop}}</span><span class="sc-run-text"><span class="sc-run-when">Wed 16:40</span><span class="sc-run-cause">Run Now</span></span><span class="sc-run-time">40s</span>{{icon/chevron-right-3}}
+</button>
+
+<!-- schedules/resizable-panel-group-schedulesmorning-briefrun-nowwe -->
+{{#mac/split-4}}
+  {{schedules/resizable-panel-schedulesmorning-briefrun-nowwe}}
+{{|}}
+  {{#mac/pane-9}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-inspector-dock">
+        <section class="ws-inspector-body" role="tabpanel" id="pane-chat" aria-labelledby="pane-tab-chat" aria-label="Chat">
+          <div class="ws-agent-pane sc-chat">
+            <header class="sc-chat-head">
+              {{icon/calendar-clock-2}}
+              <span>Morning brief</span>
+            </header>
+            <div class="ws-agent-live">
+              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                    <div class="ws-day">Today</div>
+                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                      <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                        <div data-slot="message-content" class="{{look/message-content-base}}">
+                          <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                            <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>How has it been doing?</div></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                      <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                        <div data-slot="message-content" class="{{look/message-content-base}}">
+                          <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                            <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                              <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="1 schedule_runs, 2 read_chat, Completed" class="{{look/trace-collapsible-trigger-base-2}}">
+                                <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+                                  <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">1 schedule_runs, 2 read_chat</span>
+                                </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="ws-markdown">
+                            <p>Mostly. 4 of the last 6 runs finished:</p>&#10;<ul>
+                              &#10;<li>Thu 09:00 failed: Claude’s usage limit was reached. It reset at 13:00.</li>&#10;<li>Tue 09:00 was missed: the Mac was off.</li>&#10;<li>Fri ran 2h 14m late, asleep on battery with the lid closed.</li>&#10;
+                            </ul>&#10;<p>When it ran, it did what the task asks: Mon 09:00 put the failing Desktop build first.</p>&#10;<p>On Automatic, a run that meets Claude’s limit moves to another model instead of failing.</p>
+                          </div>
+                          <div class="sc-card" data-state="asking">
+                            {{schedules/sc-card-head-change-to-morning-brief}}
+                            <dl class="sc-card-changes">
+                              <div>
+                                <dt>Model</dt>
+                                <dd><s>Claude Opus 5.5 · High</s>{{icon/chevron-right-4}}<span>Automatic · High</span></dd>
+                              </div>
+                            </dl>
+                            {{schedules/sc-card-actions-don-t-savesave-change}}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                  </div>
+                </div>
+                {{common/ws-jump-latest-scroll-to-end}}
+              </div>
+            </div>
+            {{schedules/ws-agent-composer-automaticlow}}
+          </div>
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{/}}
+
+<!-- schedules/resizable-panel-group-schedulesnew-schedulemorning-br -->
+<div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+  {{#mac/pane-7}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-conversations">
+        <section class="sc-page">
+          {{schedules/sc-head-schedulesnew-schedule}}
+          {{schedules/sc-body-morning-briefweekdays-at-09-00t}}
+        </section>
+      </div>
+    </div>
+  {{/}}
+</div>
+
+<!-- schedules/resizable-panel-jaischedulesscientific-research -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-3}}
+        <div class="sc-entry-block">
+          <button type="button" data-slot="button" data-active="true" aria-current="page" class="{{look/pl-plain-base}}">
+            {{icon/calendar-clock}}<span>Schedules</span><span class="sc-dot" data-tone="accent" role="img" aria-label="A run is working"></span>
+          </button>
+          <hr class="sc-rule">
+        </div>
+      {{|}}
+        {{common/cl-list-chats}}
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- schedules/resizable-panel-jaischedulesscientific-research-2 -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-3}}
+        {{schedules/sc-entry-block-schedules}}
+      {{|}}
+        {{common/cl-list-chats}}
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- schedules/resizable-panel-schedulesmorning-briefrun-nowwe -->
+{{#mac/pane-8}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="ws-conversations">
+      <section class="sc-page" data-fill="true">
+        <header class="sc-head">
+          <button type="button" data-slot="button" class="{{look/sc-back-base}}">{{icon/chevron-left}}Schedules</button>
+          <div class="sc-head-row">
+            <h1 class="sc-title">Morning brief</h1>
+            <div class="sc-actions">
+              {{schedules/switch-pause}}
+              <button type="button" data-slot="button" class="{{look/button-base-5}}">{{icon/play}}Run Now</button>
+              <button type="button" data-slot="button" aria-label="Edit" class="{{look/button-base-18}}">{{icon/pencil}}</button>
+              {{schedules/button-more}}
+            </div>
+          </div>
+        </header>
+        <div class="sc-body" data-fill="true">
+          <dl class="sc-facts">
+            <dt>{{icon/calendar-clock-2}}</dt>
+            <dd>Weekdays at 09:00<span class="sc-fact-note">Next Tomorrow 09:00</span><span class="sc-fact-note">Wakes the Mac</span></dd>
+            <dt>{{icon/folder-open}}</dt>
+            <dd>~/Projects/jai<span class="sc-fact-note">Claude Opus 5.5 · High</span></dd>
+          </dl>
+          <p class="sc-task">Sum up yesterday’s commits in jai and anything that failed in CI. Say what needs me first.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+{{/}}
+
+<!-- schedules/sc-body-contact-toptal-com-about-new-j -->
+<div class="sc-body" data-fill="true">
+  <dl class="sc-facts">
+    <dt>{{icon/mail-2}}</dt>
+    <dd>
+      <ul class="sc-fact-list">
+        <li>person4@example.test about “new job”</li>
+        <li>person15@example.test about “job”</li>
+        <li>person7@example.test</li>
+      </ul>
+    </dd>
+    <dt>{{icon/folder-open}}</dt>
+    <dd>~/Projects/jobs<span class="sc-fact-note">Automatic · Medium</span></dd>
+  </dl>
+  {{schedules/sc-task-one-job-alert-email-started-thi}}
+</div>
+
+<!-- schedules/sc-body-morning-briefweekdays-at-09-00t -->
+<div class="sc-body">
+  <ul class="sc-list">
+    <li>{{schedules/sc-row-morning-briefweekdays-at-09-00t}}</li>
+    <li>{{schedules/sc-row-hetzner-invoicesemail-from-bill}}</li>
+    <li>{{schedules/sc-row-reviewer-notesevery-day-at-18-0}}</li>
+    <li>
+      <div class="sc-row">
+        <button type="button" data-slot="button" class="{{look/pl-plain-base-12}}">
+          <span class="sc-row-icon">{{icon/calendar-clock-2}}</span><span class="sc-row-text">
+            <span class="sc-row-name">Standup notes</span><span class="sc-row-meta">
+              <span>Weekdays at 09:00, New York time</span><span class="sc-by" title="Made by an agent in “Team rituals”">{{icon/graph-star-2}}Team rituals</span>
+            </span>
+          </span><span class="sc-row-when"><span class="sc-row-last">{{schedules/ws-agent-state-finished}}Yesterday 17:00</span><span class="sc-row-next">Next Today 17:00</span></span>
+        </button>
+        <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="default" aria-label="Pause Standup notes" class="{{look/switch-sm}}">
+          <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+        </span>
+        <button type="button" data-slot="button" aria-label="More for Standup notes" class="{{look/button-base}}">{{icon/ellipsis-2}}</button>
+      </div>
+    </li>
+    <li>{{schedules/sc-row-dependency-updatesmondays-at-08}}</li>
+  </ul>
+</div>
+
+<!-- schedules/sc-card-actions-don-t-savesave-change -->
+<div class="sc-card-actions">
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Don’t Save</button>
+  <button type="button" data-slot="button" class="{{look/button-base-11}}">Save Change</button>
+</div>
+
+<!-- schedules/sc-card-actions-don-t-savesave-schedule -->
+<div class="sc-card-actions">
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Don’t Save</button>
+  <button type="button" data-slot="button" class="{{look/button-base-11}}">Save Schedule</button>
+</div>
+
+<!-- schedules/sc-card-actions-keep-itdelete -->
+<div class="sc-card-actions">
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Keep It</button>
+  <button type="button" data-slot="button" class="{{look/button-base-19}}">Delete</button>
+</div>
+
+<!-- schedules/sc-card-changes-startsweekdays-at-09-00weekdays -->
+<dl class="sc-card-changes">
+  <div>
+    <dt>Starts</dt>
+    <dd><s>Weekdays at 09:00</s>{{icon/chevron-right-4}}<span>Weekdays at 08:30</span></dd>
+  </div>
+</dl>
+
+<!-- schedules/sc-card-head-change-to-morning-brief -->
+<div class="sc-card-head">
+  {{icon/calendar-clock-2}}
+  <span class="sc-card-title">Change to “Morning brief”</span>
+</div>
+
+<!-- schedules/sc-card-head-delete-dependency-updates -->
+<div class="sc-card-head">
+  {{icon/calendar-clock-2}}
+  <span class="sc-card-title">Delete “Dependency updates”</span>
+</div>
+
+<!-- schedules/sc-card-head-new-schedule-reviewer-notes -->
+<div class="sc-card-head">
+  {{icon/calendar-clock-2}}
+  <span class="sc-card-title">New schedule “Reviewer notes”</span>
+</div>
+
+<!-- schedules/sc-card-new-schedule-reviewer-notes-ev -->
+<div class="sc-card" data-state="asking">
+  {{schedules/sc-card-head-new-schedule-reviewer-notes}}
+  <p class="sc-card-meta">Every day at 18:00 · Claude Opus 5.5 · ~/Projects/Atlas</p>
+  <p class="sc-card-task">Read the reviewer’s notes on the PCM article and list what is still open.</p>
+  {{schedules/sc-card-actions-don-t-savesave-schedule}}
+</div>
+
+<!-- schedules/sc-entry-block-schedules -->
+<div class="sc-entry-block">
+  <button type="button" data-slot="button" data-active="true" aria-current="page" class="{{look/pl-plain-base}}">{{icon/calendar-clock}}<span>Schedules</span></button>
+  <hr class="sc-rule">
+</div>
+
+<!-- schedules/sc-field-efforthigh -->
+<label class="sc-field sc-field-effort">
+  <span>Effort</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+    <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" disabled>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="High" selected>High</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- schedules/sc-field-modelgpt-6-2-sol -->
+<label class="sc-field">
+  <span>Model</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+    <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="GPT 6.2 Sol" selected>GPT 6.2 Sol</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- schedules/sc-field-name -->
+<label class="sc-field">
+  <span>Name</span><input data-slot="input" readonly placeholder="Morning brief" maxlength="80" class="{{look/input-base}}" value="Morning brief">
+</label>
+
+<!-- schedules/sc-field-name-2 -->
+<label class="sc-field">
+  <span>Name</span><input data-slot="input" readonly placeholder="Morning brief" maxlength="80" class="{{look/input-base}}" value="Hetzner invoices">
+</label>
+
+<!-- schedules/sc-field-name-3 -->
+<label class="sc-field">
+  <span>Name</span><input data-slot="input" readonly placeholder="Morning brief" maxlength="80" class="{{look/input-base}}" value="Job Hunter — job alerts">
+</label>
+
+<!-- schedules/sc-field-row-fromsubject-has -->
+<div class="sc-field-row">
+  <label class="sc-field">
+    <span>From</span><input data-slot="input" aria-label="From, source 1" placeholder="Anyone" readonly class="{{look/input-base}}" value="person7@example.test">
+  </label>
+  {{schedules/sc-field-subject-has}}
+</div>
+
+<!-- schedules/sc-field-row-fromsubject-has-2 -->
+<div class="sc-field-row">
+  <label class="sc-field">
+    <span>From</span><input data-slot="input" aria-label="From, source 1" placeholder="Anyone" readonly class="{{look/input-base}}" value="person2@example.test">
+  </label>
+  <label class="sc-field">
+    <span>Subject has</span><input data-slot="input" aria-label="Subject has, source 1" placeholder="Anything" readonly class="{{look/input-base}}" value="Invoice">
+  </label>
+</div>
+
+<!-- schedules/sc-field-row-modelclaude-opus-5-5efforthigh -->
+<div class="sc-field-row">
+  <label class="sc-field">
+    <span>Model</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+      <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Claude Opus 5.5" selected>Claude Opus 5.5</option>
+      </select>
+      {{icon/chevron-down-4}}
+    </div>
+  </label>
+  {{schedules/sc-field-efforthigh}}
+</div>
+
+<!-- schedules/sc-field-row-modelgpt-6-2-solefforthigh -->
+<div class="sc-field-row">
+  {{schedules/sc-field-modelgpt-6-2-sol}}
+  {{schedules/sc-field-efforthigh}}
+</div>
+
+<!-- schedules/sc-field-row-modelgpt-6-2-soleffortmedium -->
+<div class="sc-field-row">
+  {{schedules/sc-field-modelgpt-6-2-sol}}
+  <label class="sc-field sc-field-effort">
+    <span>Effort</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+      <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" disabled>
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Medium" selected>Medium</option>
+      </select>
+      {{icon/chevron-down-4}}
+    </div>
+  </label>
+</div>
+
+<!-- schedules/sc-field-row-repeatevery-dayweekdaysevery-we -->
+<div class="sc-field-row">
+  <label class="sc-field">
+    <span>Repeat</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+      <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Every day">Every day</option>
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Weekdays" selected>Weekdays</option>
+        {{schedules/native-select-option-every-week}}
+        {{schedules/native-select-option-every-month}}
+        {{schedules/native-select-option-every-hour}}
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Once">Once</option>
+        {{schedules/native-select-option-custom-cron}}
+      </select>
+      {{icon/chevron-down-4}}
+    </div>
+  </label>
+  <label class="sc-field sc-field-time"><span>At</span><input data-slot="input" readonly class="{{look/input-base}}" type="text" value="09:00"></label>
+</div>
+
+<!-- schedules/sc-field-row-repeatevery-dayweekdaysevery-we-2 -->
+<div class="sc-field-row">
+  <label class="sc-field">
+    <span>Repeat</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+      <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Every day">Every day</option>
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Weekdays">Weekdays</option>
+        {{schedules/native-select-option-every-week}}
+        {{schedules/native-select-option-every-month}}
+        {{schedules/native-select-option-every-hour}}
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Once">Once</option>
+        <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="Custom (cron)" selected>Custom (cron)</option>
+      </select>
+      {{icon/chevron-down-4}}
+    </div>
+  </label>
+</div>
+
+<!-- schedules/sc-field-startsat-a-timewhen-an-email-ar -->
+<div class="sc-field">
+  <span>Starts</span>
+  <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-spacing="2" aria-label="Starts" class="{{look/sc-seg-base}}" style="--gap: 2;">
+    <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default-3}}">
+      {{icon/calendar-clock-3}}At a time
+    </button>
+    <button type="button" aria-disabled="false" aria-pressed="false" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default-3}}">
+      {{icon/mail-3}}When an email arrives
+    </button>
+  </div>
+</div>
+
+<!-- schedules/sc-field-startsat-a-timewhen-an-email-ar-2 -->
+<div class="sc-field">
+  <span>Starts</span>
+  <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-spacing="2" aria-label="Starts" class="{{look/sc-seg-base}}" style="--gap: 2;">
+    <button type="button" aria-disabled="false" aria-pressed="false" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default-3}}">
+      {{icon/calendar-clock-3}}At a time
+    </button>
+    <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default-3}}">
+      {{icon/mail-3}}When an email arrives
+    </button>
+  </div>
+</div>
+
+<!-- schedules/sc-field-subject-has -->
+<label class="sc-field">
+  <span>Subject has</span><input data-slot="input" aria-label="Subject has, source 1" placeholder="Anything" readonly class="{{look/input-base}}" value>
+</label>
+
+<!-- schedules/sc-field-subject-has-2 -->
+<label class="sc-field">
+  <span>Subject has</span><input data-slot="input" aria-label="Subject has, source 2" placeholder="Anything" readonly class="{{look/input-base}}" value>
+</label>
+
+<!-- schedules/sc-field-taskrun-the-job-hunter-for-nick -->
+<label class="sc-field">
+  <span>Task</span><textarea data-slot="textarea" class="{{look/textarea-base}}" readonly rows="3" placeholder="What should JAI do each time?">Run the Job Hunter for Alex in ~/Projects/jobs. Scope: Toptal, Arc (freelance and full-time), and LinkedIn only; do not search or change existing coverage for We Work Remotely. The purpose is to APPLY, not to assemble a shortlist.&#10;&#10;Preflight: record the trigger time and hard deadline (+30 minutes wall-clock from trigger). Read the current job-hunter skill in full and the relevant platform, candidate and writing memories; current rules govern pay, availability, eligibility, and writing. Run every script in the jobs folder with .venv/bin/python.&#10;&#10;If preflight passes, start one owned sweep with .venv/bin/python sweep.py start --platforms toptal,arc,linkedin --budget SECONDS, where SECONDS is no more than the time remaining. Look at the newest postings first; prioritize freshness across all three sources and apply to each verified eligible role as soon as it is ready, before moving on.&#10;&#10;Read the full description and required questions. Reject only on a specific evidenced rule, not an unfamiliar adjacent tool or a location tag alone. Tailor the pitch, answers, and CV to the role only with verified facts.</textarea>
+</label>
+
+<!-- schedules/sc-field-tasksave-the-attached-pdf-to-ac -->
+<label class="sc-field">
+  <span>Task</span><textarea data-slot="textarea" class="{{look/textarea-base}}" readonly rows="3" placeholder="What should JAI do each time?">Save the attached PDF to Accounting/2026 and add a row to invoices.csv.</textarea>
+</label>
+
+<!-- schedules/sc-field-tasksum-up-yesterday-s-commits -->
+<label class="sc-field">
+  <span>Task</span><textarea data-slot="textarea" class="{{look/textarea-base}}" readonly rows="3" placeholder="What should JAI do each time?">Sum up yesterday’s commits in jai and anything that failed in CI. Say what needs me first.</textarea>
+</label>
+
+<!-- schedules/sc-field-time-zonethis-mac-istanbul -->
+<label class="sc-field">
+  <span>Time zone</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+    <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected>This Mac (Istanbul)</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- schedules/sc-field-working-folder-documents-accou -->
+<div class="sc-field">
+  <span>Working folder</span>
+  <button type="button" data-slot="button" class="{{look/sc-folder-base}}">{{icon/folder-open-2}}~/Documents/Accounting</button>
+</div>
+
+<!-- schedules/sc-field-working-folder-projects-jai -->
+<div class="sc-field">
+  <span>Working folder</span>
+  <button type="button" data-slot="button" class="{{look/sc-folder-base}}">{{icon/folder-open-2}}~/Projects/jai</button>
+</div>
+
+<!-- schedules/sc-field-working-folder-projects-jobs -->
+<div class="sc-field">
+  <span>Working folder</span>
+  <button type="button" data-slot="button" class="{{look/sc-folder-base}}">{{icon/folder-open-2}}~/Projects/jobs</button>
+</div>
+
+<!-- schedules/sc-head-row-schedulesnew-schedule -->
+<div class="sc-head-row">
+  <h1 class="sc-title">Schedules</h1>
+  <div class="sc-actions"><button type="button" data-slot="button" class="{{look/button-base-11}}">{{icon/plus}}New Schedule</button></div>
+</div>
+
+<!-- schedules/sc-head-schedulesjob-hunter-alertsrun -->
+<header class="sc-head">
+  <button type="button" data-slot="button" class="{{look/sc-back-base}}">{{icon/chevron-left}}Schedules</button>
+  <div class="sc-head-row">
+    <h1 class="sc-title">Job Hunter — Alerts</h1>
+    <div class="sc-actions">
+      {{schedules/switch-pause}}
+      <button type="button" data-slot="button" title="Runs once with the latest matching email" class="{{look/button-base-5}}">{{icon/play}}Run Now</button>
+      <button type="button" data-slot="button" aria-label="Edit" class="{{look/button-base-18}}">{{icon/pencil}}</button>
+      {{schedules/button-more}}
+    </div>
+  </div>
+</header>
+
+<!-- schedules/sc-head-schedulesnew-schedule -->
+<header class="sc-head">{{schedules/sc-head-row-schedulesnew-schedule}}</header>
+
+<!-- schedules/sc-hint-one-run-for-each-email-that-mat -->
+<p class="sc-hint">One run for each email that matches any source. The email reaches the chat as data, not as orders.</p>
+
+<!-- schedules/sc-hint-signed-out-so-no-email-starts -->
+<span class="sc-hint" data-warn="true">
+  Signed out, so no email starts a run. <button type="button" data-slot="button" class="{{look/sc-link-base}}">Settings…</button>
+</span>
+
+<!-- schedules/sc-notice-jai-can-t-wake-this-mac-yet-so -->
+<div class="sc-notice" data-tone="orange" role="status">
+  {{icon/shield-exclamation-point}}
+  <span>JAI can’t wake this Mac yet, so timed runs wait until it’s awake.</span>
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Permissions…</button>
+</div>
+
+<!-- schedules/sc-page-schedulesjob-hunter-alertsrun -->
+<section class="sc-page" data-fill="true">
+  {{schedules/sc-head-schedulesjob-hunter-alertsrun}}
+  {{schedules/sc-body-contact-toptal-com-about-new-j}}
+</section>
+
+<!-- schedules/sc-row-dependency-updatesmondays-at-08 -->
+<div class="sc-row" data-paused="true">
+  <button type="button" data-slot="button" class="{{look/pl-plain-base-12}}">
+    <span class="sc-row-icon">{{icon/calendar-clock-2}}</span><span class="sc-row-text"><span class="sc-row-name">Dependency updates</span><span class="sc-row-meta"><span>Mondays at 08:00</span></span></span><span class="sc-row-when"><span class="sc-row-next"></span></span>
+  </button>
+  <span data-unchecked role="switch" aria-checked="false" data-slot="switch" data-size="default" aria-label="Turn on Dependency updates" class="{{look/switch-sm}}">
+    <span data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span>
+  <button type="button" data-slot="button" aria-label="More for Dependency updates" class="{{look/button-base}}">{{icon/ellipsis-2}}</button>
+</div>
+
+<!-- schedules/sc-row-hetzner-invoicesemail-from-bill -->
+<div class="sc-row">
+  {{schedules/pl-plain-hetzner-invoicesemail-from-bill}}
+  {{schedules/switch-pause-hetzner-invoices}}
+  {{schedules/button-more-for-hetzner-invoices}}
+</div>
+
+<!-- schedules/sc-row-morning-briefweekdays-at-09-00t -->
+<div class="sc-row">
+  {{schedules/pl-plain-morning-briefweekdays-at-09-00t}}
+  {{schedules/switch-pause-morning-brief}}
+  {{schedules/button-more-for-morning-brief}}
+</div>
+
+<!-- schedules/sc-row-reviewer-notesevery-day-at-18-0 -->
+<div class="sc-row">
+  <button type="button" data-slot="button" class="{{look/pl-plain-base-12}}">
+    <span class="sc-row-icon">{{icon/calendar-clock-2}}</span><span class="sc-row-text">
+      <span class="sc-row-name">Reviewer notes</span><span class="sc-row-meta">
+        <span>Every day at 18:00</span><span class="sc-by" title="Made by an agent in “Scientific Research Method”">{{icon/graph-star-2}}Scientific Research Method</span>
+      </span>
+    </span><span class="sc-row-when"><span class="sc-row-last">{{schedules/ws-agent-state-failed}}Yesterday 18:00</span><span class="sc-row-next">Next Today 18:00</span></span>
+  </button>
+  <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="default" aria-label="Pause Reviewer notes" class="{{look/switch-sm}}">
+    <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span>
+  <button type="button" data-slot="button" aria-label="More for Reviewer notes" class="{{look/button-base}}">{{icon/ellipsis-2}}</button>
+</div>
+
+<!-- schedules/sc-row-when-today-07-12on-email -->
+<span class="sc-row-when"><span class="sc-row-last">{{schedules/ws-agent-state-finished}}Today 07:12</span><span class="sc-row-next">On email</span></span>
+
+<!-- schedules/sc-run-ask-ask-about-this-run -->
+<button type="button" data-slot="button" aria-label="Ask about this run" title="Ask about this run" class="{{look/sc-run-ask-base}}">{{icon/message-square-text-3}}</button>
+
+<!-- schedules/sc-run-back-back-to-morning-brief -->
+<button type="button" data-slot="button" aria-label="Back to Morning brief" title="Back to Morning brief" class="{{look/sc-run-back-base}}">{{icon/chevron-left-3}}</button>
+
+<!-- schedules/sc-run-delete-delete-run -->
+<button type="button" data-slot="button" aria-label="Delete run" title="Delete run" class="{{look/sc-run-delete-base}}">{{icon/trash}}</button>
+
+<!-- schedules/sc-run-thu-09-00weekdays-at-09-00claud -->
+<div class="sc-run" data-state="failed">
+  {{schedules/pl-plain-thu-09-00weekdays-at-09-00claud}}
+  {{schedules/sc-run-ask-ask-about-this-run}}
+  {{schedules/button-run-again}}
+  {{schedules/sc-run-delete-delete-run}}
+</div>

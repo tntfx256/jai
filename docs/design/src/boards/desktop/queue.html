@@ -1,0 +1,431 @@
+<!-- board/queue-chat -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+                              {{queue/ws-transcript-item-web-searchsaturday-is-sultanahm}}
+                              {{queue/ws-transcript-item-waitingalso-what-should-i-pack}}
+                              {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{queue/ws-composer-and-a-dinner-near-galata-on-sat}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/queue-composer -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Idle, nothing running</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        {{common/ws-composer-automaticlow-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Running, composer empty: Stop</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        {{common/ws-composer-automaticlow-3}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Running, text in the composer: Queue message</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        {{queue/ws-composer-and-a-dinner-near-galata-on-sat}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question open, composer empty</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/ws-strips-waiting-messages-paused-jai-is}}
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        {{common/ws-composer-automaticlow-4}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question open, text in the composer</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/ws-strips-waiting-messages-paused-jai-is}}
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Answer, or ask something else" placeholder="Answer, or ask something else" rows="2">The six you found</textarea>
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopped, composer empty</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/ws-strips-waiting-messages-paused-you-st}}
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        {{common/ws-composer-automaticlow-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopped, text in the composer</figcaption>
+    <div class="part-cell part-queue part-queue-composer">
+      <div class="mq-pane">
+        {{queue/ws-strips-waiting-messages-paused-you-st}}
+        {{queue/min-w-0-group-plan-two-days-for-us-saturday}}
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Skip the Cistern and plan the ferry first.</textarea>
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/queue-paused -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Stopped</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        {{queue/ws-strips-waiting-messages-paused-you-st}}
+        {{queue/min-w-0-group-waitingalso-what-should-i-pack}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        <div class="ws-strips">{{queue/mm-banner-waiting-messages-paused-the-re}}</div>
+        {{queue/min-w-0-group-waitingalso-what-should-i-pack}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Timed out</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        <div class="ws-strips">{{queue/mm-banner-waiting-messages-paused-the-re-2}}</div>
+        {{queue/min-w-0-group-waitingalso-what-should-i-pack}}
+      </div>
+    </div>
+  </figure>
+  {{queue/part-question-openwaiting-messages-p}}
+  <figure class="part">
+    <figcaption class="board-label">After a restart</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        <div class="ws-strips">{{queue/mm-banner-waiting-messages-paused-jai-wa}}</div>
+        {{queue/min-w-0-group-waitingalso-what-should-i-pack}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The notice alone</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-notice-stack">
+        {{queue/mm-banner-waiting-messages-paused-you-st}}
+        {{queue/mm-banner-waiting-messages-paused-the-re}}
+        {{queue/mm-banner-waiting-messages-paused-the-re-2}}
+        {{queue/mm-banner-waiting-messages-paused-jai-is}}
+        {{queue/mm-banner-waiting-messages-paused-jai-wa}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/queue-rows -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">One waiting</figcaption>
+    <div class="part-cell part-queue"><div class="mq-stage">{{queue/ws-transcript-item-waitingalso-what-should-i-pack}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Several, oldest first</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-stage">
+        {{queue/ws-transcript-item-waitingalso-what-should-i-pack}}
+        {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base-2}}">
+                  <div>
+                    <span class="mm-queued-label">Waiting</span>
+                    <span>And a dinner near Galata on Saturday.</span>
+                  </div>
+                </div>
+              </div>
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <div class="mq-actions">
+                  <button type="button" data-slot="button" data-queue-send aria-label="Send Now: And a dinner near Galata on Saturday…" class="{{look/button-base-5}}">Send Now</button>
+                  <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for And a dinner near Galata on Saturday…" aria-haspopup="menu" aria-expanded="false" class="{{look/button-base}}">
+                    {{icon/ellipsis}}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Long message</figcaption>
+    <div class="part-cell part-queue"><div class="mq-stage">{{queue/ws-transcript-item-waitingbefore-you-fix-the-route}}</div></div>
+  </figure>
+  {{queue/part-with-files-while-a-reply-runsh}}
+  <figure class="part">
+    <figcaption class="board-label">Editing</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base-2}}">
+                  <div>
+                    <span class="mm-queued-label">Editing</span>
+                    <textarea class="mq-edit" aria-label="Edit waiting message" rows="3">Also, what should I pack if it rains?</textarea>
+                  </div>
+                </div>
+              </div>
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <div class="mq-actions">
+                  <button type="button" data-slot="button" class="{{look/button-base-4}}">Cancel</button>
+                  <button type="button" data-slot="button" class="{{look/button-base-5}}">Save</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+      </div>
+    </div>
+  </figure>
+  {{queue/part-menuwaitingalso-what-should-i}}
+  <figure class="part">
+    <figcaption class="board-label">Removed</figcaption>
+    <div class="part-cell part-toast">
+      <div class="undo-toast">
+        <span class="min-w-0 flex-1 truncate">Removed from the waiting messages</span>
+        <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+        <kbd class="undo-key">⌘Z</kbd>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Send Now, not taken yet</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base-2}}">
+                  <div>
+                    <span class="mm-queued-label">Goes in at the next step</span>
+                    <span>Also, what should I pack if it rains?</span>
+                  </div>
+                </div>
+              </div>
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <div class="mq-actions">
+                  <button type="button" data-slot="button" aria-label="Undo Send Now: Also, what should I pack if it rains…" class="{{look/button-base-4}}">Undo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Taken by the reply</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        <div class="mq-stage mq-stage-pane">
+          {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+              <div data-slot="message-content" class="{{look/message-content-base}}">
+                {{queue/ws-user-bubble-also-what-should-i-pack-if-it}}
+                <div data-slot="message-footer" class="{{look/ws-message-footer-base}}"><span class="mq-state">Sent now</span></div>
+              </div>
+            </div>
+          </div>
+          {{queue/ws-transcript-item-web-searchsaturday-is-sultanahm}}
+          {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Next turn: one goes, one waits</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-pane">
+        <div class="mq-stage mq-stage-pane">
+          {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+          {{common/ws-transcript-item-saturday-is-sultanahmet-and-sun}}
+          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+              <div data-slot="message-content" class="{{look/message-content-base}}">{{queue/ws-user-bubble-also-what-should-i-pack-if-it}}</div>
+            </div>
+          </div>
+          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+              <div data-slot="message-content" class="{{look/message-content-base}}">
+                <div class="ws-markdown" data-streaming="true"><p>Pack a light waterproof jacket and shoes with grip, since the hills are steep.</p></div>
+              </div>
+            </div>
+          </div>
+          {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus: Send Now</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              {{queue/ws-user-bubble-waitingalso-what-should-i-pack}}
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <div class="mq-actions">
+                  <button type="button" data-slot="button" data-queue-send data-preview="focus" aria-label="Send Now: Also, what should I pack if it rains…" class="{{look/button-base-5}}">Send Now</button>
+                  {{queue/dropdown-menu-trigger-more-for-also-what-should-i-pa}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus: ⋯</figcaption>
+    <div class="part-cell part-queue">
+      <div class="mq-stage">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              {{queue/ws-user-bubble-waitingalso-what-should-i-pack}}
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <div class="mq-actions">
+                  {{queue/button-send-now-also-what-should-i-p}}
+                  <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for Also, what should I pack if it rains…" data-preview="focus" aria-haspopup="menu" aria-expanded="false" class="{{look/button-base}}">
+                    {{icon/ellipsis}}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{queue/part-narrow-windowwaitingbefore-you}}
+</div>
+
+<!-- board/queue-stopped -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        {{queue/ws-strips-waiting-messages-paused-you-st}}
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                                      <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                                        <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="web_search, Completed" class="{{look/trace-collapsible-trigger-base}}">
+                                          <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                                            <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/globe-2}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">web_search</span><span data-slot="trace-description" class="shrink-0 text-muted-foreground/70 tabular-nums">2.0 s</span>
+                                          </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                    <div class="ws-markdown">{{queue/p-saturday-is-sultanahmet-the-bl}}</div>
+                                    <p role="alert">Stopped.</p>
+                                  </div>
+                                </div>
+                              </div>
+                              {{queue/ws-transcript-item-waitingalso-what-should-i-pack}}
+                              {{queue/ws-transcript-item-waitingwhen-does-the-basilica-c}}
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

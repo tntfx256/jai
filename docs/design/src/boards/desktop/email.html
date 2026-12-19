@@ -1,0 +1,251 @@
+<!-- board/email-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Settings sections: Accounts after Appearance</figcaption>
+    <div class="part-cell part-provider">
+      {{#mac/body-35}}
+        <nav class="settings-nav" aria-label="Settings sections">
+          <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            {{common/sidebar-menu-item-appearance}}
+            {{common/sidebar-menu-item-accounts}}
+            {{common/sidebar-menu-item-providers}}
+          </ul>
+        </nav>
+      {{/}}
+    </div>
+  </figure>
+  {{email/part-add-gmail-accountrestadd-gmail}}
+  <figure class="part">
+    <figcaption class="board-label">Added, used by two schedules</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{email/min-w-0-group-example-org-gmail-comconnected-u}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Added, no schedule uses it</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">alex@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Not used by a schedule
+              </div>
+            </div>
+            {{common/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            {{email/provider-account-name-group-example-org-gmail-comconnected}}
+            <div class="provider-actions">
+              <span class="relative inline-flex">
+                <button type="button" data-slot="button" aria-label="Remove alex@example.test" class="{{look/button-base-26}}">{{icon/trash}}</button><span role="tooltip" class="{{look/span-base}}">Remove alex@example.test</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Signed out by Google</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{email/min-w-0-group-example-org-gmail-comsigned-out}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t be checked</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">alex@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Unavailable · Couldn’t reach Google
+              </div>
+            </div>
+            {{common/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Checking</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail">Checking…</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No account</figcaption>
+    <div class="part-cell part-provider settings-pane">{{email/article-gmailno-gmail-account-add-one}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Signing in</figcaption>
+    <div class="part-cell part-provider settings-pane">{{email/article-gmailno-gmail-account-add-one-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Sign-in cancelled or refused</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <p class="provider-detail">No Gmail account. Add one to start schedules on an email.</p>
+            <p role="alert" class="mt-2 text-sm break-words text-destructive">Google didn’t give JAI access. Nothing was added.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Signing back in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                {{email/provider-account-name-group-example-org-gmail-comsigned-out}}
+                <div class="provider-actions">
+                  <span class="relative inline-flex">
+                    <button type="button" data-disabled disabled data-slot="button" aria-label="Sign back in alex@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+                  </span>
+                  {{common/span-button-4}}
+                </div>
+              </div>
+            </div>
+            <p class="provider-detail" role="status">Finish signing in to Google in your browser…</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Built without a Google client</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <p class="provider-detail">This JAI was built without a Google client, so Gmail can’t be added. Set JAI_GOOGLE_CLIENT_ID and JAI_GOOGLE_CLIENT_SECRET in .env and rebuild.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, two schedules use it</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove alex@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI signs it out. Job Hunter — LinkedIn alerts and Hetzner invoices stop until you add Gmail again.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove, no schedule uses it</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove alex@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI signs it out and stops reading this inbox.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/email-window -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">No Gmail account yet</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-77}}
+            {{email/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">“+” pressed: finish in the browser</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-78}}
+            {{email/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Added, two schedules use it</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-79}}
+            {{email/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google stopped JAI’s access</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-80}}
+            {{email/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

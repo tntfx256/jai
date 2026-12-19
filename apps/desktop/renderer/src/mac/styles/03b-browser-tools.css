@@ -1,0 +1,641 @@
+.br-dialog-footer {
+  align-items: center;
+}
+.br-choices {
+  display: grid;
+  gap: 6px;
+}
+.br-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.br-choice[data-checked] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.br-choice:hover {
+  background: var(--hover);
+}
+.br-choice[data-disabled] {
+  cursor: default;
+  color: var(--fg2);
+}
+.br-choice[data-disabled]:hover {
+  background: none;
+}
+.br-choice input {
+  accent-color: var(--accent);
+}
+.br-choice span {
+  display: grid;
+}
+.br-choice strong {
+  font-weight: 500;
+}
+.br-choice em {
+  font-style: normal;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.br-risk,
+.br-warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fg2);
+}
+.br-risk svg,
+.br-warn svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--t-orange);
+}
+.br-warn {
+  padding: 8px 10px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  color: var(--fg);
+}
+.br-key,
+.br-wait,
+.br-fail {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.br-key svg,
+.br-wait svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fg2);
+}
+.br-fail {
+  color: var(--t-red);
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  box-shadow: none;
+}
+.br-fail svg {
+  flex: none;
+  margin-top: 2px;
+}
+/* The confirm step: what Import brings in, counted, and what it can't, in one line. */
+.br-summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.br-summary svg {
+  flex: none;
+  color: var(--fg2);
+}
+.br-summary span {
+  display: grid;
+  gap: 2px;
+}
+.br-summary strong {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.br-summary em {
+  font-style: normal;
+  color: var(--fg2);
+  font-size: 12px;
+}
+/* Importing: what is being read, how far, and a bar. */
+.br-progress-box {
+  display: grid;
+  gap: 8px;
+}
+.br-progress-text {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.br-progress-count {
+  color: var(--fg2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.br-meter {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.br-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+/* Done: only the sites that need a look are rows, and the list scrolls when there are many. */
+.br-problems {
+  display: grid;
+  gap: 6px;
+}
+.br-problems h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg2);
+}
+.br-problems .br-results {
+  max-height: 200px;
+  overflow: auto;
+}
+.br-results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.br-results li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.br-results li + li {
+  border-top: 1px solid var(--line);
+}
+.br-results li svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--t-green);
+}
+.br-results li[data-status="partial"] svg {
+  color: var(--t-orange);
+}
+.br-results li[data-status="failed"] svg {
+  color: var(--t-red);
+}
+.br-results li[data-status="cancelled"] svg {
+  color: var(--fg2);
+}
+.br-result-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.br-result-name strong {
+  font-weight: 500;
+}
+.br-result-name em {
+  font-style: normal;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.br-result-count {
+  flex: none;
+  padding-top: 2px;
+  color: var(--fg2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* The Keychain guidance's one instruction: what to choose, then why, set apart from the description. */
+.br-allow {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.br-allow strong {
+  font-weight: 600;
+}
+.br-allow span {
+  color: var(--fg2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.br-next {
+  margin: 0;
+  color: var(--fg2);
+}
+.br-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  list-style: decimal;
+}
+.ws-pane-tab {
+  position: relative;
+}
+.ws-pane-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--ground);
+}
+.br-ph {
+  color: var(--fg2);
+}
+
+/* Pointing at the page: the toggle, the strip that names what is under the pointer, the highlight (drawn by the page engine in the app), and the chips. */
+.br-point:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: -2px;
+}
+.br-pick {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+.br-pick[data-kind="gone"],
+.br-pick[data-kind="password"] {
+  background: color-mix(in srgb, var(--orange) 12%, var(--card));
+}
+.br-pick[data-kind="stopped"] {
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.br-pick-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.br-pick-top strong {
+  font-weight: 600;
+}
+.br-pick-icon {
+  flex: none;
+  color: var(--t-accent);
+}
+.br-pick[data-kind="gone"] .br-pick-icon,
+.br-pick[data-kind="password"] .br-pick-icon {
+  color: var(--t-orange);
+}
+.br-pick-done {
+  margin-left: auto;
+}
+.br-pick p {
+  margin: 0 0 0 20px;
+  overflow-wrap: anywhere;
+}
+.br-pick-label {
+  font-weight: 500;
+}
+/* How many this pointing has added: beside "Pointing", in the strip's quiet type. */
+.br-pick-added {
+  color: var(--fg2);
+  font-weight: 400;
+}
+.br-pick-label[data-plain] {
+  font-weight: 400;
+}
+.br-pick-note,
+.br-pick-hint {
+  color: var(--fg2);
+  font-size: 12px;
+}
+.br-pick-signed {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.br-pick-signed svg {
+  flex: none;
+  margin-top: 2px;
+}
+.br-pick-hint kbd {
+  font: inherit;
+}
+/* The pricing page sketch and the highlight. */
+.br-plan {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  align-content: start;
+}
+.br-plan-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--fg);
+}
+.br-price {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  font: 600 18px/1.2 var(--font);
+  color: var(--fg);
+}
+.br-price small {
+  font: 400 11px var(--font);
+  color: var(--fg2);
+  margin-left: 2px;
+}
+.br-plan p {
+  margin: 0;
+  height: 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.br-plan-button {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  font-size: 11px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--fg);
+}
+.br-plan-field {
+  grid-column: 1 / -1;
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+  position: relative;
+}
+.br-plan-field span {
+  display: block;
+  height: 7px;
+  width: 40%;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+[data-hot][data-tag] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+[data-hot][data-tag]::before {
+  content: attr(data-tag);
+  position: absolute;
+  left: -3px;
+  bottom: calc(100% + 5px);
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: #1c1c1e;
+  color: #fff;
+  font: 500 11px/16px var(--font);
+  white-space: nowrap;
+}
+
+/* Browser pane in the app (stage A): the page is a native view over .br-slot, square. The DOM behind it is the toolbar's colour; the view is
+   inset 1px at left, right and bottom, so the container's hairline stays, and the main process lays two small views over its bottom corners to
+   draw the container's rounded bottom (browser-corners.ts). The top is square where the toolbar meets it. */
+.br-page[data-native] {
+  background: var(--card);
+}
+.br-slot {
+  position: absolute;
+  inset: 0;
+}
+.br-still-img {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  top: 0;
+  width: calc(100% - 2px);
+  height: calc(100% - 1px);
+  object-fit: cover;
+  object-position: top left;
+  /* Square on top, where the toolbar meets it, and as round as the container's hairline at the bottom, like the page's view. */
+  border-radius: 0 0 calc(var(--panel-radius) - 1px) calc(var(--panel-radius) - 1px);
+  user-select: none;
+}
+/* A strip under the page (the notice of a page closed to save memory has one) makes its bottom square too. */
+.br-page:not(:last-child) .br-still-img {
+  border-radius: 0;
+}
+.br-input {
+  width: 100%;
+  padding: 0 4px;
+  outline: 0;
+  color: var(--fg);
+  cursor: text;
+}
+.br-input::placeholder {
+  color: var(--fg2);
+}
+.br-page[data-native] .br-state {
+  position: relative;
+}
+
+/* A page's own alert or confirm, asked by JAI (BrowserPageDialog): a tab-modal card at the top of the Browser pane's page area. It is a plain element
+   inside .br-page, over the still and a scrim that covers the page area only, so it never reaches the chat, the tabs or the address. */
+.br-dlg {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  translate: -50% 0;
+  width: min(380px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.br-dlg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.br-dlg-head > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fg2);
+}
+.br-dlg-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 13px/1.45 var(--font);
+  overflow-wrap: anywhere;
+}
+.br-dlg-head b {
+  font-weight: 600;
+}
+.br-dlg-says,
+.br-dlg-scheme {
+  font-weight: 400;
+  color: var(--fg2);
+}
+/* "An embedded page at" is the lead-in; the origin it names is the heavy word. */
+.br-dlg-lead {
+  font-weight: 400;
+}
+.br-dlg-sec {
+  flex: none;
+  margin-top: 2px;
+  color: var(--t-orange);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+/* The page's words: plain text in a recessed block that is the page's alone. Nothing of JAI's is drawn inside it. */
+.br-dlg-msg {
+  min-height: 0;
+  max-height: 176px;
+  overflow: auto;
+  padding: 9px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.br-dlg-msg:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 1px;
+}
+.br-dlg-msg[data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+/* A link that opens another app: the address as it is, in the code face, broken anywhere. */
+.br-dlg[data-type="app"] .br-dlg-msg {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+/* The certificates a site asks for: one row each, a radio, the name, then who issued it and when it ends. */
+.br-dlg-certs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 176px;
+  overflow: auto;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.br-dlg-cert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  cursor: default;
+}
+.br-dlg-cert[data-chosen] {
+  background: var(--hover);
+}
+.br-dlg-cert input {
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+.br-dlg-cert-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.br-dlg-cert-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.br-dlg-cert-meta {
+  color: var(--fg2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.br-dlg-none {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--fg2);
+  font-style: italic;
+}
+.br-dlg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.br-dlg-check input {
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+.br-dlg-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.br-dlg-button {
+  min-width: 76px;
+}
+.br-dlg [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 2px;
+}
+/* A page closed to save memory (docs/design/browser-pane.md, "Closed to save memory"). No live view: its last still, or its name, is DOM. */
+.br-evicted-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--inset) 32%, transparent);
+  backdrop-filter: saturate(0.45);
+  cursor: default;
+}
+:root[data-theme="dark"] .br-evicted-wash {
+  background: color-mix(in srgb, var(--inset) 34%, transparent);
+}
+/* A still taken at another pane width keeps its proportions, fills the width and is cut at the bottom: never stretched. */
+.br-page[data-kind="evicted"] .br-still-img {
+  bottom: auto;
+  height: auto;
+  object-fit: initial;
+}
+/* The notice's Reload sits in the middle of the strip however many lines the sentence takes, and has a focus ring that can be seen. */
+.br-notice-action,
+.tw-earlier-button {
+  flex: none;
+}
+.br-notice-action {
+  align-self: center;
+  margin: -3px 0;
+}
+.br-notice-action[aria-disabled="true"] {
+  color: var(--fg2);
+  cursor: default;
+}
+.br-notice-action:focus-visible,
+.tw-earlier-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}

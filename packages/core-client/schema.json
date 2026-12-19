@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JAI Core wire envelope 1.0",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" },
+    { "$ref": "#/$defs/error" },
+    { "$ref": "#/$defs/change" }
+  ],
+  "$defs": {
+    "version": { "const": "2.0" },
+    "request": { "type": "object", "required": ["jsonrpc", "id", "method", "params"], "additionalProperties": false, "properties": { "jsonrpc": { "$ref": "#/$defs/version" }, "id": { "type": "integer" }, "method": { "type": "string" }, "params": { "type": "array" } } },
+    "response": { "type": "object", "required": ["jsonrpc", "id", "result"], "additionalProperties": false, "properties": { "jsonrpc": { "$ref": "#/$defs/version" }, "id": { "type": "integer" }, "result": {} } },
+    "error": { "type": "object", "required": ["jsonrpc", "id", "error"], "additionalProperties": false, "properties": { "jsonrpc": { "$ref": "#/$defs/version" }, "id": { "type": ["integer", "null"] }, "error": { "type": "object", "required": ["code", "message", "data"], "properties": { "code": { "type": "integer" }, "message": { "type": "string" }, "data": { "type": "object", "required": ["code"], "properties": { "code": { "enum": ["CAPABILITY_UNAVAILABLE", "PROFILE_IN_USE", "VERSION_UNSUPPORTED", "INVALID_ARGUMENT", "PERMISSION_DENIED", "PAYLOAD_TOO_LARGE", "OUTCOME_UNKNOWN", "BUSY", "RESYNC_REQUIRED", "INTERNAL_ERROR"] } } } } } } },
+    "change": { "type": "object", "required": ["jsonrpc", "method", "params"], "additionalProperties": false, "properties": { "jsonrpc": { "$ref": "#/$defs/version" }, "method": { "const": "core.change" }, "params": { "type": "object", "required": ["instanceId", "sequence", "event"], "properties": { "instanceId": { "type": "string" }, "sequence": { "type": "integer", "minimum": 1 }, "event": { "type": "object", "required": ["chatId", "type"], "properties": { "chatId": { "type": ["string", "null"] }, "type": { "type": "string" }, "messageId": { "type": "string" }, "delta": { "type": "string" }, "offset": { "type": "integer", "minimum": 0 }, "invalidated": { "type": "boolean" }, "layout": { "type": "object" } } } } } } }
+  }
+}

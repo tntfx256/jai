@@ -1,0 +1,98 @@
+<!-- removal/ar-point -->
+<span class="ar-point" type="button" aria-haspopup="menu" aria-expanded="true" data-slot="dropdown-menu-trigger" data-popup-open data-pressed></span>
+
+<!-- removal/part-cell-nothing-running-or-needing-atte -->
+<div class="part-cell ar-pane">
+  <div class="ws-inspector-body">
+    <div class="ws-inspector ws-work-inspector">
+      <p class="ws-agent-none">Nothing running or needing attention.</p>
+      {{common/ws-completed-completed-work}}
+    </div>
+  </div>
+</div>
+
+<!-- removal/part-every-ended-stateagentsread-the -->
+<figure class="part">
+  <figcaption class="board-label">Every ended state</figcaption>
+  <div class="part-cell ar-pane">
+    <div class="ws-inspector-body">
+      <div class="ws-inspector ws-work-inspector">
+        <div class="ws-inspector-head"><h2>Agents</h2></div>
+        <ul class="ws-agent-cards" aria-label="Agents">
+          <li class="ws-agent-card" data-work-kind="agent" data-work-id="a7">
+            <div class="ws-agent select-none" data-state="blocked" role="group" aria-label="Read the staging settings" data-slot="context-menu-trigger">
+              <div class="ws-agent-top">
+                <span class="ws-agent-state" data-tone="orange" role="img" aria-label="Blocked" title="Blocked">{{icon/ban}}</span>
+                {{common/ws-agent-open-open-the-work-of-read-the-stagi}}
+                <button type="button" data-slot="button" aria-label="Archive Read the staging settings" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+              </div>
+            </div>
+          </li>
+          {{removal/ws-agent-card-read-the-proxy-logs}}
+          <li class="ws-agent-card" data-work-kind="agent" data-work-id="a4">
+            <div class="ws-agent select-none" data-state="timed_out" role="group" aria-label="Reproduce the loop in the test browser" data-slot="context-menu-trigger">
+              <div class="ws-agent-top">
+                {{common/ws-agent-state-timed-out}}
+                {{common/ws-agent-open-open-the-work-of-reproduce-the}}
+                <button type="button" data-slot="button" aria-label="Archive Reproduce the loop in the test browser" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+              </div>
+            </div>
+          </li>
+          <li class="ws-agent-card" data-work-kind="agent" data-work-id="a6">
+            <div class="ws-agent select-none" data-state="interrupted" role="group" aria-label="Compare the two middleware versions" data-slot="context-menu-trigger">
+              <div class="ws-agent-top">
+                {{common/ws-agent-state-interrupted}}
+                <button type="button" class="ws-agent-open" data-agent="a6" aria-label="Open the work of Compare the two middleware versions">
+                  <span class="ws-agent-name" title="Compare the two middleware versions">Compare the two middleware versions</span>{{icon/chevron-right-6}}
+                </button>
+                <button type="button" data-slot="button" aria-label="Archive Compare the two middleware versions" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+              </div>
+            </div>
+          </li>
+          <li class="ws-agent-card" data-work-kind="agent" data-work-id="a8">
+            <div class="ws-agent select-none" data-state="unverified" role="group" aria-label="Check the fix on staging" data-slot="context-menu-trigger">
+              <div class="ws-agent-top">
+                {{common/ws-agent-state-unverified}}
+                {{common/ws-agent-open-open-the-work-of-check-the-fix}}
+                <button type="button" data-slot="button" aria-label="Archive Check the fix on staging" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+              </div>
+            </div>
+          </li>
+        </ul>
+        {{common/ws-completed-completed-work-2}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- removal/ws-agent-card-read-the-proxy-logs -->
+<li class="ws-agent-card" data-work-kind="agent" data-work-id="a3">
+  <div class="ws-agent select-none" data-state="failed" role="group" aria-label="Read the proxy logs" data-slot="context-menu-trigger">
+    <div class="ws-agent-top">
+      {{common/ws-agent-state-failed}}
+      {{common/ws-agent-open-open-the-work-of-read-the-proxy}}
+      <button type="button" data-slot="button" aria-label="Archive Read the proxy logs" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+    </div>
+  </div>
+</li>
+
+<!-- removal/ws-agent-head-agentslist-the-sign-in-tests -->
+<header class="ws-agent-head">
+  {{common/ws-crumb-breadcrumb}}
+  <button type="button" data-slot="button" aria-label="Archive List the sign-in tests" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+</header>
+
+<!-- removal/ws-agent-open-open-the-work-of-list-the-sign -->
+<button type="button" class="ws-agent-open" data-agent="a2" aria-label="Open the work of List the sign-in tests">
+  <span class="ws-agent-name" title="List the sign-in tests">List the sign-in tests</span>{{icon/chevron-right-6}}
+</button>
+
+<!-- removal/ws-inspector-agentsread-the-proxy-logstrace -->
+<div class="ws-inspector ws-work-inspector">
+  <div class="ws-inspector-head"><h2>Agents</h2></div>
+  <ul class="ws-agent-cards" aria-label="Agents">
+    {{removal/ws-agent-card-read-the-proxy-logs}}
+    {{common/ws-agent-card-trace-where-the-session-is-lost}}
+  </ul>
+  {{common/ws-completed-completed-work}}
+</div>

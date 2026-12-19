@@ -1,0 +1,19 @@
+<!doctype html><title>Iframes</title>
+<h1>Iframes</h1>
+<iframe id="same" title="Same origin frame" src="/frame.html" width="400" height="120"></iframe>
+<iframe
+  id="cross"
+  title="Cross origin frame"
+  src="{{sibling}}/frame.html"
+  width="400"
+  height="120"
+></iframe>
+<iframe
+  id="srcdoc"
+  title="Srcdoc frame"
+  srcdoc="<button id=sd onclick=&quot;document.title='srcdoc clicked'&quot;>Srcdoc button</button>"
+  width="300"
+  height="60"
+></iframe>
+<p id="top">Top text</p>
+<button id="topbtn">Top button</button>

@@ -1,0 +1,608 @@
+{
+ "scenarios": {
+  "a short chat, nothing folded": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "edac97c03d79b3a6",
+     "lines": "fe36611759435315ffdc8e3b0a74e2a7949de67249",
+     "rest": "5332e549bcd5f483"
+    }
+   ]
+  },
+  "one compaction": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "977008dd6e584394",
+     "lines": "163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5feb75c",
+     "rest": "3fdbfa933dfe6164"
+    },
+    {
+     "value": "4e07408562bedb8b"
+    }
+   ]
+  },
+  "two compactions, then a quiet turn": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "b1e6669c041826dd",
+     "lines": "163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a53955ec",
+     "rest": "3fdbfa933dfe6164"
+    },
+    {
+     "messages": "c57448c7d756a0de",
+     "lines": "e4e83ad14cc47b279bba9e9baad0071f0cd0b0b1663224f14e8396d282f51f8f76d8a463a9ced66ccfa26e2f2b461853f69983bcb4eaaf25d2ca063cd8d6e36395ea5755865ea53ded8ad23bc2d947fae14cfb1ef76bafc73d21c2c427f8a20f666a61117658c9f9d62f0a0efff039809b1c",
+     "rest": "76c8b19f5676b3ff"
+    },
+    {
+     "messages": "374ff709ebf172bb",
+     "lines": "e4e83ad14cc47b279bba9e9baad0071f0cd0b0b1663224f14e8396d282f51f8f76d8a463a9ced66ccfa26e2f2b461853f69983bcb4eaaf25d2ca063cd8d6e36395ea5755865ea53ded8ad23bc2d947fae14cfb1ef76bafc73d21c2c427f8a20f666a61117658c9f9d62f0a0efff039809b1c387a203626d0",
+     "rest": "f04b6731779095f6"
+    },
+    {
+     "value": "4a44dc15364204a8"
+    }
+   ]
+  },
+  "a compactor that fails takes the fallback trim": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "8aa3302e02ea6155",
+     "lines": "9a0bbf8d4bb7eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5feb75c",
+     "rest": "efee546821e870c8"
+    },
+    {
+     "messages": "c40cc7a83c4f387d",
+     "lines": "9a0bbf8d4bb7eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5feb75c668a5569240e",
+     "rest": "183286cf72f20299"
+    }
+   ]
+  },
+  "a batch of user messages and an agent's report, folded": {
+   "base": "0f2967316",
+   "results": [
+    {
+     "messages": "49518a06761a9fc3",
+     "lines": "3ae508f93d5cc894b651b1fb842d1585fb4b0c629afe62ba2feeb860a97fafd8427b3704e4a780015f60c8ad63ebf6f4e177f0fc38db",
+     "rest": "ff33814ba2786305"
+    }
+   ]
+  },
+  "attachments, one with no words": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "1c7dfe786a027424",
+     "lines": "dbeb2cf4d85cc040fe7c4956c3b0dedc399b5c4416d8e974867b550afc4df28ea8f5280ad7495c3ac07e1ac353264c2726f159803eac40be5b73f0a74170be8bb2c59a0bbf8d4bb7eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d64c0c5",
+     "rest": "b33bd63f10fd1b09"
+    }
+   ]
+  },
+  "attachments, folded": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "488d5eaa8adcda24",
+     "lines": "e5abb611b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a54abbbe16570d9ceea984f7bd607a38566fef41d9719e81f964c0c5",
+     "rest": "f654c0139c5db040"
+    },
+    {
+     "value": "4b227777d4dd1fc6"
+    }
+   ]
+  },
+  "a role, workspace and notes, folded": {
+   "base": "91346329c",
+   "results": [
+    {
+     "messages": "675c90203c317bc5",
+     "lines": "e681a5bb9771b666e9a1a8fe0d055f163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a59db736a65b87794781ebe084b1b593d085a1",
+     "rest": "208b8610462247be"
+    }
+   ]
+  },
+  "a small window with optional blocks shed": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "b555f1575fc4e027",
+     "lines": "0d055f4657153251ffd94a78814464d085a1",
+     "rest": "dfab4f6045a04b34"
+    }
+   ]
+  },
+  "a route with a window of 200,000 and a long history": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "fff8e17a2b6b3fcb",
+     "lines": "303daf252953a2ccb8526cb6063b8d966fc8c49accb746b1998a5dc1546592325564658f98ea7f5374cafb7a34c95f63614dfc3c104acd47a61cbda2d6e713ddf44fd6e0584e0677eacda3b2a465967d3648dca6608fd9b607e69520722040069878aea18c9dfa479423ad91377adda3d706914313dc1c9ad01f6edd3f16d1fbf1286535b882cd4a4c7d3ca0537b720973b48bb978f289c69549a46a431185b71b7a1e03e43de9776828f732af52a7be65eb2fc8",
+     "rest": "46e7240f6d2b7131"
+    },
+    {
+     "value": "7902699be42c8a8e"
+    }
+   ]
+  },
+  "the engine, 18 turns that compact, tracker off": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "7b8a8a48cfdce534",
+     "lines": "c7b2f7",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "1e97bd3433805c5c",
+     "lines": "c7b2f771fafcf894b1",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "79cf3bd157933a4a",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "a9eb1e0d00f95e4c",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "026d34cb296fbcb6",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd163",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "c53f30e7a9627ba9",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "cce6954bd49ca118",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588b",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "83fa2e1ca05087be",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff209682",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "133c7d29ea27e5c2",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "2cb3f80cd33f0fa5",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db83",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "16d9a7f3abb8a167",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1d",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "4726b97a78434b0b",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "messages": "122d643891094c1c",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dade",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "9ba8488b039673ae",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab156324967",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "9768206ef473b397",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "7f85a0cfe2e09e1b",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc8",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "messages": "5497dd4863acac14",
+     "lines": "9c52598eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc86f7a8a164c10",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "174f3e5609a15c8d",
+     "lines": "9c52598eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc86f7a8a164c1084eb0f7bd7a1",
+     "rest": "86c88198834a92b1"
+    }
+   ]
+  },
+  "the engine, 18 turns that compact, jai@1 chosen for the launch": {
+   "base": "1ef5cf5da",
+   "results": [
+    {
+     "messages": "7b8a8a48cfdce534",
+     "lines": "c7b2f7",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "1e97bd3433805c5c",
+     "lines": "c7b2f771fafcf894b1",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "79cf3bd157933a4a",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "a9eb1e0d00f95e4c",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "026d34cb296fbcb6",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd163",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "c53f30e7a9627ba9",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "cce6954bd49ca118",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588b",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "83fa2e1ca05087be",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff209682",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "133c7d29ea27e5c2",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "2cb3f80cd33f0fa5",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db83",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "16d9a7f3abb8a167",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1d",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "4726b97a78434b0b",
+     "lines": "c7b2f771fafcf894b1fe4bdd74aa4a44ca6ef6c357fe253dcdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "messages": "122d643891094c1c",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dade",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "9ba8488b039673ae",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab156324967",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "9768206ef473b397",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "7f85a0cfe2e09e1b",
+     "lines": "9c5259cdd16330669f7e072d1033a7fc588bd6ebff2096826cc2528eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc8",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "value": "4c20296e0042417a"
+    },
+    {
+     "messages": "5497dd4863acac14",
+     "lines": "9c52598eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc86f7a8a164c10",
+     "rest": "86c88198834a92b1"
+    },
+    {
+     "messages": "174f3e5609a15c8d",
+     "lines": "9c52598eec81028bd945db8353217abf0a1da2acc829912e54098039dadebab15632496795b9d3388496fe3ed2ebbdc86f7a8a164c1084eb0f7bd7a1",
+     "rest": "86c88198834a92b1"
+    }
+   ]
+  },
+  "retrieval recalls folded turns into the tail": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "d3454c215fb38fc4",
+     "lines": "163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5605379",
+     "rest": "d786b04d9ff9b233"
+    },
+    {
+     "messages": "c19b41f12590fd83",
+     "lines": "163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5605379dd0950dbc9dabcd863d085a1",
+     "rest": "f56a70df1341f99a"
+    }
+   ]
+  },
+  "answers to questions, typed and picked, folded": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "0c4826fdea72d9cd",
+     "lines": "163392eaa4098e3ae0a91a515aad65eff65f57129ff4af0c8e1a0b11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596e0907ba24f6190c73363db79cd2a919716fc7ac05e12ed4957faf9a14d2061f17e1e71a5eee6d5",
+     "rest": "0f9bb0fb039b47fe"
+    }
+   ]
+  },
+  "resume and checkpoint notes, folded": {
+   "base": "030b9bead",
+   "results": [
+    {
+     "messages": "01f59c45eac379b8",
+     "lines": "abe17d07d0ffe099052e6f28bcd4eee1a611123d0d6b540e9cdee246217df87fc973b36dcb82e272ef8acd3b8db39e7e22f38b26ecc9f2933867fa084c8d7fe25f0efaf5d46cb9cf07d9cbb833332eaa21ffba04f56c612074d1d7a2d8d42592500a99bf2b5450372b0b1041f17250",
+     "rest": "d08b2d0fac2c0116"
+    }
+   ]
+  },
+  "a steered batch, folded": {
+   "base": "030b9bead",
+   "results": [
+    {
+     "messages": "f113fb3ae154c351",
+     "lines": "5996c1f6b0100fd636f814b8386490eee56b0b4e4e3a98a1168dc407f1912c4ddc4ea8d2d8eb7b1c3373c666ca627355c0fae6c9c2b84940120b9952172d70065b2a82c9391f82cd47c960",
+     "rest": "c5449a8e1a2feafe"
+    }
+   ]
+  },
+  "a GIF to convert and a PDF to paginate, in the turn and folded": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "1aadc95fadb3c94c",
+     "lines": "4f0ade11b9c4c6de03ae477f87715029bd9281cc78f8fcc348511d4648c4573997f96a0974b1c2c6f619c345243a166dd86596025ba0",
+     "rest": "faa02cefcf89b062"
+    }
+   ]
+  },
+  "24,000 tokens, 95,200 characters of instructions": {
+   "base": "91346329c",
+   "results": [
+    {
+     "messages": "ff4a589d66452915",
+     "lines": "16070574eb86354b48",
+     "rest": "948348d1ccc0777b"
+    }
+   ]
+  },
+  "32,000 tokens, a failing compactor, 24,000 characters of instructions, 14,000-character replies": {
+   "base": "91346329c",
+   "results": [
+    {
+     "messages": "ef83a584d9932f82",
+     "lines": "0ff511f9460b8932f9feb75c",
+     "rest": "769f16e0eefb420d"
+    }
+   ]
+  },
+  "32,000 tokens, 64,000 to 68,000 characters of instructions, a 2-page PDF": {
+   "base": "91346329c",
+   "results": [
+    {
+     "messages": "c8fbb79a6455f6cb",
+     "lines": "8a644df7de8fde25793407dedc6d5e31d53da21cf9",
+     "rest": "2d3f066170733010"
+    },
+    {
+     "messages": "2c5d352002b867c1",
+     "lines": "a8feaaf7de8fde25793407dedc6d5e31d53da21cf9",
+     "rest": "3510f5d18f5acbf9"
+    },
+    {
+     "messages": "868e0253f0552dcf",
+     "lines": "4fde95f7de8fde25793407dedc6d5e31d53da21cf9",
+     "rest": "4713b3c4f57e0c61"
+    },
+    {
+     "messages": "d18acde2ce6302de",
+     "lines": "cfb588f7de8fde25793407dedc6d5e31d53d8124aa",
+     "rest": "3966b722772f75b7"
+    }
+   ]
+  },
+  "a folded 1,500-character message with ten long file names, at 16,000 and 24,000 tokens": {
+   "base": "88272fd01",
+   "results": [
+    {
+     "messages": "150e57e9de52178b",
+     "lines": "3b0987d9eddef5eac15a10d80f0f8814d3bc916e2b582822a6926fb65f5daffbe9b1f1d57fb863b2702adff55c1fe7128ba25a94042a183def3b13f1",
+     "rest": "0ffde6975f329a48"
+    },
+    {
+     "messages": "f21da8af5c65288f",
+     "lines": "215a2e7e8e481723f5c22b9f47ad6cf3f5ebed5ff7d70d818e2d3b577ba3a6f9b660e5d12463eba5dd532b356ed9eddef5eac15a10d80f0f8814d3bc916e2b582822a6926fb65f5daffbe9b1f1d57fb863b2702adff55c1fe7128ba25a94042a183def3b13f1",
+     "rest": "8760368910c8b731"
+    }
+   ]
+  },
+  "compaction cadence at 16,000, 24,000 and 32,000 tokens under tool definitions": {
+   "base": "030b9bead",
+   "results": [
+    {
+     "value": "e2441b114bc5e4e6"
+    }
+   ]
+  },
+  "the engine over 40 turns under tool definitions, at 16,000 and 32,000 tokens, tracker off": {
+   "base": "030b9bead",
+   "results": [
+    {
+     "value": "20a46d9fc099a565"
+    }
+   ]
+  },
+  "a chat and its agent, each folded": {
+   "base": "HEAD",
+   "results": [
+    {
+     "value": "a07c2f7644b5244e"
+    }
+   ]
+  },
+  "a chat with two steers in a held tool call": {
+   "base": "91346329c",
+   "results": [
+    {
+     "messages": "30100115eaf2bdbc",
+     "lines": "148dce",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "b0c6e5a1378066bc",
+     "lines": "148dce51a0ea615c16248eb1a361d5",
+     "rest": "c9454709ccc41c4f"
+    },
+    {
+     "messages": "b4bf20adea5489ac",
+     "lines": "148dce8bd1506bfc31892bcd",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "64b60ba2088b85d2",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "1f4642d2c68d2a68",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "37a07c1bc9ad387b",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16c",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "401ec4a478507084",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "776616358abeadac",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402b7e8ab9a33fd",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "46d3440909d2d2f3",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402b7e8ab9a33fdcad2bcabe47b",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "bc3699f8f5bac899",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402b7e8ab9a33fdcad2bcabe47b7ba971439e3c",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "867a5411f3e339d6",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402b7e8ab9a33fdcad2bcabe47b7ba971439e3c353f5b95892e",
+     "rest": "13ec09a5d7ec34b8"
+    },
+    {
+     "messages": "fae2eba74e74a597",
+     "lines": "148dce8bd1506bfc31892bcd43be76c87450b79db74c7833a5e7e674d16cbb24753d6402b7e8ab9a33fdcad2bcabe47b7ba971439e3c353f5b95892ed0179e73a055",
+     "rest": "13ec09a5d7ec34b8"
+    }
+   ]
+  },
+  "the metrics of 18 replies that compact, tracker off": {
+   "base": "030b9bead",
+   "results": [
+    {
+     "value": "c97bcf4b8b45b06a"
+    },
+    {
+     "value": "5cd69eb08916c17c"
+    },
+    {
+     "value": "0b9b4db26c139f0e"
+    },
+    {
+     "value": "cf01ce5a08b58621"
+    },
+    {
+     "value": "f0a74d8a06d62773"
+    },
+    {
+     "value": "c79494df365ecd2b"
+    },
+    {
+     "value": "3e7cc39794e0952f"
+    },
+    {
+     "value": "7a71d263595d750d"
+    },
+    {
+     "value": "216b5466b29b698c"
+    },
+    {
+     "value": "46f29040b26fa8e3"
+    },
+    {
+     "value": "ddabff8d1ef357b8"
+    },
+    {
+     "value": "ac068a76014c418d"
+    },
+    {
+     "value": "72f723f6445ed2bd"
+    },
+    {
+     "value": "0837befb4707e443"
+    },
+    {
+     "value": "7c01f71432e29c72"
+    },
+    {
+     "value": "8d891be35aa28555"
+    },
+    {
+     "value": "72f723f6445ed2bd"
+    },
+    {
+     "value": "0837befb4707e443"
+    }
+   ]
+  }
+ }
+}

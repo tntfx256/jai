@@ -1,0 +1,46 @@
+<!doctype html><title>Print state in frames</title>
+<h1>Print state in frames</h1>
+<script>
+  // Which frames have window.print replaced by the time their own first script runs. Every value is the source text of `print`
+  // (`function print() { [native code] }` is the browser's own); print is only read here, never called.
+  const source = (w) => {
+    try {
+      return Function.prototype.toString.call(w.print);
+    } catch (error) {
+      return "error: " + error.message;
+    }
+  };
+  window.__first = source(window);
+  window.__kinds = {};
+  // A frame made by script: its first document is about:blank, read from here at once, before anything else can run in it.
+  const made = document.createElement("iframe");
+  made.name = "made";
+  document.body.append(made);
+  window.__kinds.made = source(made.contentWindow);
+</script>
+<iframe name="blank" src="about:blank"></iframe>
+<iframe
+  name="srcdoc"
+  srcdoc="<script>window.__first = Function.prototype.toString.call(window.print)</script>"
+></iframe>
+<iframe
+  name="data"
+  src="data:text/html,<script>window.__first%3DFunction.prototype.toString.call(window.print)</script>"
+></iframe>
+<iframe name="same" src="/print-child.html"></iframe>
+<iframe name="cross" src="{{cross}}/print-child.html"></iframe>
+<iframe name="sandboxed" sandbox="allow-scripts" src="{{cross}}/print-child.html"></iframe>
+<iframe name="nested" src="{{cross}}/print-child.html?nest=1"></iframe>
+<iframe name="later" src="about:blank"></iframe>
+<iframe name="hop" src="{{cross}}/print-child.html"></iframe>
+<script>
+  window.__kinds.blank = source(document.querySelector("[name=blank]").contentWindow);
+  // A frame that is about:blank first and goes to another site afterwards (a new process, a new target).
+  addEventListener("load", () =>
+    setTimeout(() => {
+      document.querySelector("[name=later]").src = "{{cross2}}/print-child.html";
+      // A frame of another site that goes to a third site: its next document is read at its first script as well.
+      document.querySelector("[name=hop]").src = "{{cross2}}/print-child.html";
+    }, 50),
+  );
+</script>

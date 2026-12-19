@@ -1,0 +1,77 @@
+<!-- board/new-chat -->
+<div class="workspace" data-sidebar-collapsed="false">
+  {{#mac/body-48}}
+    {{common/resizable-panel-group-jaiweekend-in-istanbulreview-th}}
+  {{/}}
+  <div data-slot="dialog-portal">
+    <div role="presentation" aria-hidden="true" style="position: fixed; inset: 0px; user-select: none;"></div>
+    {{components/dialog-overlay}}
+    <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+      {{common/dialog-header-new-chat}}
+      <form class="grid gap-4">
+        {{common/label-name}}
+        <label class="grid gap-1.5">
+          Folder<div class="{{look/native-select-wrapper-default-2}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected>Top Level</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="new">New Folder…</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </label>
+        {{common/dialog-footer-cancelcreate-chat}}
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- board/spotlight -->
+<div class="workspace" data-sidebar-collapsed="false">
+  {{#mac/body-48}}
+    {{#mac/split-5}}
+      {{chat/workspace-sidebar}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Plan the context system</h1></div></header>
+          {{|}}
+            {{common/ws-card-todayhelp-me-plan-a-quiet-weeke}}
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+  <div data-slot="dialog-portal">
+    <div role="presentation" aria-hidden="true" style="position: fixed; inset: 0px; user-select: none;"></div>
+    {{components/dialog-overlay}}
+    <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-5}}" style="--nested-dialogs: 0;">
+      {{common/dialog-header-spotlightfind-a-chat-or-create}}
+      <div data-slot="command" class="{{look/command-base}}" cmdk-root>
+        <label cmdk-label style="{{layout/label}}">Search chats and actions</label>
+        {{common/command-input-wrapper}}
+        <div data-slot="command-list" class="{{look/command-list-base}}" cmdk-list role="listbox" aria-label="Suggestions" style="--cmdk-list-height: 181.0px;">
+          <div cmdk-list-sizer>
+            <div data-slot="command-group" class="{{look/command-group-base}}" cmdk-group role="presentation" data-value="Chats">
+              <div cmdk-group-heading aria-hidden="true">Chats</div>
+              <div cmdk-group-items role="group">
+                <div data-slot="command-item" class="{{look/command-item-base-2}}" cmdk-item role="option" aria-disabled="false" aria-selected="true" data-disabled="false" data-selected="true" data-value="chat:a">
+                  {{icon/message-square-6}}
+                  <span class="truncate">Plan the context system</span>
+                  {{icon/check-4}}
+                </div>
+                <div data-slot="command-item" class="{{look/command-item-base-2}}" cmdk-item role="option" aria-disabled="false" aria-selected="false" data-disabled="false" data-selected="false" data-value="chat:b">
+                  {{icon/message-square-6}}
+                  <span class="truncate">Review the chat workspace</span>
+                  {{icon/check-4}}
+                </div>
+              </div>
+            </div>
+            <div data-slot="command-separator" class="my-1 h-px bg-border/50" cmdk-separator role="separator"></div>
+            {{common/command-group-actions}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

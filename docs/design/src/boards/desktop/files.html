@@ -1,0 +1,528 @@
+<!-- board/files-actions-parts -->
+<div class="parts-sheet">
+  <figure class="part" aria-hidden="true">
+    <figcaption class="board-label">File · paste into its parent</figcaption>
+    <div class="part-cell fa-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-11}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-4}}">
+            {{common/dropdown-menu-item-open-preview}}
+            {{files/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-cut-x}}
+            {{files/dropdown-menu-item-copy-c}}
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+              {{icon/clipboard-paste}}Paste in Parent Folder<span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⌘V</span>
+            </div>
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-move-to-trash}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part" aria-hidden="true">
+    <figcaption class="board-label">Folder · nothing to paste</figcaption>
+    <div class="part-cell fa-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-31}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-4}}">
+            {{files/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-cut-x}}
+            {{files/dropdown-menu-item-copy-c}}
+            <div data-disabled role="menuitem" aria-disabled="true" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+              {{icon/clipboard-paste}}Paste Here<span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⌘V</span>
+            </div>
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-refresh}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-move-to-trash}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part" aria-hidden="true">
+    <figcaption class="board-label">Folder · item copied</figcaption>
+    <div class="part-cell fa-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-32}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-4}}">
+            {{files/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-cut-x}}
+            {{files/dropdown-menu-item-copy-c}}
+            {{files/dropdown-menu-item-paste-here-v}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-refresh}}
+            {{common/dropdown-menu-separator}}
+            {{files/dropdown-menu-item-move-to-trash}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part" aria-hidden="true">
+    <figcaption class="board-label">Tree background · paste at root</figcaption>
+    <div class="part-cell fa-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-33}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-4}}">
+            {{files/dropdown-menu-item-paste-here-v}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-refresh}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label" aria-hidden="true">Confirm Trash</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        <div role="presentation" aria-hidden="true" style="position: fixed; inset: 0px; user-select: none;"></div>
+        <div data-open role="presentation" data-slot="alert-dialog-overlay" class="{{look/dialog-overlay-base}}" aria-hidden="true" style="user-select: none;"></div>
+        <div data-open role="alertdialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Move “docs” to Trash?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">“jai/docs” and everything inside it will move to the Mac’s Trash.</p>
+          </div>
+          <div data-slot="alert-dialog-footer" class="{{look/alert-dialog-footer-base}}">
+            <button type="button" data-slot="alert-dialog-cancel" class="{{look/button-base-9}}">Cancel</button>
+            <button type="button" data-slot="alert-dialog-action" class="{{look/alert-dialog-action-base}}">Move to Trash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part" aria-hidden="true">
+    <figcaption class="board-label">Feedback</figcaption>
+    <div class="fa-feedback">
+      <p>{{icon/scissors}}<span>Cut “file-explorer.md”. Choose a folder to move it to.</span></p>
+      <p>{{icon/check-7}}<span>Copied “file-explorer.md” to notes.</span></p>
+      <p>{{icon/check-7}}<span>Moved “docs” to Trash.</span></p>
+      <p>{{icon/circle-exclamation-point-4}}<span>“file-explorer.md” already exists in notes. Nothing was replaced.</span></p>
+      <p>{{icon/circle-exclamation-point-4}}<span>“file-explorer.md” is no longer where you copied it from. Copy it again.</span></p>
+    </div>
+  </figure>
+</div>
+
+<!-- board/files-actions-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{files/ws-main-fix-the-sign-in-looptodaypeople}}</div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/files-git -->
+<div class="parts-sheet">
+  {{files/part-every-statusagentpane-tsx-modi}}
+  {{files/part-a-folder-takes-its-worst-change}}
+  {{files/part-selected-and-coloured-and-sele}}
+</div>
+
+<!-- board/files-markdown -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{files/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+                        {{files/fp-pane-filesskill-mdpreviewsourceprope}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/files-menus -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">⋯ on a preview, a file that opens</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-11}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{files/dropdown-menu-item-open-with}}
+            {{files/dropdown-menu-item-reveal-in-file-tree}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">⋯ on a preview, a file that only reveals</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-12}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{files/dropdown-menu-item-reveal-in-file-tree}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a file row</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-13}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{common/dropdown-menu-item-open-preview}}
+            {{files/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a folder row</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-14}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{files/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-refresh}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/files-preview -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{files/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-9}}
+                  {{common/ws-inspector-dock-group-filesinspectorpanes-tsx1import}}
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/files-previews -->
+<div class="parts-sheet">
+  {{files/part-codefilesinspectorpanes-tsx1imp}}
+  {{files/part-markdown-renderedfilesfile-exp}}
+  {{files/part-markdown-sourcefilesfile-explo}}
+  <figure class="part">
+    <figcaption class="board-label">Front matter as properties</figcaption>
+    <div class="part-cell part-files part-files-wide">{{files/ws-inspector-body-filesskill-mdpreviewsourceprope}}</div>
+  </figure>
+  {{files/part-properties-a-list-a-date-a-f}}
+  <figure class="part">
+    <figcaption class="board-label">Front matter that isn't valid YAML</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          {{files/ws-agent-head-filesskill-mdpreviewsource}}
+          <div class="fp-preview-body">
+            <div class="fp-markdown ws-markdown">
+              <section class="fp-props">
+                <p class="fp-props-title">Properties</p>
+                <p class="fp-props-note" role="note">Not valid YAML, so it is shown as written.</p>
+                <pre class="fp-props-raw"><code>name: article-publishing&#10;description: Prepare an article: one source, three versions</code></pre>
+              </section>
+              <h1>Article publishing</h1>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{files/part-front-matter-sourcefilesskill}}
+  <figure class="part">
+    <figcaption class="board-label">Image, fitted</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="login-error.png">login-error.png</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body"><div class="fp-image-board"><img alt="login-error.png" src="{{image/login-error-png}}"></div></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">PDF, pages</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="release-notes.pdf">release-notes.pdf</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body">
+            <div class="fp-pdf" role="region" aria-label="PDF pages">
+              <figure class="fp-page">
+                {{files/fp-sheet}}
+                <figcaption>Page 1 of 12</figcaption>
+              </figure>
+              <figure class="fp-page">
+                {{files/fp-sheet}}
+                <figcaption>Page 2 of 12</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A long line is cut</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="bundle.min.js">bundle.min.js</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body">
+            <div class="fp-code" role="region" aria-label="File contents">
+              <div class="fp-line">
+                <span class="fp-gutter" aria-hidden="true">1</span>
+                <code>
+                  !<span class="tok-keyword">function</span>(e,t){<span class="tok-string">"use strict"</span>;var n=<span class="tok-number">1</span>;<span class="fp-cut"> … line cut at 10,000 characters</span>
+                </code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Too large for the pane</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="trace.json">trace.json</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body">
+            <div class="fp-nopreview">
+              {{icon/file-2}}
+              <p class="fp-empty-title" title="trace.json">trace.json</p>
+              <p class="fp-empty-detail">38 MB · Too large to show here.</p>
+              <div class="fp-actions">
+                <button type="button" data-slot="button" class="{{look/button-base-25}}">Open</button>
+                <button type="button" data-slot="button" class="{{look/button-base-25}}">Show in Finder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Binary, or a type it does not show</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="JAI.icns">JAI.icns</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body">
+            <div class="fp-nopreview">
+              {{icon/file-2}}
+              <p class="fp-empty-title" title="JAI.icns">JAI.icns</p>
+              <p class="fp-empty-detail">412 KB · This kind of file cannot be shown.</p>
+              {{files/fp-actions-show-in-finder}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Gone since it was listed</figcaption>
+    <div class="part-cell part-files part-files-wide">
+      <div class="ws-inspector-body" data-flush="true">
+        <div class="fp-pane">
+          <header class="ws-agent-head fp-preview-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              {{common/ws-crumb-back-back-to-files}}
+              <ol>
+                <li><button type="button" class="ws-crumb-link">Files</button></li>
+                <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+                <li aria-current="page" title="old-notes.md">old-notes.md</li>
+              </ol>
+            </nav>
+            {{common/button-more}}
+          </header>
+          <div class="fp-preview-body">
+            <div class="fp-nopreview">
+              {{icon/file-2}}
+              <p class="fp-empty-title" title="old-notes.md">old-notes.md</p>
+              <p class="fp-empty-detail"> · This file is not there any more. Go back and refresh.</p>
+              {{files/fp-actions-show-in-finder}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/files-split -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{files/resizable-panel-todaypeople-get-sent-back-to-si-2}}
+              {{|}}
+                {{#mac/pane-13}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+                        <div class="fp-split">
+                          <div class="fp-pane fp-split-tree">
+                            <div class="fp-pane">
+                              {{files/fp-head-jai}}
+                              {{common/fp-scroll-githooksapps-contains-modifie}}
+                            </div>
+                          </div>
+                          <div class="fp-pane fp-split-view">
+                            {{common/ws-agent-head-inspectorpanes-tsx}}
+                            {{common/fp-preview-body-1import-type-reactnode-from}}
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

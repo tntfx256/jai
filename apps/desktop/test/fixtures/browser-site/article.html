@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Article with structure</title>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="Home"
+        ><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Logo"
+      /></a>
+      <nav aria-label="Site">
+        <ul>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/docs">Docs</a></li>
+          <li><a href="/docs">Docs</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <h1>Guide</h1>
+      <h2>The <code>iframe</code> element</h2>
+      <p>
+        An <a href="https://example.com/spec">external link</a> and an
+        <a href="/article.html#top">in-page link</a> in a paragraph, then an
+        <a href="/icon" aria-label="Settings"></a> with no text.
+      </p>
+      <h3>Lists</h3>
+      <ul>
+        <li>First <button>Expand</button></li>
+        <li>Second</li>
+      </ul>
+      <h3>A table</h3>
+      <table>
+        <caption>
+          Plans
+        </caption>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Free</td>
+            <td>$0 <a href="/buy/free">Choose</a></td>
+          </tr>
+          <tr>
+            <td>Pro</td>
+            <td>$9 <a href="/buy/pro">Choose</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Controls</h3>
+      <label
+        >Country
+        <select id="c">
+          <option>Austria</option>
+          <option selected>Turkey</option>
+          <option>Iran</option>
+        </select></label
+      >
+      <label><input type="checkbox" checked /> Remember me</label>
+      <details>
+        <summary>More</summary>
+        Hidden until opened
+      </details>
+      <button aria-expanded="false" aria-label="Menu">☰</button>
+      <dialog id="dlg" aria-label="Cookies" open>
+        <p>We use cookies.</p>
+        <button>No, thank you</button>
+      </dialog>
+    </main>
+    <footer>Footer text</footer>
+  </body>
+</html>

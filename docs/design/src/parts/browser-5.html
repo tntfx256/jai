@@ -1,0 +1,478 @@
+<!-- browser/part-import-before-the-keychain-pro -->
+<figure class="part">
+  <figcaption class="board-label">Import, before the Keychain prompt: Back returns to the count</figcaption>
+  <div class="part-cell part-import">
+    <div data-slot="dialog-portal">
+      {{common/dialog-overlay}}
+      <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+        <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+          <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Next, macOS Asks for Chrome’s Key</h2>
+          <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Chrome encrypts its cookies with a key in your Keychain. To read them, JAI asks macOS for that key.</p>
+        </div>
+        <p class="br-key">
+          {{icon/key-round}}<span>macOS shows a prompt asking for access to “Chrome Safe Storage”. It comes from the security command that JAI runs, so it may not name JAI.</span>
+        </p>
+        <div class="br-allow">
+          <strong>Choose Allow (or Allow Once). Never Always Allow.</strong>
+          <span>Always Allow lets the security command, which agents can run too, read Chrome’s key from then on without asking.</span>
+        </div>
+        <p class="br-warn">
+          {{icon/shield-exclamation-point-2}}<span>Approve only right after you click Import in JAI. If this prompt appears at any other time, choose Deny.</span>
+        </p>
+        <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+          <button type="button" data-slot="button" class="{{look/button-base-23}}">Back</button>
+          <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-10}}">Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- browser/part-import-done-a-site-whose-cook -->
+<figure class="part">
+  <figcaption class="board-label">Import, done: a site whose cookies had expired since the scan, one whose import failed</figcaption>
+  <div class="part-cell part-import">
+    <div data-slot="dialog-portal">
+      {{common/dialog-overlay}}
+      <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+        <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 3 of 5 Sites</h2></div>
+        <ul class="br-results" aria-label="Summary">
+          {{browser/li-3-sites-imported45-cookies}}
+          {{browser/li-2-sites-with-nothing-imported}}
+        </ul>
+        <section class="br-problems" aria-label="Sites to look at">
+          <h4>Sites to look at</h4>
+          <ul class="br-results">
+            <li data-status="failed">
+              {{icon/circle-x}}<span class="br-result-name"><strong>forum.example</strong><em>2 had expired</em><em>Its cookies in JAI are unchanged</em></span><span class="br-result-count">Nothing imported</span>
+            </li>
+            <li data-status="failed">
+              {{icon/circle-x}}<span class="br-result-name"><strong>wiki.example</strong><em>Importing it failed</em><em>Its cookies in JAI may have changed</em></span><span class="br-result-count">Nothing imported</span>
+            </li>
+          </ul>
+        </section>
+        <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+        {{browser/br-risk-imported-sessions-may-not-work}}
+        {{browser/br-dialog-footer-done}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- browser/part-import-done-some-partly-some -->
+<figure class="part">
+  <figcaption class="board-label">Import, done: some partly, some nothing</figcaption>
+  <div class="part-cell part-import">
+    <div data-slot="dialog-portal">
+      {{common/dialog-overlay}}
+      <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+        <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Imported 212 of 214 Sites</h2></div>
+        <ul class="br-results" aria-label="Summary">
+          <li data-status="ok">{{icon/check-7}}<span class="br-result-name"><strong>206 sites imported</strong></span><span class="br-result-count">3,074 cookies</span></li>
+          <li data-status="partial">{{icon/circle-exclamation-point-4}}<span class="br-result-name"><strong>6 sites partly imported</strong></span></li>
+          {{browser/li-2-sites-with-nothing-imported}}
+        </ul>
+        <section class="br-problems" aria-label="Sites to look at">
+          <h4>Sites to look at</h4>
+          <ul class="br-results">
+            {{browser/li-linear-app1-couldn-t-be-read}}
+            {{browser/li-figma-com2-not-accepted-by-jai}}
+            {{browser/li-slack-com3-couldn-t-be-read11-o}}
+            {{browser/li-stripe-com2-old-cookies-left9-c}}
+            {{browser/li-vercel-com1-not-accepted-by-jai}}
+            {{browser/li-atlassian-net1-couldn-t-be-read}}
+            {{browser/li-notion-so11-not-accepted-by-jai}}
+            {{browser/li-old-forum-example4-couldn-t-be}}
+          </ul>
+        </section>
+        <p class="br-next">Reload open pages to use them. Agents’ tabs use them from their next page.</p>
+        {{browser/br-risk-imported-sessions-may-not-work}}
+        {{browser/br-dialog-footer-done}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- browser/part-import-safari-needs-full-disk -->
+<figure class="part">
+  <figcaption class="board-label">Import, Safari needs Full Disk Access · 4b, after the probe</figcaption>
+  <div class="part-cell part-import">
+    <div data-slot="dialog-portal">
+      {{common/dialog-overlay}}
+      <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-4}}" style="--nested-dialogs: 0;">
+        <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+          <h2 data-slot="dialog-title" class="text-base leading-none font-medium">JAI Needs Full Disk Access</h2>
+          <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Safari keeps its cookies in a folder macOS protects.</p>
+        </div>
+        <ol class="br-steps">
+          <li>Open System Settings, then Privacy &amp; Security, then Full Disk Access.</li>
+          <li>Turn on JAI. macOS may ask you to quit and reopen JAI.</li>
+          <li>Come back here and choose Safari again.</li>
+        </ol>
+        <p class="br-warn">
+          {{icon/shield-exclamation-point-2}}<span>Full Disk Access lets JAI, and the commands JAI runs for agents, read your files, not only Safari’s. Turn it off again whenever you like.</span>
+        </p>
+        <p class="br-next">Rather not grant it? Choose Safari’s Cookies.binarycookies file yourself. macOS may still block it.</p>
+        <div data-slot="dialog-footer" class="{{look/br-dialog-footer-base}}">
+          <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-9}}">Choose File…</button>
+          <button type="button" data-slot="button" class="{{look/button-base-10}}">Open System Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- browser/part-mark-hovered-at-240-a-long-na -->
+<figure class="part">
+  <figcaption class="board-label">Mark, hovered at 240: a long name wraps</figcaption>
+  <div class="part-cell part-browser part-brrow part-brtip" style="width: 240px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="end">
+                <div role="tab" aria-selected="true" class="br-tab" title="Ferry timetable&#10;Read every pricing page and summarise the differences between the plans · working here" aria-label="Ferry timetable, Read every pricing page and summarise the differences between the plans · working here" data-preview="hover">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Ferry timetable</span>
+                  <span class="br-busy" role="img" aria-label="Read every pricing page and summarise the differences between the plans · working here" title="Read every pricing page and summarise the differences between the plans · working here"></span>
+                  {{common/br-tab-close-close-ferry-timetable}}
+                </div>
+                {{browser/br-tab-b-y-kada-weather}}
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{common/br-strip-ferries-example-timetable-buyuk}}
+        </div>
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+    <span class="ws-toolbar-tip br-mark-tip" role="tooltip" style="left: 4px; top: 35.5px; right: auto;">
+      <bdi>Read every pricing page and summarise the differences between the plans · working here</bdi>
+    </span>
+  </div>
+</figure>
+
+<!-- browser/part-mark-of-another-agent-hovered -->
+<figure class="part">
+  <figcaption class="board-label">Mark of another agent, hovered: it names that one</figcaption>
+  <div class="part-cell part-browser part-brrow part-brtip" style="width: 420px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                {{browser/br-tab-ferry-timetable}}
+                {{browser/br-tab-b-y-kada-weather}}
+                <div role="tab" aria-selected="false" class="br-tab" title="Island hotels&#10;Find hotels near Galata · working here" aria-label="Island hotels, Find hotels near Galata · working here" data-preview="hover">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Island hotels</span>
+                  {{browser/br-busy-find-hotels-near-galata-worki}}
+                  <button type="button" class="br-tab-close" aria-label="Close Island hotels" title="Close Tab">{{icon/x-4}}</button>
+                </div>
+                {{browser/br-tab-ferry-fares-working-here-2}}
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{common/br-strip-ferries-example-timetable-buyuk}}
+        </div>
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+    <span class="ws-toolbar-tip br-mark-tip" role="tooltip" style="left: 137.5px; top: 35.5px; right: auto;"><bdi>Find hotels near Galata · working here</bdi></span>
+  </div>
+</figure>
+
+<!-- browser/part-menu-device-size-the-same-l -->
+<figure class="part">
+  <figcaption class="board-label">⋯ menu: Device Size. The same list is in the View menu</figcaption>
+  <div class="part-cell part-browser part-browser-menu part-browser-docked" style="height: 460px;">
+    {{browser/ws-inspector-body-browser-5}}
+    <div>
+      <div data-open data-side="bottom" data-align="end" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-27}}">
+        <div data-side="bottom" data-align="end" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Browser" class="{{look/cl-menu-base}}">
+          {{browser/dropdown-menu-item-copy-address}}
+          {{browser/dropdown-menu-item-open-with-safari}}
+          {{browser/dropdown-menu-item-open-with-google-chrome}}
+          {{common/dropdown-menu-separator}}
+          <div data-popup-open role="menuitem" data-slot="dropdown-menu-sub-trigger" class="{{look/dropdown-menu-sub-trigger-base}}" aria-haspopup="menu" aria-expanded="true">
+            Device Size{{icon/chevron-right-10}}
+          </div>
+          {{browser/dropdown-menu-item-import-cookies}}
+        </div>
+      </div>
+    </div>
+    <div>
+      <div data-open data-side="left" data-align="start" data-nested role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-28}}">
+        <div data-side="left" data-align="start" data-open data-nested role="menu" data-slot="dropdown-menu-sub-content" class="{{look/cl-menu-base-2}}">
+          <div role="group" data-slot="dropdown-menu-radio-group">
+            <div data-checked role="menuitemradio" aria-checked="true" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              <span class="{{look/dropdown-menu-radio-item-indicator-base}}" data-slot="dropdown-menu-radio-item-indicator">
+                <span data-checked aria-hidden="true">{{icon/check}}</span>
+              </span>Fit Pane
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}iPhone 18 Pro
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}iPhone 18 Pro Max
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}Pixel 10
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}iPad
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}Laptop
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}Desktop
+            </div>
+            <div data-unchecked role="menuitemradio" aria-checked="false" data-slot="dropdown-menu-radio-item" class="{{look/dropdown-menu-radio-item-base}}">
+              {{browser/dropdown-menu-radio-item-indicator}}Custom…
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- browser/part-on-a-tab-an-agent-works-in-i -->
+<figure class="part">
+  <figcaption class="board-label">× on a tab an agent works in: it closes the tab and stops nothing else</figcaption>
+  <div class="part-cell part-browser part-brrow" style="width: 640px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                <div role="tab" aria-selected="true" class="br-tab" title="Ferry timetable&#10;Working here" aria-label="Ferry timetable, Working here">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Ferry timetable</span>
+                  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                  {{common/br-tab-close-close-ferry-timetable}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Büyükada weather&#10;Working here" aria-label="Büyükada weather, Working here">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Büyükada weather</span>
+                  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                  {{browser/br-tab-close-close-b-y-kada-weather-2}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Plans and pricing&#10;Working here" aria-label="Plans and pricing, Working here">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Plans and pricing</span>
+                  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                  {{browser/br-tab-close-close-plans-and-pricing-2}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Changelog&#10;Working here" aria-label="Changelog, Working here">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Changelog</span>
+                  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                  {{browser/br-tab-close-close-changelog}}
+                </div>
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{common/br-strip-ferries-example-timetable-buyuk}}
+        </div>
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+  </div>
+</figure>
+
+<!-- browser/part-on-a-tab-rest-hovered-focu -->
+<figure class="part">
+  <figcaption class="board-label">× on a tab: rest, hovered, focused, pressed</figcaption>
+  <div class="part-cell part-browser part-brrow" style="width: 640px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                {{common/br-tab-ferry-timetable}}
+                <div role="tab" aria-selected="false" class="br-tab" title="Büyükada weather">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Büyükada weather</span>
+                  {{browser/br-tab-close-close-b-y-kada-weather-2}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Plans and pricing">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Plans and pricing</span>
+                  {{browser/br-tab-close-close-plans-and-pricing-2}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Changelog">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Changelog</span>
+                  {{browser/br-tab-close-close-changelog}}
+                </div>
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{common/br-strip-ferries-example-timetable-buyuk}}
+        </div>
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+  </div>
+</figure>
+
+<!-- browser/part-one-word-no-address-like-it-t -->
+<figure class="part">
+  <figcaption class="board-label">One word, no address like it: the search row only</figcaption>
+  <div class="part-cell part-browser" style="height: 260px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="still">
+        <div class="br-toolbar">
+          {{common/br-tabrow-ferry-timetable}}
+          <div class="br-strip br-address" data-security="secure">
+            {{common/br-btn-back}}
+            {{common/br-btn-forward}}
+            {{common/br-btn-reload}}
+            <div class="br-field" data-editing data-preview="focus" data-security="secure">
+              <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+              <input class="br-url br-input" aria-label="Address" placeholder="Enter a web address" value="timetable">
+            </div>
+            {{common/br-btn-point-at-an-element}}
+            {{common/br-btn-more}}
+          </div>
+          <div class="br-suggest-anchor">
+            <div class="br-suggest" role="listbox" aria-label="Addresses you visited">
+              <div class="br-sg" role="option" data-search aria-selected="true" data-active="true">
+                <span class="br-sg-icon" aria-hidden="true">{{icon/search}}</span>
+                <span class="br-sg-text"><span class="br-sg-title">Search Google for “<bdi>timetable</bdi>”</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{browser/br-page-b-y-kada-ferriesstill-of-the-pa-2}}
+      </section>
+    </section>
+  </div>
+</figure>
+
+<!-- browser/part-tabs-four-tabs-an-agent-works -->
+<figure class="part">
+  <figcaption class="board-label">Tabs, four tabs, an agent works in one</figcaption>
+  <div class="part-cell part-browser">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="end">
+                {{browser/br-tab-ferry-timetable}}
+                {{browser/br-tab-release-calendar-working-here}}
+                <div role="tab" aria-selected="false" class="br-tab" title="Plans and pricing">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Plans and pricing</span>
+                  {{browser/br-tab-close-close-plans-and-pricing}}
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Search results for ferry timetable Büyükada">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Search results for ferry timetable Büyükada</span>
+                  <button type="button" class="br-tab-close" aria-label="Close Search results for ferry timetable Büyükada" title="Close Tab">{{icon/x-4}}</button>
+                </div>
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{browser/br-strip-releases-acme-com-calendar}}
+        </div>
+        {{browser/br-strip-working-here-clicking-march}}
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+  </div>
+</figure>
+
+<!-- browser/part-typed-text-that-isn-t-an-addres -->
+<figure class="part">
+  <figcaption class="board-label">Typed text that isn’t an address: the first row searches Google</figcaption>
+  <div class="part-cell part-browser" style="height: 400px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="still">
+        <div class="br-toolbar">
+          {{common/br-tabrow-ferry-timetable}}
+          <div class="br-strip br-address" data-security="secure">
+            {{common/br-btn-back}}
+            {{common/br-btn-forward}}
+            {{common/br-btn-reload}}
+            <div class="br-field" data-editing data-preview="focus" data-security="secure">
+              <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+              <input class="br-url br-input" aria-label="Address" placeholder="Enter a web address" value="ferry times büyükada">
+            </div>
+            {{common/br-btn-point-at-an-element}}
+            {{common/br-btn-more}}
+          </div>
+          <div class="br-suggest-anchor">
+            <div class="br-suggest" role="listbox" aria-label="Addresses you visited">
+              <div class="br-sg" role="option" data-search aria-selected="true" data-active="true">
+                <span class="br-sg-icon" aria-hidden="true">{{icon/search}}</span>
+                <span class="br-sg-text"><span class="br-sg-title">Search Google for “<bdi>ferry times büyükada</bdi>”</span></span>
+              </div>
+              <div class="br-sg" role="option" aria-selected="false" title="Büyükada ferries&#10;https://ferries.example/timetable/buyukada">
+                <span class="br-sg-icon" aria-hidden="true">{{icon/globe-3}}</span>
+                {{browser/br-sg-text-b-y-kada-ferriesferries-example}}
+                {{browser/br-sg-remove-remove-b-y-kada-ferries-from-hi}}
+              </div>
+              {{browser/br-sg-ferry-fares-and-tickets-https}}
+            </div>
+          </div>
+        </div>
+        {{browser/br-page-b-y-kada-ferriesstill-of-the-pa-2}}
+      </section>
+    </section>
+  </div>
+</figure>
+
+<!-- browser/part-working-mark-after-the-globe -->
+<figure class="part">
+  <figcaption class="board-label">Working mark: after the globe · after an icon · on the tab on show</figcaption>
+  <div class="part-cell part-browser part-brrow" style="width: 460px;">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+      <section class="br-pane" aria-label="Browser" data-page="page">
+        <div class="br-toolbar">
+          <header class="br-tabrow">
+            <div class="br-tabset">
+              <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                <div role="tab" aria-selected="false" class="br-tab" title="Plans and pricing&#10;Working here" aria-label="Plans and pricing, Working here">
+                  {{icon/globe-3}}
+                  <span class="br-tab-title">Plans and pricing</span>
+                  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                  {{browser/br-tab-close-close-plans-and-pricing}}
+                </div>
+                <div role="tab" aria-selected="true" class="br-tab" title="Ferry fares&#10;Compare train and ferry times · working here" aria-label="Ferry fares, Compare train and ferry times · working here">
+                  {{browser/br-tab-mark}}
+                  <span class="br-tab-title">Ferry fares</span>
+                  {{browser/br-busy-compare-train-and-ferry-times}}
+                  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+                </div>
+                <div role="tab" aria-selected="false" class="br-tab" title="Release calendar&#10;Find hotels near Galata · working here" aria-label="Release calendar, Find hotels near Galata · working here">
+                  <span class="br-tab-mark" aria-hidden="true"><img src="{{image/tab-icon-5}}" class="br-tab-icon" width="32" height="32" alt></span>
+                  <span class="br-tab-title">Release calendar</span>
+                  {{browser/br-busy-find-hotels-near-galata-worki}}
+                  {{browser/br-tab-close-close-release-calendar}}
+                </div>
+              </div>
+              {{common/br-btn-new-tab}}
+            </div>
+          </header>
+          {{common/br-strip-ferries-example-timetable-buyuk}}
+        </div>
+        {{common/br-page-b-y-kada-ferriespage-native-v}}
+      </section>
+    </section>
+  </div>
+</figure>

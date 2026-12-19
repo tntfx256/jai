@@ -1,0 +1,22 @@
+{
+  "name": "@tntfx/jai-core-client",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./node": "./src/node.ts",
+    "./package.json": "./package.json",
+    "./types": {
+      "types": "./src/types.ts"
+    },
+    "./schema.json": "./schema.json"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs"
+  }
+}

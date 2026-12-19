@@ -1,0 +1,1454 @@
+{
+  "page": "nested-scroll",
+  "url": "http://127.0.0.1:8790/nested-scroll.html",
+  "title": "Nested scroll",
+  "electron": "45.5.0",
+  "chrome": "156.0.8078.109",
+  "root": "main",
+  "frames": {
+    "main": {
+      "scope": "|main|1",
+      "url": "http://127.0.0.1:8790/nested-scroll.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 28,
+          "childIds": ["29"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Nested scroll"
+          },
+          "nodeId": "28",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 29,
+          "childIds": ["33"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "29",
+          "parentId": "28",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 33,
+          "childIds": ["34", "35", "53"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "33",
+          "parentId": "29",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 34,
+          "childIds": ["2"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Nested scroll"
+          },
+          "nodeId": "34",
+          "parentId": "33",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 35,
+          "childIds": ["36"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Inner list"
+          },
+          "nodeId": "35",
+          "parentId": "33",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "region"
+          }
+        },
+        {
+          "backendDOMNodeId": 53,
+          "childIds": ["27"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "53",
+          "parentId": "33",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 2,
+          "childIds": ["-1000000028"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Nested scroll"
+          },
+          "nodeId": "2",
+          "parentId": "34",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 36,
+          "childIds": ["37", "39", "41", "43", "45", "47", "49", "51"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "36",
+          "parentId": "35",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "list"
+          }
+        },
+        {
+          "backendDOMNodeId": 27,
+          "childIds": ["-1000000045"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "After the box"
+          },
+          "nodeId": "27",
+          "parentId": "53",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Nested scroll"
+          },
+          "nodeId": "-1000000028",
+          "parentId": "2",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 37,
+          "childIds": ["3", "4", "38"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "37",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 39,
+          "childIds": ["6", "7", "40"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "39",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 41,
+          "childIds": ["9", "10", "42"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "41",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 43,
+          "childIds": ["12", "13", "44"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "43",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 45,
+          "childIds": ["15", "16", "46"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "45",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 47,
+          "childIds": ["18", "19", "48"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "47",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 49,
+          "childIds": ["21", "22", "50"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "49",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 51,
+          "childIds": ["24", "25", "52"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "51",
+          "parentId": "36",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "After the box"
+          },
+          "nodeId": "-1000000045",
+          "parentId": "27",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 3,
+          "childIds": ["-1000000003"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "3",
+          "parentId": "37",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 4,
+          "childIds": ["-1000000029"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 1 "
+          },
+          "nodeId": "4",
+          "parentId": "37",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 38,
+          "childIds": ["5"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 1"
+          },
+          "nodeId": "38",
+          "parentId": "37",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r1"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 6,
+          "childIds": ["-1000000006"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "6",
+          "parentId": "39",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 7,
+          "childIds": ["-1000000031"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 2 "
+          },
+          "nodeId": "7",
+          "parentId": "39",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 40,
+          "childIds": ["8"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 2"
+          },
+          "nodeId": "40",
+          "parentId": "39",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r2"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 9,
+          "childIds": ["-1000000009"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "9",
+          "parentId": "41",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 10,
+          "childIds": ["-1000000033"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 3 "
+          },
+          "nodeId": "10",
+          "parentId": "41",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 42,
+          "childIds": ["11"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 3"
+          },
+          "nodeId": "42",
+          "parentId": "41",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r3"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 12,
+          "childIds": ["-1000000012"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "12",
+          "parentId": "43",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": ["-1000000035"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 4 "
+          },
+          "nodeId": "13",
+          "parentId": "43",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 44,
+          "childIds": ["14"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 4"
+          },
+          "nodeId": "44",
+          "parentId": "43",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r4"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 15,
+          "childIds": ["-1000000015"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "15",
+          "parentId": "45",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 16,
+          "childIds": ["-1000000037"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 5 "
+          },
+          "nodeId": "16",
+          "parentId": "45",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 46,
+          "childIds": ["17"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 5"
+          },
+          "nodeId": "46",
+          "parentId": "45",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r5"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 18,
+          "childIds": ["-1000000018"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "18",
+          "parentId": "47",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 19,
+          "childIds": ["-1000000039"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 6 "
+          },
+          "nodeId": "19",
+          "parentId": "47",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 48,
+          "childIds": ["20"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 6"
+          },
+          "nodeId": "48",
+          "parentId": "47",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r6"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 21,
+          "childIds": ["-1000000021"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "21",
+          "parentId": "49",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 22,
+          "childIds": ["-1000000041"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 7 "
+          },
+          "nodeId": "22",
+          "parentId": "49",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 50,
+          "childIds": ["23"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 7"
+          },
+          "nodeId": "50",
+          "parentId": "49",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r7"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 24,
+          "childIds": ["-1000000024"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "24",
+          "parentId": "51",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 25,
+          "childIds": ["-1000000043"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 8 "
+          },
+          "nodeId": "25",
+          "parentId": "51",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 52,
+          "childIds": ["26"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 8"
+          },
+          "nodeId": "52",
+          "parentId": "51",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/nested-scroll.html#r8"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000003",
+          "parentId": "3",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 1 "
+          },
+          "nodeId": "-1000000029",
+          "parentId": "4",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 5,
+          "childIds": ["-1000000030"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 1"
+          },
+          "nodeId": "5",
+          "parentId": "38",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000006",
+          "parentId": "6",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 2 "
+          },
+          "nodeId": "-1000000031",
+          "parentId": "7",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 8,
+          "childIds": ["-1000000032"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 2"
+          },
+          "nodeId": "8",
+          "parentId": "40",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000009",
+          "parentId": "9",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 3 "
+          },
+          "nodeId": "-1000000033",
+          "parentId": "10",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 11,
+          "childIds": ["-1000000034"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 3"
+          },
+          "nodeId": "11",
+          "parentId": "42",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000012",
+          "parentId": "12",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 4 "
+          },
+          "nodeId": "-1000000035",
+          "parentId": "13",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 14,
+          "childIds": ["-1000000036"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 4"
+          },
+          "nodeId": "14",
+          "parentId": "44",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000015",
+          "parentId": "15",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 5 "
+          },
+          "nodeId": "-1000000037",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 17,
+          "childIds": ["-1000000038"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 5"
+          },
+          "nodeId": "17",
+          "parentId": "46",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000018",
+          "parentId": "18",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 6 "
+          },
+          "nodeId": "-1000000039",
+          "parentId": "19",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 20,
+          "childIds": ["-1000000040"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 6"
+          },
+          "nodeId": "20",
+          "parentId": "48",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000021",
+          "parentId": "21",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 7 "
+          },
+          "nodeId": "-1000000041",
+          "parentId": "22",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 23,
+          "childIds": ["-1000000042"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 7"
+          },
+          "nodeId": "23",
+          "parentId": "50",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000024",
+          "parentId": "24",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Row 8 "
+          },
+          "nodeId": "-1000000043",
+          "parentId": "25",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 26,
+          "childIds": ["-1000000044"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 8"
+          },
+          "nodeId": "26",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 1"
+          },
+          "nodeId": "-1000000030",
+          "parentId": "5",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 2"
+          },
+          "nodeId": "-1000000032",
+          "parentId": "8",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 3"
+          },
+          "nodeId": "-1000000034",
+          "parentId": "11",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 4"
+          },
+          "nodeId": "-1000000036",
+          "parentId": "14",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 5"
+          },
+          "nodeId": "-1000000038",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 6"
+          },
+          "nodeId": "-1000000040",
+          "parentId": "20",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 7"
+          },
+          "nodeId": "-1000000042",
+          "parentId": "23",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "open 8"
+          },
+          "nodeId": "-1000000044",
+          "parentId": "26",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {},
+      "session": ""
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html><title>Popups</title>
+<h1>Popups</h1>
+<a id="blank" target="_blank" href="/form.html">Open in new tab</a>
+<button id="winopen" onclick="window.open('/dialogs.html', '_blank')">window.open</button>
+<a id="same" href="/dialogs.html">Same-tab link</a>
+<button id="timed" onclick="setTimeout(() => window.open('/grid.html', '_blank'), 1500)">
+  window.open in 1.5 seconds
+</button>
+<button id="noaddress" onclick="window.open()">window.open with no address</button>
+<form method="post" action="/form.html" target="_blank">
+  <input type="hidden" name="note" value="hello" />
+  <button id="post">Send by POST to a new window</button>
+</form>

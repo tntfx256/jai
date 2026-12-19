@@ -1,0 +1,550 @@
+<!-- website/button-download-for-windows -->
+<button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-56}}">Download for Windows</button>
+
+<!-- website/card-header-jai-for-mac -->
+<div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="text-base font-medium flex items-center gap-2">JAI for Mac</div></div>
+
+<!-- website/card-header-jai-for-windows -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">JAI for Windows</div>
+</div>
+
+<!-- website/card-jai-for-macmacwindowslinuxiphon -->
+<div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+  {{website/card-header-jai-for-mac}}
+  <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+    {{website/toggle-group-system}}
+    {{website/group-button-group-download-for-macnot-available-y}}
+  </div>
+</div>
+
+<!-- website/card-jai-for-macmacwindowslinuxiphon-2 -->
+<div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+  {{website/card-header-jai-for-mac}}
+  <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+    {{website/toggle-group-system}}
+    <div class="flex flex-col items-start gap-2">
+      <button type="button" data-slot="button" class="{{look/button-base-56}}">Download for Mac</button>
+      <span class="text-xs text-muted-foreground">JAI 0.1.0</span>
+      <span class="text-xs text-muted-foreground">Requirements to come</span>
+    </div>
+  </div>
+</div>
+
+<!-- website/figure-what-is-jai-what-is-jai-i-m-jai -->
+<figure class="m-0 inline-flex flex-col gap-2">
+  <div data-testid="phone-site" class="{{look/phone-site-base}}">
+    <div class="flex min-h-0 flex-1 flex-col bg-background">
+      <header class="flex h-16 shrink-0 items-center gap-1 px-4">
+        <h1 class="m-0 min-w-0 flex-1 truncate text-xl font-normal">What is JAI?</h1>
+        <span class="flex items-center gap-2"></span>
+      </header>
+      {{website/flex-group-what-is-jai-i-m-jai-your-ai-as}}
+      {{website/input-group-what-can-it-do-which-models-doe}}
+      <nav aria-label="Site" class="flex h-20 shrink-0 items-center bg-card px-2">
+        <span class="{{look/span-base-8}}"><span class="{{look/span-base-5}}">{{icon/messages-square}}</span><span class="font-semibold text-foreground">Chat</span></span>
+        <span class="{{look/span-base-8}}"><span class="flex h-8 w-16 items-center justify-center rounded-full">{{icon/store-2}}</span><span>Marketplace</span></span>
+        {{common/span-docs}}
+        {{common/span-download}}
+      </nav>
+    </div>
+  </div>
+  <figcaption class="board-label max-w-[390px]">390 × 844 · Android form, the fallback. Replies are scripted; the origin text is a draft.</figcaption>
+</figure>
+
+<!-- website/flex-group-jai-tntfx-io-download -->
+<div aria-hidden="true" class="{{look/flex-group-base-4}}">
+  <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
+  <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/download</span></span>
+</div>
+
+<!-- website/flex-group-what-is-jai-i-m-jai-your-ai-as -->
+<div class="{{look/flex-group-base-2}}">
+  <div class="flex justify-end px-4">
+    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+      <div data-slot="bubble-content" class="{{look/bubble-content-base}}">What is JAI?</div>
+    </div>
+  </div>
+  <div class="px-4 text-base leading-relaxed">{{website/ws-markdown-i-m-jai-your-ai-assistant-on-t}}</div>
+  <div class="px-4">{{website/video-spot-a-short-tour-of-jaivideo-to-com}}</div>
+</div>
+
+<!-- website/group-button-group-download-for-macnot-available-y -->
+<div class="flex flex-col items-start gap-2">
+  <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-56}}">Download for Mac</button>
+  <span class="text-xs text-muted-foreground">Not available yet. JAI can be downloaded once its first release is ready.</span>
+</div>
+
+<!-- website/group-input-group-group-what-can-it-do-which-models-doe -->
+<div class="{{look/group-input-group-group-base-2}}">
+  <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+    {{website/span-questions}}
+    {{website/input-group-control-ask-about-jai}}
+    {{common/ws-composer-actions-automaticlow-2}}
+  </div>
+</div>
+
+<!-- website/h-full-group-jaimarketplacedocsdownloadpriva -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="h-full">
+    {{#mac/sidebar-3}}
+      {{website/sc-entry-block-marketplacedocsdownloadprivacy}}
+    {{|}}
+      <div class="cl-list" role="tree" aria-label="Chats">
+        <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+          <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+            <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="what">
+              <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="what">
+                <span class="cl-title">What is JAI?</span>
+              </button>{{common/cl-more-more-for-what-is-jai}}
+            </li>
+          </ul>
+        </section>
+      </div>
+    {{/}}
+  </div>
+</div>
+
+<!-- website/header-modelschatgpt -->
+<header class="shrink-0 px-4 pb-1">
+  <div class="flex h-12 items-center gap-2">
+    <span class="flex min-w-fit flex-1 basis-0 justify-start">
+      <button type="button" data-slot="button" aria-label="Back to Models" class="{{look/button-base-39}}">{{icon/chevron-left-4}}Models</button>
+    </span>
+    <h1 class="m-0 min-w-0 truncate text-center text-base font-semibold">{{plugins/chatgpt-name}}</h1>
+    <span class="flex min-w-fit flex-1 basis-0 items-center justify-end gap-2"></span>
+  </div>
+</header>
+
+<!-- website/input-group-control-ask-about-jai -->
+<textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Ask about JAI" placeholder="Ask about JAI" rows="2"></textarea>
+
+<!-- website/input-group-what-can-it-do-which-models-doe -->
+<div data-slot="input-group" role="group" class="{{look/input-group-base-5}}">
+  <div role="group" data-slot="input-group-addon" data-align="block-start" class="{{look/input-group-addon-base-4}}">
+    <span class="flex gap-1.5 overflow-hidden">
+      <button type="button" data-slot="button" class="{{look/button-base-57}}">What can it do?</button><button type="button" data-slot="button" class="{{look/button-base-57}}">Which models does it use?</button><button type="button" data-slot="button" class="{{look/button-base-57}}">Is my data private?</button><button type="button" data-slot="button" class="{{look/button-base-57}}">How do plugins work?</button><button type="button" data-slot="button" class="{{look/button-base-57}}">Where do I get it?</button>
+    </span>
+  </div>
+  <textarea data-slot="input-group-control" class="{{look/input-group-control-base-4}}" aria-label="Ask about JAI" placeholder="Ask about JAI" readonly rows="1"></textarea>
+  <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/input-group-addon-base-3}}">
+    <span class="flex-1"></span>
+    {{common/button-send-message}}
+  </div>
+</div>
+
+<!-- website/m-0-group-download-jaiyour-system-is-chos -->
+<div class="flex flex-col gap-2 px-4 pt-6 pb-4">
+  <h1 class="m-0 text-2xl font-semibold">Download JAI</h1>
+  <p class="m-0 max-w-[68ch] text-[15px] text-muted-foreground">Your system is chosen; pick another to download for it. JAI is on the Mac now; the phone app comes later.</p>
+</div>
+
+<!-- website/nav-site -->
+<nav aria-label="Site" class="{{look/nav-base-2}}">
+  <span class="{{look/span-base-10}}">{{icon/messages-square}}Chat</span>
+  <span class="{{look/span-base-9}}">{{icon/store-2}}Marketplace</span>
+  <span class="{{look/span-base-10}}">{{icon/book-open-2}}Docs</span>
+  <span class="{{look/span-base-10}}">{{icon/download-2}}Download</span>
+</nav>
+
+<!-- website/part-after-is-my-data-private-it -->
+<figure class="part m-0">
+  <figcaption class="board-label">After “Is my data private?”: its question and reply are added, and its chip leaves the row</figcaption>
+  <div class="{{look/part-cell-base-2}}">
+    <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 760px;">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{website/resizable-panel-jaimarketplacedocsdownloadpriva}}
+          {{|}}
+            {{#mac/pane-48}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">What is JAI?</h1></div></header>
+                {{|}}
+                  <div class="ws-card">
+                    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                      {{#mac/pane-7}}
+                        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                          <div class="ws-conversations">
+                            <section class="ws-session">
+                              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                                    {{website/ws-transcript-item-what-is-jai}}
+                                    {{website/ws-transcript-item-i-m-jai-your-ai-assistant-on-t}}
+                                    {{website/ws-transcript-item-a-short-tour-of-jaivideo-to-com}}
+                                    <span class="contents">
+                                      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                          <div data-slot="message-content" class="{{look/message-content-base}}">
+                                            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                              <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Is my data private?</div></div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>{{website/ws-transcript-item-your-chats-are-kept-on-your-own}}
+                                    </span>
+                                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                                  </div>
+                                </div>
+                                {{common/ws-jump-latest-scroll-to-end}}
+                              </div>
+                              <div class="{{look/group-input-group-group-base-2}}">
+                                <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                                  <span class="flex flex-wrap gap-1.5" aria-label="Questions">
+                                    <button type="button" data-slot="button" class="{{look/button-base-55}}">What can it do?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">Which models does it use?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">How do plugins work?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">Where do I get it?</button>
+                                  </span>
+                                  {{website/input-group-control-ask-about-jai}}
+                                  {{common/ws-composer-actions-automaticlow-2}}
+                                </div>
+                              </div>
+                            </section>
+                          </div>
+                        </div>
+                      {{/}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </div>
+</figure>
+
+<!-- website/part-after-where-do-i-get-it-dow -->
+<figure class="part m-0">
+  <figcaption class="board-label">After “Where do I get it?”: Download, not available yet</figcaption>
+  <div class="{{look/part-cell-base-2}}">
+    <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 760px;">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{website/resizable-panel-jaimarketplacedocsdownloadpriva}}
+          {{|}}
+            {{#mac/pane-48}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">What is JAI?</h1></div></header>
+                {{|}}
+                  <div class="ws-card">
+                    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                      {{#mac/pane-7}}
+                        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                          <div class="ws-conversations">
+                            <section class="ws-session">
+                              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                                    {{website/ws-transcript-item-what-is-jai}}
+                                    {{website/ws-transcript-item-i-m-jai-your-ai-assistant-on-t}}
+                                    {{website/ws-transcript-item-a-short-tour-of-jaivideo-to-com}}
+                                    <span class="contents">
+                                      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                          <div data-slot="message-content" class="{{look/message-content-base}}">
+                                            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                              <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Where do I get it?</div></div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div><div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                        <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                          <div data-slot="message-content" class="{{look/message-content-base}}">
+                                            <div class="ws-markdown"><p>From this site, once its first release is out:</p></div>
+                                            {{website/group-button-group-download-for-macnot-available-y}}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </span>
+                                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                                  </div>
+                                </div>
+                                {{common/ws-jump-latest-scroll-to-end}}
+                              </div>
+                              <div class="{{look/group-input-group-group-base-2}}">
+                                <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                                  <span class="flex flex-wrap gap-1.5" aria-label="Questions">
+                                    <button type="button" data-slot="button" class="{{look/button-base-55}}">What can it do?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">Which models does it use?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">Is my data private?</button><button type="button" data-slot="button" class="{{look/button-base-55}}">How do plugins work?</button>
+                                  </span>
+                                  {{website/input-group-control-ask-about-jai}}
+                                  {{common/ws-composer-actions-automaticlow-2}}
+                                </div>
+                              </div>
+                            </section>
+                          </div>
+                        </div>
+                      {{/}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </div>
+</figure>
+
+<!-- website/part-cell-jai-for-windowsmacwindowslinuxi -->
+<div class="{{look/part-cell-base-3}}" style="width: 480px;">
+  <div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+    {{website/card-header-jai-for-windows}}
+    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+      {{website/toggle-group-system-2}}
+      <div class="flex flex-col items-start gap-2">
+        {{website/button-download-for-windows}}
+        <span class="text-xs text-muted-foreground">Not available yet. JAI is a Mac app for now.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-5}}">Show Mac</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- website/part-cell-jai-for-windowsmacwindowslinuxi-2 -->
+<div class="{{look/part-cell-base-3}}" style="width: 480px;">
+  <div data-slot="card" data-size="default" class="{{look/card-default-4}}">
+    {{website/card-header-jai-for-windows}}
+    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+      {{website/toggle-group-system-2}}
+      <div class="flex flex-col items-start gap-2">
+        {{website/button-download-for-windows}}
+        <span class="text-xs text-muted-foreground">Not available yet. JAI is a Mac app for now.</span>
+        <span class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">You’re on a Mac.<a href="#" class="{{look/a-base}}">Show Mac</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- website/part-not-found-jaimarketplacedocsdow -->
+<figure class="part m-0">
+  <figcaption class="board-label">Not found</figcaption>
+  <div class="part-cell w-[900px] overflow-hidden rounded-[var(--window-radius)]">
+    <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 420px;">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{#mac/pane-51}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="h-full">
+                  {{#mac/sidebar-3}}
+                    {{website/sc-entry-block-marketplacedocsdownloadprivacy}}
+                  {{|}}
+                    {{common/cl-list-chats-2}}
+                  {{/}}
+                </div>
+              </div>
+            {{/}}
+          {{|}}
+            {{#mac/pane-52}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Not found</h1></div></header>
+                {{|}}
+                  <div class="ws-card">
+                    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                      {{#mac/pane-7}}
+                        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                          <div class="ws-conversations">
+                            <section class="ws-session">
+                              <div data-testid="page-container" class="h-full overflow-hidden">
+                                <div class="{{look/flex-group-base-6}}">
+                                  <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
+                                    <div data-slot="card-header" class="{{look/card-header-base}}">
+                                      <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">No page here</div>
+                                      <div data-slot="card-description" class="text-sm text-muted-foreground">The address may be mistyped, or the page has moved.</div>
+                                    </div>
+                                    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
+                                      <span class="flex gap-2">
+                                        <button type="button" data-slot="button" class="{{look/button-base-11}}">Go to the Home Page</button><button type="button" data-slot="button" class="{{look/button-base-5}}">Open the Marketplace</button>
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+                          </div>
+                        </div>
+                      {{/}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </div>
+</figure>
+
+<!-- website/part-typed-and-close-to-a-scripted -->
+<figure class="part m-0">
+  <figcaption class="board-label">Typed, and close to a scripted question: its answer · Typed text is matched by meaning: the scripted questions’ embeddings are made at build time; the typed text needs a small model in the browser or one server route (no key in the browser). Not built.</figcaption>
+  <div class="{{look/part-cell-base-2}}">
+    <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 760px;">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{website/resizable-panel-jaimarketplacedocsdownloadpriva}}
+          {{|}}
+            {{#mac/pane-48}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">What is JAI?</h1></div></header>
+                {{|}}
+                  <div class="ws-card">
+                    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                      {{#mac/pane-7}}
+                        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                          <div class="ws-conversations">
+                            <section class="ws-session">
+                              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                                    {{website/ws-transcript-item-what-is-jai}}
+                                    {{website/ws-transcript-item-i-m-jai-your-ai-assistant-on-t}}
+                                    {{website/ws-transcript-item-a-short-tour-of-jaivideo-to-com}}
+                                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                      <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                        <div data-slot="message-content" class="{{look/message-content-base}}">
+                                          <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                            <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Does it keep my chats on your servers?</div></div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    {{website/ws-transcript-item-your-chats-are-kept-on-your-own}}
+                                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                                  </div>
+                                </div>
+                                {{common/ws-jump-latest-scroll-to-end}}
+                              </div>
+                              {{website/group-input-group-group-what-can-it-do-which-models-doe}}
+                            </section>
+                          </div>
+                        </div>
+                      {{/}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </div>
+</figure>
+
+<!-- website/part-typed-and-close-to-nothing-on -->
+<figure class="part m-0">
+  <figcaption class="board-label">Typed, and close to nothing: one plain line, and the questions again</figcaption>
+  <div class="{{look/part-cell-base-2}}">
+    <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 760px;">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{website/resizable-panel-jaimarketplacedocsdownloadpriva}}
+          {{|}}
+            {{#mac/pane-48}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">What is JAI?</h1></div></header>
+                {{|}}
+                  <div class="ws-card">
+                    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                      {{#mac/pane-7}}
+                        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                          <div class="ws-conversations">
+                            <section class="ws-session">
+                              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                                    {{website/ws-transcript-item-what-is-jai}}
+                                    {{website/ws-transcript-item-i-m-jai-your-ai-assistant-on-t}}
+                                    {{website/ws-transcript-item-a-short-tour-of-jaivideo-to-com}}
+                                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                      <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                        <div data-slot="message-content" class="{{look/message-content-base}}">
+                                          <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                            <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>What’s the weather in Lisbon?</div></div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                      <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                        <div data-slot="message-content" class="{{look/message-content-base}}">
+                                          <span class="flex flex-col gap-2"><div class="ws-markdown"><p>I can only answer questions about JAI.</p></div>{{website/span-questions}}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                                  </div>
+                                </div>
+                                {{common/ws-jump-latest-scroll-to-end}}
+                              </div>
+                              {{website/group-input-group-group-what-can-it-do-which-models-doe}}
+                            </section>
+                          </div>
+                        </div>
+                      {{/}}
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </div>
+</figure>
+
+<!-- website/pl-plain-marketplace -->
+<button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/store}}<span>Marketplace</span></button>
+
+<!-- website/resizable-panel-after-you-open-it1choose-a-mode -->
+{{#mac/pane-50}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="ws-inspector-dock">
+      <section class="ws-inspector-body" role="tabpanel" id="pane-after" aria-labelledby="pane-tab-after" aria-label="After you open it">
+        <div class="ws-inspector-head"><h2>After you open it</h2></div>
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-5}}">
+          <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-14}}">
+            <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">
+              <span data-slot="badge" data-variant="secondary" class="{{look/badge-secondary}}">1</span>
+            </div>
+            <div data-slot="item-content" class="{{look/item-content-base-2}}">
+              <div data-slot="item-title" class="{{look/item-title-base-2}}">Choose a model</div>
+              <p data-slot="item-description" class="{{look/item-description-base-8}}">JAI opens its setup and asks you to choose a model, then sign in.</p>
+            </div>
+          </div>
+          <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-14}}">
+            <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">
+              <span data-slot="badge" data-variant="secondary" class="{{look/badge-secondary}}">2</span>
+            </div>
+            <div data-slot="item-content" class="{{look/item-content-base-2}}">
+              <div data-slot="item-title" class="{{look/item-title-base-2}}">Set up the rest</div>
+              <p data-slot="item-description" class="{{look/item-description-base-8}}">It offers the Starter Pack, or lets you choose each part yourself.</p>
+            </div>
+          </div>
+          <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-14}}">
+            <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">
+              <span data-slot="badge" data-variant="secondary" class="{{look/badge-secondary}}">3</span>
+            </div>
+            <div data-slot="item-content" class="{{look/item-content-base-2}}">
+              <div data-slot="item-title" class="{{look/item-title-base-2}}">Change it later</div>
+              <p data-slot="item-description" class="{{look/item-description-base-8}}">Plugins come from the Marketplace. You can change them in Settings › Plugins.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+{{/}}

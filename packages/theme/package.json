@@ -1,0 +1,34 @@
+{
+  "name": "@tntfx/jai-theme",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "bin": {
+    "jai-theme": "./dist/cli.js"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "schema.json",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema.json": "./schema.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "pnpm build"
+  },
+  "engines": {
+    "node": "26"
+  }
+}

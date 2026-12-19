@@ -1,0 +1,430 @@
+<!-- folders/part-work-failedagentsread-the-prox -->
+<figure class="part">
+  <figcaption class="board-label">Work, failed</figcaption>
+  <div class="part-cell part-agent-work fd-pane">
+    <div class="ws-inspector-body">
+      <div class="ws-agent-pane">
+        <header class="ws-agent-head">
+          <nav class="ws-crumb" aria-label="Breadcrumb">
+            {{common/ws-crumb-back-back-to-agents}}
+            <ol>
+              <li><button type="button" class="ws-crumb-link">Agents</button></li>
+              <li aria-current="page" title="Read the proxy logs">Read the proxy logs</li>
+            </ol>
+          </nav>
+        </header>
+        <div class="ws-agent-live">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-agent-details">
+                  <p class="ws-agent-failure" role="alert">{{icon/circle-exclamation-point-4}}The log server needs a sign-in this agent does not have.</p>
+                  <div class="ws-user ws-agent-brief" role="group" aria-label="Brief"><div class="ws-markdown"><p>Read last night’s proxy logs for the redirect.</p></div></div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      {{common/trace-tool-activity-2}}
+                      <div class="ws-markdown"><p>The log server asked for a sign-in.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+        </div>
+        {{common/ws-agent-composer-automaticlow}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- folders/part-work-timed-outagentsreproduce -->
+<figure class="part">
+  <figcaption class="board-label">Work, timed out</figcaption>
+  <div class="part-cell part-agent-work fd-pane">
+    <div class="ws-inspector-body">
+      <div class="ws-agent-pane">
+        <header class="ws-agent-head">
+          <nav class="ws-crumb" aria-label="Breadcrumb">
+            {{common/ws-crumb-back-back-to-agents}}
+            <ol>
+              <li><button type="button" class="ws-crumb-link">Agents</button></li>
+              <li aria-current="page" title="Reproduce the loop in the test browser">Reproduce the loop in the test browser</li>
+            </ol>
+          </nav>
+        </header>
+        <div class="ws-agent-live">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-agent-details">
+                  <p class="ws-agent-failure" role="alert">{{icon/circle-exclamation-point-4}}It ran out of time after 11 of 14 tries. Its work so far is kept.</p>
+                  <div class="ws-user ws-agent-brief" role="group" aria-label="Brief"><div class="ws-markdown"><p>Reproduce the loop 14 times with the steps in the brief.</p></div></div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      {{common/trace-tool-activity-2}}
+                      <div class="ws-markdown"><p>11 tries so far, no loop yet.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+        </div>
+        {{common/ws-agent-composer-automaticlow}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- folders/part-work-unverifiedagentscheck-the -->
+<figure class="part">
+  <figcaption class="board-label">Work, unverified</figcaption>
+  <div class="part-cell part-agent-work fd-pane">
+    <div class="ws-inspector-body">
+      <div class="ws-agent-pane">
+        <header class="ws-agent-head">
+          <nav class="ws-crumb" aria-label="Breadcrumb">
+            {{common/ws-crumb-back-back-to-agents}}
+            <ol>
+              <li><button type="button" class="ws-crumb-link">Agents</button></li>
+              <li aria-current="page" title="Check the fix on staging">Check the fix on staging</li>
+            </ol>
+          </nav>
+        </header>
+        <div class="ws-agent-live">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-agent-details">
+                  <div class="ws-user ws-agent-brief" role="group" aria-label="Brief">
+                    <div class="ws-markdown"><p>Check the fix on staging in four cases.</p></div>
+                    <strong>Done when</strong>
+                    <div class="ws-markdown"><p>All four cases, each with what was seen.</p></div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      {{common/trace-tool-activity-2}}
+                      <div class="ws-markdown"><p>Three of four cases checked.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+        </div>
+        {{common/ws-agent-composer-automaticlow}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- folders/resizable-panel-group-jainubexreleaserelease-notesfix -->
+{{#mac/split-5}}
+  {{#mac/pane}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="h-full">
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            {{folders/cl-folder-nubex}}
+            {{folders/cl-folder-releaserelease-notes}}
+            <section role="none" class="cl-folder cl-folder-chats" data-folder="nubex" style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="nubex">
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="login">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="2" aria-selected="false" data-chat="login" title="Fix the sign-in loop: Working">
+                    <span class="cl-title">Fix the sign-in loop</span><span class="cl-dot" data-kind="working" role="img" aria-label="Working"></span>
+                  </button>{{common/cl-more-more-for-fix-the-sign-in-loop}}
+                </li>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="pricing">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="2" aria-selected="true" data-chat="pricing" title="Compare pricing pages: Needs you">
+                    <span class="cl-title">Compare pricing pages</span><span class="cl-dot" data-kind="question" role="img" aria-label="Needs you"></span>
+                  </button>{{common/cl-more-more-for-compare-pricing-pages}}
+                </li>
+              </ul>
+            </section>
+            {{folders/cl-folder-travel}}
+            {{folders/cl-folder-a-quick-question}}
+          </div>
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar">
+          <div class="ws-titles">
+            <h1 class="ws-title">Compare pricing pages</h1>
+            {{folders/ws-works-in-working-folder-nubex-change}}
+          </div>
+        </header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <section class="ws-session">
+                    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                        <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                          <div class="ws-day">Today</div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                  <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Compare our pricing page with the competitors’.</div></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                {{common/trace-tool-activity-2}}
+                                <div class="ws-markdown"><p>I found <strong>six</strong> pricing pages. Three of them cover most of the market.</p></div>
+                              </div>
+                            </div>
+                          </div>
+                          {{folders/ws-decision-question}}
+                          <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                        </div>
+                      </div>
+                      {{common/ws-jump-latest-scroll-to-end}}
+                    </div>
+                    {{common/ws-composer-automaticlow-4}}
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- folders/resizable-panel-jainubexreleaserelease-notesfix -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">{{folders/ws-side-jainubexreleaserelease-notesfix}}</div>
+  </div>
+{{/}}
+
+<!-- folders/resizable-panel-todaypeople-get-sent-back-to-si -->
+{{#mac/pane-10}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="ws-conversations">
+      <section class="ws-session">
+        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+              <div class="ws-day">Today</div>
+              {{common/ws-transcript-item-people-get-sent-back-to-sign-in}}
+              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                    <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                      <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                        <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="3 Bash, 1 running" class="{{look/trace-collapsible-trigger-base-2}}">
+                          <span data-slot="trace-line" data-status="running" class="{{look/trace-line-base-2}}">
+                            <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">3 Bash</span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/loader-circle}}</span>
+                          </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="ws-markdown" data-streaming="true">
+                      <p>The cookie is set, then lost after the redirect. Two agents are helping: one traces where the session is dropped, one has listed the tests.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {{folders/ws-transcript-item-waitingthen-add-a-test-for-it}}
+              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+            </div>
+          </div>
+          {{common/ws-jump-latest-scroll-to-end}}
+        </div>
+        {{common/ws-composer-automaticlow-3}}
+      </section>
+    </div>
+  </div>
+{{/}}
+
+<!-- folders/sidebar-wrapper-jainubexreleaserelease-notesfix -->
+{{#mac/body}}
+  {{#mac/sidebar-4}}
+    <div class="cl-list" role="tree" aria-label="Chats">
+      {{folders/cl-folder-nubex}}
+      {{folders/cl-folder-releaserelease-notes}}
+      {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+      <section role="none" class="cl-folder" data-folder="travel" style="--tree-depth: 0;">
+        <div class="cl-heading-row select-none" data-slot="context-menu-trigger">
+          {{folders/cl-heading-travel}}
+          <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for folder Travel" aria-haspopup="menu" aria-expanded="true" class="{{look/cl-folder-more-base}}" data-popup-open data-pressed>
+            {{icon/ellipsis}}
+          </button>
+        </div>
+      </section>
+      {{folders/cl-folder-a-quick-question}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- folders/sidebar-wrapper-jainubexreleaserelease-notesfix-2 -->
+{{#mac/body}}
+  {{#mac/sidebar-4}}
+    <div class="cl-list" role="tree" aria-label="Chats">
+      {{folders/cl-folder-nubex}}
+      {{folders/cl-folder-releaserelease-notes}}
+      <section role="none" class="cl-folder cl-folder-chats" data-folder="nubex" style="--tree-depth: 0;">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="nubex">
+          <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="login">
+            {{folders/ws-chat-fix-the-sign-in-loop-working}}<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Fix the sign-in loop" aria-haspopup="menu" aria-expanded="true" data-popup-open data-pressed>
+              {{icon/ellipsis}}
+            </button>
+          </li>
+          {{folders/cl-row-compare-pricing-pages}}
+        </ul>
+      </section>
+      {{folders/cl-folder-travel}}
+      {{folders/cl-folder-a-quick-question}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- folders/ws-agent-card-read-the-proxy-logs -->
+<li class="ws-agent-card" data-work-kind="agent" data-work-id="a3">
+  <div class="ws-agent select-none" data-state="failed" role="group" aria-label="Read the proxy logs" data-slot="context-menu-trigger">
+    <div class="ws-agent-top">
+      {{common/ws-agent-state-failed}}
+      {{common/ws-agent-open-open-the-work-of-read-the-proxy}}
+    </div>
+  </div>
+</li>
+
+<!-- folders/ws-agent-details-check-the-cookie-rules-of-the-t -->
+<div class="ws-agent-details">
+  <div class="ws-user ws-agent-brief" role="group" aria-label="Brief"><div class="ws-markdown"><p>Check the cookie rules of the three browsers we support.</p></div></div>
+</div>
+
+<!-- folders/ws-agent-head-agentscheck-the-cookie-rules -->
+<header class="ws-agent-head">
+  <nav class="ws-crumb" aria-label="Breadcrumb">
+    {{common/ws-crumb-back-back-to-agents}}
+    <ol>
+      <li><button type="button" class="ws-crumb-link">Agents</button></li>
+      <li aria-current="page" title="Check the cookie rules">Check the cookie rules</li>
+    </ol>
+  </nav>
+</header>
+
+<!-- folders/ws-agent-live-find-where-a-signed-in-session -->
+<div class="ws-agent-live">
+  <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+    <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+      <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+        {{common/ws-agent-details-find-where-a-signed-in-session}}
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              {{common/trace-tool-activity-2}}
+              {{common/ws-markdown-the-redirect-sets-the-cookie-on}}
+            </div>
+          </div>
+        </div>
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                  <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="bash, Running" class="{{look/trace-collapsible-trigger-base}}">
+                    <span data-slot="trace-line" data-status="running" class="{{look/trace-line-base}}">
+                      <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/terminal}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">bash</span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/loader-circle}}</span>
+                    </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ws-markdown" data-streaming="true"><p>Reading <code>session.ts</code> now.</p></div>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+      </div>
+    </div>
+    {{common/ws-jump-latest-scroll-to-end}}
+  </div>
+</div>
+
+<!-- folders/ws-agent-pane-agentstrace-where-the-session-i -->
+<div class="ws-agent-pane">
+  {{common/ws-agent-head-agentstrace-where-the-session-i}}
+  {{folders/ws-agent-live-find-where-a-signed-in-session}}
+  {{common/ws-agent-composer-automaticlow}}
+</div>
+
+<!-- folders/ws-chat-compare-pricing-pages-needs-yo -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="2" aria-selected="false" data-chat="pricing" title="Compare pricing pages: Needs you">
+  <span class="cl-title">Compare pricing pages</span><span class="cl-dot" data-kind="question" role="img" aria-label="Needs you"></span>
+</button>
+
+<!-- folders/ws-chat-fix-the-sign-in-loop-working -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="2" aria-selected="true" data-chat="login" title="Fix the sign-in loop: Working">
+  <span class="cl-title">Fix the sign-in loop</span><span class="cl-dot" data-kind="working" role="img" aria-label="Working"></span>
+</button>
+
+<!-- folders/ws-decision-question -->
+<div class="ws-decision" role="group" aria-label="Question">
+  <p><strong>Which competitors should the comparison cover?</strong></p>
+  {{common/button-the-six-i-found-recommended}}
+  <button type="button" data-slot="button" class="{{look/button-base-9}}"><span>Only the three largest</span></button>
+</div>
+
+<!-- folders/ws-side-jainubexreleaserelease-notesfix -->
+{{#mac/sidebar-4}}
+  <div class="cl-list" role="tree" aria-label="Chats">
+    {{folders/cl-folder-nubex}}
+    {{folders/cl-folder-releaserelease-notes}}
+    {{folders/cl-folder-fix-the-sign-in-loopcompare-pri}}
+    {{folders/cl-folder-travel}}
+    {{folders/cl-folder-a-quick-question}}
+  </div>
+{{/}}
+
+<!-- folders/ws-titles-fix-the-sign-in-loopnubex -->
+<div class="ws-titles">
+  <h1 class="ws-title">Fix the sign-in loop</h1>
+  {{folders/ws-works-in-working-folder-nubex-change}}
+</div>
+
+<!-- folders/ws-toolbar-fix-the-sign-in-loopnubex -->
+<header class="ws-toolbar">
+  {{folders/ws-titles-fix-the-sign-in-loopnubex}}
+  {{common/ws-titlebar-actions}}
+</header>
+
+<!-- folders/ws-transcript-item-waitingthen-add-a-test-for-it -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}">
+      <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+        <div data-slot="bubble-content" class="{{look/ws-user-base-2}}"><div><span class="mm-queued-label">Waiting</span>Then add a test for it.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- folders/ws-works-in-working-folder-nubex-change -->
+<button type="button" class="ws-works-in" title="/Users/example/Projects/nubex" aria-label="Working folder nubex. Change…">{{icon/folder-open-3}}<span>nubex</span></button>

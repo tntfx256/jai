@@ -1,0 +1,4 @@
+# Stale refs
+- [1 button "Item A"]
+- [2 button "Item B"]
+[3 button "Re-render list"] [4 button "Remove B"] [5 button "Add one"] [6 button "Counter 0"] [7 link "Go"]

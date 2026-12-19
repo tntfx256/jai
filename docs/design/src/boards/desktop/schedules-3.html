@@ -1,0 +1,139 @@
+<!-- board/sched-talk-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">No messages yet</figcaption>
+    <div class="part-cell part-sc-chat">
+      <div class="ws-agent-pane sc-chat">
+        <header class="sc-chat-head">
+          {{icon/calendar-clock-2}}
+          <span>Morning brief</span>
+        </header>
+        {{schedules/ws-agent-live-ask-about-its-runs-or-how-to-c}}
+        {{schedules/ws-agent-composer-automaticlow}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ask about a run: it goes in the box</figcaption>
+    <div class="part-cell part-sc-chat">
+      <div class="ws-agent-pane sc-chat">
+        <header class="sc-chat-head">
+          {{icon/calendar-clock-2}}
+          <span>Morning brief</span>
+        </header>
+        {{schedules/ws-agent-live-ask-about-its-runs-or-how-to-c}}
+        <div class="ws-agent-composer">
+          <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+            <div class="mm-draft-strip" role="list" aria-label="Context">
+              <div role="listitem" class="mm-draft-chip ref-chip">
+                <button type="button" class="ref-chip-open" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-trigger">
+                  <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/message-square}}</span><span class="mm-draft-chip-body"><span class="mm-draft-chip-name">Morning brief · Thu 09:00</span><span class="mm-draft-chip-meta">Run · failed</span></span>
+                </button>
+                <button type="button" data-slot="button" aria-label="Remove Morning brief · Thu 09:00" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+              </div>
+            </div>
+            <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Why did this fail?</textarea>
+            {{common/ws-composer-actions-automaticlow}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{schedules/part-answeringmorning-briefrun-it-at}}
+  <figure class="part">
+    <figcaption class="board-label">Ask on a run: hover, keyboard focus</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-look="hover" data-state="done">
+        {{schedules/pl-plain-mon-09-00weekdays-at-09-004m-11}}
+        {{schedules/sc-run-ask-ask-about-this-run}}
+      </div>
+      <div class="sc-run" data-look="focus" data-state="done">
+        {{schedules/pl-plain-fri-11-14weekdays-at-09-00-2h}}
+        {{schedules/sc-run-ask-ask-about-this-run}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ask on a failed or missed run: always shown</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="failed">
+        {{schedules/pl-plain-thu-09-00weekdays-at-09-00claud}}
+        {{schedules/sc-run-ask-ask-about-this-run}}
+        {{schedules/button-run-again}}
+      </div>
+      <div class="sc-run" data-state="missed">
+        {{schedules/pl-plain-tue-09-00weekdays-at-09-00the-m}}
+        {{schedules/sc-run-ask-ask-about-this-run}}
+        {{schedules/button-run-again}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A change: waiting for you</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="asking">
+        {{schedules/sc-card-head-change-to-morning-brief}}
+        {{schedules/sc-card-changes-startsweekdays-at-09-00weekdays}}
+        {{schedules/sc-card-actions-don-t-savesave-change}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="done">
+        {{schedules/sc-card-head-change-to-morning-brief}}
+        {{schedules/sc-card-changes-startsweekdays-at-09-00weekdays}}
+        <p class="sc-card-after"><a href="#">Open schedule</a></p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Not saved</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="declined">
+        {{schedules/sc-card-head-change-to-morning-brief}}
+        {{schedules/sc-card-changes-startsweekdays-at-09-00weekdays}}
+        <p class="sc-card-after">Not saved</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pause or delete it from the chat</figcaption>
+    <div class="part-cell part-msg">
+      <div class="sc-card" data-state="asking">
+        {{schedules/sc-card-head-change-to-morning-brief}}
+        <dl class="sc-card-changes">
+          <div>
+            <dt>Runs</dt>
+            <dd><s>On</s>{{icon/chevron-right-4}}<span>Paused</span></dd>
+          </div>
+        </dl>
+        {{schedules/sc-card-actions-don-t-savesave-change}}
+      </div>
+      <div class="sc-card" data-state="asking">
+        <div class="sc-card-head">
+          {{icon/calendar-clock-2}}
+          <span class="sc-card-title">Delete “Morning brief”</span>
+        </div>
+        <p class="sc-card-meta">Weekdays at 09:00 · Claude Opus 5.5 · ~/Projects/jai</p>
+        {{schedules/sc-card-actions-keep-itdelete}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The Chat button: pane shown, hidden</figcaption>
+    <div class="part-cell part-sc-tabs">
+      <div class="sc-part-tabs">
+        <div class="ws-titlebar-actions">
+          {{common/ws-tip-anchor}}
+          <div role="tablist" aria-label="Panes" class="ws-pane-tabs">{{schedules/ws-tip-anchor-2}}</div>
+        </div>
+        <div class="ws-titlebar-actions">
+          {{common/ws-tip-anchor-8}}
+          <div role="tablist" aria-label="Panes" class="ws-pane-tabs">{{schedules/ws-tip-anchor}}</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

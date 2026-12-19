@@ -1,0 +1,213 @@
+<!-- providers/article-anthropicwork-example-testconne -->
+<article class="provider-card">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+    {{providers/card-header-anthropic}}
+    <div data-slot="card-content" class="px-(--card-spacing)">
+      <div class="provider-accounts">
+        {{providers/min-w-0-group-work-example-testconnected-cl}}
+        <div class="provider-account">
+          {{common/provider-account-name-group-personal-example-testconnect}}
+          <div class="provider-actions">{{providers/span-button-2}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- providers/article-openaiwork-example-testconnecte -->
+<article class="provider-card">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+    {{providers/card-header-openai}}
+    <div data-slot="card-content" class="px-(--card-spacing)">
+      <div class="provider-accounts">
+        {{providers/min-w-0-group-work-example-testconnected}}
+        {{providers/min-w-0-group-personal-example-testsigned-out}}
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- providers/article-openrouterconnected -->
+<article class="provider-card">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+    <div data-slot="card-header" class="{{look/card-header-base}}">
+      <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">OpenRouter</div>
+      <div data-slot="card-action" class="{{look/card-action-base}}">
+        {{providers/span-button-3}}
+        <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Remove OpenRouter key" class="{{look/button-base}}">{{icon/trash}}</button></span>
+      </div>
+    </div>
+    {{providers/card-content-connected}}
+  </div>
+</article>
+
+<!-- providers/article-orcarouterconnected -->
+<article class="provider-card">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+    <div data-slot="card-header" class="{{look/card-header-base}}">
+      <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">OrcaRouter</div>
+      <div data-slot="card-action" class="{{look/card-action-base}}">
+        {{providers/span-button-3}}
+        <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Remove OrcaRouter key" class="{{look/button-base}}">{{icon/trash}}</button></span>
+      </div>
+    </div>
+    {{providers/card-content-connected}}
+  </div>
+</article>
+
+<!-- providers/button-use-personal-example-test-and-s -->
+<button type="button" data-slot="button" class="{{look/button-base-31}}">Use personal@example.test and send again</button>
+
+<!-- providers/card-content-connected -->
+<div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail" role="status">Connected</p></div>
+
+<!-- providers/card-header-anthropic -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Anthropic</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">
+    <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Add Anthropic account" class="{{look/button-base}}">{{icon/plus}}</button></span>
+  </div>
+</div>
+
+<!-- providers/card-header-openai -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">OpenAI</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">
+    <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Add OpenAI account" class="{{look/button-base}}">{{icon/plus}}</button></span>
+  </div>
+</div>
+
+<!-- providers/min-w-0-group-google-ai-proconnected-antigr -->
+<div class="provider-account">
+  <div class="min-w-0">
+    <div class="provider-account-name">Google AI Pro</div>
+    <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+      <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Antigravity CLI in Terminal
+    </div>
+  </div>
+  <div class="provider-actions">
+    <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Remove Google AI Pro" class="{{look/button-base}}">{{icon/trash}}</button></span>
+  </div>
+</div>
+
+<!-- providers/min-w-0-group-personal-example-testconnectedu -->
+<div class="provider-account">
+  {{common/provider-account-name-group-personal-example-testconnect}}
+  <div class="provider-actions">
+    <button type="button" data-slot="button" aria-label="Use personal@example.test" class="{{look/button-base-14}}">Use</button>
+    {{providers/span-button-2}}
+  </div>
+</div>
+
+<!-- providers/min-w-0-group-personal-example-testsigned-out -->
+<div class="provider-account">
+  <div class="min-w-0">
+    <div class="provider-account-name">personal@example.test</div>
+    <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+      <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Signed out
+    </div>
+  </div>
+  <div class="provider-actions">
+    <span class="relative inline-flex">
+      <button type="button" data-slot="button" aria-label="Sign back in personal@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+    </span>
+    {{providers/span-button-2}}
+  </div>
+</div>
+
+<!-- providers/min-w-0-group-work-example-testconnected -->
+<div class="provider-account">
+  <div class="min-w-0">
+    <div class="provider-account-name">work@example.test</div>
+    <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+      <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected
+    </div>
+  </div>
+  {{providers/relative-group}}
+</div>
+
+<!-- providers/min-w-0-group-work-example-testconnected-cl -->
+<div class="provider-account">
+  <div class="min-w-0">
+    <div class="provider-account-name">work@example.test</div>
+    <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+      <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Claude Code in Terminal
+    </div>
+  </div>
+  {{providers/relative-group}}
+</div>
+
+<!-- providers/min-w-0-group-work-example-testconnected-in -->
+<div class="provider-account">
+  <div class="min-w-0">
+    <div class="provider-account-name">work@example.test</div>
+    <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+      <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected<span class="font-medium text-foreground">· In use</span>
+    </div>
+  </div>
+  {{providers/relative-group}}
+</div>
+
+<!-- providers/part-signing-in-in-the-browseranthr -->
+<figure class="part">
+  <figcaption class="board-label">Signing in, in the browser</figcaption>
+  <div class="part-cell part-provider settings-pane">
+    <article class="provider-card">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Anthropic</div>
+          <div data-slot="card-action" class="{{look/card-action-base}}">
+            <span class="relative inline-flex">
+              <button type="button" data-disabled disabled data-slot="button" aria-label="Add Anthropic account" class="{{look/button-base}}">{{icon/plus}}</button>
+            </span>
+          </div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-accounts">
+            <div class="provider-account">
+              <div class="min-w-0">
+                <div class="provider-account-name">work@example.test</div>
+                <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                  <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Claude Code in Terminal
+                </div>
+              </div>
+              <div class="provider-actions">
+                <span class="relative inline-flex">
+                  <button type="button" data-disabled disabled data-slot="button" aria-label="Remove work@example.test" class="{{look/button-base}}">{{icon/trash}}</button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="provider-detail" role="status">Signing in…</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</figure>
+
+<!-- providers/relative-group -->
+<div class="provider-actions">{{providers/span-button}}</div>
+
+<!-- providers/settings-nav-settings-sections -->
+<nav class="settings-nav" aria-label="Settings sections">
+  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+    {{common/sidebar-menu-item-appearance}}
+    {{common/sidebar-menu-item-providers-2}}
+    {{common/sidebar-menu-item-automatic}}
+    {{common/sidebar-menu-item-plugins}}
+    {{common/sidebar-menu-item-permissions}}
+  </ul>
+</nav>
+
+<!-- providers/span-button -->
+<span class="relative inline-flex">
+  <button type="button" data-slot="button" aria-label="Remove work@example.test" class="{{look/button-base}}">{{icon/trash}}</button>
+</span>
+
+<!-- providers/span-button-2 -->
+<span class="relative inline-flex">
+  <button type="button" data-slot="button" aria-label="Remove personal@example.test" class="{{look/button-base}}">{{icon/trash}}</button>
+</span>
+
+<!-- providers/span-button-3 -->
+<span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Replace key" class="{{look/button-base}}">{{icon/key-round-2}}</button></span>

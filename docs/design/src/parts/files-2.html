@@ -1,0 +1,409 @@
+<!-- files/part-markdown-renderedfilesfile-exp -->
+<figure class="part">
+  <figcaption class="board-label">Markdown, rendered</figcaption>
+  <div class="part-cell part-files part-files-wide">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <header class="ws-agent-head fp-preview-head">
+          {{files/ws-crumb-breadcrumb-2}}
+          {{files/fp-toggle-view}}
+          {{common/button-more}}
+        </header>
+        <div class="fp-preview-body">
+          <div class="fp-markdown">
+            <div class="ws-markdown">
+              <h1>File explorer in the inspector</h1>&#10;<p>
+                A <strong>Files</strong> pane in the right inspector, beside Agents and Browser. It shows the chat's working folder as a tree and previews the file you pick. Read only.
+              </p>&#10;<div class="ws-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kind</th>
+                      <th>Preview</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Text and code</td>
+                      <td>Numbered lines, highlighted</td>
+                    </tr>
+                    <tr>
+                      <td>Markdown</td>
+                      <td>Rendered, with a toggle to the source</td>
+                    </tr>
+                    <tr>
+                      <td>Images</td>
+                      <td>Fitted to the pane</td>
+                    </tr>
+                    <tr>
+                      <td>PDF</td>
+                      <td>Pages, scrollable</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>&#10;<h2>Security</h2>&#10;<ul>&#10;<li>The renderer sends only a path relative to the root.</li>&#10;<li>A symlink that leaves the root is refused.</li>&#10;</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/part-markdown-sourcefilesfile-explo -->
+<figure class="part">
+  <figcaption class="board-label">Markdown, source</figcaption>
+  <div class="part-cell part-files part-files-wide">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <header class="ws-agent-head fp-preview-head">
+          {{files/ws-crumb-breadcrumb-2}}
+          {{files/fp-toggle-view-2}}
+          {{common/button-more}}
+        </header>
+        <div class="fp-preview-body">
+          <div class="fp-code" role="region" aria-label="File contents">
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">1</span>
+              <code># File explorer in the inspector</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">2</span>
+              <code></code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">3</span>
+              <code>
+                A **Files** pane in the right inspector, beside Agents and Browser. It shows the chat's working folder <span class="tok-keyword">as</span> a tree and previews the file you pick. Read only.
+              </code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">4</span>
+              <code></code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">5</span>
+              <code>| Kind | Preview |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">6</span>
+              <code>| --- | --- |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">7</span>
+              <code>| Text and code | Numbered lines, highlighted |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">8</span>
+              <code>| Markdown | Rendered, with a toggle to the source |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">9</span>
+              <code>| Images | Fitted to the pane |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">10</span>
+              <code>| PDF | Pages, scrollable |</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">11</span>
+              <code></code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">12</span>
+              <code>## Security</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">13</span>
+              <code></code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">14</span>
+              <code>- The renderer sends only a path relative to the root.</code>
+            </div>
+            <div class="fp-line">
+              <span class="fp-gutter" aria-hidden="true">15</span>
+              <code>- A symlink that leaves the root is refused.</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/part-not-a-git-repository-no-colour -->
+<figure class="part">
+  <figcaption class="board-label">Not a git repository: no colours, nothing said</figcaption>
+  <div class="part-cell part-files">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <header class="fp-head">
+          {{icon/folder-open-5}}
+          <h3 title="/Users/example/Notes">Notes</h3>
+          {{common/button-refresh}}
+          {{common/button-collapse-all-folders}}
+        </header>
+        <div class="fp-scroll">
+          <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in Notes">
+            <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+              <span aria-hidden="true" class="size-4 shrink-0"></span>
+              <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-text-2}}</span>
+              <span class="flex min-w-0 flex-1" title="ideas.md" data-slot="file-tree-name"><span class="min-w-0 truncate">ideas</span><span class="shrink-0">.md</span></span>
+            </div>
+            <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+              <span aria-hidden="true" class="size-4 shrink-0"></span>
+              <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-text-2}}</span>
+              <span class="flex min-w-0 flex-1" title="trip.txt" data-slot="file-tree-name"><span class="min-w-0 truncate">trip</span><span class="shrink-0">.txt</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/part-properties-a-list-a-date-a-f -->
+<figure class="part">
+  <figcaption class="board-label">Properties: a list, a date, a flag, an empty value</figcaption>
+  <div class="part-cell part-files part-files-wide">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <header class="ws-agent-head fp-preview-head">
+          <nav class="ws-crumb" aria-label="Breadcrumb">
+            {{common/ws-crumb-back-back-to-files}}
+            <ol>
+              <li><button type="button" class="ws-crumb-link">Files</button></li>
+              <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+              <li aria-current="page" title="01-terminology.md">01-terminology.md</li>
+            </ol>
+          </nav>
+          {{files/fp-toggle-view}}
+          {{common/button-more}}
+        </header>
+        <div class="fp-preview-body">
+          <div class="fp-markdown ws-markdown">
+            <section class="fp-props">
+              <p class="fp-props-title">Properties</p>
+              <dl class="fp-props-rows">
+                <div class="fp-props-row">
+                  <dt>title</dt>
+                  <dd>Terminology for agent harnesses</dd>
+                </div>
+                <div class="fp-props-row">
+                  <dt>date</dt>
+                  <dd>2026-12-08</dd>
+                </div>
+                <div class="fp-props-row">
+                  <dt>tags</dt>
+                  <dd>
+                    <span class="fp-props-chips">
+                      <span class="fp-props-chip">agents<span class="sr-only">, </span></span><span class="fp-props-chip">harness<span class="sr-only">, </span></span><span class="fp-props-chip">evaluation</span>
+                    </span>
+                  </dd>
+                </div>
+                <div class="fp-props-row">
+                  <dt>canonical_url</dt>
+                  <dd>https://tntfx.io/articles/terminology</dd>
+                </div>
+                <div class="fp-props-row">
+                  <dt>draft</dt>
+                  <dd>true</dd>
+                </div>
+                <div class="fp-props-row">
+                  <dt>series</dt>
+                  <dd><span class="fp-props-empty">Empty</span></dd>
+                </div>
+              </dl>
+            </section>
+            <h1>Terminology for agent harnesses</h1>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/part-rows-rest-hover-keyboard-foc -->
+<figure class="part">
+  <figcaption class="board-label">Rows: rest, hover, keyboard focus, selected</figcaption>
+  <div class="part-cell part-files">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <div class="fp-scroll">
+          <div class="fp-pane">
+            <div class="fp-scroll">
+              <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in the folder">
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-agentpane-tsx}}
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" data-preview="hover" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-agentpane-tsx}}
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" data-preview="focus" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-agentpane-tsx}}
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="true" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-agentpane-tsx}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/part-selected-and-coloured-and-sele -->
+<figure class="part">
+  <figcaption class="board-label">Selected and coloured, and selected with keyboard focus</figcaption>
+  <div class="part-cell part-files">
+    <div class="ws-inspector-body" data-flush="true">
+      <div class="fp-pane">
+        <div class="fp-scroll">
+          <div class="fp-pane">
+            <div class="fp-scroll">
+              <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in the folder">
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-jaiapp-tsx}}
+                  <span class="sr-only">, modified</span>
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" data-preview="focus" aria-level="1" aria-selected="true" class="{{look/file-tree-item-base-4}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-filespane-tsx}}
+                  <span class="sr-only">, untracked</span>
+                </div>
+                {{files/file-tree-item-dist-ignored}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- files/resizable-panel-todaypeople-get-sent-back-to-si -->
+{{#mac/pane-8}}
+  {{common/ws-conversations-group-todaypeople-get-sent-back-to-si}}
+{{/}}
+
+<!-- files/resizable-panel-todaypeople-get-sent-back-to-si-2 -->
+{{#mac/pane-12}}
+  {{common/ws-conversations-group-todaypeople-get-sent-back-to-si}}
+{{/}}
+
+<!-- files/ws-agent-head-filesskill-mdpreviewsource -->
+<header class="ws-agent-head fp-preview-head">
+  {{files/ws-crumb-breadcrumb}}
+  {{files/fp-toggle-view}}
+  {{common/button-more}}
+</header>
+
+<!-- files/ws-crumb-breadcrumb -->
+<nav class="ws-crumb" aria-label="Breadcrumb">
+  {{common/ws-crumb-back-back-to-files}}
+  <ol>
+    <li><button type="button" class="ws-crumb-link">Files</button></li>
+    <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+    <li aria-current="page" title="SKILL.md">SKILL.md</li>
+  </ol>
+</nav>
+
+<!-- files/ws-crumb-breadcrumb-2 -->
+<nav class="ws-crumb" aria-label="Breadcrumb">
+  {{common/ws-crumb-back-back-to-files}}
+  <ol>
+    <li><button type="button" class="ws-crumb-link">Files</button></li>
+    <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+    <li aria-current="page" title="file-explorer-plan.md">file-explorer-plan.md</li>
+  </ol>
+</nav>
+
+<!-- files/ws-inspector-body-filesskill-mdpreviewsourceprope -->
+<div class="ws-inspector-body" data-flush="true">{{files/fp-pane-filesskill-mdpreviewsourceprope}}</div>
+
+<!-- files/ws-main-fix-the-sign-in-looptodaypeople -->
+{{#mac/title-and-content}}
+  {{common/ws-toolbar-fix-the-sign-in-loop}}
+{{|}}
+  <div class="ws-card">
+    {{#mac/split-4}}
+      {{#mac/pane-28}}
+        {{common/ws-conversations-group-todaypeople-get-sent-back-to-si}}
+      {{/}}
+    {{|}}
+      {{#mac/pane-29}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="ws-inspector-dock">
+            <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+              <div class="fa-tree">
+                <div class="fp-pane">
+                  {{common/fp-head-jai}}
+                  <div class="fp-scroll">
+                    <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in jai">
+                      {{files/file-tree-item-docs}}
+                      <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="2" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 12px;">
+                        <span aria-hidden="true" class="size-4 shrink-0"></span>
+                        <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-text-2}}</span>
+                        <span class="flex min-w-0 flex-1" title="file-explorer.md" data-slot="file-tree-name">
+                          <span class="min-w-0 truncate">file-explorer</span><span class="shrink-0">.md</span>
+                        </span>
+                      </div>
+                      <div role="treeitem" data-slot="file-tree-item" data-kind="folder" aria-level="1" aria-expanded="false" aria-selected="true" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                        {{icon/chevron-right-11}}
+                        <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/folder}}</span>
+                        <span class="flex min-w-0 flex-1" title="notes" data-slot="file-tree-name"><span class="min-w-0 truncate">notes</span></span>
+                      </div>
+                      <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                        <span aria-hidden="true" class="size-4 shrink-0"></span>
+                        <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-text-2}}</span>
+                        {{files/file-tree-name-readme-md}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fa-tree-menu">
+                  {{common/fp-menu-point}}
+                  <div>
+                    <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-30}}">
+                      <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-4}}">
+                        {{files/dropdown-menu-item-open-with}}
+                        {{common/dropdown-menu-item-show-in-finder}}
+                        {{common/dropdown-menu-separator}}
+                        {{files/dropdown-menu-item-cut-x}}
+                        {{files/dropdown-menu-item-copy-c}}
+                        <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+                          {{icon/clipboard-paste}}Move Here<span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⌘V</span>
+                        </div>
+                        {{common/dropdown-menu-separator}}
+                        {{common/dropdown-menu-item-copy-path}}
+                        {{common/dropdown-menu-item-copy-relative-path}}
+                        {{common/dropdown-menu-separator}}
+                        {{common/dropdown-menu-item-refresh}}
+                        {{common/dropdown-menu-separator}}
+                        {{files/dropdown-menu-item-move-to-trash}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      {{/}}
+    {{/}}
+  </div>
+{{/}}

@@ -1,0 +1,554 @@
+<!-- common/text-sm-group-microphonemicrophone-waiting-f -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Microphone</h3>
+  <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Microphone, </span><span>Waiting for you in System Settings</span></p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+</div>
+
+<!-- common/tooltip-trigger-remove-example-org-gmail-com -->
+<button type="button" aria-disabled="false" data-slot="tooltip-trigger" data-remove-account="true" aria-label="Remove alex@example.test" class="{{look/tooltip-trigger-base}}">
+  {{icon/trash}}
+</button>
+
+<!-- common/trace-tool-activity -->
+<div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+  <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+    <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="1 Bash, 1 Web, 1 Delegation action, Completed" class="{{look/trace-collapsible-trigger-base-2}}">
+      <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+        <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">1 Bash, 1 Web, 1 Delegation action</span>
+      </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+    </button>
+  </div>
+</div>
+
+<!-- common/trace-tool-activity-2 -->
+<div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+  <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+    <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="2 Bash, Completed" class="{{look/trace-collapsible-trigger-base-2}}">
+      <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+        <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">2 Bash</span>
+      </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+    </button>
+  </div>
+</div>
+
+<!-- common/trace-tool-activity-3 -->
+<div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+  <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+    <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="3 Bash, Completed" class="{{look/trace-collapsible-trigger-base-2}}">
+      <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+        <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">3 Bash</span>
+      </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+    </button>
+  </div>
+</div>
+
+<!-- common/trace-tool-activity-4 -->
+<div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+  <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+    <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="bash, Completed" class="{{look/trace-collapsible-trigger-base}}">
+      <span data-slot="trace-line" class="{{look/trace-line-base}}">
+        <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/terminal}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">bash</span><span data-slot="trace-description" class="shrink-0 text-muted-foreground/70 tabular-nums">1.0 s</span>
+      </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+    </button>
+  </div>
+</div>
+
+<!-- common/ws-agent-card-trace-where-the-session-is-lost -->
+<li class="ws-agent-card" data-work-kind="agent" data-work-id="a1">
+  <div class="ws-agent select-none" data-state="working" role="group" aria-label="Trace where the session is lost" data-slot="context-menu-trigger">
+    <div class="ws-agent-top">
+      {{common/ws-agent-state-working}}
+      <button type="button" class="ws-agent-open" data-agent="a1" aria-label="Open the work of Trace where the session is lost">
+        <span class="ws-agent-name" title="Trace where the session is lost">Trace where the session is lost</span>{{icon/chevron-right-6}}
+      </button>
+      {{common/button-stop-trace-where-the-session-is}}
+    </div>
+  </div>
+</li>
+
+<!-- common/ws-agent-composer-automaticlow -->
+<div class="ws-agent-composer">
+  <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+    {{common/input-group-control-message-this-agent}}
+    {{common/ws-composer-actions-automaticlow-2}}
+  </div>
+</div>
+
+<!-- common/ws-agent-composer-automaticlow-2 -->
+<div class="ws-agent-composer">
+  <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+    {{common/input-group-control-message-this-agent}}
+    {{common/ws-composer-actions-automaticlow-3}}
+  </div>
+</div>
+
+<!-- common/ws-agent-details-find-where-a-signed-in-session -->
+<div class="ws-agent-details">
+  <div class="ws-user ws-agent-brief" role="group" aria-label="Brief">
+    {{common/ws-markdown-find-where-a-signed-in-session}}
+    <strong>Done when</strong>
+    <div class="ws-markdown"><p>The file and line that drops it, with the steps that show it.</p></div>
+  </div>
+</div>
+
+<!-- common/ws-agent-failure-could-not-archive-this-agent-t -->
+<p class="ws-agent-failure" role="alert">{{icon/circle-exclamation-point-4}}Could not archive this agent. Try again.</p>
+
+<!-- common/ws-agent-head-agentsreview-nubex-monorepo-dif -->
+<header class="ws-agent-head">{{common/ws-crumb-breadcrumb-2}}</header>
+
+<!-- common/ws-agent-head-agentstrace-where-the-session-i -->
+<header class="ws-agent-head">
+  <nav class="ws-crumb" aria-label="Breadcrumb">
+    {{common/ws-crumb-back-back-to-agents}}
+    {{common/ol-agentstrace-where-the-session-i}}
+  </nav>
+</header>
+
+<!-- common/ws-agent-head-filesinspectorpanes-tsx -->
+<header class="ws-agent-head fp-preview-head">
+  <nav class="ws-crumb" aria-label="Breadcrumb">
+    {{common/ws-crumb-back-back-to-files}}
+    <ol>
+      <li><button type="button" class="ws-crumb-link">Files</button></li>
+      <li aria-hidden="true" class="fp-crumb-sep">{{icon/chevron-right-7}}</li>
+      <li aria-current="page" title="InspectorPanes.tsx">InspectorPanes.tsx</li>
+    </ol>
+  </nav>
+  {{common/button-more}}
+</header>
+
+<!-- common/ws-agent-head-inspectorpanes-tsx -->
+<header class="ws-agent-head fp-preview-head">
+  <h2 class="fp-title" title="InspectorPanes.tsx">InspectorPanes.tsx</h2>
+  {{common/button-more}}
+  {{common/button-close}}
+</header>
+
+<!-- common/ws-agent-open-open-the-work-of-check-the-fix -->
+<button type="button" class="ws-agent-open" data-agent="a8" aria-label="Open the work of Check the fix on staging">
+  <span class="ws-agent-name" title="Check the fix on staging">Check the fix on staging</span>{{icon/chevron-right-6}}
+</button>
+
+<!-- common/ws-agent-open-open-the-work-of-read-the-proxy -->
+<button type="button" class="ws-agent-open" data-agent="a3" aria-label="Open the work of Read the proxy logs">
+  <span class="ws-agent-name" title="Read the proxy logs">Read the proxy logs</span>{{icon/chevron-right-6}}
+</button>
+
+<!-- common/ws-agent-open-open-the-work-of-read-the-stagi -->
+<button type="button" class="ws-agent-open" data-agent="a7" aria-label="Open the work of Read the staging settings">
+  <span class="ws-agent-name" title="Read the staging settings">Read the staging settings</span>{{icon/chevron-right-6}}
+</button>
+
+<!-- common/ws-agent-open-open-the-work-of-reproduce-the -->
+<button type="button" class="ws-agent-open" data-agent="a4" aria-label="Open the work of Reproduce the loop in the test browser">
+  <span class="ws-agent-name" title="Reproduce the loop in the test browser">Reproduce the loop in the test browser</span>{{icon/chevron-right-6}}
+</button>
+
+<!-- common/ws-agent-run-modelgpt-6-2-sol-hightokensco -->
+<dl class="ws-agent-run">
+  <div class="contents">
+    <dt>Model</dt>
+    <dd>GPT 6.2 Sol · High</dd>
+  </div>
+  <div class="contents">
+    <dt>Tokens</dt>
+    <dd>Counted when its reply ends</dd>
+  </div>
+</dl>
+
+<!-- common/ws-agent-state-failed -->
+<span class="ws-agent-state" data-tone="red" role="img" aria-label="Failed" title="Failed">{{icon/circle-exclamation-point-4}}</span>
+
+<!-- common/ws-agent-state-interrupted -->
+<span class="ws-agent-state" data-tone="neutral" role="img" aria-label="Interrupted" title="Interrupted">{{icon/circle-pause-2}}</span>
+
+<!-- common/ws-agent-state-stopped -->
+<span class="ws-agent-state" data-tone="neutral" role="img" aria-label="Stopped" title="Stopped">{{icon/circle-stop-3}}</span>
+
+<!-- common/ws-agent-state-timed-out -->
+<span class="ws-agent-state" data-tone="red" role="img" aria-label="Timed out" title="Timed out">{{icon/timer}}</span>
+
+<!-- common/ws-agent-state-unverified -->
+<span class="ws-agent-state" data-tone="neutral" role="img" aria-label="Unverified" title="Unverified">{{icon/circle-question-mark}}</span>
+
+<!-- common/ws-agent-state-working -->
+<span class="ws-agent-state" data-tone="accent" role="img" aria-label="Working" title="Working">{{icon/clock-4}}</span>
+
+<!-- common/ws-attach-attach-files -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach files" title="Attach files (Images, PDF, UTF-8 text)" class="{{look/ws-attach-icon-sm}}">
+  {{icon/paperclip}}
+</button>
+
+<!-- common/ws-brand-menu-jai-menu -->
+<button type="button" data-slot="dropdown-menu-trigger" aria-label="JAI menu" aria-haspopup="menu" aria-expanded="false" class="{{look/ws-brand-menu-base}}">
+  <span class="ws-bird" aria-hidden="true">&#10;{{icon/jai}}&#10;</span>JAI{{icon/chevron-down}}
+</button>
+
+<!-- common/ws-card-todayhelp-me-plan-a-quiet-weeke -->
+<div class="ws-card">
+  <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+    {{#mac/pane-7}}
+      <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+        <div class="ws-conversations">
+          <section class="ws-session" data-session="a" data-offline="false">
+            <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+              <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                  <div class="ws-day">Today</div>
+                  {{common/ws-transcript-item-help-me-plan-a-quiet-weekend-in}}
+                  {{common/ws-transcript-item-start-with-a-slow-morning-by-th}}
+                  <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                </div>
+              </div>
+              {{common/ws-jump-latest-scroll-to-end}}
+            </div>
+            {{common/ws-composer-automaticmedium}}
+          </section>
+          {{chat/review-session}}
+        </div>
+      </div>
+    {{/}}
+  </div>
+</div>
+
+<!-- common/ws-chat-a-quick-question -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="q">
+  <span class="cl-title">A quick question</span>
+</button>
+
+<!-- common/ws-chat-jobs -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="jobs">
+  <span class="cl-title">Jobs</span>
+</button>
+
+<!-- common/ws-completed-completed-work -->
+<section class="ws-completed" aria-label="Completed work">
+  <h2>
+    <button type="button" class="ws-completed-toggle" aria-expanded="false">{{icon/chevron-right-7}}<span>Completed</span><span class="ws-completed-count">1</span></button>
+  </h2>
+  <div hidden></div>
+</section>
+
+<!-- common/ws-completed-completed-work-2 -->
+<section class="ws-completed" aria-label="Completed work">
+  <h2>
+    <button type="button" class="ws-completed-toggle" aria-expanded="false">{{icon/chevron-right-7}}<span>Completed</span><span class="ws-completed-count">2</span></button>
+  </h2>
+  <div hidden></div>
+</section>
+
+<!-- common/ws-composer-actions-automaticlow -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message-2}}
+</div>
+
+<!-- common/ws-composer-actions-automaticlow-2 -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message}}
+</div>
+
+<!-- common/ws-composer-actions-automaticlow-3 -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-stop-current-reply}}
+</div>
+
+<!-- common/ws-composer-automaticlow -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{common/input-group-control-message-jai}}
+  <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+    {{common/ws-attach-attach-files}}
+    {{common/ws-screen-attach-screen}}
+    <span class="sr-only" role="status"></span>
+    {{common/ws-model-control-model}}
+    {{common/dropdown-menu-trigger-effort}}
+    {{common/ws-mic-dictate}}
+    <span class="sr-only" role="status"></span>
+    {{common/ws-send-send-message}}
+  </div>
+</div>
+
+<!-- common/ws-composer-automaticlow-2 -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{common/input-group-control-message-jai}}
+  {{common/ws-composer-actions-automaticlow-2}}
+</div>
+
+<!-- common/ws-composer-automaticlow-3 -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{common/input-group-control-message-jai}}
+  {{common/ws-composer-actions-automaticlow-3}}
+</div>
+
+<!-- common/ws-composer-automaticlow-4 -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Answer, or ask something else" placeholder="Answer, or ask something else" rows="2"></textarea>
+  {{common/ws-composer-actions-automaticlow-2}}
+</div>
+
+<!-- common/ws-composer-automaticmedium -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{common/input-group-control-message-jai}}
+  <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+    {{common/ws-model-control-model}}
+    {{common/dropdown-menu-trigger-effort-2}}
+    {{common/ws-send-send-message}}
+  </div>
+</div>
+
+<!-- common/ws-conversations-group-todaydesign-the-nubex-pilot-sta -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-conversations">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div class="ws-day">Today</div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Design the Nubex pilot staging plan.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div class="ws-markdown">
+                    <p>The plan is ready: build and test locally with a mock, stage it privately for staff, then validate integration and answer quality separately.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+      {{common/ws-composer-automaticlow-2}}
+    </section>
+  </div>
+</div>
+
+<!-- common/ws-conversations-group-todaypeople-get-sent-back-to-si -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-conversations">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div class="ws-day">Today</div>
+            {{common/ws-transcript-item-people-get-sent-back-to-sign-in}}
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div class="ws-markdown">
+                    <p>
+                      The cookie is set, then lost after the redirect. I changed <code>InspectorPanes.tsx</code> and <code>JaiApp.tsx</code>; the tests still need to follow the redirect.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+      {{common/ws-composer-automaticlow-2}}
+    </section>
+  </div>
+</div>
+
+<!-- common/ws-conversations-group-todaywhen-does-the-ferry-to-b-y -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-conversations">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div class="ws-day">Today</div>
+            {{common/ws-transcript-item-when-does-the-ferry-to-b-y-kada}}
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div class="ws-markdown">
+                    <p>
+                      The summer timetable lists Saturday departures from Kabataş at 08:30, 10:00 and 11:30. Check the <span data-slot="context-menu-trigger" class="select-text"><a href="#" title="https://ferries.example/timetable/buyukada">ferry timetable</a></span> before you go: the 08:30 runs only until the end of September.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+      {{common/ws-composer-automaticlow-2}}
+    </section>
+  </div>
+</div>
+
+<!-- common/ws-crumb-back-back-to-agents -->
+<button type="button" data-slot="button" aria-label="Back to agents" title="Back to agents" class="{{look/ws-crumb-back-base}}">{{icon/chevron-left-3}}</button>
+
+<!-- common/ws-crumb-back-back-to-files -->
+<button type="button" data-slot="button" aria-label="Back to files" title="Back to files" class="{{look/ws-crumb-back-base}}">{{icon/chevron-left-3}}</button>
+
+<!-- common/ws-crumb-breadcrumb -->
+<nav class="ws-crumb" aria-label="Breadcrumb">
+  {{common/ws-crumb-back-back-to-agents}}
+  <ol>
+    <li><button type="button" class="ws-crumb-link">Agents</button></li>
+    <li aria-current="page" title="List the sign-in tests">List the sign-in tests</li>
+  </ol>
+</nav>
+
+<!-- common/ws-crumb-breadcrumb-2 -->
+<nav class="ws-crumb" aria-label="Breadcrumb">
+  {{common/ws-crumb-back-back-to-agents}}
+  <ol>
+    <li><button type="button" class="ws-crumb-link">Agents</button></li>
+    <li aria-current="page" title="Review Nubex monorepo diff">Review Nubex monorepo diff</li>
+  </ol>
+</nav>
+
+<!-- common/ws-inspector-body-browser -->
+<section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+  {{common/br-pane-browser}}
+</section>
+
+<!-- common/ws-inspector-body-no-jobs-or-agents-yet-they-app -->
+<div class="ws-inspector-body">{{common/ws-inspector-no-jobs-or-agents-yet-they-app}}</div>
+
+<!-- common/ws-inspector-divider-resize-right-sidebar -->
+<div data-slot="resizable-handle" aria-label="Resize right sidebar" aria-orientation="vertical" class="{{look/ws-inspector-divider-base}}" data-separator="inactive" role="separator" style="flex: 0 0 auto; touch-action: none;"></div>
+
+<!-- common/ws-inspector-divider-resize-right-sidebar-2 -->
+<div data-slot="resizable-handle" aria-label="Resize right sidebar" hidden aria-orientation="vertical" class="{{look/ws-inspector-divider-base}}" data-separator="inactive" role="separator" style="flex: 0 0 auto; touch-action: none;"></div>
+
+<!-- common/ws-inspector-dock-group-ferry-timetableferries-example -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-inspector-dock">{{common/ws-inspector-body-browser}}</div>
+</div>
+
+<!-- common/ws-inspector-dock-group-filesinspectorpanes-tsx1import -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-inspector-dock">
+    <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+      <div class="fp-pane">
+        {{common/ws-agent-head-filesinspectorpanes-tsx}}
+        {{common/fp-preview-body-1import-type-reactnode-from}}
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- common/ws-inspector-no-jobs-or-agents-yet-they-app -->
+<div class="ws-inspector ws-work-inspector"><p class="ws-agent-none">No jobs or agents yet. They appear here when this chat starts one.</p></div>
+
+<!-- common/ws-jump-latest-scroll-to-end -->
+<button type="button" data-slot="message-scroller-button" data-active="false" data-direction="end" data-variant="secondary" data-size="icon-sm" class="{{look/ws-jump-latest-icon-sm}}">
+  {{icon/arrow-down}}<span class="sr-only">Scroll to end</span>
+</button>
+
+<!-- common/ws-jump-latest-scroll-to-end-2 -->
+<button type="button" data-slot="message-scroller-button" data-active="true" data-direction="end" data-variant="secondary" data-size="icon-sm" class="{{look/ws-jump-latest-icon-sm}}">
+  {{icon/arrow-down}}<span class="sr-only">Scroll to end</span>
+</button>
+
+<!-- common/ws-markdown-find-where-a-signed-in-session -->
+<div class="ws-markdown"><p>Find where a signed-in session is dropped after the redirect. Read <code>auth/</code> and the middleware; change nothing.</p></div>
+
+<!-- common/ws-markdown-the-redirect-sets-the-cookie-on -->
+<div class="ws-markdown"><p>The redirect sets the cookie on <code>/auth</code>, so I am checking which path the middleware reads.</p></div>
+
+<!-- common/ws-message-footer-automatic-view-route-details -->
+<div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+  <button type="button" data-slot="button" class="{{look/ws-route-base}}">Automatic · View route details</button>
+</div>
+
+<!-- common/ws-mic-dictate -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. Click to start, or hold to talk." data-state="idle" class="{{look/ws-mic-icon-sm}}">
+  {{icon/mic}}
+</button>
+
+<!-- common/ws-model-control-model -->
+<button type="button" data-slot="dropdown-menu-trigger" data-size="xs" aria-label="Model" aria-haspopup="menu" aria-expanded="false" class="{{look/ws-model-control-xs}}">
+  <span class="truncate">Automatic</span>{{icon/chevron-down-2}}
+</button>
+
+<!-- common/ws-pane-tab-calendar -->
+<button type="button" role="tab" id="pane-tab-calendar" aria-label="Calendar" title="Calendar" aria-selected="true" class="ws-pane-tab">{{icon/calendar-days}}</button>
+
+<!-- common/ws-screen-attach-screen -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. Nothing is sent until you press Send." data-state="idle" class="{{look/ws-screen-icon-sm}}">
+  {{icon/monitor-up}}
+</button>
+
+<!-- common/ws-send-queue-message -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Queue message" title="Queue message" class="{{look/ws-send-icon-sm}}">{{icon/arrow-up}}</button>
+
+<!-- common/ws-send-send-message -->
+<button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Send message" class="{{look/ws-send-icon-sm}}">{{icon/arrow-up}}</button>
+
+<!-- common/ws-send-send-message-2 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Send message" class="{{look/ws-send-icon-sm}}">{{icon/arrow-up}}</button>
+
+<!-- common/ws-send-stop-current-reply -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Stop current reply" title="Stop" class="{{look/ws-send-icon-sm-2}}">{{icon/square}}</button>
+
+<!-- chat/review-session -->
+<section class="ws-session" data-session="b" data-offline="false" hidden>
+  {{common/ws-transcript-todayreview-the-chat-workspace}}
+  {{common/ws-composer-automaticmedium}}
+</section>
+
+<!-- common/ws-side-toolbar-jai -->
+<div class="ws-side-toolbar">
+  {{mac/traffic-lights}}
+  <button type="button" data-slot="button" data-sidebar-toggle="true" aria-label="Hide Sidebar" aria-pressed="true" title="Hide Sidebar (⌘B)" class="{{look/ws-sidebar-toggle-base}}">
+    {{icon/panel-left}}
+  </button>
+  {{common/ws-brand-menu-jai-menu}}
+</div>
+
+<!-- common/ws-sidebar-divider-resize-chat-sidebar -->
+<div data-slot="resizable-handle" aria-label="Resize chat sidebar" aria-orientation="vertical" class="{{look/ws-sidebar-divider-base}}" data-separator="inactive" role="separator" style="flex: 0 0 auto; touch-action: none;"></div>
+
+<!-- common/ws-tip-anchor -->
+<span class="ws-tip-anchor">
+  <button type="button" data-slot="button" aria-label="Hide Inspector" aria-pressed="true" title="Hide Inspector (⇧⌘B)" class="{{look/ws-inspector-toggle-base}}">
+    {{icon/panel-right}}
+  </button>
+</span>
+
+<!-- common/ws-tip-anchor-2 -->
+<span class="ws-tip-anchor">
+  <button type="button" role="tab" id="pane-tab-todos" aria-label="Todos" title="Todos" aria-selected="false" class="ws-pane-tab">{{icon/list-todo}}</button>
+</span>
+
+<!-- common/ws-tip-anchor-3 -->
+<span class="ws-tip-anchor">
+  <button type="button" role="tab" id="pane-tab-agents" aria-label="Agents" title="Agents" aria-selected="false" class="ws-pane-tab">{{icon/graph-star}}</button>
+</span>
+
+<!-- common/ws-tip-anchor-4 -->
+<span class="ws-tip-anchor">
+  <button type="button" role="tab" id="pane-tab-browser" aria-label="Browser" title="Browser (⇧⌘L)" aria-selected="false" class="ws-pane-tab">{{icon/globe}}</button>
+</span>
+
+<!-- common/ws-tip-anchor-5 -->
+<span class="ws-tip-anchor">
+  <button type="button" role="tab" id="pane-tab-files" aria-label="Files" title="Files (⇧⌘E)" aria-selected="false" class="ws-pane-tab">{{icon/folder-tree}}</button>
+</span>

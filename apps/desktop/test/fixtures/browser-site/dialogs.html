@@ -1,0 +1,47 @@
+<!doctype html><title>Dialogs</title>
+<h1>Dialogs</h1>
+<button
+  id="alert"
+  onclick="
+    alert('hello alert');
+    document.getElementById('log').textContent += ' after-alert';
+  "
+>
+  Alert
+</button>
+<button
+  id="confirm"
+  onclick="
+    document.getElementById('log').textContent += ' confirm=' + confirm('Delete everything?')
+  "
+>
+  Confirm
+</button>
+<button
+  id="prompt"
+  onclick="
+    try {
+      document.getElementById('log').textContent += ' prompt=' + prompt('Name?', 'dflt');
+    } catch (e) {
+      document.getElementById('log').textContent += ' prompt-threw=' + e.message;
+    }
+    document.getElementById('log').textContent += ' after-prompt';
+  "
+>
+  Prompt
+</button>
+<button
+  id="bu"
+  onclick="
+    window.onbeforeunload = (e) => {
+      e.preventDefault();
+      e.returnValue = 'x';
+      return 'x';
+    };
+    document.getElementById('log').textContent += ' armed';
+  "
+>
+  Arm beforeunload
+</button>
+<a id="leave" href="/form.html">Leave page</a>
+<p id="log"></p>

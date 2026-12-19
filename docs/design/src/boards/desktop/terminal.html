@@ -1,0 +1,250 @@
+<!-- board/terminal-parts -->
+<div class="tm-parts">
+  <figure class="part">
+    <figcaption class="board-label">The sixteen colours, on the pane's ground</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="tm-ground tm-swatches">
+        <span class="tm-black">black</span>
+        <span class="tm-red">red</span>
+        <span class="tm-green">green</span>
+        <span class="tm-yellow">yellow</span>
+        <span class="tm-blue">blue</span>
+        <span class="tm-magenta">magenta</span>
+        <span class="tm-cyan">cyan</span>
+        <span class="tm-white">white</span>
+        <span class="tm-bright-black">bright-black</span>
+        <span class="tm-bright-red">bright-red</span>
+        <span class="tm-bright-green">bright-green</span>
+        <span class="tm-bright-yellow">bright-yellow</span>
+        <span class="tm-bright-blue">bright-blue</span>
+        <span class="tm-bright-magenta">bright-magenta</span>
+        <span class="tm-bright-cyan">bright-cyan</span>
+        <span class="tm-bright-white">bright-white</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs: shown, hovered, keyboard focus, a title that is long</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="br-tabset">
+        <div class="br-tabs" role="tablist" aria-label="Terminal tabs">
+          <div role="tab" aria-selected="true" class="br-tab" title="jai">
+            {{icon/square-terminal-2}}
+            <span class="br-tab-title">jai</span>
+            <button type="button" class="br-tab-close" aria-label="Close jai" title="Close Tab">{{icon/x-4}}</button>
+          </div>
+          <div role="tab" aria-selected="false" class="br-tab" title="pnpm test" data-preview="hover">
+            {{icon/square-terminal-2}}
+            <span class="br-tab-title">pnpm test</span>
+            <button type="button" class="br-tab-close" aria-label="Close pnpm test" title="Close Tab">{{icon/x-4}}</button>
+          </div>
+          <div role="tab" aria-selected="false" class="br-tab" title="vim docs/terminal-plan.md and a long name" data-preview="focus">
+            {{icon/square-terminal-2}}
+            <span class="br-tab-title">vim docs/terminal-plan.md and a long name</span>
+            <button type="button" class="br-tab-close" aria-label="Close vim docs/terminal-plan.md and a long name" title="Close Tab">{{icon/x-4}}</button>
+          </div>
+        </div>
+        {{terminal/br-btn-new-terminal}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a tab</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-29}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{common/dropdown-menu-item-rename}}
+            {{common/dropdown-menu-separator}}
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Close Terminal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Rename: the title is a field, its text selected</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="br-tabset">
+        <div class="br-tabs" role="tablist" aria-label="Terminal tabs">
+          {{terminal/br-tab-jai}}
+          <div role="tab" aria-selected="true" class="br-tab" title="pnpm test">
+            {{icon/square-terminal-2}}
+            <input class="br-tab-rename" aria-label="Name" maxlength="40" value="pnpm test">
+            <button type="button" class="br-tab-close" aria-label="Close pnpm test" title="Close Tab">{{icon/x-4}}</button>
+          </div>
+        </div>
+        {{terminal/br-btn-new-terminal}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A tab that has a name of its own (the shell's title no longer replaces it)</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="br-tabset">
+        <div class="br-tabs" role="tablist" aria-label="Terminal tabs">
+          {{terminal/br-tab-jai}}
+          <div role="tab" aria-selected="true" class="br-tab" title="tests">
+            {{icon/square-terminal-2}}
+            <span class="br-tab-title">tests</span>
+            <button type="button" class="br-tab-close" aria-label="Close tests" title="Close Tab">{{icon/x-4}}</button>
+          </div>
+          {{terminal/br-tab}}
+        </div>
+        {{terminal/br-btn-new-terminal}}
+      </div>
+    </div>
+  </figure>
+  {{terminal/part-eight-shells-the-says-nozsh}}
+  <figure class="part">
+    <figcaption class="board-label">A shell that ended</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="tm-cell tm-ground">
+        <pre class="tm-screen"><span class="tm-green">nick</span> <span class="tm-blue">~</span> ❯ exit</pre>
+        <div class="tm-ended" role="status">
+          <span>Exited with code 0</span>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Restart</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A shell ended by a signal</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="tm-cell tm-ground">
+        <pre class="tm-screen"></pre>
+        <div class="tm-ended" role="status">
+          <span>Ended by SIGKILL</span>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Restart</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A shell that did not start</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="tm-cell tm-ground">
+        <div class="tm-failed" role="alert">
+          {{icon/triangle-exclamation-point-3}}
+          <strong>The shell did not start</strong>
+          <p>/bin/zsh could not be started: spawn-helper is not executable.</p>
+          <button type="button" data-slot="button" class="{{look/button-base-25}}">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The folder was gone</figcaption>
+    <div class="part-cell part-terminal">
+      <div class="tm-cell tm-ground">
+        <pre class="tm-screen">
+          <span class="tm-bright-black">Opened in ~ because /Users/example/Projects/old is not there.</span>&#10;<span class="tm-green">nick</span> <span class="tm-blue">~</span> ❯ <span class="tm-cursor"></span>
+        </pre>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/terminal-tabs -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{terminal/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{terminal/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-27}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-terminal" aria-labelledby="pane-tab-terminal" aria-label="Terminal">
+                        <div class="fp-pane tm-pane">
+                          <div class="br-tabset">
+                            <div class="br-tabs" role="tablist" aria-label="Terminal tabs">
+                              {{terminal/br-tab-jai}}
+                              <div role="tab" aria-selected="true" class="br-tab" title="pnpm test">
+                                {{icon/square-terminal-2}}
+                                <span class="br-tab-title">pnpm test</span>
+                                <button type="button" class="br-tab-close" aria-label="Close pnpm test" title="Close Tab">{{icon/x-4}}</button>
+                              </div>
+                              {{terminal/br-tab}}
+                            </div>
+                            {{terminal/br-btn-new-terminal}}
+                          </div>
+                          <div class="tm-body">
+                            <pre class="tm-screen" aria-label="Terminal">
+                              <span class="tm-green">nick</span> <span class="tm-blue">~/Projects/jai</span> <span class="tm-magenta">main</span> ❯ pnpm test&#10;<span class="tm-bright-black">&gt; jai@ test /Users/example/Projects/jai</span>&#10;<span class="tm-green">✔</span> a stop that arrives while a job is starting is not lost&#10;<span class="tm-green">✔</span> the tree keeps its keyboard: arrows, Home and End&#10;<span class="tm-red">✖</span> stop delivers TERM and kill forcibly terminates an ignoring job&#10;<span class="tm-bright-black">  AssertionError: expected 1 to equal 0</span>&#10;<span class="tm-cyan">ℹ</span> tests 924&#10;<span class="tm-green">ℹ pass 923</span>&#10;<span class="tm-red">ℹ fail 1</span><span class="tm-cursor"></span>
+                            </pre>
+                            <div class="tm-ended" role="status">
+                              <span>Exited with code 1</span>
+                              <button type="button" data-slot="button" class="{{look/button-base-24}}">Restart</button>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/terminal-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{terminal/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{terminal/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-27}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-terminal" aria-labelledby="pane-tab-terminal" aria-label="Terminal">
+                        <div class="fp-pane tm-pane">
+                          <div class="br-tabset">
+                            <div class="br-tabs" role="tablist" aria-label="Terminal tabs">
+                              <div role="tab" aria-selected="true" class="br-tab" title="jai">
+                                {{icon/square-terminal-2}}
+                                <span class="br-tab-title">jai</span>
+                              </div>
+                            </div>
+                            {{terminal/br-btn-new-terminal}}
+                          </div>
+                          <div class="tm-body">
+                            <pre class="tm-screen" aria-label="Terminal">
+                              <span class="tm-green">nick</span> <span class="tm-blue">~/Projects/jai</span> <span class="tm-magenta">main</span> ❯ git status -sb&#10;<span class="tm-bright-black">## main...origin/main</span>&#10;<span class="tm-red"> M</span> apps/desktop/renderer/src/mac/JaiApp.tsx&#10;<span class="tm-green">A </span> docs/terminal-plan.md&#10;<span class="tm-bright-black">??</span> apps/desktop/src/terminal-ipc.ts&#10;<span class="tm-green">nick</span> <span class="tm-blue">~/Projects/jai</span> <span class="tm-magenta">main</span> ❯ pnpm test&#10;<span class="tm-cyan">ℹ</span> tests 2076&#10;<span class="tm-green">ℹ pass 2076</span>&#10;<span class="tm-yellow">ℹ skipped 0</span>&#10;<span class="tm-green">nick</span> <span class="tm-blue">~/Projects/jai</span> <span class="tm-magenta">main</span> ❯ <span class="tm-cursor"></span>
+                            </pre>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

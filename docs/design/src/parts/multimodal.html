@@ -1,0 +1,353 @@
+<!-- multimodal/dropdown-menu-trigger-effort -->
+<button type="button" data-slot="dropdown-menu-trigger" data-size="xs" aria-label="Effort" title="Reasoning effort" aria-haspopup="menu" aria-expanded="false" class="{{look/dropdown-menu-trigger-xs}}">
+  High{{icon/chevron-down-2}}
+</button>
+
+<!-- multimodal/mm-draft-chip-architecture-spec-pdf18-pages -->
+<div role="listitem" class="mm-draft-chip" data-kind="pdf" data-status="ready">
+  <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/file-text}}</span>
+  <span class="mm-draft-chip-body">
+    <span class="mm-draft-chip-name" title="architecture-spec.pdf">architecture-spec.pdf</span><span class="mm-draft-chip-meta" title="18 pages · 2.4 MB">18 pages · 2.4 MB</span>
+  </span>
+  <button type="button" data-slot="button" aria-label="Remove architecture-spec.pdf" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+</div>
+
+<!-- multimodal/mm-draft-thumb -->
+<div role="listitem" class="mm-draft-thumb" data-status="ready">
+  <img alt="composer-focus-ring.png" class="mm-draft-thumb-img" src="{{image/composer-focus-ring-png}}">
+  <button type="button" class="mm-thumb-remove" aria-label="Remove composer-focus-ring.png">{{icon/x-2}}</button>
+</div>
+
+<!-- multimodal/mm-draft-thumb-2 -->
+<div role="listitem" class="mm-draft-thumb" data-status="ready">
+  <img alt="sidebar-dark.png" class="mm-draft-thumb-img" src="{{image/trace-overlap-retina-png}}">
+  <button type="button" class="mm-thumb-remove" aria-label="Remove sidebar-dark.png">{{icon/x-2}}</button>
+</div>
+
+<!-- multimodal/mm-media-btn-preview-trace-overlap-retina-pn -->
+<button type="button" class="mm-media-btn" aria-label="Preview trace-overlap-retina.png">
+  <img alt="trace-overlap-retina.png" class="mm-media-img" src="{{image/trace-overlap-retina-png}}">
+</button>
+
+<!-- multimodal/mm-media-grid -->
+<div class="mm-media-grid" data-count="1">
+  <button type="button" class="mm-media-btn" aria-label="Preview composer-light.png">
+    <img alt="composer-light.png" class="mm-media-img" src="{{image/composer-light-png}}">
+  </button>
+</div>
+
+<!-- multimodal/part-draft-strip-image-pdf-proces -->
+<figure class="part">
+  <figcaption class="board-label">Draft strip — image, PDF processing, PDF ready, code file</figcaption>
+  <div class="part-cell part-composer">
+    <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+      <div class="mm-draft-strip" role="list" aria-label="Attached files">
+        {{multimodal/mm-draft-thumb-2}}
+        <div role="listitem" class="mm-draft-chip" data-kind="pdf" data-status="processing">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/loader-circle-7}}</span>
+          <span class="mm-draft-chip-body">
+            <span class="mm-draft-chip-name" title="q3-financials.pdf">q3-financials.pdf</span><span class="mm-draft-chip-meta" title="Extracting text… · 4.2 MB">Extracting text… · 4.2 MB</span>
+          </span>
+          <button type="button" data-slot="button" aria-label="Remove q3-financials.pdf" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+          <span class="mm-chip-progress" aria-hidden="true"><span class="mm-chip-progress-bar"></span></span>
+        </div>
+        {{multimodal/mm-draft-chip-architecture-spec-pdf18-pages}}
+        <div role="listitem" class="mm-draft-chip" data-kind="text" data-status="ready">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/file-code-corner-2}}</span>
+          <span class="mm-draft-chip-body">
+            <span class="mm-draft-chip-name" title="deltaSync.ts">deltaSync.ts</span><span class="mm-draft-chip-meta" title="TypeScript · 142 lines · 5.1 KB">TypeScript · 142 lines · 5.1 KB</span>
+          </span>
+          <button type="button" data-slot="button" aria-label="Remove deltaSync.ts" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+        </div>
+      </div>
+      <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Summarize the key changes across these files.</textarea>
+      {{multimodal/ws-composer-actions-automatichigh}}
+    </div>
+  </div>
+</figure>
+
+<!-- multimodal/part-multi-image-grid-3-pdf-co -->
+<figure class="part">
+  <figcaption class="board-label">Multi-image grid (3) + PDF &amp; code chips</figcaption>
+  <div class="part-cell part-transcript">
+    <div class="mm-bubble-stage">
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+              <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                <div class="mm-transcript-attachments">
+                  <div class="mm-media-grid" data-count="3">
+                    {{multimodal/mm-media-btn-preview-trace-overlap-retina-pn}}
+                    <button type="button" class="mm-media-btn" aria-label="Preview composer-focus-ring.png">
+                      <img alt="composer-focus-ring.png" class="mm-media-img" src="{{image/composer-focus-ring-png}}">
+                    </button>
+                    <button type="button" class="mm-media-btn" aria-label="Preview latency-chart.png">
+                      <img alt="latency-chart.png" class="mm-media-img" src="{{image/latency-chart-png}}">
+                    </button>
+                  </div>
+                  <div class="mm-transcript-files">
+                    <button type="button" class="mm-file-chip" aria-label="Preview layout-audit.pdf">
+                      <span class="mm-file-chip-icon" aria-hidden="true">{{icon/file-text}}</span><span class="mm-file-chip-body">
+                        <span class="mm-file-chip-name" title="layout-audit.pdf">layout-audit.pdf</span><span class="mm-file-chip-meta">12 pages · 1.8 MB</span>
+                      </span>
+                    </button>
+                    <button type="button" class="mm-file-chip" aria-label="Preview ChatPromptInput.tsx">
+                      <span class="mm-file-chip-icon" aria-hidden="true">{{icon/file-code-corner-2}}</span><span class="mm-file-chip-body">
+                        <span class="mm-file-chip-name" title="ChatPromptInput.tsx">ChatPromptInput.tsx</span><span class="mm-file-chip-meta">TSX · 138 lines · 3.9 KB</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ws-user-text">Compare these three captures against ChatPromptInput.tsx and the audit PDF.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- multimodal/part-pinned-incompatible-model-warni -->
+<figure class="part">
+  <figcaption class="board-label">Pinned incompatible-model warning</figcaption>
+  <div class="part-cell part-composer">
+    <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+      <div class="mm-composer-banners">
+        <div class="mm-banner mm-banner-warning" role="status">
+          {{icon/triangle-exclamation-point-5}}
+          <p class="mm-banner-text">DeepSeek V4.1 Flash doesn’t support PDF or image attachments. Switch to Automatic or remove them to send.</p>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base}}">Switch to Automatic</button>
+        </div>
+      </div>
+      <div class="mm-draft-strip" role="list" aria-label="Attached files">
+        {{multimodal/mm-draft-chip-architecture-spec-pdf18-pages}}
+        {{multimodal/mm-draft-thumb-2}}
+      </div>
+      <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Review the architecture PDF against this capture.</textarea>
+      <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+        {{common/ws-attach-attach-files}}
+        <button type="button" data-slot="dropdown-menu-trigger" data-size="xs" aria-label="Model" aria-haspopup="menu" aria-expanded="false" class="{{look/ws-model-control-xs}}">
+          <span class="truncate">DeepSeek V4.1 Flash</span>{{icon/chevron-down-2}}
+        </button>
+        <button type="button" data-disabled disabled data-slot="dropdown-menu-trigger" data-size="xs" aria-label="Effort" title="Reasoning effort" aria-haspopup="menu" aria-expanded="false" class="{{look/dropdown-menu-trigger-xs}}">
+          Default effort{{icon/chevron-down-2}}
+        </button>
+        {{common/ws-send-send-message}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- multimodal/part-waiting-message-with-attachment -->
+<figure class="part">
+  <figcaption class="board-label">Waiting message with attachments, while a reply runs</figcaption>
+  <div class="part-cell part-transcript">
+    <div class="mm-bubble-stage">
+      <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+        <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+          <div data-slot="message-content" class="{{look/message-content-base}}">
+            <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+              <div data-slot="bubble-content" class="{{look/ws-user-base-2}}">
+                <div class="mm-transcript-attachments">
+                  <div class="mm-media-grid" data-count="1">
+                    <button type="button" class="mm-media-btn" aria-label="Preview retry-trace.png">
+                      <img alt="retry-trace.png" class="mm-media-img" src="{{image/composer-focus-ring-png}}">
+                    </button>
+                  </div>
+                  <div class="mm-transcript-files">
+                    <button type="button" class="mm-file-chip" aria-label="Preview notes.md">
+                      <span class="mm-file-chip-icon" aria-hidden="true">{{icon/file-text}}</span><span class="mm-file-chip-body"><span class="mm-file-chip-name" title="notes.md">notes.md</span><span class="mm-file-chip-meta">Markdown · 34 lines · 1.4 KB</span></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ws-user-text">
+                  <span class="mm-queued-label">Waiting</span>
+                  <span>Also check this error screenshot before finishing.</span>
+                </div>
+              </div>
+            </div>
+            <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+              <div class="mq-actions">
+                <span class="mq-reason">Files go in after this reply</span>
+                <button type="button" data-disabled disabled data-slot="button" data-queue-send aria-label="Send Now: Also check this error screenshot bef…" class="{{look/button-base-5}}">Send Now</button>
+                <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for Also check this error screenshot bef…" aria-haspopup="menu" aria-expanded="false" class="{{look/button-base}}">
+                  {{icon/ellipsis}}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- multimodal/resizable-panel-group-jaidesign-reviewsreview-pdf-ing -->
+{{#mac/split-5}}
+  {{#mac/pane}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="h-full">
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder="design-reviews" style="--tree-depth: 0;">
+              <div class="cl-heading-row select-none" data-slot="context-menu-trigger">
+                <div class="cl-heading" role="treeitem" aria-level="1" aria-expanded="true">
+                  {{icon/chevron-right-17}}
+                  <span class="cl-title">Design reviews</span>
+                </div>
+                <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for folder Design reviews" aria-haspopup="menu" aria-expanded="false" class="{{look/cl-folder-more-base}}">
+                  {{icon/ellipsis}}
+                </button>
+              </div>
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder="design-reviews">
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mm-main">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="2" aria-selected="true" data-chat="mm-main">
+                    <span class="cl-title">Review PDF ingestion</span>
+                  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Review PDF ingestion" aria-haspopup="menu" aria-expanded="false">
+                    {{icon/ellipsis}}
+                  </button>
+                </li>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mm-trace">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="2" aria-selected="false" data-chat="mm-trace">
+                    <span class="cl-title">Trace layout overlap</span>
+                  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Trace layout overlap" aria-haspopup="menu" aria-expanded="false">
+                    {{icon/ellipsis}}
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mm-delta">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="mm-delta">
+                    <span class="cl-title">Refactor deltaSync</span>
+                  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Refactor deltaSync" aria-haspopup="menu" aria-expanded="false">
+                    {{icon/ellipsis}}
+                  </button>
+                </li>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mm-ist">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="mm-ist">
+                    <span class="cl-title">Weekend in Istanbul</span>
+                  </button>{{common/cl-more-more-for-weekend-in-istanbul}}
+                </li>
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Review PDF ingestion</h1></div></header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">{{multimodal/ws-session-todayspec-v3-pdf18-pages-2-4}}</div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- multimodal/ws-composer-actions-automatichigh -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-attach-attach-files}}
+  {{common/ws-model-control-model}}
+  {{multimodal/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message}}
+</div>
+
+<!-- multimodal/ws-composer-actions-automatichigh-2 -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-attach-attach-files}}
+  {{common/ws-model-control-model}}
+  {{multimodal/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message-2}}
+</div>
+
+<!-- multimodal/ws-session-todayspec-v3-pdf18-pages-2-4 -->
+<section class="ws-session" data-session="mm-main">
+  <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+    <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+      <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+        <div class="ws-day">Today</div>
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                  <div class="mm-transcript-attachments">
+                    <div class="mm-media-grid" data-count="1">{{multimodal/mm-media-btn-preview-trace-overlap-retina-pn}}</div>
+                    <div class="mm-transcript-files">
+                      <button type="button" class="mm-file-chip" aria-label="Preview spec-v3.pdf">
+                        <span class="mm-file-chip-icon" aria-hidden="true">{{icon/file-text}}</span><span class="mm-file-chip-body"><span class="mm-file-chip-name" title="spec-v3.pdf">spec-v3.pdf</span><span class="mm-file-chip-meta">18 pages · 2.4 MB</span></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ws-user-text">Compare the spacing in this screenshot against section 4 of the spec.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                  <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="read_file, Completed" class="{{look/trace-collapsible-trigger-base}}">
+                    <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                      <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">read_file</span>
+                    </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ws-markdown"><p>Two details in <code>trace-overlap-retina.png</code> conflict with <strong>Section 4.1</strong> of <code>spec-v3.pdf</code>:</p></div>
+              <div data-slot="card" data-size="default" class="{{look/ws-plan-default}}">
+                <strong>Findings</strong>
+                <ol>
+                  <li>Status pill overflows the trace row from a fixed offset; use flex spacing.</li>
+                  <li>Card corners are concentric (8 px inside 12 px), matching Section 4.</li>
+                </ol>
+              </div>
+              <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                <button type="button" data-slot="button" class="{{look/ws-route-base}}">Claude Sonnet 5.5 · View route details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+      </div>
+    </div>
+    {{common/ws-jump-latest-scroll-to-end}}
+  </div>
+  <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+    <div class="mm-draft-strip" role="list" aria-label="Attached files">
+      {{multimodal/mm-draft-thumb}}
+      <div role="listitem" class="mm-draft-chip" data-kind="pdf" data-status="ready">
+        <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/file-text}}</span>
+        <span class="mm-draft-chip-body">
+          <span class="mm-draft-chip-name" title="qa-checklist.pdf">qa-checklist.pdf</span><span class="mm-draft-chip-meta" title="6 pages · 610 KB">6 pages · 610 KB</span>
+        </span>
+        <button type="button" data-slot="button" aria-label="Remove qa-checklist.pdf" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+      </div>
+    </div>
+    <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Now check the focus ring on the dark theme capture.</textarea>
+    <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+      {{common/ws-attach-attach-files}}
+      {{common/ws-model-control-model}}
+      {{common/dropdown-menu-trigger-effort-2}}
+      {{common/ws-send-send-message-2}}
+    </div>
+  </div>
+</section>

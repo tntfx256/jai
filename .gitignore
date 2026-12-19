@@ -1,0 +1,16 @@
+node_modules/
+release/
+.DS_Store
+# Built by pnpm build: compiled TypeScript and, in apps/desktop/dist, the renderer
+packages/*/dist/
+packages/plugins/*/dist/
+apps/desktop/dist/
+# Where the renderer build wrote before it moved to apps/desktop/dist; kept so older checkouts stay clean
+apps/desktop/src/renderer.html
+apps/desktop/src/renderer.css
+apps/desktop/src/renderer.js
+
+# Local secrets: the Google OAuth client of Schedules (see .env.example)
+.env
+# Pictures of design boards are for looking at, not for committing: editable boards live in docs/design/src
+docs/design/*.png

@@ -1,0 +1,9 @@
+{
+  "sortTailwindcss": {
+    "stylesheet": "apps/desktop/renderer/src/app.css",
+    "functions": ["cn", "clsx", "cva"],
+    "preserveDuplicates": true,
+    "preserveWhitespace": true
+  },
+  "ignorePatterns": ["docs/design/src/styles/00-tailwind.min.css", "**/dist/**", "**/release/**", "apps/desktop/src/renderer.{js,css}"]
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "moduleResolution": "bundler",
+    "module": "esnext"
+  },
+  "include": ["src/ui", "src/app/boot-state.ts"]
+}

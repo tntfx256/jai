@@ -1,0 +1,8 @@
+{
+  "name": "jai-core-tauri-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "26.15.1" },
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

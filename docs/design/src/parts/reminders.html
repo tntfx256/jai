@@ -1,0 +1,111 @@
+<!-- reminders/article-apple-reminders -->
+<article class="provider-card" aria-label="Apple Reminders">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+    {{reminders/card-header-apple-reminderson-this-mac-ja}}
+    <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+      <div role="group" aria-label="iCloud">
+        <div class="text-xs text-muted-foreground">iCloud</div>
+        <div class="flex items-center justify-between gap-3 py-1">
+          <span class="min-w-0 truncate text-sm">Reminders</span>
+          <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="sm" aria-label="Show Reminders, iCloud" class="{{look/switch-sm}}">
+            <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between gap-3 py-1">
+          <span class="min-w-0 truncate text-sm">Errands</span>
+          <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="sm" aria-label="Show Errands, iCloud" class="{{look/switch-sm}}">
+            <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+          </span>
+        </div>
+      </div>
+      <div role="group" aria-label="On My Mac">
+        <div class="text-xs text-muted-foreground">On My Mac</div>
+        <div class="flex items-center justify-between gap-3 py-1">
+          <span class="min-w-0 truncate text-sm">Groceries</span>
+          <span data-unchecked role="switch" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Show Groceries, On My Mac" class="{{look/switch-sm}}">
+            <span data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+    {{reminders/card-footer-macos-gives-full-access-comman}}
+  </div>
+</article>
+
+<!-- reminders/card-footer-macos-gives-full-access-comman -->
+<div data-slot="card-footer" class="{{look/card-footer-base}}">
+  <span class="text-xs text-muted-foreground">macOS gives full access: commands JAI’s agents run can read and change reminders too.</span>
+  <button type="button" data-slot="button" class="{{look/button-base-12}}">Disconnect</button>
+</div>
+
+<!-- reminders/card-header-apple-reminderson-this-mac-ja -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Apple Reminders</div>
+  <div data-slot="card-description" class="text-muted-foreground text-xs">On this Mac · JAI only reads them</div>
+</div>
+
+<!-- reminders/p-macos-gives-full-access-comman -->
+<p class="text-xs text-muted-foreground">macOS gives full access: commands JAI’s agents run can read and change reminders too.</p>
+
+<!-- reminders/part-todos-pane-reminders-among-to -->
+<figure class="part">
+  <figcaption class="board-label">Todos pane · reminders among todos, read-only</figcaption>
+  <div class="part-cell part-pane">
+    <div class="pl-pane-sample" data-short="true">
+      <div class="pl-pane">
+        <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+        <div class="pl-pane-body">
+          <div class="pl-todos">
+            <form class="pl-todo-add">
+              <span class="pl-check"></span>
+              {{common/pl-todo-add-input-new-todo}}
+              <span class="pl-todo-add-list inline-flex items-center gap-1">To Do · person12@example.test</span>
+            </form>
+            {{common/pl-todo-group-todayreply-to-the-reviewer-on-f}}
+            <section class="pl-todo-group">
+              <h3>Upcoming</h3>
+              <ul>
+                <li class="pl-todo">
+                  {{reminders/pl-check-done-renew-the-library-card}}{{reminders/pl-todo-main-renew-the-library-carddec-25}}{{reminders/pl-todo-ask-add-renew-the-library-card-to-c}}{{reminders/pl-todo-ask-delete-renew-the-library-card}}
+                </li>
+              </ul>
+            </section>
+            <section class="pl-todo-group">
+              <h3>No date</h3>
+              <ul>
+                <li class="pl-todo">
+                  <span data-disabled data-unchecked role="checkbox" aria-disabled="true" aria-checked="false" data-slot="checkbox" data-tone="teal" aria-label="Done: Buy batteries" title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-check-base}}"></span>{{reminders/pl-todo-main-buy-batterieserrands-apple-re}}<button type="button" data-slot="button" aria-label="Add Buy batteries to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button><button type="button" data-slot="button" aria-label="Delete Buy batteries" aria-disabled="true" aria-description="JAI only reads Apple Reminders. Change it in the Reminders app." title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-todo-ask-base-2}}">
+                    {{icon/trash}}
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- reminders/pl-check-done-renew-the-library-card -->
+<span data-disabled data-unchecked role="checkbox" aria-disabled="true" aria-checked="false" data-slot="checkbox" data-tone="teal" aria-label="Done: Renew the library card" title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-check-base}}"></span>
+
+<!-- reminders/pl-todo-ask-add-renew-the-library-card-to-c -->
+<button type="button" data-slot="button" aria-label="Add Renew the library card to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button>
+
+<!-- reminders/pl-todo-ask-delete-renew-the-library-card -->
+<button type="button" data-slot="button" aria-label="Delete Renew the library card" aria-disabled="true" aria-description="JAI only reads Apple Reminders. Change it in the Reminders app." title="JAI only reads Apple Reminders. Change it in the Reminders app." class="{{look/pl-todo-ask-base-2}}">
+  {{icon/trash}}
+</button>
+
+<!-- reminders/pl-todo-main-buy-batterieserrands-apple-re -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Buy batteries</span>
+  <span class="pl-todo-meta"><span role="status"></span>Errands · Apple Reminders · read only</span>
+</div>
+
+<!-- reminders/pl-todo-main-renew-the-library-carddec-25 -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Renew the library card</span>
+  <span class="pl-todo-meta"><span role="status"></span>Dec 25 · Reminders · Apple Reminders · read only</span>
+</div>

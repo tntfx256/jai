@@ -1,0 +1,437 @@
+{
+  "page": "contenteditable",
+  "url": "http://127.0.0.1:8790/contenteditable.html",
+  "title": "Rich text",
+  "electron": "45.5.0",
+  "chrome": "156.0.8078.109",
+  "root": "main",
+  "frames": {
+    "main": {
+      "scope": "|main|1",
+      "url": "http://127.0.0.1:8790/contenteditable.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 6,
+          "childIds": ["7"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Rich text"
+          },
+          "nodeId": "6",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/contenteditable.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 7,
+          "childIds": ["10"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "7",
+          "parentId": "6",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 10,
+          "childIds": ["11", "12", "13", "14"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "10",
+          "parentId": "7",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 11,
+          "childIds": ["2"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Rich text"
+          },
+          "nodeId": "11",
+          "parentId": "10",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 12,
+          "childIds": ["3"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Notes"
+          },
+          "nodeId": "12",
+          "parentId": "10",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "richtext"
+              }
+            },
+            {
+              "name": "settable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "multiline",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "textbox"
+          },
+          "value": {
+            "type": "string",
+            "value": "First line"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Plain notes"
+          },
+          "nodeId": "13",
+          "parentId": "10",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "plaintext"
+              }
+            },
+            {
+              "name": "settable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "multiline",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "textbox"
+          }
+        },
+        {
+          "backendDOMNodeId": 14,
+          "childIds": ["4", "15"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "14",
+          "parentId": "10",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 2,
+          "childIds": ["-1000000006"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Rich text"
+          },
+          "nodeId": "2",
+          "parentId": "11",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 3,
+          "childIds": ["-1000000007"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "First line"
+          },
+          "nodeId": "3",
+          "parentId": "12",
+          "properties": [
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "richtext"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 4,
+          "childIds": ["-1000000008"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Characters: "
+          },
+          "nodeId": "4",
+          "parentId": "14",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 15,
+          "childIds": ["5"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "15",
+          "parentId": "14",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Rich text"
+          },
+          "nodeId": "-1000000006",
+          "parentId": "2",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "First line"
+          },
+          "nodeId": "-1000000007",
+          "parentId": "3",
+          "properties": [
+            {
+              "name": "editable",
+              "value": {
+                "type": "token",
+                "value": "richtext"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Characters: "
+          },
+          "nodeId": "-1000000008",
+          "parentId": "4",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 5,
+          "childIds": ["-1000000009"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "10"
+          },
+          "nodeId": "5",
+          "parentId": "15",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "10"
+          },
+          "nodeId": "-1000000009",
+          "parentId": "5",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {
+        "12": [
+          "id",
+          "editor",
+          "contenteditable",
+          "true",
+          "role",
+          "textbox",
+          "aria-label",
+          "Notes",
+          "aria-multiline",
+          "true"
+        ],
+        "13": [
+          "id",
+          "plain",
+          "contenteditable",
+          "plaintext-only",
+          "role",
+          "textbox",
+          "aria-label",
+          "Plain notes"
+        ]
+      },
+      "session": ""
+    }
+  }
+}

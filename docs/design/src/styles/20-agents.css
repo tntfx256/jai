@@ -1,0 +1,220 @@
+.ws-above-composer {
+  flex: none;
+  padding: 0 4px;
+}
+.part-inbox-focus .ws-inbox button {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 1px;
+}
+.ws-agent-usage {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-agent-run {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.ws-agent-run dt {
+  color: var(--fg2);
+}
+.ws-agent-run dd {
+  margin: 0;
+}
+.ws-agent-ref-words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ws-agent-ref-usage {
+  overflow: hidden;
+  color: var(--fg2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-job-name {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ws-agent-ref-name.ws-job-name {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-work-preview-narrow .workspace {
+  width: min(600px, calc(100vw - 32px));
+  min-width: 440px;
+}
+.ws-work-inspector {
+  gap: 8px;
+}
+.ws-work-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  container-type: inline-size;
+}
+.ws-work-list > li + li {
+  box-shadow: 0 -1px var(--line);
+}
+.ws-work-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ws-work-row .ws-agent-open,
+.ws-completed-toggle {
+  gap: 6px;
+  padding: 0 4px;
+  border-radius: var(--radius-md);
+}
+.ws-work-job .ws-agent-open {
+  min-height: 24px;
+  gap: 5px;
+}
+.ws-work-row .ws-agent-state {
+  padding: 0;
+}
+.ws-work-row .ws-agent-name {
+  flex: 1;
+}
+.ws-work-row .ws-job-name {
+  font-size: 11.5px;
+}
+.ws-work-row .ws-agent-open:not(:disabled):hover,
+.ws-work-row .ws-agent-open[data-preview="hover"],
+.ws-completed-toggle:hover {
+  background: var(--hover);
+}
+.ws-work-row .ws-agent-open:focus-visible,
+.ws-work-row .ws-agent-open[data-preview="focus"],
+.ws-work-row .ws-work-action:focus-visible,
+.ws-completed-toggle:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: -2px;
+}
+.ws-work-row .ws-work-action {
+  border-radius: var(--radius-md);
+}
+.ws-work-row .ws-work-action[aria-disabled="true"] {
+  opacity: 0.55;
+}
+.ws-work-stat,
+.ws-completed-count {
+  flex: none;
+  color: var(--fg2);
+  font: 400 12px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.ws-work-job-text {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+.ws-work-tail {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg2);
+  font: 400 12px var(--font);
+}
+.ws-work-exit {
+  color: var(--t-red);
+}
+@container (min-width: 408px) {
+  .ws-work-job-text:has(.ws-work-tail) .ws-job-name {
+    flex: 3 1 0;
+  }
+  .ws-work-tail {
+    display: block;
+    flex: 2 1 0;
+  }
+}
+.ws-work-item .ws-agent-failure {
+  margin: 0;
+  padding: 2px 4px 4px;
+}
+.ws-completed-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 600 14px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.ws-completed-toggle svg {
+  flex: none;
+  color: var(--fg2);
+}
+.ws-completed-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.ws-completed-toggle:active {
+  background: var(--sel);
+}
+.ws-completed-groups,
+.ws-completed-groups > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ws-completed-groups {
+  margin-top: 4px;
+}
+.ws-completed-groups .ws-work-row .ws-agent-open {
+  min-height: 32px;
+}
+.ws-completed-groups h3 {
+  margin: 0;
+  padding: 0 6px;
+  color: var(--fg2);
+  font: 600 12px var(--font);
+}
+.ws-job-output {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-xl);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.ws-job-typed {
+  color: var(--fg2);
+}
+.ws-job-output:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 1px;
+}
+.ws-agent-pane [aria-disabled="true"],
+.ws-agent [data-slot="button"][aria-disabled="true"] {
+  opacity: 0.5;
+}
+.ws-job-note {
+  color: var(--fg2);
+  font-family: var(--font);
+}

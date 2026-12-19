@@ -1,0 +1,355 @@
+<!-- overlay/fo-app-menus-browserfileeditviewwindowhelp -->
+<span class="fo-app-menus"><strong>Browser</strong><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+
+<!-- overlay/fo-app-menus-editorfileeditviewwindowhelp -->
+<span class="fo-app-menus"><strong>Editor</strong><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+
+<!-- overlay/gm-bar-editorfileeditviewwindowhelptue -->
+<div class="gm-bar">
+  {{overlay/fo-app-menus-editorfileeditviewwindowhelp}}
+  <span class="gm-item">{{icon/drawing-2}}</span>
+  <span class="gm-item">{{icon/wifi}}</span>
+  <span class="gm-item">{{icon/battery-full}}</span>
+  <span class="gm-clock">Tue 14:02</span>
+</div>
+
+<!-- overlay/gm-menu-jai -->
+<div class="gm-menu" role="menu" aria-label="JAI">
+  {{overlay/gm-menu-row-ask-about-this-screen}}
+  <hr>
+  {{common/gm-menu-row-ghost-mode-j}}
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Open JAI</span>
+  </div>
+  <hr>
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Settings…</span>
+  </div>
+  <hr>
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Quit JAI</span>
+  </div>
+</div>
+
+<!-- overlay/gm-menu-jai-2 -->
+<div class="gm-menu" role="menu" aria-label="JAI">
+  <div class="gm-menu-row" role="menuitem" data-selected="true">
+    <span aria-hidden="true"></span>
+    <span>Ask About This Screen</span>
+  </div>
+  <hr>
+  {{common/gm-menu-row-ghost-mode-j}}
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Open JAI</span>
+  </div>
+  <hr>
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Settings…</span>
+  </div>
+  <hr>
+  <div class="gm-menu-row" role="menuitem">
+    <span aria-hidden="true"></span>
+    <span>Quit JAI</span>
+  </div>
+</div>
+
+<!-- overlay/gm-menu-row-ask-about-this-screen -->
+<div class="gm-menu-row" role="menuitem">
+  <span aria-hidden="true"></span>
+  <span>Ask About This Screen</span>
+</div>
+
+<!-- overlay/input-group-control-ask-about-this-screen -->
+<textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Ask about this screen" placeholder="Ask about this screen" rows="2"></textarea>
+
+<!-- overlay/mm-banner-dismiss-dismiss-screen-message -->
+<button type="button" data-slot="button" aria-label="Dismiss screen message" class="{{look/mm-banner-dismiss-base}}">{{icon/x-2}}</button>
+
+<!-- overlay/mm-draft-strip-attached-files -->
+<div class="mm-draft-strip" role="list" aria-label="Attached files">
+  <div role="listitem" class="mm-draft-thumb" data-status="ready" data-source="screen">
+    <button type="button" class="mm-thumb-open" aria-label="Look at Screen · 14:02"><img alt class="mm-draft-thumb-img" src="{{image/screen-14-02}}"></button>
+    <span class="mm-thumb-label">Screen · 14:02</span>
+    <button type="button" class="mm-thumb-remove" aria-label="Remove Screen 14:02">{{icon/x-2}}</button>
+  </div>
+</div>
+
+<!-- overlay/part-the-button-every-look-next-to -->
+<figure class="part">
+  <figcaption class="board-label">The button, every look (next to Attach files)</figcaption>
+  <div class="part-cell part-overlay-composer">
+    <div class="flex flex-wrap gap-4 p-4">
+      <div class="{{look/group-button-group-base}}">
+        {{common/ws-screen-attach-screen}}
+        <span class="sr-only" role="status"></span>
+        <span class="text-center">Idle</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        <button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. Nothing is sent until you press Send." data-state="idle" data-preview="hover" class="{{look/ws-screen-icon-sm}}">
+          {{icon/monitor-up}}
+        </button>
+        <span class="sr-only" role="status"></span>
+        <span class="text-center">Hover</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        <button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. Nothing is sent until you press Send." data-state="idle" data-preview="focus" class="{{look/ws-screen-icon-sm}}">
+          {{icon/monitor-up}}
+        </button>
+        <span class="sr-only" role="status"></span>
+        <span class="text-center">Focus</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        <button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. Nothing is sent until you press Send." data-state="idle" data-preview="pressed" class="{{look/ws-screen-icon-sm}}">
+          {{icon/monitor-up}}
+        </button>
+        <span class="sr-only" role="status"></span>
+        <span class="text-center">Pressed</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        {{overlay/ws-screen-attach-screen}}
+        <span class="sr-only" role="status">Taking the picture of your screen</span>
+        <span class="text-center">Capturing</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        {{overlay/ws-screen-attach-screen-2}}
+        <span class="sr-only" role="status">Waiting for macOS to allow screen recording</span>
+        <span class="text-center">Waiting for macOS</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        {{overlay/ws-screen-attach-screen-3}}
+        <span class="sr-only" role="status">JAI can’t see the screen yet</span>
+        <span class="text-center">Needs access</span>
+      </div>
+      <div class="{{look/group-button-group-base}}">
+        {{overlay/ws-screen-attach-screen-4}}
+        <span class="sr-only" role="status">Reopen JAI to use screen recording</span>
+        <span class="text-center">Needs reopen</span>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- overlay/resizable-panel-group-jaifailing-totals-testnubexjobs -->
+{{#mac/split-5}}
+  {{#mac/pane-43}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="h-full">
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="new">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="new">
+                    <span class="cl-title">Failing totals test</span>
+                  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Failing totals test" aria-haspopup="menu" aria-expanded="false">
+                    {{icon/ellipsis}}
+                  </button>
+                </li>
+                {{common/cl-row-nubex-2}}
+                {{common/cl-row-jobs}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-44}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Failing totals test</h1></div></header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <section class="ws-session">
+                    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}" data-autoscrolling>
+                      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}" data-autoscrolling data-top="3">
+                        <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                          <div class="ws-day">Today</div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                  <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                                    <div class="mm-transcript-attachments">
+                                      <div class="mm-media-grid" data-count="1">
+                                        <button type="button" class="mm-media-btn" aria-label="Preview Screen 14:02"><img alt="Screen 14:02" class="mm-media-img" src="{{image/screen-14-02}}"></button>
+                                      </div>
+                                    </div>
+                                    <div class="ws-user-text">Why is this test failing?</div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                            <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                              <div data-slot="message-content" class="{{look/message-content-base}}">
+                                <div class="ws-markdown">
+                                  <p>
+                                    <code>fixture(2)</code> builds two rows, and the test expects <code>total(rows)</code> to have length 3, so it fails at line 41 of <code>orders.test.ts</code>. Either the fixture needs a third row or the expected length should be 2.
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                        </div>
+                      </div>
+                      {{common/ws-jump-latest-scroll-to-end}}
+                    </div>
+                    {{overlay/ws-composer-automaticlow}}
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- overlay/workspace-group-jaifailing-totals-testnubexjobs -->
+<div style="display: contents;">
+  {{#mac/window}}
+    {{#mac/body}}
+      {{overlay/resizable-panel-group-jaifailing-totals-testnubexjobs}}
+    {{/}}
+  {{/}}
+</div>
+
+<!-- overlay/workspace-jainew-chatnubexjobsnew-chatscr -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane-43}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-4}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="new">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="new">
+                        <span class="cl-title">New chat</span>
+                      </button>{{common/cl-more-more-for-new-chat}}
+                    </li>
+                    {{common/cl-row-nubex-2}}
+                    {{common/cl-row-jobs}}
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{#mac/pane-44}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">New chat</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                          {{overlay/mm-draft-strip-attached-files}}
+                          {{overlay/input-group-control-ask-about-this-screen}}
+                          {{overlay/ws-composer-actions-automaticlow-2}}
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- overlay/ws-composer-actions-automaticlow -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-attach-attach-files}}
+  {{common/ws-screen-attach-screen}}
+  <span class="sr-only" role="status"></span>
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message}}
+</div>
+
+<!-- overlay/ws-composer-actions-automaticlow-2 -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-attach-attach-files}}
+  {{common/ws-screen-attach-screen}}
+  <span class="sr-only" role="status"></span>
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message-2}}
+</div>
+
+<!-- overlay/ws-composer-actions-reopen-jai-to-use-screen-record -->
+<div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+  {{common/ws-attach-attach-files}}
+  {{overlay/ws-screen-attach-screen-4}}
+  <span class="sr-only" role="status">Reopen JAI to use screen recording</span>
+  {{common/ws-model-control-model}}
+  {{common/dropdown-menu-trigger-effort}}
+  {{common/ws-send-send-message}}
+</div>
+
+<!-- overlay/ws-composer-automaticlow -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{common/input-group-control-message-jai}}
+  {{overlay/ws-composer-actions-automaticlow}}
+</div>
+
+<!-- overlay/ws-composer-screen-14-02why-is-this-test -->
+<div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+  {{overlay/mm-draft-strip-attached-files}}
+  <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Ask about this screen" placeholder="Ask about this screen" rows="2">Why is this test failing?</textarea>
+  {{overlay/ws-composer-actions-automaticlow-2}}
+</div>
+
+<!-- overlay/ws-screen-attach-screen -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" aria-busy="true" title="Taking the picture" data-state="capturing" class="{{look/ws-screen-icon-sm}}">
+  {{icon/loader-circle-2}}
+</button>
+
+<!-- overlay/ws-screen-attach-screen-2 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" aria-busy="true" title="Waiting for your answer to the macOS question" data-state="waiting" class="{{look/ws-screen-icon-sm}}">
+  {{icon/loader-circle-2}}
+</button>
+
+<!-- overlay/ws-screen-attach-screen-3 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. JAI can’t see the screen yet." data-state="needs-access" class="{{look/ws-screen-icon-sm}}">
+  {{icon/monitor-off}}
+</button>
+
+<!-- overlay/ws-screen-attach-screen-4 -->
+<button type="button" data-slot="button" data-size="icon-sm" aria-label="Attach screen" title="Attach screen. Reopen JAI to use Screen Recording." data-state="needs-reopen" class="{{look/ws-screen-icon-sm}}">
+  {{icon/monitor-off}}
+</button>

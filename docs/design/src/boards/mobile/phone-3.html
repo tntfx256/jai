@@ -1,0 +1,918 @@
+<!-- board/phone-parts -->
+<div class="flex flex-wrap items-start gap-6 p-4">
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac status: linked</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <span class="{{look/span-base-3}}" role="status" aria-label="Alex’s MacBook">
+        {{icon/laptop}}<span aria-hidden="true" class="size-1.5 rounded-full bg-emerald-500"></span>Alex’s MacBook
+      </span>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac status: reconnecting</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <span class="{{look/span-base-3}}" role="status" aria-label="Reconnecting…">
+        {{icon/laptop}}<span aria-hidden="true" class="size-1.5 rounded-full bg-amber-500"></span>Reconnecting…
+      </span>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac status: the Mac is off</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <span class="{{look/span-base-3}}" role="status" aria-label="Alex’s MacBook is off">
+        {{icon/laptop}}<span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground/50"></span>Alex’s MacBook is off
+      </span>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac status: no Mac linked</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <span class="{{look/span-base-3}}" role="status" aria-label="No Mac linked">
+        {{icon/laptop}}<span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground/50"></span>No Mac linked
+      </span>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A Mac chat opened with the Mac off</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Alex’s MacBook is off</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">This chat goes on here without the shell. Its new messages reach the Mac later.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A model this phone can’t run</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Claude runs on the Mac</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">This chat continues with ChatGPT until the Mac is on.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A tool the phone doesn’t have</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-5}}">
+        <div data-slot="item-media" data-variant="default" class="{{look/item-media-default-3}}">{{icon/laptop-2}}</div>
+        <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-5}}">Run a command in jai</div></div>
+        <div data-slot="item-actions" class="flex items-center gap-2 text-xs">needs the Mac</div>
+      </div>
+      <p class="m-0 mt-2 text-sm text-muted-foreground">The shell is on the Mac. It runs while the Mac is linked and on.</p>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Send card, answered</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-7}}">
+        {{phone/card-header-the-browser-on-alex-s-macbook-i}}
+        {{phone/card-content-tomaya-example-comsubjectinvoic}}
+        <div data-slot="card-footer" class="{{look/card-footer-base-5}}">
+          <p class="m-0 flex items-center gap-2 text-sm text-muted-foreground">{{icon/check-12}}Sent once, from the Mac.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Send card, declined</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-7}}">
+        {{phone/card-header-the-browser-on-alex-s-macbook-i}}
+        {{phone/card-content-tomaya-example-comsubjectinvoic}}
+        <div data-slot="card-footer" class="{{look/card-footer-base-5}}">
+          <p class="m-0 flex items-center gap-2 text-sm text-muted-foreground">{{icon/check-12}}Not sent. The chat was told.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Offline</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">No connection. Chats are kept here and run when you’re back online.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Question answered: the answer is your message</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="flex justify-end px-4">
+        <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+          <div data-slot="bubble-content" class="{{look/bubble-content-base}}">Saturday morning</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, saving</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          {{phone/item-content-addferry-to-kad-k-y-sat-19-dec}}
+          <div data-slot="item-actions" class="flex items-center gap-2"><span class="text-sm text-muted-foreground" role="status">Saving…</span></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, applied</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">
+              <span class="text-muted-foreground">Added</span>
+              <span class>Ferry to Kadıköy</span>
+            </div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Sat 19 Dec, 10:30 · Google · Home</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2">
+            <button type="button" data-slot="button" aria-label="Undo: Added Ferry to Kadıköy" class="{{look/button-base-43}}">Undo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, undone</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">
+              <span class="text-muted-foreground">Added</span>
+              <span class="line-through">Ferry to Kadıköy</span>
+            </div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Sat 19 Dec, 10:30 · Google · Home</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2"><span class="text-sm text-muted-foreground">Undone</span></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, Don’t Apply</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">
+              <span class="text-muted-foreground">Not added</span>
+              <span class>Ferry to Kadıköy</span>
+            </div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Sat 19 Dec, 10:30 · Google · Home</p>
+            <p data-slot="item-description" class="{{look/item-description-base-6}}">Nothing was changed.</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, changed since</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">
+              <span class="text-muted-foreground">Not changed</span>
+              <span class>Ferry to Kadıköy</span>
+            </div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Sat 19 Dec, 10:30 · Google · Home</p>
+            <p data-slot="item-description" class="{{look/item-description-base-7}}">It was changed since the card was drawn, so nothing was done.</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Change card, an event with other people</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-8}}">
+        <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-6}}">
+          <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/calendar-days-5}}</div>
+          <div data-slot="item-content" class="{{look/item-content-base-4}}">
+            <div data-slot="item-title" class="{{look/item-title-base-8}}">
+              <span class="text-muted-foreground">Not changed</span>
+              <span class>Dinner with Maya</span>
+            </div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Sat 19 Dec, 10:30 · Google · Home</p>
+            <p data-slot="item-description" class="{{look/item-description-base-7}}">Other people are on this event, so JAI doesn’t change it.</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Key sheet: checking</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-openrouter-keypaste-a-key-it-s}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+          <input data-slot="input" aria-label="OpenRouter key" placeholder="Key" readonly aria-invalid="false" class="{{look/input-base-2}}" type="password" value="sk-or-v1-9d2c41aa7e">
+        </div>
+        <div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+          <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-42}}">{{icon/loader-circle}} Checking…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Key sheet: refused</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-openrouter-keypaste-a-key-it-s}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+          {{phone/input-openrouter-key}}
+          <p role="alert" class="m-0 text-sm text-destructive">OpenRouter didn’t accept that key.</p>
+        </div>
+        {{phone/card-footer-cancelsave-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Signing in to ChatGPT</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        {{icon/loader-circle}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Finish in the browser</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Sign in to ChatGPT there. JAI comes back here when you’re done.</div>
+      </div>
+      <button type="button" data-slot="button" class="{{look/button-base-51}}">Cancel</button>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Sign-in didn’t finish</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-4}}">
+        {{icon/triangle-exclamation-point-7}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">ChatGPT didn’t sign in</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Nothing was saved. Try again.</div>
+      </div>
+    </div>
+  </figure>
+  {{phone/part-providers-signed-in-key-saved}}
+  {{phone/part-providers-needs-consent-unava}}
+  <figure class="part m-0">
+    <figcaption class="board-label">Sign out of ChatGPT</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">Sign out of ChatGPT?</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">This phone stops using your plan. Your chats stay.</div>
+        </div>
+        <div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+          <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-50}}">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Remove a key</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">Remove the OpenRouter key?</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">It is deleted from this phone. Chats that used it stay.</div>
+        </div>
+        <div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+          <button type="button" data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+          <button type="button" data-slot="button" class="{{look/button-base-50}}">Remove</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Key sheet: the engine’s own sentence</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-openrouter-keypaste-a-key-it-s}}
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+          {{phone/input-openrouter-key}}
+          <p role="alert" class="m-0 text-sm text-destructive">OpenRouter couldn’t be reached. Check the connection and try again.</p>
+        </div>
+        {{phone/card-footer-cancelsave-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Tavily key (saved without a check)</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">Tavily key</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Paste a key. It is saved as typed and used the first time you search.</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+          <input data-slot="input" aria-label="Tavily key" placeholder="Key" readonly aria-invalid="false" class="{{look/input-base-2}}" type="password" value>
+        </div>
+        {{phone/card-footer-cancelsave}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Model: needs a ChatGPT sign-in</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-4}}">
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-6}}">Quick</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">Needs a ChatGPT sign-in</p>
+              </div>
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-6}}">Reasoning</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">Needs a ChatGPT sign-in</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Instructions</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-lg">Instructions</div></div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="radiogroup" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Instructions">
+            <button type="button" role="radio" aria-checked="true" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-8}}">JAI</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">JAI’s own instructions</p>
+              </div><div data-slot="item-actions" class="flex items-center gap-2">{{icon/check-13}}</div>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-8}}">None</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">Only what you write</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Memory</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-lg">Memory</div></div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="radiogroup" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Memory">
+            <button type="button" role="radio" aria-checked="true" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-8}}">On</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">JAI remembers what you teach it</p>
+              </div><div data-slot="item-actions" class="flex items-center gap-2">{{icon/check-13}}</div>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">Off</div></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Appearance</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-lg">Appearance</div></div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="radiogroup" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Appearance">
+            <button type="button" role="radio" aria-checked="true" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">System</div></div><div data-slot="item-actions" class="flex items-center gap-2">{{icon/check-13}}</div>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">Light</div></div>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">Dark</div></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Erase: running</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-erase-all-data-on-this-phone-th}}
+        <div data-slot="card-footer" class="{{look/card-footer-base-6}}">
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-41}}">Cancel</button>
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-50}}">{{icon/loader-circle}} Erasing…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Erase: a reply is running</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-erase-all-data-on-this-phone-th}}
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <p role="alert" class="m-0 text-sm text-destructive">A reply is still running. Stop it first, then erase.</p>
+        </div>
+        {{phone/card-footer-cancelerase}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Erase: done</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">This phone is erased</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">JAI starts again as new.</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Add: photo or camera</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Add a picture">
+            <div role="listitem">
+              <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+                <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/image-2}}</div>
+                <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-6}}">Photo library</div></div>
+              </div>
+            </div>
+            <div role="listitem">
+              <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+                <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/camera-2}}</div>
+                <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-6}}">Take a photo</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Picture too large: making it smaller</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs-4}}" role="listitem">
+        <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/loader-circle}}</div>
+        <div data-slot="item-content" class="{{look/item-content-base-2}}">
+          <div data-slot="item-title" class="{{look/item-title-base-9}}">IMG_2043.jpg</div>
+          <p data-slot="item-description" class="{{look/item-description-base-2}}">Making it smaller…</p>
+        </div>
+        <div data-slot="item-actions" class="flex items-center gap-2">
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Remove IMG_2043.jpg" class="{{look/button-base-35}}">{{icon/x}}</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Picture can’t be attached</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-4}}">
+        {{icon/triangle-exclamation-point-7}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">IMG_2044.heic couldn’t be attached</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Unsupported image format.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A file that isn’t a picture</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Only pictures can be attached here</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">PDFs and other files aren’t on this phone yet.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Add off on a new chat</figcaption>
+    <div class="{{look/part-cell-base}}">
+      {{phone/input-group-automatic-2}}
+      {{phone/p-pictures-can-be-added-once-the}}
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Sent: a picture with words</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="flex justify-end px-4">
+        <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+          <div data-slot="bubble-content" class="{{look/bubble-content-base}}">
+            <span class="flex flex-wrap justify-end gap-1.5 -mx-2 -mt-1 mb-2">{{phone/span-img-2041-jpg}}</span>Which ferry is this one?
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Sent: two pictures, no words</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="flex justify-end px-4">
+        <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/bubble-secondary}}">
+          <div data-slot="bubble-content" class="{{look/bubble-content-base-2}}">
+            <span class="flex flex-wrap justify-end gap-1.5">
+              {{phone/span-img-2041-jpg}}<span role="img" aria-label="IMG_2042.jpg" class="flex size-28 items-center justify-center rounded-2xl bg-muted text-muted-foreground">{{icon/image-3}}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Accounts: a Google account and Outlook to connect again</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-4}}">
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              {{phone/item-content-nick-work-examplegoogle-calen}}
+              <div data-slot="item-actions" class="flex items-center gap-2">{{icon/chevron-right-20}}</div>
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              {{phone/item-content-nick-outlook-exampleneeds-you-t}}
+              <div data-slot="item-actions" class="flex items-center gap-2">{{icon/chevron-right-20}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Accounts: Add, and one provider not set up</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-4}}">
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/plus-4}}</div>
+              {{phone/item-content-add-google-account}}
+            </div>
+          </div>
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/plus-4}}</div>
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-6}}">Add Outlook account</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">Not set up in this build</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Account sheet: the default account</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">person13@example.test</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Google · Calendar, to-dos, mail · Default</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Account">{{phone/group-item-group-disconnect}}</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Account sheet: another Google account</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">person9@example.test</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Google · Calendar, to-dos</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Account">
+            <div role="listitem">
+              <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+                <div data-slot="item-media" data-variant="icon" class="{{look/item-media-icon}}">{{icon/check-14}}</div>
+                <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-6}}">Make default for Google</div></div>
+              </div>
+            </div>
+            {{phone/group-item-group-disconnect}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Account sheet: connect again</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">person11@example.test</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Needs you to connect again</div>
+        </div>
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div role="list" data-slot="item-group" class="{{look/item-group-base-3}}" aria-label="Account">
+            <div role="listitem">
+              <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+                <div data-slot="item-content" class="{{look/item-content-base-4}}"><div data-slot="item-title" class="{{look/item-title-base-6}}">Connect again</div></div>
+              </div>
+            </div>
+            {{phone/group-item-group-disconnect}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Signing in to Google</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        {{icon/loader-circle}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Finish in the browser</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Sign in to Google there. JAI comes back here when you’re done.</div>
+      </div>
+      <button type="button" data-slot="button" class="{{look/button-base-51}}">Cancel</button>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Signing in to Outlook</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-3}}">
+        {{icon/loader-circle}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Finish in the browser</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Sign in to Outlook there. JAI comes back here when you’re done.</div>
+      </div>
+      <button type="button" data-slot="button" class="{{look/button-base-51}}">Cancel</button>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Google didn’t finish</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-4}}">
+        {{icon/triangle-exclamation-point-7}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Google didn’t sign in</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Google didn’t finish the sign-in. Start again. Nothing was saved.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Outlook: your organization</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-4}}">
+        {{icon/triangle-exclamation-point-7}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Outlook didn’t sign in</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Your organization didn’t let JAI in: an admin must approve it first. Nothing was saved.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Disconnect a Google account</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">Disconnect person13@example.test?</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Its calendar, to-dos and mail leave this phone, and Google is asked to end JAI’s access. If that fails, remove JAI in your Google account.</div>
+        </div>
+        {{phone/card-footer-canceldisconnect}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Disconnect an Outlook account</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-lg">Disconnect person11@example.test?</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Its calendar, to-dos and mail leave this phone. Microsoft keeps its record of the sign-in: remove JAI in your Microsoft account.</div>
+        </div>
+        {{phone/card-footer-canceldisconnect}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Settings: Google and Microsoft, three accounts</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-5}}">
+        <div role="list" data-slot="item-group" class="{{look/item-group-base-4}}">
+          <div role="listitem">
+            <div data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-5}}">
+              <div data-slot="item-content" class="{{look/item-content-base-4}}">
+                <div data-slot="item-title" class="{{look/item-title-base-6}}">Google and Microsoft</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">3 accounts, 1 to connect again</p>
+              </div>
+              <div data-slot="item-actions" class="flex items-center gap-2">{{icon/chevron-right-20}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Planner: loading</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="relative h-105 overflow-hidden rounded-2xl">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-today}}
+          <div class="{{look/m-0-group-base}}">
+            <p class="m-0 px-5 pb-1 text-sm text-muted-foreground">Tuesday, 15 December</p>
+            <div class="mx-4 flex flex-col gap-2 rounded-xl bg-card p-3" aria-hidden="true">
+              <div data-slot="skeleton" class="animate-pulse bg-muted h-12 w-full rounded-xl"></div>
+              <div data-slot="skeleton" class="animate-pulse bg-muted h-12 w-full rounded-xl"></div>
+              <div data-slot="skeleton" class="animate-pulse bg-muted h-12 w-full rounded-xl"></div>
+            </div>
+          </div>
+          {{phone/nav-sections-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Planner: offline, read at 09:12</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-5}}">
+        {{icon/cloud-off}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Offline</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Showing what was read at 09:12.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Planner: offline, nothing read yet</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-5}}">
+        {{icon/cloud-off}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">Offline</div>
+        <div data-slot="alert-description" class="{{look/alert-description-base}}">Today shows here once the phone is online.</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Planner: an account to connect again</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="alert" role="alert" class="{{look/alert-base-6}}">
+        {{icon/triangle-exclamation-point-7}}
+        <div data-slot="alert-title" class="{{look/alert-title-base}}">person11@example.test needs you to connect again</div>
+        <button type="button" data-slot="button" class="{{look/button-base-53}}">Connect again</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Composer: no model</figcaption>
+    <div class="{{look/part-cell-base}}">{{phone/input-group-no-model}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Chats: a model, no chats yet</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="empty" class="{{look/empty-base}}">
+        <div data-slot="empty-header" class="flex flex-col items-center gap-2 max-w-none">
+          <div data-slot="empty-icon" data-variant="icon" class="{{look/empty-icon-icon}}">{{icon/messages-square-2}}</div>
+          <div data-slot="empty-title" class="font-heading tracking-tight text-xl font-semibold">No chats yet</div>
+          <div data-slot="empty-description" class="{{look/empty-description-base}}">Ask anything. Your chats stay on this phone.</div>
+        </div>
+        <div data-slot="empty-content" class="{{look/empty-content-base}}">
+          <button type="button" data-slot="button" class="{{look/button-base-48}}">{{icon/square-pen}} New chat</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Composer: a reply running (Stop)</figcaption>
+    <div class="{{look/part-cell-base}}">{{phone/input-group-also-the-ferry-timesautomatic}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Composer: Stop pressed, the reply has not ended</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="input-group" role="group" class="{{look/input-group-base-5}}">
+        {{phone/input-group-control-message-2}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/input-group-addon-base-3}}">
+          {{phone/button-add}}
+          {{phone/button-model}}
+          <span class="flex-1"></span>
+          <button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Stopping" class="{{look/button-icon-sm-2}}">{{icon/square-5}}</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Composer: the chosen model is no longer offered</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="input-group" role="group" class="{{look/input-group-base-5}}">
+        {{phone/input-group-control-message}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/input-group-addon-base-3}}">
+          {{phone/button-add}}
+          <button type="button" data-slot="button" data-size="xs" aria-label="Model" class="{{look/button-xs}}">Model unavailable{{icon/chevron-down-3}}</button>
+          <span class="flex-1"></span>
+          {{common/button-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A chat that couldn’t be opened</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="empty" class="{{look/empty-base}}">
+        <div data-slot="empty-header" class="flex flex-col items-center gap-2 max-w-none">
+          {{phone/empty-icon}}
+          <div data-slot="empty-title" class="font-heading tracking-tight text-xl font-semibold">This chat couldn’t be opened</div>
+          <div data-slot="empty-description" class="{{look/empty-description-base}}">Your other chats are fine. Try again, or go back to the list.</div>
+        </div>
+        {{phone/empty-content-try-again}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Chat deleted, over another tab</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="flex flex-col gap-2">
+        {{phone/card-chat-deletedundo}}
+        {{phone/nav-sections-3}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A reply stopped by you: what was written stays</figcaption>
+    <div class="{{look/part-cell-base}}">{{phone/m-0-group-saturday-is-sultanahmet-hagia}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A reply that failed</figcaption>
+    <div class="{{look/part-cell-base}}">{{phone/p-chatgpt-stopped-answering-the}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">A question the phone can’t draw as a card</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm}}" role="group" aria-label="Question">
+        <div data-slot="card-header" class="{{look/card-header-base}}">
+          <div data-slot="card-title" class="font-medium text-base">Add “Ferry to Kadıköy” on Saturday at 10:30?</div>
+          <div data-slot="card-description" class="text-sm text-muted-foreground">Answer in the message box.</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Chat menu</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-10}}">
+        <div role="menu" data-slot="item-group" class="{{look/item-group-base-5}}" aria-label="Chat">
+          <button type="button" role="menuitem" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-10}}">
+            <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">Rename</div></div>
+          </button>
+          <button type="button" role="menuitem" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-12}}">
+            <div data-slot="item-content" class="{{look/item-content-base-2}}"><div data-slot="item-title" class="{{look/item-title-base-8}}">Delete</div></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Rename sheet</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        <div data-slot="card-header" class="{{look/card-header-base}}"><div data-slot="card-title" class="font-medium text-lg">Rename chat</div></div>
+        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-2">
+          <input data-slot="input" aria-label="Chat name" readonly class="{{look/input-base-3}}" value="Weekend in Istanbul">
+        </div>
+        {{phone/card-footer-cancelsave-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Chat deleted, Undo</figcaption>
+    <div class="{{look/part-cell-base}}">{{phone/card-chat-deletedundo}}</div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Erase sheet</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="card" data-size="default" class="{{look/card-default-3}}">
+        {{phone/card-header-erase-all-data-on-this-phone-th}}
+        {{phone/card-footer-cancelerase}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Composer: a draft</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div data-slot="input-group" role="group" class="{{look/input-group-base-5}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base-3}}" aria-label="Message" placeholder="Message" readonly rows="2">Which ferry?</textarea>
+        {{phone/input-group-addon-automatic}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Pairing code field</figcaption>
+    <div class="{{look/part-cell-base}}"><input data-slot="input" aria-label="Code" readonly class="{{look/input-base-4}}" value="4F2-9KQ"></div>
+  </figure>
+</div>

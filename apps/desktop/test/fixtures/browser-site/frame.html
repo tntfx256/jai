@@ -1,0 +1,14 @@
+<!doctype html><title>Frame</title>
+<p>Inside the frame</p>
+<button
+  id="fb"
+  onclick="
+    document.body.appendChild(
+      Object.assign(document.createElement('p'), {
+        textContent: 'frame button clicked from ' + location.host,
+      }),
+    )
+  "
+>
+  Frame button</button
+><input aria-label="Frame input" id="fi" />

@@ -1,0 +1,6 @@
+# Contact
+(form)
+Name [1 textbox "Name" required] Email [2 textbox "Email"] Password [3 textbox "Password" password] Country [4 combobox "Country" value="Austria" options="Austria|Turkey|Iran" collapsed] [5 checkbox "I agree"] [6 radio "Free" checked] [7 radio "Pro"] Message [8 textbox "Message"] [9 button "Send"] [10 button "Disabled one" disabled]
+Keydown count: 0, input events: 0
+[11 textbox "Autocomplete"]
+[12 button "Shadow button"] shadow text [13 button "Covered button"] cover Click this plain div

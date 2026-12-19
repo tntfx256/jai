@@ -1,0 +1,551 @@
+<!-- mac/body-73 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      {{plugins/plugin-card-chats-2}}
+      {{plugins/plugin-card-tools-2}}
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+        <h3 class="plugin-group">Logs</h3>
+        <div data-slot="collapsible" data-plugin="logger" class="plugin-row" data-open>
+          <div class="plugin-line">
+            <button type="button" aria-expanded="true" data-slot="collapsible-trigger" class="plugin-trigger" data-panel-open>
+              {{icon/chevron-right-18}}<span class="plugin-name"><mark class="plugin-mark">L</mark>o<mark class="plugin-mark">g</mark>ge<mark class="plugin-mark">r</mark></span>
+            </button>
+            <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+              <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+                <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+                <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+                <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+              </select>
+              {{icon/chevron-down-4}}
+            </div>
+          </div>
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto;">
+            <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+            <div class="pl-4" role="group" aria-label="File logger options">
+              <label class="flex items-center justify-between gap-4 py-2">
+                <span class="min-w-0">
+                  <span class="block text-sm">Keep <mark class="plugin-mark">l</mark>o<mark class="plugin-mark">g</mark>s fo<mark class="plugin-mark">r</mark></span><span class="block text-xs text-muted-foreground">Older days are removed.</span>
+                </span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+                  <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Keep logs for">
+                    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="3">3 days</option>
+                    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="7">7 days</option>
+                    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="14" selected>14 days (default)</option>
+                    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="30">30 days</option>
+                    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="90">90 days</option>
+                  </select>
+                  {{icon/chevron-down-4}}
+                </div>
+              </label>
+              {{plugins/label-largest-filepast-this-the-rest}}
+              {{plugins/label-total-sizethe-oldest-days-are-r}}
+            </div>
+            {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+            <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-74 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      {{plugins/plugin-card-chats-2}}
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+          {{common/plugin-line-webtavily-default}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div class="pb-3">
+              <p class="text-xs text-muted-foreground">Searches and reads pages</p>
+              <div data-secret="tavily" class="mt-2">
+                <div class="flex items-center justify-between gap-4">
+                  <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Tavily <mark class="plugin-mark">key</mark> set</span>
+                  </p>
+                  {{plugins/group-button-group-replace-keyremove-key}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {{plugins/plugin-card-logs-2}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-75 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+          {{plugins/plugin-line-instructionsclaude-codecodexgem}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <p class="pb-3 text-xs text-muted-foreground">Your ~/.agents/AGENTS.md first, then each folder’s AGENTS.md.</p>
+            <div class="pl-4" role="group" aria-label="Instructions options">
+              <label class="flex items-center justify-between gap-4 py-2">
+                <span class="min-w-0">
+                  <span class="block text-sm"><mark class="plugin-mark">Scope</mark></span><span class="block text-xs text-muted-foreground">Home down to the chat’s folder, and its subfolders.</span>
+                </span>{{plugins/native-select-wrapper-global-default-local}}
+              </label>
+              {{plugins/pb-1-group-files-every-chat-gets}}
+            </div>
+            {{plugins/p-scope-stands-in-for-each-tool-s}}
+          </div>
+        </div>
+      </div>
+      {{plugins/plugin-card-tools-2}}
+      {{plugins/plugin-card-logs-2}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-76 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      {{plugins/plugin-card-chats-2}}
+      {{plugins/plugin-card-tools-2}}
+      {{plugins/plugin-card-logs-2}}
+      <p class="plugin-search-empty" role="status">No plugin matches “zebra”.</p>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-77 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      {{email/article-gmailno-gmail-account-add-one}}
+      {{email/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-78 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      {{email/article-gmailno-gmail-account-add-one-2}}
+      {{email/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-79 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><div class="provider-accounts">{{email/min-w-0-group-example-org-gmail-comconnected-u}}</div></div>
+        </div>
+      </article>
+      {{email/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-80 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{email/card-header-gmail-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><div class="provider-accounts">{{email/min-w-0-group-example-org-gmail-comsigned-out}}</div></div>
+        </div>
+      </article>
+      {{email/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-81 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Prompt">
+    <div class="settings-pane">
+      <div class="prompt-settings">
+        {{prompt/section-your-instructionsthese-override}}
+        {{prompt/section-sent-with-your-messagesoperatin}}
+        {{prompt/section-what-the-model-getsenvironment}}
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-82 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Prompt"><div class="settings-pane">{{prompt/div-your-instructionsthese-override}}</div></section>
+</div>
+
+<!-- mac/body-83 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Prompt"><div class="settings-pane" data-top="378">{{prompt/div-your-instructionsthese-override}}</div></section>
+</div>
+
+<!-- mac/body-84 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{common/flex-group-full-disk-accessfull-disk-acces}}
+      {{common/flex-group-microphonemicrophone-not-asked}}
+      {{common/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{common/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">For schedules</h3>
+      {{permissions/flex-group-wake-the-macwake-the-mac-offle}}
+      {{permissions/flex-group-open-at-loginopen-at-login-ono}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-85 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane" data-top="236">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{common/flex-group-full-disk-accessfull-disk-acces}}
+      {{common/flex-group-microphonemicrophone-not-asked}}
+      {{common/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{common/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">For schedules</h3>
+      {{permissions/flex-group-wake-the-macwake-the-mac-offle}}
+      {{permissions/flex-group-open-at-loginopen-at-login-ono}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-86 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane" data-top="300">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{common/flex-group-full-disk-accessfull-disk-acces}}
+      {{common/flex-group-microphonemicrophone-not-asked}}
+      {{common/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{common/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">For schedules</h3>
+      {{permissions/flex-group-wake-the-macwake-the-mac-waiti}}
+      {{permissions/flex-group-open-at-loginopen-at-login-ono}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-87 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane" data-top="327">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{permissions/flex-group-full-disk-accessfull-disk-acces}}
+      {{permissions/flex-group-microphonemicrophone-onlets-ag}}
+      {{permissions/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{permissions/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">For schedules</h3>
+      {{permissions/flex-group-wake-the-macwake-the-mac-on}}
+      {{permissions/flex-group-open-at-loginopen-at-login-ono}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-88 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{permissions/flex-group-full-disk-accessfull-disk-acces}}
+      {{permissions/flex-group-microphonemicrophone-onlets-ag}}
+      {{permissions/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{permissions/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">For schedules</h3>
+      {{permissions/flex-group-wake-the-macwake-the-mac-on}}
+      {{permissions/flex-group-open-at-loginopen-at-login-ono}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-89 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Appearance">
+    <div class="settings-pane">
+      {{common/label-themesystemlightdark}}
+      <div class="border-t border-border">
+        {{common/min-w-0-group-ghost-modehides-jai-s-window-fr-2}}
+        {{common/p-not-hidden-open-and-save-dialo}}
+        {{common/flex-group-ghost-mode-shortcut}}
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-90 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Appearance">
+    <div class="settings-pane">
+      {{common/label-themesystemlightdark}}
+      <div class="border-t border-border">
+        {{common/min-w-0-group-ghost-modehides-jai-s-window-fr}}
+        {{common/p-not-hidden-open-and-save-dialo}}
+        {{ghost/flex-group-ghost-mode-shortcut}}
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-91 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Appearance"><div class="settings-pane">{{common/label-themesystemlightdark}}</div></section>
+</div>
+
+<!-- mac/pane -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0 0 220px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-10 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.73533 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-11 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(280px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-12 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.39375 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-13 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(640px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-14 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.54557 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-15 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(480px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-16 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.36765 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-17 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.63335 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-18 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.56454 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-19 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(460px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-2 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.62147 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-20 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.32433 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-21 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.67667 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-22 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.20795 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-23 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.49751 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-24 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.50349 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-25 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.79305 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-26 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.46966 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-27 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(560px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-28 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.67841 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-29 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(340px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-3 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(400px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-30 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.19751 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-31 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.80349 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-32 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.18125 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-33 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.57677 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-34 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.42423 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-35 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.81975 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-36 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.21277 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-37 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.78823 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-38 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.34681 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-39 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.65419 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-4 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 1; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-40 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.37774 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-41 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.62326 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-42 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-43 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.30629 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-44 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.69471 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-45 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.1766 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-46 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.8244 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-47 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.2064 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-48 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.7946 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-49 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.72703 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-5 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.34157 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-50 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.27397 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-51 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.254 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-52 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.747 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-6 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(695px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-7 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 1.001 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-8 -->
+<div data-slot="resizable-panel" data-panel="true" style="{{layout/pane}} flex: 0.6025 1 0px; overflow: visible;">{{slot}}</div>
+
+<!-- mac/pane-9 -->
+<div data-slot="resizable-panel" data-panel="true" data-dock style="{{layout/pane}} flex: 0 0 min(420px, 100% - 360px); overflow: visible;">{{slot}}</div>
+
+<!-- mac/sidebar-3 -->
+<aside class="ws-side" style="width: 100%; height: 100%;">
+  {{common/ws-side-toolbar-jai}}
+  {{slot}}
+  {{slot}}
+</aside>
+
+<!-- mac/sidebar-4 -->
+<aside class="ws-side" style="width: 100%; height: 100%;">
+  {{common/ws-side-toolbar-jai}}
+  {{slot}}
+</aside>
+
+<!-- mac/split-4 -->
+<div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+  {{slot}}
+  {{common/ws-inspector-divider-resize-right-sidebar}}
+  {{slot}}
+</div>
+
+<!-- mac/split-5 -->
+<div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+  {{slot}}
+  {{common/ws-sidebar-divider-resize-chat-sidebar}}
+  {{slot}}
+</div>
+
+<!-- mac/split-6 -->
+<div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+  {{slot}}
+  {{common/ws-inspector-divider-resize-right-sidebar-2}}
+  {{slot}}
+</div>
+
+<!-- mac/title-and-content -->
+<div class="ws-main">
+  {{slot}}
+  {{slot}}
+</div>
+
+<!-- mac/traffic-lights -->
+<div class="ws-traffic" aria-hidden="true">
+  <i></i>
+  <i></i>
+  <i></i>
+</div>
+
+<!-- mac/window -->
+<div class="workspace" data-sidebar-collapsed="false">{{slot}}</div>
+
+<!-- mac/window-2 -->
+<div class="workspace" data-window="inactive" data-sidebar-collapsed="false">{{slot}}</div>
+
+<!-- mac/window-3 -->
+<div class="workspace" data-sidebar-collapsed="true">{{slot}}</div>

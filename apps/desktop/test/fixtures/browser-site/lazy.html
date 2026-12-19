@@ -1,0 +1,28 @@
+<!doctype html><title>Lazy list</title>
+<style>
+  li {
+    height: 60px;
+    border-bottom: 1px solid #ccc;
+  }
+</style>
+<h1>Lazy list</h1>
+<ul id="l"></ul>
+<div id="end" style="height: 10px"></div>
+<script>
+  let n = 0;
+  function more() {
+    for (let i = 0; i < 20; i++) {
+      n++;
+      const li = document.createElement("li");
+      li.innerHTML = "Item " + n + ' <a href="#i' + n + '">open ' + n + "</a>";
+      l.appendChild(li);
+    }
+  }
+  more();
+  new IntersectionObserver(
+    (es) => {
+      if (es[0].isIntersecting && n < 200) setTimeout(more, 100);
+    },
+    { rootMargin: "200px" },
+  ).observe(document.getElementById("end"));
+</script>

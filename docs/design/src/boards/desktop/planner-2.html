@@ -1,0 +1,462 @@
+<!-- board/pane-todo-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Reading for the first time</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <form class="pl-todo-add" title="Reading…" data-pending="true">
+                <span class="pl-check"></span>
+                {{planner/pl-todo-add-input-new-todo}}
+              </form>
+              <p class="pl-empty" role="status">Reading…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Nothing to do</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <p class="pl-empty">Nothing to do.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No account connected</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <div class="pl-pane-empty">
+                <p class="pl-empty-title">No todo lists yet</p>
+                <p class="pl-empty">Add an Outlook or Google account to see its todos here.</p>
+                <button type="button" data-slot="button" class="{{look/button-base-11}}">Add an Account…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A row under the pointer · Add to Chat, Delete</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3>Today</h3>
+                <ul>
+                  <li class="pl-todo" data-look="hover">
+                    {{common/pl-check-done-reply-to-the-reviewer-on}}{{common/pl-todo-main-reply-to-the-reviewer-on-figure}}{{common/pl-todo-ask-add-reply-to-the-reviewer-on-fi}}{{common/pl-todo-ask-delete-reply-to-the-reviewer-on}}
+                  </li>
+                  {{planner/pl-todo-prepare-questions-for-arctoday}}
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Repeating and overdue · one row, since its first day</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3 data-overdue="true">Overdue</h3>
+                <ul>{{planner/pl-todo-water-plantsdec-1-my-tasks}}</ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Repeating, still to come · the next one, and how many it stands in front of</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3>Upcoming</h3>
+                <ul>
+                  <li class="pl-todo">
+                    {{common/pl-check-done-book-flights-for-january}}<div class="pl-todo-main">
+                      <span class="pl-todo-title">Book flights for January</span>
+                      <span class="pl-todo-meta">
+                        <span role="status"></span>Dec 13 · My Tasks · alex@example.test<span title="2 later todos with the same name, list and notes aren’t shown. The next one appears once this one is done or deleted."> · +2 later</span>
+                      </span>
+                    </div>{{planner/pl-todo-ask-add-book-flights-for-january-to}}{{planner/pl-todo-ask-delete-book-flights-for-january}}
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On a shared list · read-only</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3>Upcoming</h3>
+                <ul>
+                  <li class="pl-todo" data-look="hover">
+                    {{planner/pl-check-done-order-seminar-snacks}}{{planner/pl-todo-main-order-seminar-snacksdec-15-th}}{{planner/pl-todo-ask-add-order-seminar-snacks-to-cha}}{{planner/pl-todo-ask-delete-order-seminar-snacks}}
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+        <span class="ws-toolbar-tip pl-pane-tip" role="tooltip">On a shared or assigned list, so JAI doesn’t change it.</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Adding · kept in the row when it isn’t saved</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <form class="pl-todo-add">
+                <span class="pl-check"></span>
+                <input data-slot="input" aria-label="New todo" placeholder="New todo" maxlength="200" class="{{look/pl-todo-add-input-base}}" value="Call the registrar">
+                {{planner/pl-todo-add-list-my-tasks-example-org-gmail-com}}
+              </form>
+              <p role="alert" class="pl-error">Google didn’t save it. Try again.</p>
+              {{common/pl-todo-group-todayreply-to-the-reviewer-on-f}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ticked · it leaves</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head">
+            <div class="pl-pane-row">
+              <h2 class="pl-pane-title">Todos</h2>
+              <span class="pl-card-sub">2 open</span>
+            </div>
+          </header>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3>Today</h3>
+                <ul>{{planner/pl-todo-prepare-questions-for-arctoday}}</ul>
+              </section>
+              <section class="pl-todo-group">
+                <h3>Upcoming</h3>
+                <ul>{{planner/pl-todo-book-flights-for-januarydec-13}}</ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete · it asks first</figcaption>
+    <div class="part-cell part-pane">{{planner/part-cell-delete-water-plants-it-s-remo}}</div>
+  </figure>
+  {{planner/part-offlinetodosoffline-showing-wh}}
+  <figure class="part">
+    <figcaption class="board-label">An account signed out</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          {{planner/sc-notice-google-stopped-jai-s-access-to}}
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+              <section class="pl-todo-group">
+                <h3 data-overdue="true">Overdue</h3>
+                <ul>{{planner/pl-todo-send-the-signed-form-to-the-reg}}</ul>
+              </section>
+              {{planner/pl-todo-group-todayreply-to-the-reviewer-on-f}}
+              <section class="pl-todo-group">
+                <h3>No date</h3>
+                <ul>{{planner/pl-todo-clean-up-old-worktreesto-do-n}}</ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The read failed</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head"><div class="pl-pane-row"><h2 class="pl-pane-title">Todos</h2></div></header>
+          <div class="sc-notice" data-tone="red" role="status">
+            {{icon/shield-exclamation-point}}
+            <span>Couldn’t read your todos.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Try Again</button>
+          </div>
+          <div class="pl-pane-body">
+            <div class="pl-todos">
+              <form class="pl-todo-add" title="Couldn’t read your todos." data-pending="true">
+                <span class="pl-check"></span>
+                {{planner/pl-todo-add-input-new-todo}}
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/pane-todos -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Planner</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  {{planner/ws-tip-anchor}}
+                  <span class="ws-tip-anchor">
+                    <button type="button" role="tab" id="pane-tab-todos" aria-label="Todos" title="Todos" aria-selected="true" class="ws-pane-tab">{{icon/list-todo}}</button>
+                  </span>
+                  {{common/ws-tip-anchor-3}}
+                  {{common/ws-tip-anchor-4}}
+                  {{common/ws-tip-anchor-5}}
+                  {{common/ws-tip-anchor-6}}
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{planner/resizable-panel-todaywhat-s-on-friday-three-eve}}
+              {{|}}
+                {{#mac/pane-3}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-todos" aria-labelledby="pane-tab-todos" aria-label="Todos">
+                        <div class="pl-pane">
+                          <header class="pl-pane-head">
+                            <div class="pl-pane-row">
+                              <h2 class="pl-pane-title">Todos</h2>
+                              <span class="pl-card-sub">8 open</span>
+                            </div>
+                          </header>
+                          <div class="pl-pane-body">
+                            <div class="pl-todos">
+                              {{planner/pl-todo-add-my-tasks-example-org-gmail-com}}
+                              <section class="pl-todo-group">
+                                <h3 data-overdue="true">Overdue</h3>
+                                <ul>
+                                  {{planner/pl-todo-water-plantsdec-1-my-tasks}}
+                                  {{planner/pl-todo-send-the-signed-form-to-the-reg}}
+                                </ul>
+                              </section>
+                              {{planner/pl-todo-group-todayreply-to-the-reviewer-on-f}}
+                              <section class="pl-todo-group">
+                                <h3>Upcoming</h3>
+                                <ul>
+                                  {{planner/pl-todo-book-flights-for-januarydec-13}}
+                                  <li class="pl-todo">
+                                    {{planner/pl-check-done-order-seminar-snacks}}{{planner/pl-todo-main-order-seminar-snacksdec-15-th}}{{planner/pl-todo-ask-add-order-seminar-snacks-to-cha}}{{planner/pl-todo-ask-delete-order-seminar-snacks}}
+                                  </li>
+                                </ul>
+                              </section>
+                              <section class="pl-todo-group">
+                                <h3>No date</h3>
+                                <ul>
+                                  <li class="pl-todo">
+                                    <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="green" aria-label="Done: Read the Electron 45 release notes" class="{{look/pl-check-base}}"></span>{{planner/pl-todo-main-read-the-electron-45-release-no}}<button type="button" data-slot="button" aria-label="Add Read the Electron 45 release notes to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button><button type="button" data-slot="button" aria-label="Delete Read the Electron 45 release notes" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+                                  </li>
+                                  {{planner/pl-todo-clean-up-old-worktreesto-do-n}}
+                                </ul>
+                              </section>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/pane-week -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{planner/ws-toolbar-planner}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{planner/resizable-panel-todaywhat-s-on-friday-three-eve}}
+              {{|}}
+                {{#mac/pane-3}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+                        <div class="pl-pane">
+                          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+                          <div class="pl-pane-body">
+                            <div class="pl-pane-agenda">
+                              {{planner/pl-pane-day-mon-dec-710-00-12-00algorithms}}
+                              {{planner/pl-pane-day-tue-dec-809-00-09-30team-sync}}
+                              {{planner/pl-pane-day-wed-dec-9all-dayhetzner-invoic}}
+                              {{planner/pl-pane-day-thu-dec-1015-00-16-00pcm-artic}}
+                              <section class="pl-pane-day" data-today="true">
+                                <h3>Fri, Dec 11<span>Today</span></h3>
+                                <ul>
+                                  {{planner/li-08-00-09-00gym}}
+                                  {{planner/li-10-00-12-30write-thesis-outline}}
+                                  {{planner/li-15-00-16-00prep-arc-questions}}
+                                  <li>
+                                    <button type="button" data-slot="button" data-tone="accent" data-look="hover" data-answer="pending" class="{{look/pl-plain-base-2}}">
+                                      <span class="pl-agenda-time">16:00–16:45</span><span class="pl-agenda-bar"></span><span class="pl-agenda-title">Interview: Arc screening</span>{{icon/users}}
+                                    </button>
+                                  </li>
+                                </ul>
+                              </section>
+                              {{planner/pl-pane-day-sat-dec-1219-00-21-00dinner-wi}}
+                              {{planner/pl-pane-day-sun-dec-13all-daydeadline-pcm}}
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+              <div class="pl-pane-popover">{{planner/pl-pop-interview-arc-screening}}</div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/pane-wide -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{planner/ws-toolbar-planner}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-5}}
+                  {{planner/ws-conversations-group-todaywhat-s-on-friday-three-eve}}
+                {{/}}
+              {{|}}
+                {{#mac/pane-6}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+                        <div class="pl-pane">
+                          <header class="pl-pane-head">
+                            <div class="pl-pane-row">
+                              <h2 class="pl-pane-title">December 7 – 13, 2026</h2>
+                              {{common/button-calendars}}
+                            </div>
+                            {{planner/pl-pane-row-dayweekmonthtoday}}
+                          </header>
+                          <div class="pl-pane-body">{{planner/pl-time-mon7tue8wed9thu10fri11sat12sun1}}</div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/planner-accounts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Settings, Accounts · Outlook and Google, several each</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-49}}
+            {{common/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

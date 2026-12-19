@@ -1,0 +1,321 @@
+{
+ "paged": {
+  "requests": [
+   {
+    "messages": [
+     {
+      "role": "system",
+      "content": "Working folder: <dir>/home/linked"
+     },
+     {
+      "role": "system",
+      "content": "Workspace skill catalogue:\n{\"name\":\"clash\",\"description\":\"\",\"source\":\"<dir>/home/linked/.agents/skills/clash/SKILL.md\",\"revision\":\"4247dfc6677055e2199f1ae27cc6cb781a9191484377b4660972f2535c5ff0f1\",\"unavailable\":\"Missing or malformed skill frontmatter\"}\n{\"name\":\"borrowed\",\"description\":\"Only in the primary checkout.\",\"source\":\"<dir>/home/repo/.agents/skills/borrowed/SKILL.md\",\"revision\":\"2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f\"}\n{\"name\":\"clash\",\"description\":\"Shared clash.\",\"source\":\"<dir>/home/.agents/skills/clash/SKILL.md\",\"revision\":\"82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401\"}\n{\"name\":\"long\",\"description\":\"Long steps.\",\"source\":\"<dir>/home/.agents/skills/long/SKILL.md\",\"revision\":\"54bd6773a6395f36411a7e961c96bb43f8c5f296b92c9400ac24b7b16543deb4\"}\n{\"name\":\"plain\",\"description\":\"Plain steps.\",\"source\":\"<dir>/home/.agents/skills/plain/SKILL.md\",\"revision\":\"e3a9d5d3cd0b8c94c826c2980f0e97fec3c27f40f1511f57dcd72ebdabe2d035\"}"
+     },
+     {
+      "role": "user",
+      "content": "Use a skill."
+     }
+    ],
+    "definitions": [
+     "bash",
+     "web_search",
+     "web_fetch",
+     "agent_start",
+     "agent_message",
+     "ask_user",
+     "notify_user",
+     "work_in",
+     "memory_write",
+     "schedule_list",
+     "schedule_create",
+     "schedule_change",
+     "schedule_delete",
+     {
+      "name": "skill_read",
+      "description": "Read a skill procedure or one resource in its package. Choose an alternate by exact source. A non-null next_cursor means the text continues: call again with the same name, source and path plus that cursor, and reach a null next_cursor before you rely on the text or say something is not in it.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "The skill name from the catalogue.",
+         "maxLength": 128
+        },
+        "source": {
+         "type": "string",
+         "description": "The exact source label from the catalogue, when choosing a particular copy.",
+         "maxLength": 2048
+        },
+        "path": {
+         "type": "string",
+         "description": "Optional path to a supporting resource, relative to the skill directory.",
+         "maxLength": 1024
+        },
+        "cursor": {
+         "type": "string",
+         "description": "The next_cursor of the previous page, for a continuation only. Repeat the same name, source and path with it. Omit for the first read.",
+         "maxLength": 8192
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "additionalProperties": false
+      },
+      "parallel": true,
+      "retain": true
+     }
+    ]
+   }
+  ],
+  "results": [
+   {
+    "args": {
+     "name": "clash"
+    },
+    "content": "{\"error\":{\"code\":\"unreadable\",\"message\":\"<dir>/home/linked/.agents/skills/clash/SKILL.md: Missing or malformed skill frontmatter\"}}",
+    "isError": true
+   },
+   {
+    "args": {
+     "name": "clash",
+     "source": "<dir>/home/.agents/skills/clash/SKILL.md"
+    },
+    "content": "{\"name\":\"clash\",\"source\":\"<dir>/home/.agents/skills/clash/SKILL.md\",\"path\":\"SKILL.md\",\"kind\":\"procedure\",\"scope\":\"shared\",\"revision\":\"82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401\",\"text\":\"---\\nname: clash\\ndescription: Shared clash.\\n---\\nshared body\\n\",\"next_cursor\":null}",
+    "isError": false
+   },
+   {
+    "args": {
+     "name": "borrowed"
+    },
+    "content": "{\"name\":\"borrowed\",\"source\":\"<dir>/home/repo/.agents/skills/borrowed/SKILL.md\",\"path\":\"SKILL.md\",\"kind\":\"procedure\",\"scope\":\"project\",\"revision\":\"2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f\",\"text\":\"---\\nname: borrowed\\ndescription: Only in the primary checkout.\\n---\\nborrowed body\\n\",\"next_cursor\":null}",
+    "isError": false
+   },
+   {
+    "args": {
+     "name": "long"
+    },
+    "content": "{\"name\":\"long\",\"source\":\"<dir>/home/.agents/skills/long/SKILL.md\",\"path\":\"SKILL.md\",\"kind\":\"procedure\",\"scope\":\"shared\",\"revision\":\"54bd6773a6395f36411a7e961c96bb43f8c5f296b92c9400ac24b7b16543deb4\",\"text\":\"---\\nname: long\\ndescription: Long steps.\\n---\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line of procedure text\\na long line \",\"next_cursor\":\"<cursor>\"}",
+    "isError": false
+   },
+   {
+    "args": {
+     "name": "absent"
+    },
+    "content": "{\"error\":{\"code\":\"not_found\",\"message\":\"Skill not found: absent\"}}",
+    "isError": true
+   }
+  ],
+  "listed": [
+   {
+    "name": "borrowed",
+    "description": "Only in the primary checkout."
+   },
+   {
+    "name": "clash",
+    "description": "Shared clash."
+   },
+   {
+    "name": "long",
+    "description": "Long steps."
+   },
+   {
+    "name": "plain",
+    "description": "Plain steps."
+   }
+  ],
+  "knowledge": [
+   {
+    "source": "<dir>/home/.agents/skills/clash/SKILL.md",
+    "scope": "shared",
+    "kind": "skill",
+    "hash": "82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401",
+    "size": 59,
+    "status": "selected",
+    "activated": true
+   },
+   {
+    "source": "<dir>/home/repo/.agents/skills/borrowed/SKILL.md",
+    "scope": "project",
+    "kind": "skill",
+    "hash": "2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f",
+    "size": 80,
+    "status": "selected",
+    "activated": true
+   },
+   {
+    "source": "<dir>/home/linked/.agents/skills/clash/SKILL.md",
+    "scope": "project",
+    "kind": "skill",
+    "hash": "4247dfc6677055e2199f1ae27cc6cb781a9191484377b4660972f2535c5ff0f1",
+    "size": 20,
+    "status": "skipped",
+    "reason": "Missing or malformed skill frontmatter"
+   }
+  ],
+  "knowledgeOmitted": {
+   "Catalogue only": 2
+  }
+ },
+ "single": {
+  "requests": [
+   {
+    "messages": [
+     {
+      "role": "system",
+      "content": "Working folder: <dir>/home/linked"
+     },
+     {
+      "role": "system",
+      "content": "Workspace skill catalogue:\n{\"name\":\"clash\",\"description\":\"\",\"source\":\"<dir>/home/linked/.agents/skills/clash/SKILL.md\",\"revision\":\"4247dfc6677055e2199f1ae27cc6cb781a9191484377b4660972f2535c5ff0f1\",\"unavailable\":\"Missing or malformed skill frontmatter\"}\n{\"name\":\"borrowed\",\"description\":\"Only in the primary checkout.\",\"source\":\"<dir>/home/repo/.agents/skills/borrowed/SKILL.md\",\"revision\":\"2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f\"}\n{\"name\":\"clash\",\"description\":\"Shared clash.\",\"source\":\"<dir>/home/.agents/skills/clash/SKILL.md\",\"revision\":\"82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401\"}\n{\"name\":\"long\",\"description\":\"Long steps.\",\"source\":\"<dir>/home/.agents/skills/long/SKILL.md\",\"revision\":\"54bd6773a6395f36411a7e961c96bb43f8c5f296b92c9400ac24b7b16543deb4\",\"unavailable\":\"Skill procedure exceeds 16000 bytes with attribution\"}\n{\"name\":\"plain\",\"description\":\"Plain steps.\",\"source\":\"<dir>/home/.agents/skills/plain/SKILL.md\",\"revision\":\"e3a9d5d3cd0b8c94c826c2980f0e97fec3c27f40f1511f57dcd72ebdabe2d035\"}"
+     },
+     {
+      "role": "user",
+      "content": "Use a skill."
+     }
+    ],
+    "definitions": [
+     "bash",
+     "web_search",
+     "web_fetch",
+     "agent_start",
+     "agent_message",
+     "ask_user",
+     "notify_user",
+     "work_in",
+     "memory_write",
+     "schedule_list",
+     "schedule_create",
+     "schedule_change",
+     "schedule_delete",
+     {
+      "name": "skill_read",
+      "description": "Read a catalogued workspace skill. JAI supplies the selected SKILL.md as procedure. Set source to choose an exact catalogued alternative and path to read one resource relative to that skill. Resources are reference material.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "The skill name from the catalogue.",
+         "maxLength": 128
+        },
+        "source": {
+         "type": "string",
+         "description": "The exact source label from the catalogue, when choosing a particular copy.",
+         "maxLength": 2048
+        },
+        "path": {
+         "type": "string",
+         "description": "Optional path to a supporting resource, relative to the skill directory.",
+         "maxLength": 1024
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "additionalProperties": false
+      },
+      "parallel": true
+     }
+    ]
+   }
+  ],
+  "results": [
+   {
+    "args": {
+     "name": "clash"
+    },
+    "content": "<dir>/home/linked/.agents/skills/clash/SKILL.md: Missing or malformed skill frontmatter",
+    "isError": true
+   },
+   {
+    "args": {
+     "name": "clash",
+     "source": "<dir>/home/.agents/skills/clash/SKILL.md"
+    },
+    "content": "Skill procedure: <dir>/home/.agents/skills/clash/SKILL.md (sha256: 82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401)\n\n---\nname: clash\ndescription: Shared clash.\n---\nshared body\n",
+    "isError": false
+   },
+   {
+    "args": {
+     "name": "borrowed"
+    },
+    "content": "Skill procedure: <dir>/home/repo/.agents/skills/borrowed/SKILL.md (sha256: 2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f)\n\n---\nname: borrowed\ndescription: Only in the primary checkout.\n---\nborrowed body\n",
+    "isError": false
+   },
+   {
+    "args": {
+     "name": "long"
+    },
+    "content": "<dir>/home/.agents/skills/long/SKILL.md: Skill procedure exceeds 16000 bytes with attribution",
+    "isError": true
+   },
+   {
+    "args": {
+     "name": "absent"
+    },
+    "content": "Skill not found: absent",
+    "isError": true
+   }
+  ],
+  "listed": [
+   {
+    "name": "borrowed",
+    "description": "Only in the primary checkout."
+   },
+   {
+    "name": "clash",
+    "description": "Shared clash."
+   },
+   {
+    "name": "long",
+    "description": "Long steps."
+   },
+   {
+    "name": "plain",
+    "description": "Plain steps."
+   }
+  ],
+  "knowledge": [
+   {
+    "source": "<dir>/home/.agents/skills/clash/SKILL.md",
+    "scope": "shared",
+    "kind": "skill",
+    "hash": "82c7fb5a1353762b861eba76ff61e7344c5a15f567ac7b70a7e0f77a64aaa401",
+    "size": 59,
+    "status": "selected",
+    "activated": true
+   },
+   {
+    "source": "<dir>/home/.agents/skills/long/SKILL.md",
+    "scope": "shared",
+    "kind": "skill",
+    "hash": "54bd6773a6395f36411a7e961c96bb43f8c5f296b92c9400ac24b7b16543deb4",
+    "size": 21045,
+    "status": "skipped",
+    "reason": "Skill procedure exceeds 16000 bytes with attribution"
+   },
+   {
+    "source": "<dir>/home/repo/.agents/skills/borrowed/SKILL.md",
+    "scope": "project",
+    "kind": "skill",
+    "hash": "2d58adbd378217577c93f68fb1b811e78c7dd5512431b2b1e558537ed97a1f4f",
+    "size": 80,
+    "status": "selected",
+    "activated": true
+   },
+   {
+    "source": "<dir>/home/linked/.agents/skills/clash/SKILL.md",
+    "scope": "project",
+    "kind": "skill",
+    "hash": "4247dfc6677055e2199f1ae27cc6cb781a9191484377b4660972f2535c5ff0f1",
+    "size": 20,
+    "status": "skipped",
+    "reason": "Missing or malformed skill frontmatter"
+   }
+  ],
+  "knowledgeOmitted": {
+   "Catalogue only": 1
+  }
+ }
+}

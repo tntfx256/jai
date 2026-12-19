@@ -1,0 +1,11 @@
+# Iframes
+(iframe "Same origin frame")
+Inside the frame
+[1 button "Frame button"] [2 textbox "Frame input"]
+(iframe "Cross origin frame" 127.0.0.1:8791)
+Inside the frame
+[3 button "Frame button"] [4 textbox "Frame input"]
+(iframe "Srcdoc frame")
+[5 button "Srcdoc button"]
+Top text
+[6 button "Top button"]

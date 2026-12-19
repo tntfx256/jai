@@ -1,0 +1,541 @@
+/* The Planner's chat (docs/design/planner.md, "Chat") */
+.pl-pop-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fg2);
+}
+.pl-pop-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+}
+.pl-ref .mm-draft-chip-icon,
+.pl-ref .mm-file-chip-icon,
+.pl-picker-row svg {
+  color: var(--tone, var(--fg2));
+}
+.pl-never {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--fg3);
+}
+.pl-picker {
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--raise);
+}
+.pl-picker-heading {
+  padding: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fg3);
+}
+.pl-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+.pl-picker-row[aria-selected="true"] {
+  background: var(--sel);
+}
+.pl-picker-row .ref-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-picker-row .ref-row-meta {
+  font-size: 11px;
+  color: var(--fg3);
+  white-space: nowrap;
+}
+.pl-cards {
+  display: flex;
+  flex-direction: column;
+  /* 380px, or what a narrow chat (in the inspector) has. */
+  width: min(380px, 100%);
+}
+/* Colours for calendars and accounts */
+[data-tone="red"] {
+  --tone: var(--red);
+}
+.pl-cal-row {
+  display: flex;
+  align-items: center;
+}
+.pl-cal-row .pl-cal {
+  flex: 1;
+  min-width: 0;
+}
+.pl-cals h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-swatch-button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: default;
+}
+.pl-swatch-button:hover,
+.pl-swatch-button[aria-expanded="true"] {
+  background: var(--hover);
+}
+.pl-swatch-button:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: 1px;
+}
+.pl-account-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.pl-colors {
+  display: flex;
+  gap: 6px;
+  margin: 2px 8px 6px 32px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--hover);
+}
+.pl-color {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+}
+.pl-color[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3px var(--tone);
+}
+
+/* The Planner as a chat: the chat view as it is anywhere, events and todos coming up in it as cards. */
+.pl-chat-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.pl-card {
+  max-width: 560px;
+}
+.pl-weekcard {
+  max-width: 680px;
+}
+.pl-card .sc-card-head {
+  min-width: 0;
+}
+.pl-card-sub {
+  font-size: 12px;
+  color: var(--fg3);
+}
+.pl-card-tools {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.pl-agenda-list,
+.pl-agenda-todos {
+  display: flex;
+  flex-direction: column;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-agenda-todos {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.pl-agenda-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+.pl-agenda-row:hover,
+.pl-agenda-row[data-look="hover"] {
+  background: var(--hover);
+}
+.pl-agenda-time {
+  flex: 0 0 84px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg3);
+}
+.pl-agenda-bar {
+  align-self: stretch;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+.pl-agenda-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-agenda-row svg {
+  flex: none;
+  color: var(--fg3);
+}
+.pl-weekcard-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.pl-weekcard-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--hover);
+}
+.pl-weekcard-name {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--fg3);
+}
+.pl-weekcard-name b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.pl-weekcard-day[data-today] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 55%, transparent);
+}
+.pl-weekcard-day[data-today] .pl-weekcard-name b {
+  color: var(--t-red);
+}
+.pl-weekcard-ev {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 0;
+  border-left: 2px solid var(--tone);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-weekcard-more {
+  font-size: 11px;
+  color: var(--fg3);
+}
+.pl-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--fg2);
+}
+.pl-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-facts svg {
+  flex: none;
+  color: var(--fg3);
+}
+.pl-todocard .pl-todo-add {
+  list-style: none;
+}
+.pl-check[data-disabled],
+.pl-check[aria-disabled="true"],
+.pl-todo-add[data-pending] {
+  opacity: 0.55;
+  cursor: default;
+}
+.pl-card-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--hover);
+  font-size: 12px;
+  color: var(--fg2);
+}
+.pl-card-note[data-tone-note="error"] {
+  color: var(--t-red);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 35%, var(--line));
+}
+.pl-skeleton-row {
+  display: flex;
+  gap: 8px;
+  padding: 7px 6px;
+}
+.pl-skeleton-row span {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--hover);
+}
+.pl-skeleton-row span:first-child {
+  flex: 0 0 72px;
+}
+.pl-skeleton-row span:last-child {
+  flex: 1;
+  max-width: 220px;
+}
+.pl-eventcard[data-gone] .sc-card-title,
+.pl-eventcard[data-gone] .pl-facts {
+  text-decoration: line-through;
+  color: var(--fg3);
+}
+
+/* The calendars menu and an opened event are @jai/ui's Popover, with its own box taken off (BARE_POPUP). */
+.pl-menu-float {
+  max-height: min(60vh, 480px);
+}
+/* The floating box scrolls, so it carries the shadow its content would draw. */
+.pl-menu-float,
+.pl-float {
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.pl-menu-float > .pl-cals,
+.pl-float > .pl-pop {
+  box-shadow: none;
+}
+.pl-seg-item:disabled {
+  opacity: 0.5;
+}
+
+/* Part 4 of the Planner: the live add row, a todo's Add to Chat and a change card's title, which opens its day. */
+.pl-todo-add-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+}
+.pl-todo-add-list > .pl-control {
+  width: auto;
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--fg2);
+}
+.pl-todo-ask {
+  margin-left: auto;
+  opacity: 0;
+}
+.pl-todo:hover .pl-todo-ask,
+.pl-todo:focus-within .pl-todo-ask,
+.pl-todo[data-look="hover"] .pl-todo-ask {
+  opacity: 1;
+}
+.pl-todo-ask ~ .pl-todo-delete {
+  margin-left: -6px;
+}
+.pl-todo:is(:hover, :focus-within, [data-look="hover"]) .pl-todo-delete[aria-disabled] {
+  opacity: 0.4;
+}
+
+/* The Planner's Calendar and Todos panes (docs/design/planner-panes.md): chrome on the pane, the grid or list in a body inset in it. */
+.pl-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  padding: var(--panel-gap);
+  font-size: 13px;
+  color: var(--fg);
+}
+.pl-pane-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px 2px;
+}
+.pl-pane-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+.pl-pane-title {
+  margin: 0;
+  overflow: hidden;
+  font: 600 14px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-pane-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border-radius: calc(var(--panel-radius) - var(--panel-gap));
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pl-pane-agenda {
+  padding: 2px 4px 8px;
+}
+.pl-pane-day h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 6px 2px;
+  font: 500 11px var(--font);
+  color: var(--fg2);
+}
+.pl-pane-day[data-today] h3 {
+  color: var(--t-red);
+}
+.pl-pane-none {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--fg3);
+}
+/* What a double-click or a right-click makes a new event in: it takes the body, so the empty space counts. */
+.pl-pane-new {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pl-pane-new > .pl-pane-agenda,
+.pl-pane-new > .pl-pane-month {
+  flex: 1;
+}
+.pl-pane-new > .pl-reading {
+  pointer-events: none;
+}
+.pl-pane .pl-cell {
+  overflow: auto;
+}
+.pl-pane-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-pane-month {
+  padding: 4px;
+}
+.pl-pane-month [data-slot="calendar"] {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+.pl-pane-month .rdp-month {
+  gap: 0;
+}
+.pl-pane-month .rdp-day,
+.pl-pane-month .rdp-day button {
+  aspect-ratio: auto;
+  height: 34px;
+  min-width: 0;
+}
+.pl-pane-month .pl-has-events button::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.pl-hidden {
+  display: none;
+}
+.pl-pane-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+}
+.pl-pane .sc-notice {
+  flex: none;
+  padding: 6px 6px 6px 10px;
+  font-size: 12px;
+}
+.pl-pane .pl-error {
+  margin: 4px 8px;
+}
+/* The times and "Nothing on" are read, not decoration: the fainter grey of the cards is under 4.5:1 here. */
+.pl-pane .pl-agenda-time,
+.pl-pane-none {
+  color: var(--fg2);
+}
+/* In the pane's list an invitation reads as on the grid: striped while unanswered, struck through once declined. */
+.pl-pane .pl-agenda-row[data-answer="pending"] {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 14%, var(--card)) 0 6px,
+    color-mix(in srgb, var(--tone) 6%, var(--card)) 6px 12px
+  );
+}
+.pl-pane .pl-agenda-row[data-answer="pending"][data-look="hover"] {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.pl-pane .pl-agenda-row[data-answer="declined"] .pl-agenda-title {
+  color: var(--fg2);
+  text-decoration: line-through;
+}
+.pl-pane .pl-hour-label {
+  color: var(--fg2);
+}

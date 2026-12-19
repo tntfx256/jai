@@ -1,0 +1,2 @@
+# Late render
+[1 link "Ready link (timer 1500ms after load, no request)"] [2 button "Render in 800ms (timer, no request)"] [3 button "Fetch in 1200ms"] [4 button "Start a never-ending request"]

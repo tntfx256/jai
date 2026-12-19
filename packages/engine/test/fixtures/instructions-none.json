@@ -1,0 +1,119 @@
+{
+  "scenarios": {
+    "shared and project guides": {
+      "commit": "dca8eb653",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Apply workspace guides from broadest to closest, within the folder each governs. Follow the user’s explicit directions when they change workspace guidance.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Workspace instructions from <dir>/home/.agents/AGENTS.md:\nShared guide: act on requests.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Workspace instructions from <dir>/home/project/AGENTS.md:\nProject guide.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Working folder: <dir>/home/project"
+        },
+        {
+          "role": "user",
+          "content": "Please check the plan."
+        }
+      ],
+      "tools": [
+        "bash",
+        "web_search",
+        "web_fetch",
+        "agent_start",
+        "agent_message",
+        "ask_user",
+        "notify_user",
+        "work_in",
+        "memory_write",
+        "schedule_list",
+        "schedule_create",
+        "schedule_change",
+        "schedule_delete"
+      ]
+    },
+    "project guide only": {
+      "commit": "dca8eb653",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Apply workspace guides from broadest to closest, within the folder each governs. Follow the user’s explicit directions when they change workspace guidance.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Workspace instructions from <dir>/home/project/AGENTS.md:\nProject guide.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Working folder: <dir>/home/project"
+        },
+        {
+          "role": "user",
+          "content": "Please check the plan."
+        }
+      ],
+      "tools": [
+        "bash",
+        "web_search",
+        "web_fetch",
+        "agent_start",
+        "agent_message",
+        "ask_user",
+        "notify_user",
+        "work_in",
+        "memory_write",
+        "schedule_list",
+        "schedule_create",
+        "schedule_change",
+        "schedule_delete"
+      ]
+    },
+    "no workspace": {
+      "commit": "dca8eb653",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Apply workspace guides from broadest to closest, within the folder each governs. Follow the user’s explicit directions when they change workspace guidance.",
+          "instructions": true
+        },
+        {
+          "role": "system",
+          "content": "Workspace instructions from <dir>/home/.agents/AGENTS.md:\nShared guide: act on requests.",
+          "instructions": true
+        },
+        {
+          "role": "user",
+          "content": "Please check the plan."
+        }
+      ],
+      "tools": [
+        "bash",
+        "web_search",
+        "web_fetch",
+        "agent_start",
+        "agent_message",
+        "ask_user",
+        "notify_user",
+        "work_in",
+        "memory_write",
+        "schedule_list",
+        "schedule_create",
+        "schedule_change",
+        "schedule_delete"
+      ]
+    }
+  }
+}

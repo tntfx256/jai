@@ -1,0 +1,36 @@
+<!doctype html> <title>Transformed frames</title>
+<style>
+  body {
+    margin: 0;
+  }
+  iframe {
+    position: absolute;
+  }
+</style>
+<iframe
+  id="plain"
+  name="plain"
+  title="Plain"
+  src="/frames-child.html"
+  width="520"
+  height="270"
+  style="left: 10px; top: 10px"
+></iframe>
+<iframe
+  id="scaled"
+  name="scaled"
+  title="Scaled"
+  src="/frames-child.html"
+  width="520"
+  height="270"
+  style="left: 600px; top: 10px; transform: scale(0.5); transform-origin: 0 0"
+></iframe>
+<iframe
+  id="turned"
+  name="turned"
+  title="Turned"
+  src="/frames-child.html"
+  width="520"
+  height="270"
+  style="left: 10px; top: 400px; transform: rotate(8deg)"
+></iframe>

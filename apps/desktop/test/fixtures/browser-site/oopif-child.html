@@ -1,0 +1,58 @@
+<!doctype html><title>Cross-site child</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+  #box {
+    height: 80px;
+    overflow: auto;
+    border: 1px solid;
+    margin: 8px 0;
+  }
+  #box div {
+    height: 30px;
+  }
+</style>
+<p>Child at <span id="where"></span></p>
+<button id="cb" onclick="log('button clicked')">Child button</button>
+<input
+  id="ci"
+  aria-label="Child input"
+  oninput="log('input=' + this.value)"
+  onkeydown="if (event.key === 'Enter') log('enter');"
+/>
+<input id="cp" type="password" aria-label="Child password" />
+<a id="lk" href="/oopif-child.html?next">Child link</a>
+<x-closed></x-closed>
+<div id="box" role="region" aria-label="Child rows">
+  <div><button onclick="log('row 1')">Row 1</button></div>
+  <div><button onclick="log('row 2')">Row 2</button></div>
+  <div><button onclick="log('row 3')">Row 3</button></div>
+  <div><button onclick="log('row 4')">Row 4</button></div>
+  <div><button onclick="log('row 5')">Row 5</button></div>
+  <div><button onclick="log('row 6')">Row 6</button></div>
+  <div><button onclick="log('row 7')">Row 7</button></div>
+  <div><button onclick="log('row 8')">Row 8</button></div>
+</div>
+<p id="log" role="status"></p>
+<script>
+  // A control inside a closed shadow root: a script outside the root, and a listener outside it, cannot see what is inside.
+  customElements.define(
+    "x-closed",
+    class extends HTMLElement {
+      constructor() {
+        super();
+        const root = this.attachShadow({ mode: "closed" });
+        root.innerHTML = "<button>Closed button</button>";
+        root.querySelector("button").addEventListener("click", () => log("closed clicked"));
+      }
+    },
+  );
+  document.getElementById("where").textContent = location.host + location.pathname;
+  // What happens here is also told to this page's own server (/log), so a test can say what reached it and from which origin.
+  function log(text) {
+    document.getElementById("log").textContent += text + ";";
+    fetch("/log?text=" + encodeURIComponent(text), { keepalive: true }).catch(() => {});
+  }
+</script>

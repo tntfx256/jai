@@ -1,0 +1,397 @@
+<!-- board/browser-link -->
+<div class="workspace" data-sidebar-collapsed="false">
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div>
+              {{common/ws-titlebar-actions-3}}
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-6}}
+                {{#mac/pane-8}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-when-does-the-ferry-to-b-y-kada}}
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div class="ws-markdown">
+                                      <p>
+                                        The summer timetable lists Saturday departures from Kabataş at 08:30, 10:00 and 11:30. Check the {{browser/ws-link-preview-ferry-timetable}}<span data-type="outside" aria-hidden="true" style="{{layout/input}}"></span> before you go: the 08:30 runs only until the end of September.
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock" hidden>
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" aria-labelledby="pane-tab-browser" aria-label="Browser" style="display: none !important;">
+                        {{common/br-pane-browser}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+  <div>
+    <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-20}}">
+      <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Link" class="{{look/cl-menu-base}}">
+        {{common/dropdown-menu-item-open}}
+        <div data-popup-open role="menuitem" data-slot="dropdown-menu-sub-trigger" class="{{look/dropdown-menu-sub-trigger-base}}" aria-haspopup="menu" aria-expanded="true" data-highlighted>
+          Open With{{icon/chevron-right-10}}
+        </div>
+        {{common/dropdown-menu-separator}}
+        {{browser/dropdown-menu-item-copy-link}}
+      </div>
+    </div>
+  </div>
+  <div>
+    <div data-open data-side="right" data-align="start" data-nested role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-21}}">
+      {{browser/cl-menu-jai-browsersafarigoogle-chrome}}
+    </div>
+  </div>
+</div>
+
+<!-- board/browser-link-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Link menu</figcaption>
+    <div class="part-cell part-linkmenu">
+      {{browser/ws-markdown-check-the-ferry-timetable-first}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-23}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Link" class="{{look/cl-menu-base}}">
+            {{common/dropdown-menu-item-open}}
+            <div role="menuitem" data-slot="dropdown-menu-sub-trigger" class="{{look/dropdown-menu-sub-trigger-base}}" aria-haspopup="menu" aria-expanded="false">
+              Open With{{icon/chevron-right-10}}
+            </div>
+            {{common/dropdown-menu-separator}}
+            {{browser/dropdown-menu-item-copy-link}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Link menu, Open With</figcaption>
+    <div class="part-cell part-linkmenu part-linkmenu-sub">
+      {{browser/ws-markdown-check-the-ferry-timetable-first}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-24}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Link" class="{{look/cl-menu-base}}">
+            {{common/dropdown-menu-item-open}}
+            <div data-popup-open role="menuitem" data-slot="dropdown-menu-sub-trigger" class="{{look/dropdown-menu-sub-trigger-base}}" aria-haspopup="menu" aria-expanded="true">
+              Open With{{icon/chevron-right-10}}
+            </div>
+            {{common/dropdown-menu-separator}}
+            {{browser/dropdown-menu-item-copy-link}}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div data-open data-side="right" data-align="start" data-nested role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-25}}">
+          {{browser/cl-menu-jai-browsersafarigoogle-chrome}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Mail link: no browsers</figcaption>
+    <div class="part-cell part-linkmenu">
+      <p class="ws-markdown part-linktext">
+        Write to {{browser/ws-link-preview-ferry-timetable}}<span data-type="outside" aria-hidden="true" style="{{layout/input}}"></span> first.
+      </p>
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-26}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Link" class="{{look/cl-menu-base}}">
+            {{common/dropdown-menu-item-open}}
+            {{common/dropdown-menu-separator}}
+            {{browser/dropdown-menu-item-copy-address}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Titlebar, inspector closed</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <h1 class="ws-title">Weekend in Istanbul</h1>
+        {{common/ws-titlebar-actions-3}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Titlebar, after Open: Browser shown</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <h1 class="ws-title">Weekend in Istanbul</h1>
+        {{common/ws-titlebar-actions-4}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Titlebar, an agent is working in a tab</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <h1 class="ws-title">Weekend in Istanbul</h1>
+        <div class="ws-titlebar-actions">
+          {{common/ws-tip-anchor-8}}
+          <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+            {{common/ws-tip-anchor-3}}
+            <span class="ws-tip-anchor">
+              <button type="button" role="tab" id="pane-tab-browser" aria-label="Browser, an agent is working here" title="Browser (⇧⌘L)" aria-selected="false" class="ws-pane-tab">
+                {{icon/globe}}<i class="ws-pane-dot" aria-hidden="true"></i>
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Titlebar, a chat with no agents</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <h1 class="ws-title">Reading notes</h1>
+        {{common/ws-titlebar-actions-4}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-more -->
+<div class="parts-sheet">
+  {{browser/part-typed-text-that-isn-t-an-addres}}
+  {{browser/part-one-word-no-address-like-it-t}}
+  <figure class="part">
+    <figcaption class="board-label">A pop-up opened as a tab, after its page</figcaption>
+    <div class="part-cell part-browser">{{browser/ws-inspector-body-browser-17}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A pop-up nobody asked for: held, one press opens it</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="warn" role="status">
+            {{icon/ban}}
+            <span>ferries.example tried to open a pop-up on its own.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-14}}">Open It</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs full: the pop-up loads in its page’s tab, as before</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="info" role="status">
+            {{icon/globe-3}}
+            <span>A pop-up from ferries.example opened in this tab: 10 tabs are open.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A mailto link: Mail opens it</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="app">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2><bdi dir="ltr"><b>ferries.example</b></bdi><span class="br-dlg-says"> wants to open Mail</span></h2>
+            </header>
+            <div class="br-dlg-msg">mailto:person3@example.test?subject=Saturday</div>
+            <footer class="br-dlg-foot">
+              <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+              <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">Open Mail</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">An app link: the app’s name from macOS</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="app">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2><bdi dir="ltr"><b>ferries.example</b></bdi><span class="br-dlg-says"> wants to open zoom.us</span></h2>
+            </header>
+            <div class="br-dlg-msg">zoommtg://zoom.us/join?confno=8412093311</div>
+            <footer class="br-dlg-foot">
+              <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+              <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">Open zoom.us</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No app for the link: “another app”, and Open</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="app">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2><bdi dir="ltr"><b>ferries.example</b></bdi><span class="br-dlg-says"> wants to open another app</span></h2>
+            </header>
+            <div class="br-dlg-msg">ferryapp://booking/48213</div>
+            <footer class="br-dlg-foot">
+              <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+              <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">Open</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">An agent’s page tries an app link: refused, the agent is told</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            {{browser/br-strip-releases-acme-com-calendar}}
+          </div>
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="warn" role="status">
+            {{icon/ban}}
+            <span>An agent’s page tried to open Mail. Only you can open other apps.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A site asks for a certificate: the first is chosen</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 280px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="certificate">
+            {{browser/br-dlg-head-vpn-acme-com-asks-for-a-certifi}}
+            <div class="br-dlg-certs" role="radiogroup" aria-label="Certificates">
+              {{browser/br-dlg-cert-nick-acme-corpacme-corp-devic}}
+              <label class="br-dlg-cert">
+                <input type="radio" value="on"><span class="br-dlg-cert-text"><span class="br-dlg-cert-name">person8@example.test</span><span class="br-dlg-cert-meta">Acme Corp User CA · expires 19 Aug 2026</span></span>
+              </label>
+            </div>
+            {{browser/br-dlg-foot-cancelcontinue}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">One certificate</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 230px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="certificate">
+            {{browser/br-dlg-head-vpn-acme-com-asks-for-a-certifi}}
+            <div class="br-dlg-certs" role="radiogroup" aria-label="Certificates">{{browser/br-dlg-cert-nick-acme-corpacme-corp-devic}}</div>
+            {{browser/br-dlg-foot-cancelcontinue}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Certificate not valid: Continue to the site, under the buttons</figcaption>
+    {{browser/part-cell-ferry-timetablenot-securereleas}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing after a pick: it goes on, and counts what was added</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page" data-picking>
+          {{browser/br-toolbar-ferry-timetableacme-com-pricing}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="ready">
+            <div class="br-pick-top">
+              {{icon/square-mouse-pointer-2}}
+              <strong>Pointing</strong>
+              <span class="br-pick-added">· 2 added</span>
+              <button type="button" data-slot="button" title="Stop pointing ⎋" class="{{look/br-pick-done-base}}">Done</button>
+            </div>
+            <p class="br-pick-label" data-plain="true">Click another element, or Done.</p>
+            <p class="br-pick-hint">Esc to stop.</p>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing inside a frame from another site</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page" data-picking>
+          {{browser/br-toolbar-ferry-timetableacme-com-pricing}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="hover">
+            <div class="br-pick-top">
+              {{icon/square-mouse-pointer-2}}
+              <strong>Pointing</strong>
+              <span class="br-pick-added">· 1 added</span>
+              <button type="button" data-slot="button" title="Stop pointing ⎋" class="{{look/br-pick-done-base}}">Done</button>
+            </div>
+            <p class="br-pick-label">Button “Pay with card” · in a frame from pay.example</p>
+            <p class="br-pick-hint">Click or press Return to add it to the chat. ↑ ↓ move to its parent or child.</p>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+</div>

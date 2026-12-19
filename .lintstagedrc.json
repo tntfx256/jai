@@ -1,0 +1,4 @@
+{
+  "*.{js,cjs,mjs,ts,cts,mts,jsx,tsx}": ["oxlint", "oxfmt --write"],
+  "*.css": "oxfmt --write"
+}

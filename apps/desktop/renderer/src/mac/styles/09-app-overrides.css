@@ -1,0 +1,88 @@
+/* The Browser's device size (design: docs/design/browser-pane.md, "Device size"). The bar wraps before it cuts a control. */
+.br-device-bar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.br-device-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.br-device-size,
+.br-device-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.br-device-end {
+  margin-left: auto;
+}
+.br-device-field {
+  width: 56px;
+  height: 28px;
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.br-device-scale {
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.br-device-error {
+  flex-basis: 100%;
+  color: var(--destructive);
+}
+.br-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  /* A shade off the page's ground, so the device's edges are plain in both themes. */
+  background: color-mix(in srgb, var(--fg) 7%, var(--inset));
+}
+/* Centred both ways while it fits; a clipped one starts at the top. */
+.br-stage-box {
+  position: relative;
+  flex: none;
+  margin-block: auto;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.br-stage-page {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+/* A device's box in the app, where the view is, and a still in it: the view's own pixels, from the top. */
+.br-stage-placed {
+  position: absolute;
+  margin: 0;
+}
+.br-stage-placed .br-still-img {
+  position: static;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+/* A closed right sidebar is kept, so it is hidden rather than taken out (MacFrame). */
+.ws-card [data-panel]:has(> div > .ws-inspector-dock[hidden]),
+.ws-inspector-divider[hidden],
+.ws-inspector-sheet[hidden] {
+  display: none !important;
+}
+/* The closed panel keeps its share in the panels' layout, so the chat has to be told to take the whole card. */
+.ws-card [data-panel]:has(+ .ws-inspector-divider[hidden]) {
+  flex-grow: 1 !important;
+}
+/* A cut item stays in the tree until pasted. Focus and the open preview are separate. */
+.fp-tree [data-cut] [data-slot="file-tree-name"] {
+  opacity: 0.55;
+}
+.fp-action-note {
+  overflow-wrap: anywhere;
+}

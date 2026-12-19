@@ -1,0 +1,597 @@
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--fg);
+  font: var(--body-weight) 15px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.lucide {
+  stroke-width: 1.5;
+}
+[hidden] {
+  display: none !important;
+}
+.workspace {
+  --toolbar-height: 40px;
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  width: clamp(740px, calc(100vw - 32px), 1280px);
+  height: clamp(600px, calc(100vh - 132px), 800px);
+  background: var(--ground);
+  border-radius: var(--window-radius);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+}
+.desktop-app .workspace {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The blur is the native sidebar material behind the window, not a CSS filter over the page. */
+:root[data-surface="vibrant"],
+:root[data-surface="vibrant"] .desktop-app {
+  background: transparent;
+}
+/* Drop paint containment and paint a small alpha clear for dirty rectangles on resize. */
+:root[data-surface="vibrant"] .desktop-app .workspace {
+  contain: none;
+  background: rgb(0 0 0 / 0.004);
+}
+:root[data-surface="vibrant"] .desktop-app .ws-card {
+  background: color-mix(in srgb, var(--card) 59%, transparent);
+}
+:root[data-surface="vibrant"][data-theme="dark"] .desktop-app .ws-card {
+  background: color-mix(in srgb, var(--card) 77%, transparent);
+}
+:root[data-surface="vibrant"] .desktop-app .ws-works-in:focus-visible {
+  outline-color: var(--fg);
+}
+:root[data-surface="vibrant"][data-theme="dark"]:not([data-theme-id])
+  .desktop-app
+  :is(.ws-side, .ws-toolbar) {
+  --fg2: rgb(255 255 255 / 75%);
+}
+/* An imported palette's protected colors are measured against fixed opaque surfaces. The native
+   window retains its material, while user-selected workspace colors receive a known backing. */
+:root[data-surface="vibrant"][data-theme-id] .desktop-app .workspace {
+  background: var(--ground);
+}
+:root[data-surface="vibrant"][data-theme-id] .desktop-app .ws-card {
+  background: var(--card);
+}
+.desktop-app .ws-traffic i {
+  visibility: hidden;
+}
+.desktop-app .ws-side-toolbar,
+.desktop-app .ws-toolbar {
+  app-region: drag;
+}
+.desktop-app .ws-brand-menu {
+  app-region: no-drag;
+}
+.ws-side {
+  display: flex;
+  flex-flow: column;
+  padding: 0 8px 10px;
+  min-width: 0;
+}
+.ws-side-toolbar {
+  display: flex;
+  height: var(--toolbar-height);
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.ws-traffic {
+  display: flex;
+  width: 64px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+}
+.ws-traffic i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.ws-traffic i:nth-child(2) {
+  background: #febc2e;
+}
+.ws-traffic i:nth-child(3) {
+  background: #28c840;
+}
+.ws-brand-menu {
+  flex: none;
+  gap: 5px;
+  padding-inline: 4px;
+  font-size: 14px;
+}
+.ws-bird {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+.cl-list {
+  min-height: 0;
+  overflow: auto;
+  margin-top: 4px;
+}
+.cl-heading {
+  padding: 5px 8px;
+  font: 500 14px var(--font);
+  color: var(--fg2);
+}
+.cl-drop-zone {
+  min-height: 20px;
+}
+.cl-row {
+  position: relative;
+}
+.ws-chat {
+  width: 100%;
+}
+.cl-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A chat's status is a dot in the trailing slot; on hover, on focus and while its menu is open it gives the slot to the more button
+   (docs/design/chat-status.md). --swap is 0 for the dot and 1 for the button. */
+.cl-row {
+  --swap: 0;
+}
+.cl-row:is(:hover, :focus-within, :has([aria-expanded="true"])) {
+  --swap: 1;
+}
+.cl-row .cl-more {
+  width: 24px;
+  height: 24px;
+  top: 4px;
+  right: 3px;
+  opacity: var(--swap);
+  scale: calc(0.6 + 0.4 * var(--swap));
+  transition:
+    opacity 140ms ease,
+    scale 140ms ease;
+}
+.cl-dot {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: calc(1 - var(--swap));
+  scale: calc(1 - 0.5 * var(--swap));
+  transition:
+    opacity 140ms ease,
+    scale 140ms ease;
+}
+.cl-dot[data-kind="done"] {
+  background: var(--accent);
+}
+.cl-dot[data-kind="question"] {
+  background: var(--orange);
+}
+.cl-dot[data-kind="error"] {
+  background: var(--red);
+}
+.cl-dot[data-kind="working"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cl-dot[data-kind="interrupted"] {
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-row .cl-more,
+  .cl-dot {
+    transition: opacity 100ms linear;
+    scale: none;
+  }
+}
+.cl-row:is(:hover, :focus-within) .ws-chat,
+.cl-row:has([aria-expanded="true"]) .ws-chat {
+  padding-right: 32px;
+}
+.cl-row:has(.cl-more) .ws-chat:not(:hover):not(:focus-visible) {
+  padding-right: 8px;
+}
+.cl-row:is(:hover, :focus-within):has(.cl-more) .ws-chat,
+.cl-row:has(.cl-dot) .ws-chat:not(:hover):not(:focus-visible) {
+  padding-right: 32px;
+}
+.cl-list :is(.ws-chat, .cl-more, .cl-folder-more, .cl-heading[role="treeitem"]):focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+[data-chat-action-dialog="rename"] {
+  --tw-shadow-color: rgb(0 0 0 / 6%);
+}
+.cl-drop-before {
+  box-shadow: inset 0 2px var(--accent);
+}
+.cl-drop-after {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.cl-drop-target .cl-heading,
+.cl-drop-target[data-folder=""] > .cl-drop-zone {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.cl-drop-target[data-folder=""] > .cl-drop-zone {
+  border-radius: var(--radius-xl);
+}
+.cl-dragging {
+  opacity: 0.45;
+}
+.cl-category-form {
+  padding: 6px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.cl-category-form label {
+  width: 100%;
+}
+.cl-error {
+  color: var(--red);
+}
+.cl-nowrap {
+  white-space: nowrap;
+}
+.cl-heading-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cl-heading-row .cl-heading {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-heading[draggable="true"] {
+  cursor: grab;
+}
+.cl-folder-more {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+.cl-heading-row:is(:hover, :focus-within):has(.cl-folder-more) .cl-heading,
+.cl-heading-row:has(.cl-folder-more[aria-expanded="true"]) .cl-heading {
+  padding-right: 32px;
+}
+.cl-heading-row:is(:hover, :focus-within) .cl-folder-more,
+.cl-folder-more[aria-expanded="true"] {
+  opacity: 1;
+}
+.cl-list-error {
+  display: block;
+  padding: 4px 8px;
+}
+.ws-sidebar-divider {
+  background: transparent;
+  width: 1px;
+}
+.ws-sidebar-divider:focus-visible {
+  background: var(--edge);
+}
+/* Dragging shows no line: the resize cursor over a wider hit area is the only cue. */
+.ws-sidebar-divider,
+.ws-inspector-divider {
+  cursor: col-resize;
+}
+.ws-sidebar-divider::after,
+.ws-inspector-divider::after {
+  width: 8px !important;
+}
+.workspace[data-sidebar-collapsed="true"] .ws-sidebar-divider {
+  width: 4px;
+}
+.ws-main,
+.ws-session {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-toolbar {
+  height: var(--toolbar-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px;
+}
+.ws-compact-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.ws-compact-toolbar .ws-traffic {
+  padding-left: 4px;
+  width: 63px;
+}
+.ws-title {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 4px 4px 0;
+  border-radius: var(--surface-radius);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ws-conversations,
+.ws-session {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.ws-conversations {
+  display: flex;
+}
+.ws-transcript {
+  flex: 1;
+  min-height: 0;
+}
+/* Never scrolls sideways: everything in a chat wraps to its width. */
+.ws-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 24px max(22px, calc((100% - 1200px) / 2));
+  font-size: 15px;
+  line-height: 1.65;
+}
+/* The scroller never reports more below while it follows the end, so this holds from one piece of a reply to the next. */
+.ws-transcript[data-live] .ws-messages:not([data-scrollable~="end"]) {
+  scrollbar-color: transparent transparent;
+}
+.ws-transcript-content {
+  gap: 16px;
+}
+.ws-transcript-item {
+  content-visibility: visible;
+}
+.ws-user-bubble {
+  max-width: 80%;
+  margin-left: auto;
+}
+.ws-user {
+  padding: 10px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--inset);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ws-user.ws-user-media-only {
+  padding: 4px;
+  border-radius: var(--surface-radius);
+}
+.ws-user-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ws-queued {
+  border: 1px dashed var(--edge);
+  background: color-mix(in srgb, var(--inset) 78%, var(--card));
+}
+.mm-queued-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg2);
+  margin-bottom: 4px;
+}
+.ws-reply p,
+.ws-markdown {
+  overflow-wrap: anywhere;
+}
+/* An event label can run to many lines (an agent's evidence); it wraps inside the column. */
+.ws-event-label {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.ws-markdown a {
+  color: var(--link);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* The icon sits in the link's start padding, so it can never end a line away from its text. */
+.ws-ref-link {
+  position: relative;
+  padding-inline-start: 19px;
+}
+.ws-ref-icon {
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.32em;
+  display: inline-flex;
+}
+.ws-ref-icon[data-tone="green"] {
+  color: var(--green);
+}
+.ws-ref-icon[data-tone="purple"] {
+  color: var(--purple);
+}
+.ws-ref-icon[data-tone="red"] {
+  color: var(--red);
+}
+.ws-ref-icon[data-tone="muted"] {
+  color: var(--fg2);
+}
+.ws-markdown > * + * {
+  margin-top: 0.65em;
+}
+.ws-markdown :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.ws-markdown ul {
+  list-style: disc;
+}
+.ws-markdown ol {
+  list-style: decimal;
+}
+.ws-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+.ws-markdown pre {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--inset);
+  font-family: var(--mono);
+}
+.ws-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ws-markdown :is(th, td) {
+  min-width: 9ch;
+  overflow-wrap: break-word;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+}
+/* A table whose words do not fit (ChatTable says so, and gives each column its share): they break. */
+.ws-table-wrap[data-tight] :is(th, td) {
+  min-width: min(9ch, var(--column));
+  padding-inline: min(10px, var(--column) / 8);
+  font-size: calc(14px * var(--shrink, 1));
+  overflow-wrap: anywhere;
+}
+.ws-markdown th {
+  font-weight: 600;
+  background: var(--inset);
+}
+.ws-markdown blockquote {
+  padding-inline-start: 0.8em;
+  border-inline-start: 2px solid var(--edge);
+}
+.ws-route {
+  font-size: 12px;
+  color: var(--fg2);
+}
+.ws-composer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto;
+  margin: 4px;
+  padding: 8px 10px 4px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  height: auto;
+}
+.ws-composer:has(> textarea:focus-visible) {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.ws-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  height: 44px;
+  resize: none;
+  padding: 0;
+  background: transparent;
+  font: 300 15px/1.5 var(--font);
+}
+.ws-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0 0;
+}
+.ws-send {
+  margin-left: auto;
+}
+.ws-model-control {
+  max-width: 52%;
+}
+.chatempty {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin: 16vh auto;
+  color: var(--fg2);
+}
+.chatempty strong {
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--fg);
+}
+.notice {
+  margin-bottom: 15px;
+}
+
+.settings-window {
+  border-radius: var(--window-radius);
+  background: var(--ground);
+  color: var(--fg);
+}
+.settings-toolbar {
+  height: 40px;
+  flex: none;
+  justify-content: center;
+  padding-inline: 14px;
+}
+.app-settings-window .settings-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 14px 43px;
+}
+.settings-window > [data-slot="dialog-close"] {
+  top: 6px;
+  right: 9px;
+  background: transparent;
+}
+.settings-window > [data-slot="dialog-close"]:hover {
+  background: var(--hover);
+}
+.settings-layout {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--panel-gap);
+  padding: 0 var(--panel-gap) var(--panel-gap);
+  height: 22rem;
+}
+.app-settings-window .settings-layout {
+  height: 32rem;
+}

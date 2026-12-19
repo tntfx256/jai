@@ -1,0 +1,13 @@
+<!doctype html><title>Rich text</title>
+<h1>Rich text</h1>
+<div id="editor" contenteditable="true" role="textbox" aria-label="Notes" aria-multiline="true">
+  First line
+</div>
+<div id="plain" contenteditable="plaintext-only" role="textbox" aria-label="Plain notes"></div>
+<p>Characters: <span id="count">10</span></p>
+<script>
+  const e = document.getElementById("editor");
+  e.addEventListener("input", () => {
+    document.getElementById("count").textContent = e.textContent.length;
+  });
+</script>

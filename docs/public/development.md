@@ -1,0 +1,71 @@
+# Development
+
+Install Node.js 26.15.1, pnpm 12.8.1 and Xcode command-line tools with the macOS 26 SDK or newer for native SpeechAnalyzer dictation. Run `pnpm install --frozen-lockfile` and `pnpm start` from the root. The first Electron download needs network access.
+
+Run `pnpm check`, `pnpm lint` and `pnpm format:check`. `pnpm build` builds the desktop app. `pnpm test:design` checks the design board. Evaluation suites are separate and may need additional data or services. Never run live paid evaluations as part of ordinary contribution checks.
+
+For a single phone bridge test, run from `apps/mobile`:
+
+```sh
+pnpm exec node --import ./test/fixtures/phone-node.mjs --test ./test/host/bridge.test.mjs
+```
+
+The desktop Help menu can show setup and support directions or copy version-only troubleshooting information, excluding chat text, account details, local paths and credentials.
+
+Use temporary profiles and fake providers for tests. Do not use a real account or overwrite an existing JAI database.
+
+## Local account setup
+
+Register your own OAuth application with the relevant provider. Google and Microsoft account clients can be configured locally using `JAI_GOOGLE_CLIENT_ID`, `JAI_GOOGLE_CLIENT_SECRET`, and `JAI_MICROSOFT_CLIENT_ID`, or the corresponding `google-oauth.json` and `microsoft-oauth.json` files in the JAI profile. Set file permissions to `0600` (`chmod 600` on macOS) and keep these values private. Do not place them in a release artifact.
+
+See [provider availability](providers.md) for the currently enabled routes and restrictions.
+
+The initial public snapshot excludes evaluation suites whose redistribution is still being reviewed. Use `pnpm check:release` for its deterministic included tests.
+
+## Isolated profiles and forks
+
+After building, run the source app with a new data directory for development:
+
+```sh
+pnpm --filter @jai/desktop build
+cd apps/desktop
+pnpm exec electron . --user-data-dir="$(mktemp -d)"
+```
+
+Source runs and default local packages use a checkout-specific data and application identity. Use `JAI_FORK_ID=com.example.myjai pnpm package:mac` to select a stable independent macOS app identity. Choose a reverse-DNS identifier that you control. Only an intentional official build uses `JAI_OFFICIAL_PACKAGE=1 pnpm package:mac`. Fork bundles have their own package identity. Automatic system wake is deferred; both official preview and fork bundles omit its daemon and client. If upgrading from an earlier private build that enabled wake, first use Settings → Permissions → Wake the Mac → Turn Off to clear JAI’s existing wake events and unregister the old helper before replacing the app. For a stable local signed build, select an Apple Development certificate using `JAI_SIGN_IDENTITY`. Create one in Xcode Settings → Accounts → Manage Certificates if you have an authorized Apple account. Ad hoc signing is a development fallback and can cause macOS to ask again for protected resources. The `--jai-import-legacy` switch is reserved for an intentional upgrade of the official app's old local account and key stores. Back up the profile first. If an upgrade fails, restore the backup with the previous compatible binary.
+
+## Release rehearsal
+
+The required pull request check runs `pnpm audit --prod`. The separate **Full dependency audit** workflow checks the entire dependency graph daily and on demand, including development dependencies. The maintainer reviews any failures and resolves applicable findings before release.
+
+A release operator runs the full checks on the exact frozen source commit in a fresh clone, even if a focused check passed on an earlier commit:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm audit --prod
+pnpm audit
+pnpm check:release
+```
+
+Record the source SHA and the results of all four commands. Check build-time dependency risk as well as production dependencies. A local unsigned artifact can then be assembled without Apple credentials:
+
+```sh
+pnpm build
+JAI_OFFICIAL_PACKAGE=1 JAI_UNSIGNED_PACKAGE=1 JAI_VERIFY_ARTIFACT_LICENSES=1 node apps/desktop/scripts/package-mac.mjs
+node apps/desktop/scripts/release-mac.mjs --rehearse release/JAI.app
+```
+
+The unsigned bundle is for inspecting files and license inventory. Generate the installed workspace dependency SBOM with `node scripts/source-inventory.mjs > source-sbom.json`. The BOM records the lockfile hash and lists optional packages absent on the current platform. A release operator must use a reviewed frozen source commit, the authorized Developer ID certificate and Apple notary credentials, and run the final signed application tests on clean macOS systems. The release CLI requires a clean checkout and explicit identity (`JAI_RELEASE_SIGN_IDENTITY`), notary keychain profile (`JAI_NOTARY_PROFILE`) and frozen commit (`JAI_SOURCE_SHA`). Run `node apps/desktop/scripts/release-mac.mjs --release /absolute/path/JAI.zip` only after the signing prerequisites and source review are complete. See [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+
+Mobile is development source only. Use a unique app ID in `apps/mobile/mobile.config.local.json` before generating native projects. The mobile build does not embed OAuth client credentials. Native SDK and device support will be verified before a mobile release.
+
+## Independent Core and themes
+
+Use [Build a UI](core-api.md) for the local package build, SDK and private pipe examples, and [Make a theme](themes.md) for theme authoring. Run `pnpm test:core-contract` for the focused Core transport checks. Build the four local tarballs from the root:
+
+```sh
+pnpm pack:core /absolute/path/jai-packages
+pnpm --filter @tntfx/jai-theme pack --pack-destination /absolute/path/jai-packages
+```
+
+Independent hosts own their profile directories, native approvals, protected storage, launch and shutdown. Choose a new writable directory for each app. One host may own it at a time. Never start an independent app over an official JAI profile. Back up compatible profiles while the previous host is closed, preflight their schema and reconnect accounts when the app identity changes. No registry credentials or live provider credentials are needed for the examples. The native Tauri developer setup also requires Rust 1.100.1 and Xcode. See its example for the exact build commands.

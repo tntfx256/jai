@@ -1,0 +1,535 @@
+<!-- mac/body -->
+<div data-slot="sidebar-wrapper" class="{{look/sidebar-wrapper-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">{{slot}}</div>
+
+<!-- mac/body-35 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">{{slot}}</div>
+
+<!-- mac/body-47 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Appearance">
+    <div class="settings-pane">
+      <label class="flex items-center justify-between gap-4 py-3">
+        <span class="text-sm font-medium">Theme</span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Theme">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="system">System</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="light">Light</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="dark">Dark</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </label>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-48 -->
+<div data-slot="sidebar-wrapper" class="{{look/sidebar-wrapper-base}}" aria-hidden="true" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">{{slot}}</div>
+
+<!-- mac/body-49 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      {{common/article-outlooknick-tntfx-ioconnected}}
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><div class="provider-accounts">{{planner/min-w-0-group-example-org-gmail-comconnected-c}}</div></div>
+        </div>
+      </article>
+      {{common/p-the-planner-shows-these-account}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-5 -->
+<div class="contents">{{slot}}</div>
+
+<!-- mac/body-50 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      {{common/article-outlooknick-tntfx-ioconnected}}
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                <div class="min-w-0">
+                  <div class="provider-account-name">alex@example.test</div>
+                  {{common/size-1-5-group-connected-calendar-tasks}}
+                </div>
+                {{common/relative-group}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+      {{reminders/article-apple-reminders}}
+      {{common/p-the-planner-shows-these-account}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-51 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      {{accounts/provider-card-group-new-events-todos-and-draftswhe}}
+      {{common/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-52 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Providers">{{common/settings-pane-googlegoogle-ai-proconnected}}</section>
+</div>
+
+<!-- mac/body-53 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Providers">
+    <div class="settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{providers/min-w-0-group-google-ai-proconnected-antigr}}
+              <div class="provider-account">
+                <div class="min-w-0">
+                  <div class="provider-account-name">Google AI Pro 2</div>
+                  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected
+                  </div>
+                </div>
+                <div class="provider-actions">
+                  <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Remove Google AI Pro 2" class="{{look/button-base}}">{{icon/trash}}</button></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+      {{providers/article-anthropicwork-example-testconne}}
+      {{providers/article-openaiwork-example-testconnecte}}
+      {{providers/article-openrouterconnected}}
+      {{providers/article-orcarouterconnected}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-54 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Providers">
+    <div class="settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm-3}}">
+          {{common/card-header-google-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                <div class="min-w-0">
+                  <div class="provider-account-name">Google AI Pro</div>
+                  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Antigravity CLI in Terminal
+                  </div>
+                </div>
+                <div class="provider-actions">
+                  <span class="relative inline-flex">
+                    <button type="button" data-disabled disabled data-slot="button" aria-label="Remove Google AI Pro" class="{{look/button-base}}">{{icon/trash}}</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p class="provider-detail" role="status">Signing in…</p>
+          </div>
+        </div>
+      </article>
+      {{providers/article-anthropicwork-example-testconne}}
+      {{providers/article-openaiwork-example-testconnecte}}
+      {{providers/article-openrouterconnected}}
+      {{providers/article-orcarouterconnected}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-55 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">{{common/settings-pane-chatsmemorylessons-offnonelearn}}</section>
+</div>
+
+<!-- mac/body-56 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  {{common/settings-surface-appearance}}
+</div>
+
+<!-- mac/body-57 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Accounts">
+    <div class="settings-pane">
+      <div>
+        {{common/article-new-items}}
+        <article class="provider-card" data-account-card="microsoft" aria-label="Outlook">
+          <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+            {{common/card-header-outlook-2}}
+            <div data-slot="card-content" class="px-(--card-spacing)">
+              <div class="provider-accounts">
+                <div class="provider-account">
+                  <button type="button" data-disabled disabled data-slot="button" aria-label="Colour for person12@example.test" aria-expanded="false" title="Colour" class="{{look/button-base-17}}">
+                    <span class="pl-account-dot inline-block shrink-0 size-3!" data-tone="accent" aria-hidden="true"></span>
+                  </button>
+                  {{common/provider-account-name-group-nick-tntfx-ioconnected-calen-2}}
+                  {{common/group-button-group}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="provider-card" data-account-card="google" aria-label="Google">
+          <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+            {{common/card-header-google-3}}
+            <div data-slot="card-content" class="px-(--card-spacing)">
+              <div class="provider-accounts">
+                <div class="provider-account">
+                  <button type="button" data-disabled disabled data-slot="button" aria-label="Colour for alex@example.test" aria-expanded="false" title="Colour" class="{{look/button-base-17}}">
+                    <span class="pl-account-dot inline-block shrink-0 size-3!" data-tone="accent" aria-hidden="true"></span>
+                  </button>
+                  {{common/provider-account-name-group-example-org-gmail-comconnected}}
+                  {{common/group-button-group-2}}
+                </div>
+                <div class="provider-account">
+                  <button type="button" data-disabled disabled data-slot="button" aria-label="Colour for person1@example.test" aria-expanded="false" title="Colour" class="{{look/button-base-17}}">
+                    <span class="pl-account-dot inline-block shrink-0 size-3!" data-tone="accent" aria-hidden="true"></span>
+                  </button>
+                  {{common/provider-account-name-group-252116007-st-atlas-edu-trcon}}
+                  {{common/group-button-group-3}}
+                </div>
+              </div>
+            </div>
+            <div data-slot="card-footer" class="{{look/card-footer-base-4}}">
+              <div class="flex items-center justify-between gap-3">
+                <span class="shrink-0 text-[13px]">Default account</span>
+                <button type="button" data-slot="dropdown-menu-trigger" aria-label="Default Google account: alex@example.test" aria-haspopup="menu" aria-expanded="false" class="{{look/dropdown-menu-trigger-base}}">
+                  <span class="pl-account-dot inline-block shrink-0 " data-tone="accent" aria-hidden="true"></span><span class="truncate">alex@example.test</span>{{icon/chevron-down-3}}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      {{common/p-schedules-that-start-on-an-emai}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-58 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Automatic">
+    <div class="settings-pane">
+      <label class="flex items-center justify-between gap-4 py-3">
+        <span class="min-w-0"><span class="block text-sm font-medium">Quick model</span><span class="block text-xs text-muted-foreground">Used for simple requests.</span></span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Quick model">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected>Automatic</option>
+            {{settingssize/native-select-optgroup-gpt-6-luna}}
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </label>
+      <label class="flex items-center justify-between gap-4 py-3">
+        <span class="min-w-0">
+          <span class="block text-sm font-medium">Reasoning model</span><span class="block text-xs text-muted-foreground">Used for analysis, debugging and complex requests.</span>
+        </span><div class="{{look/native-select-wrapper-default}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Reasoning model">
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value>Automatic</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="automatic" disabled selected>Saved model</option>
+            {{settingssize/native-select-optgroup-gpt-6-luna}}
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </label>
+      <p class="py-2 text-xs text-muted-foreground">Automatic checks tool and effort support, uses reported quota when available, and spreads requests across accounts. When every subscription is limited, it uses the free models on your OpenRouter or OrcaRouter key.</p>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-59 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Prompt">
+    <div class="settings-pane">
+      <div class="prompt-settings">
+        {{common/section-your-instructionsthese-override}}
+        <section aria-labelledby="prompt-env">
+          <h3 id="prompt-env" class="prompt-heading">Sent with your messages</h3>
+          <div role="list" data-slot="item-group" class="{{look/item-group-base-2}}">
+            {{common/item-operating-systemmacos-27-2}}
+            <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs}}">
+              <div data-slot="item-content" class="{{look/item-content-base-2}}">
+                <div data-slot="item-title" class="{{look/item-title-base-2}}">Date</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">Tuesday 15 December 2026</p>
+              </div>
+              {{common/item-actions}}
+            </div>
+            {{common/item-time-zoneeurope-istanbul}}
+            <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs}}">
+              <div data-slot="item-content" class="{{look/item-content-base-2}}">
+                <div data-slot="item-title" class="{{look/item-title-base-2}}">Shell</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">zsh · in chats that run commands</p>
+              </div>
+              {{common/item-actions-2}}
+            </div>
+            <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs}}">
+              <div data-slot="item-content" class="{{look/item-content-base-2}}">
+                <div data-slot="item-title" class="{{look/item-title-base-2}}">Working folder</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}">~/Projects/jai</p>
+              </div>
+              {{common/item-actions-3}}
+            </div>
+            <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs}}">
+              <div data-slot="item-content" class="{{look/item-content-base-2}}">
+                <div data-slot="item-title" class="{{look/item-title-base-2}}">Time of day</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}"> · once on each new message</p>
+              </div>
+              {{common/item-actions-4}}
+            </div>
+            <div data-slot="item" data-variant="outline" data-size="xs" class="{{look/item-xs}}">
+              <div data-slot="item-content" class="{{look/item-content-base-2}}">
+                <div data-slot="item-title" class="{{look/item-title-base-2}}">Language and region</div>
+                <p data-slot="item-description" class="{{look/item-description-base-2}}"></p>
+              </div>
+              {{common/item-actions-5}}
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="prompt-note">
+          <h3 id="prompt-note" class="prompt-heading">What the model gets</h3>
+          <pre class="prompt-note">Environment:&#10;Operating system: macOS 27.2&#10;Date: Tuesday 15 December 2026&#10;Time zone: Europe/Istanbul&#10;Shell: zsh&#10;Working folder: ~/Projects/jai</pre>
+          {{common/p-claude-code-also-adds-text-of-i}}
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-60 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Permissions">
+    <div class="settings-pane">
+      <p class="py-1 text-xs text-muted-foreground">macOS gives JAI’s permissions to the commands its agents run.</p>
+      {{common/flex-group-full-disk-accessfull-disk-acces}}
+      {{common/flex-group-microphonemicrophone-not-asked}}
+      {{common/flex-group-screen-recordingscreen-recordin}}
+      {{common/flex-group-local-networklocal-network-set}}
+      {{common/flex-group-remindersreminders-not-askedyo}}
+      <h3 class="pt-3 pb-1 text-xs font-medium text-muted-foreground">Working with other apps</h3>
+      {{common/flex-group-device-control-and-data-accessd}}
+      {{common/flex-group-automationautomation-set-for-e}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-61 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      {{plugins/plugin-card-chats}}
+      {{plugins/plugin-card-tools}}
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-62 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane" data-top="1113">
+      {{plugins/plugin-card-chats}}
+      {{plugins/plugin-card-tools}}
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-63 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane" data-top="1113">
+      {{plugins/plugin-card-chats}}
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+          {{common/plugin-line-webtavily-default}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div class="pb-3">
+              <p class="text-xs text-muted-foreground">Searches and reads pages</p>
+              <div data-secret="tavily" class="mt-2">
+                <div class="flex items-center justify-between gap-4">
+                  <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span>No Tavily key yet</span>
+                  </p>
+                  <div class="flex shrink-0 gap-1.5"><button type="button" data-slot="button" class="{{look/button-base-5}}">Add key</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{plugins/plugin-row-bashthis-mac-default-runs-comm}}
+        {{plugins/plugin-row-filesthis-mac-default-reads-e}}
+        {{plugins/plugin-row-imagesthis-mac-default-looks-a}}
+        {{plugins/plugin-row-browserbrowser-pane-default-op}}
+      </div>
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-64 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane" data-top="1113">
+      {{plugins/plugin-card-chats}}
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+          {{plugins/plugin-line-webtavily-default-example-sear}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div class="pb-3">
+              <p class="text-xs text-muted-foreground">Searches with Example search</p>
+              <div data-secret="example" class="mt-2">
+                <div class="flex items-center justify-between gap-4">
+                  <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span>No Example key yet</span>
+                  </p>
+                  <div class="flex shrink-0 gap-1.5"><button type="button" data-slot="button" class="{{look/button-base-5}}">Add key</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{plugins/plugin-row-bashthis-mac-default-runs-comm}}
+        {{plugins/plugin-row-filesoffnot-on-for-this-launch}}
+        {{plugins/plugin-row-imagesthis-mac-default-looks-a}}
+        {{plugins/plugin-row-browserbrowser-pane-default-op}}
+      </div>
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-65 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-memorynonelearned-1learned-2lea}}
+        {{plugins/plugin-row-contextjai-default-claude-code-2}}
+        {{plugins/plugin-row-skillsnoneworkspace-1workspace}}
+        {{plugins/plugin-row-instructionsclaude-codecodexgem}}
+      </div>
+      {{plugins/plugin-card-tools}}
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-66 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-memorynonelearned-1learned-2lea-2}}
+        {{plugins/plugin-row-contextjai-default-claude-code}}
+        {{plugins/plugin-row-skillsnoneworkspace-1workspace}}
+        {{plugins/plugin-row-instructionsclaude-codecodexgem}}
+      </div>
+      {{plugins/plugin-card-tools}}
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-67 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-memorynonelearned-1learned-2lea}}
+        {{plugins/plugin-row-contextjai-default-claude-code}}
+        {{plugins/plugin-row-skillsnoneworkspace-1workspace}}
+        {{plugins/plugin-row-instructionsclaude-codecodexgem-2}}
+      </div>
+      {{plugins/plugin-card-tools}}
+      {{plugins/plugin-card-logs}}
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-68 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">
+    <div class="settings-pane">
+      {{plugins/plugin-card-chats}}
+      {{plugins/plugin-card-tools}}
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+        <h3 class="plugin-group">Logs</h3>
+        <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+          {{plugins/plugin-line-loggernoneconsolefile-default-2}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <p class="pb-3 text-xs text-muted-foreground">One line per event, in JAI’s Terminal output.</p>
+            {{plugins/p-set-by-jai-log-console-1-for}}
+            {{plugins/text-xs-group-saved-logs-312-mb-over-9-days}}
+            <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- mac/body-69 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">{{plugins/settings-pane-chatsmemorylessons-offnonelearn}}</section>
+</div>
+
+<!-- mac/body-70 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">{{plugins/settings-pane-chatsmemorynonelearned-1learned}}</section>
+</div>
+
+<!-- mac/body-71 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">{{plugins/settings-pane-chatsmemorylessons-offnonelearn-2}}</section>
+</div>
+
+<!-- mac/body-72 -->
+<div data-slot="sidebar-wrapper" class="{{look/settings-layout-base}}" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem;">
+  {{slot}}
+  <section class="settings-surface" aria-label="Plugins">{{plugins/settings-pane-chatsmemorylessons-offnonelearn-3}}</section>
+</div>

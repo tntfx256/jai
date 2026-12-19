@@ -1,0 +1,33 @@
+<!doctype html><title>Focus-stealing page</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+</style>
+<h1>Focus-stealing page</h1>
+<input id="pi" aria-label="Parent field" oninput="plog('parent=' + this.value)" />
+<p id="pl" role="status"></p>
+<iframe
+  id="same"
+  name="same"
+  title="Same origin"
+  src="/frames-child.html"
+  width="520"
+  height="270"
+></iframe>
+<script>
+  // `#after`: the page takes the focus when text arrives in the frame's field (the frame asks it to). Otherwise it takes the focus back
+  // whenever its field loses it: a field in the frame is focused, and the page's own field has the focus again a moment later.
+  // Once the page's field has the focus, the frame's own document no longer has its field as the active element (Chromium resets
+  // it): in the `#after` case the field reads as no longer active after the text went in. In the other case the focus comes back
+  // after the field was prepared and before any text is sent, so only the page's focus read from the top down, just before the
+  // text is sent, tells that the text would land in the page's field.
+  const field = document.getElementById("pi");
+  if (location.hash === "#after") window.stealFocus = () => field.focus();
+  else field.addEventListener("blur", () => setTimeout(() => field.focus(), 0));
+  field.focus();
+  function plog(text) {
+    document.getElementById("pl").textContent += text + ";";
+  }
+</script>

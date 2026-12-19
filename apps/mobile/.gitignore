@@ -1,0 +1,8 @@
+dist/
+# Made by scripts/native-prepare.mjs (Capacitor's projects and config); the ids you build with are in mobile.config.local.json.
+/ios/
+/android/
+/capacitor.config.json
+/mobile.config.local.json
+/evidence/
+/build/

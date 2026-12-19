@@ -1,0 +1,2840 @@
+{
+  "page": "article",
+  "url": "http://127.0.0.1:8790/article.html",
+  "title": "Article with structure",
+  "electron": "45.5.0",
+  "chrome": "156.0.8078.109",
+  "root": "main",
+  "frames": {
+    "main": {
+      "scope": "|main|1",
+      "url": "http://127.0.0.1:8790/article.html",
+      "nodes": [
+        {
+          "backendDOMNodeId": 47,
+          "childIds": ["49"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Article with structure"
+          },
+          "nodeId": "47",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/article.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 49,
+          "childIds": ["52"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "49",
+          "parentId": "47",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 52,
+          "childIds": ["53", "67", "125"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "52",
+          "parentId": "49",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 53,
+          "childIds": ["54", "59"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "53",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "banner"
+          }
+        },
+        {
+          "backendDOMNodeId": 67,
+          "childIds": [
+            "68",
+            "69",
+            "71",
+            "74",
+            "75",
+            "79",
+            "80",
+            "95",
+            "96",
+            "113",
+            "115",
+            "121",
+            "122"
+          ],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "67",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "main"
+          }
+        },
+        {
+          "backendDOMNodeId": 125,
+          "childIds": ["44"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "125",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "contentinfo"
+          }
+        },
+        {
+          "backendDOMNodeId": 54,
+          "childIds": ["55"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Home"
+          },
+          "nodeId": "54",
+          "parentId": "53",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 59,
+          "childIds": ["60"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Site"
+          },
+          "nodeId": "59",
+          "parentId": "53",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "navigation"
+          }
+        },
+        {
+          "backendDOMNodeId": 68,
+          "childIds": ["10"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Guide"
+          },
+          "nodeId": "68",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 69,
+          "childIds": ["11", "70", "13"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "The iframe element"
+          },
+          "nodeId": "69",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 71,
+          "childIds": ["14", "48", "16", "72", "18", "73", "19"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "71",
+          "parentId": "67",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 74,
+          "childIds": ["20"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Lists"
+          },
+          "nodeId": "74",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 75,
+          "childIds": ["76", "78"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "75",
+          "parentId": "67",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "list"
+          }
+        },
+        {
+          "backendDOMNodeId": 79,
+          "childIds": ["26"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "A table"
+          },
+          "nodeId": "79",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 80,
+          "childIds": ["81", "82", "86"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Plans"
+          },
+          "nodeId": "80",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "labelledby",
+              "value": {
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 81,
+                    "text": "Plans"
+                  }
+                ],
+                "type": "nodeList"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "table"
+          }
+        },
+        {
+          "backendDOMNodeId": 95,
+          "childIds": ["36"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Controls"
+          },
+          "nodeId": "95",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 96,
+          "childIds": ["38", "97"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "96",
+          "parentId": "67",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "LabelText"
+          }
+        },
+        {
+          "backendDOMNodeId": 113,
+          "childIds": ["114", "40"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "labelFor",
+              "value": {
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 114
+                  }
+                ],
+                "type": "idref"
+              }
+            }
+          ],
+          "nodeId": "113",
+          "parentId": "67",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 114,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Remember me"
+          },
+          "nodeId": "114",
+          "parentId": "113",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            },
+            {
+              "name": "labelledby",
+              "value": {
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 113,
+                    "text": " Remember me"
+                  }
+                ],
+                "type": "nodeList"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          }
+        },
+        {
+          "backendDOMNodeId": 40,
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "40",
+          "parentId": "113",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 115,
+          "childIds": ["116", "118"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "115",
+          "parentId": "67",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "group"
+          }
+        },
+        {
+          "backendDOMNodeId": 121,
+          "childIds": ["43"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Menu"
+          },
+          "nodeId": "121",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "expanded",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 122,
+          "childIds": ["123", "124"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Cookies"
+          },
+          "nodeId": "122",
+          "parentId": "67",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "modal",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "dialog"
+          }
+        },
+        {
+          "backendDOMNodeId": 44,
+          "childIds": ["-1000000074"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Footer text"
+          },
+          "nodeId": "44",
+          "parentId": "125",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 55,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Logo"
+          },
+          "nodeId": "55",
+          "parentId": "54",
+          "properties": [
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "image"
+          }
+        },
+        {
+          "backendDOMNodeId": 60,
+          "childIds": ["61", "63", "65"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "60",
+          "parentId": "59",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "list"
+          }
+        },
+        {
+          "backendDOMNodeId": 10,
+          "childIds": ["-1000000046"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Guide"
+          },
+          "nodeId": "10",
+          "parentId": "68",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 11,
+          "childIds": ["-1000000047"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "The "
+          },
+          "nodeId": "11",
+          "parentId": "69",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 70,
+          "childIds": ["12"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "70",
+          "parentId": "69",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "code"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": ["-1000000049"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " element"
+          },
+          "nodeId": "13",
+          "parentId": "69",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 14,
+          "childIds": ["-1000000050"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "An "
+          },
+          "nodeId": "14",
+          "parentId": "71",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 48,
+          "childIds": ["15"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "external link"
+          },
+          "nodeId": "48",
+          "parentId": "71",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "https://example.com/spec"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 16,
+          "childIds": ["-1000000052"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " and an "
+          },
+          "nodeId": "16",
+          "parentId": "71",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 72,
+          "childIds": ["17"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "in-page link"
+          },
+          "nodeId": "72",
+          "parentId": "71",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/article.html#top"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 18,
+          "childIds": ["-1000000054"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " in a paragraph, then an "
+          },
+          "nodeId": "18",
+          "parentId": "71",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 73,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Settings"
+          },
+          "nodeId": "73",
+          "parentId": "71",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/icon"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 19,
+          "childIds": ["-1000000055"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "with no text."
+          },
+          "nodeId": "19",
+          "parentId": "71",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 20,
+          "childIds": ["-1000000056"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Lists"
+          },
+          "nodeId": "20",
+          "parentId": "74",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 76,
+          "childIds": ["21", "23", "77"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "76",
+          "parentId": "75",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 78,
+          "childIds": ["24", "25"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "78",
+          "parentId": "75",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 26,
+          "childIds": ["-1000000060"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "A table"
+          },
+          "nodeId": "26",
+          "parentId": "79",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 81,
+          "childIds": ["27"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "81",
+          "parentId": "80",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "caption"
+          }
+        },
+        {
+          "backendDOMNodeId": 82,
+          "childIds": ["83"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "82",
+          "parentId": "80",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "rowgroup"
+          }
+        },
+        {
+          "backendDOMNodeId": 86,
+          "childIds": ["87", "91"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "86",
+          "parentId": "80",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 87,
+          "childIds": ["88", "89"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "87",
+          "parentId": "86",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "row"
+          }
+        },
+        {
+          "backendDOMNodeId": 91,
+          "childIds": ["92", "93"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "91",
+          "parentId": "86",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "row"
+          }
+        },
+        {
+          "backendDOMNodeId": 36,
+          "childIds": ["-1000000070"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Controls"
+          },
+          "nodeId": "36",
+          "parentId": "95",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 38,
+          "childIds": ["-1000000071"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Country "
+          },
+          "nodeId": "38",
+          "parentId": "96",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 97,
+          "childIds": ["100"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Country"
+          },
+          "nodeId": "97",
+          "parentId": "96",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "hasPopup",
+              "value": {
+                "type": "token",
+                "value": "menu"
+              }
+            },
+            {
+              "name": "expanded",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": false
+              }
+            },
+            {
+              "name": "labelledby",
+              "value": {
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 96,
+                    "text": "Country "
+                  }
+                ],
+                "type": "nodeList"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "combobox"
+          },
+          "value": {
+            "type": "string",
+            "value": "Turkey"
+          }
+        },
+        {
+          "backendDOMNodeId": 116,
+          "childIds": ["120"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "116",
+          "parentId": "115",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 120,
+          "childIds": ["41", "42"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "More"
+          },
+          "nodeId": "120",
+          "parentId": "116",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "expanded",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "DisclosureTriangle"
+          }
+        },
+        {
+          "backendDOMNodeId": 118,
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "118",
+          "parentId": "115",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 43,
+          "childIds": ["-1000000073"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "â˜°"
+          },
+          "nodeId": "43",
+          "parentId": "121",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 123,
+          "childIds": ["45"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "123",
+          "parentId": "122",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 124,
+          "childIds": ["46"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "No, thank you"
+          },
+          "nodeId": "124",
+          "parentId": "122",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Footer text"
+          },
+          "nodeId": "-1000000074",
+          "parentId": "44",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 61,
+          "childIds": ["4", "62"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "61",
+          "parentId": "60",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 63,
+          "childIds": ["6", "64"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "63",
+          "parentId": "60",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "backendDOMNodeId": 65,
+          "childIds": ["8", "66"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "65",
+          "parentId": "60",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "listitem"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Guide"
+          },
+          "nodeId": "-1000000046",
+          "parentId": "10",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "The "
+          },
+          "nodeId": "-1000000047",
+          "parentId": "11",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 12,
+          "childIds": ["-1000000048"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "iframe"
+          },
+          "nodeId": "12",
+          "parentId": "70",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " element"
+          },
+          "nodeId": "-1000000049",
+          "parentId": "13",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "An "
+          },
+          "nodeId": "-1000000050",
+          "parentId": "14",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 15,
+          "childIds": ["-1000000051"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "external link"
+          },
+          "nodeId": "15",
+          "parentId": "48",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " and an "
+          },
+          "nodeId": "-1000000052",
+          "parentId": "16",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 17,
+          "childIds": ["-1000000053"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "in-page link"
+          },
+          "nodeId": "17",
+          "parentId": "72",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": " in a paragraph, then an "
+          },
+          "nodeId": "-1000000054",
+          "parentId": "18",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "with no text."
+          },
+          "nodeId": "-1000000055",
+          "parentId": "19",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Lists"
+          },
+          "nodeId": "-1000000056",
+          "parentId": "20",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 21,
+          "childIds": ["-1000000019"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "21",
+          "parentId": "76",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 23,
+          "childIds": ["-1000000058"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "First "
+          },
+          "nodeId": "23",
+          "parentId": "76",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 77,
+          "childIds": ["22"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Expand"
+          },
+          "nodeId": "77",
+          "parentId": "76",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "button"
+          }
+        },
+        {
+          "backendDOMNodeId": 24,
+          "childIds": ["-1000000022"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "24",
+          "parentId": "78",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 25,
+          "childIds": ["-1000000059"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Second"
+          },
+          "nodeId": "25",
+          "parentId": "78",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "A table"
+          },
+          "nodeId": "-1000000060",
+          "parentId": "26",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 27,
+          "childIds": ["-1000000061"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Plans"
+          },
+          "nodeId": "27",
+          "parentId": "81",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 83,
+          "childIds": ["84", "85"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "83",
+          "parentId": "82",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "row"
+          }
+        },
+        {
+          "backendDOMNodeId": 88,
+          "childIds": ["30"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Free"
+          },
+          "nodeId": "88",
+          "parentId": "87",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "cell"
+          }
+        },
+        {
+          "backendDOMNodeId": 89,
+          "childIds": ["31", "90"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$0 Choose"
+          },
+          "nodeId": "89",
+          "parentId": "87",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "cell"
+          }
+        },
+        {
+          "backendDOMNodeId": 92,
+          "childIds": ["33"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pro"
+          },
+          "nodeId": "92",
+          "parentId": "91",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "cell"
+          }
+        },
+        {
+          "backendDOMNodeId": 93,
+          "childIds": ["34", "94"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$9 Choose"
+          },
+          "nodeId": "93",
+          "parentId": "91",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "cell"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Controls"
+          },
+          "nodeId": "-1000000070",
+          "parentId": "36",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Country "
+          },
+          "nodeId": "-1000000071",
+          "parentId": "38",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 100,
+          "childIds": ["101"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "100",
+          "parentId": "97",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "MenuListPopup"
+          }
+        },
+        {
+          "backendDOMNodeId": 41,
+          "childIds": ["-1000000037"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "41",
+          "parentId": "120",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000037",
+          "parentId": "41",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 42,
+          "childIds": ["-1000000072"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "More"
+          },
+          "nodeId": "42",
+          "parentId": "120",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "â˜°"
+          },
+          "nodeId": "-1000000073",
+          "parentId": "43",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 45,
+          "childIds": ["-1000000075"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "We use cookies."
+          },
+          "nodeId": "45",
+          "parentId": "123",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 46,
+          "childIds": ["-1000000076"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "No, thank you"
+          },
+          "nodeId": "46",
+          "parentId": "124",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 4,
+          "childIds": ["-1000000002"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "4",
+          "parentId": "61",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 62,
+          "childIds": ["5"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pricing"
+          },
+          "nodeId": "62",
+          "parentId": "61",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/pricing"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 6,
+          "childIds": ["-1000000004"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "6",
+          "parentId": "63",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 64,
+          "childIds": ["7"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "64",
+          "parentId": "63",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/docs"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 8,
+          "childIds": ["-1000000006"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "• "
+          },
+          "nodeId": "8",
+          "parentId": "65",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "ListMarker"
+          }
+        },
+        {
+          "backendDOMNodeId": 66,
+          "childIds": ["9"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "66",
+          "parentId": "65",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/docs"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "iframe"
+          },
+          "nodeId": "-1000000048",
+          "parentId": "12",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "external link"
+          },
+          "nodeId": "-1000000051",
+          "parentId": "15",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "in-page link"
+          },
+          "nodeId": "-1000000053",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000019",
+          "parentId": "21",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "First "
+          },
+          "nodeId": "-1000000058",
+          "parentId": "23",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 22,
+          "childIds": ["-1000000057"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Expand"
+          },
+          "nodeId": "22",
+          "parentId": "77",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000022",
+          "parentId": "24",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Second"
+          },
+          "nodeId": "-1000000059",
+          "parentId": "25",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Plans"
+          },
+          "nodeId": "-1000000061",
+          "parentId": "27",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 84,
+          "childIds": ["28"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Name"
+          },
+          "nodeId": "84",
+          "parentId": "83",
+          "properties": [
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "columnheader"
+          }
+        },
+        {
+          "backendDOMNodeId": 85,
+          "childIds": ["29"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Price"
+          },
+          "nodeId": "85",
+          "parentId": "83",
+          "properties": [
+            {
+              "name": "readonly",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "required",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "columnheader"
+          }
+        },
+        {
+          "backendDOMNodeId": 30,
+          "childIds": ["-1000000064"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Free"
+          },
+          "nodeId": "30",
+          "parentId": "88",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 31,
+          "childIds": ["-1000000065"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$0 "
+          },
+          "nodeId": "31",
+          "parentId": "89",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 90,
+          "childIds": ["32"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "90",
+          "parentId": "89",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/buy/free"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 33,
+          "childIds": ["-1000000067"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pro"
+          },
+          "nodeId": "33",
+          "parentId": "92",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 34,
+          "childIds": ["-1000000068"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$9 "
+          },
+          "nodeId": "34",
+          "parentId": "93",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 94,
+          "childIds": ["35"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "94",
+          "parentId": "93",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://127.0.0.1:8790/buy/pro"
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "link"
+          }
+        },
+        {
+          "backendDOMNodeId": 101,
+          "childIds": ["104", "107", "110"],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "101",
+          "parentId": "100",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 104,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Austria"
+          },
+          "nodeId": "104",
+          "parentId": "101",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "selected",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "option"
+          }
+        },
+        {
+          "backendDOMNodeId": 107,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Turkey"
+          },
+          "nodeId": "107",
+          "parentId": "101",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "selected",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "option"
+          }
+        },
+        {
+          "backendDOMNodeId": 110,
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Iran"
+          },
+          "nodeId": "110",
+          "parentId": "101",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "selected",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": false
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "option"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "More"
+          },
+          "nodeId": "-1000000072",
+          "parentId": "42",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "We use cookies."
+          },
+          "nodeId": "-1000000075",
+          "parentId": "45",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "No, thank you"
+          },
+          "nodeId": "-1000000076",
+          "parentId": "46",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000002",
+          "parentId": "4",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 5,
+          "childIds": ["-1000000043"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pricing"
+          },
+          "nodeId": "5",
+          "parentId": "62",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000004",
+          "parentId": "6",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 7,
+          "childIds": ["-1000000044"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "7",
+          "parentId": "64",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "presentationalRole",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "-1000000006",
+          "parentId": "8",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 9,
+          "childIds": ["-1000000045"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "9",
+          "parentId": "66",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Expand"
+          },
+          "nodeId": "-1000000057",
+          "parentId": "22",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 28,
+          "childIds": ["-1000000062"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Name"
+          },
+          "nodeId": "28",
+          "parentId": "84",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 29,
+          "childIds": ["-1000000063"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Price"
+          },
+          "nodeId": "29",
+          "parentId": "85",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Free"
+          },
+          "nodeId": "-1000000064",
+          "parentId": "30",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$0 "
+          },
+          "nodeId": "-1000000065",
+          "parentId": "31",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 32,
+          "childIds": ["-1000000066"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "32",
+          "parentId": "90",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pro"
+          },
+          "nodeId": "-1000000067",
+          "parentId": "33",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "$9 "
+          },
+          "nodeId": "-1000000068",
+          "parentId": "34",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 35,
+          "childIds": ["-1000000069"],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "35",
+          "parentId": "94",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Pricing"
+          },
+          "nodeId": "-1000000043",
+          "parentId": "5",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "-1000000044",
+          "parentId": "7",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Docs"
+          },
+          "nodeId": "-1000000045",
+          "parentId": "9",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Name"
+          },
+          "nodeId": "-1000000062",
+          "parentId": "28",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Price"
+          },
+          "nodeId": "-1000000063",
+          "parentId": "29",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "-1000000066",
+          "parentId": "32",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Choose"
+          },
+          "nodeId": "-1000000069",
+          "parentId": "35",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "iframes": {},
+      "attributes": {
+        "97": ["id", "c"]
+      },
+      "session": ""
+    }
+  }
+}

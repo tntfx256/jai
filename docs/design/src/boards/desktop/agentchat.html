@@ -1,0 +1,119 @@
+<!-- board/agentchat-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">It ended: write to it, or archive</figcaption>
+    <div class="part-cell part-agent-work">{{agentchat/ws-agent-pane-agentsreview-nubex-monorepo-dif}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Answering: the text streams, Stop in the composer</figcaption>
+    <div class="part-cell part-agent-work">
+      <div class="ws-agent-pane">
+        {{common/ws-agent-head-agentsreview-nubex-monorepo-dif}}
+        <div class="ws-agent-live">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                {{agentchat/ws-agent-details-modelgpt-6-2-sol-hightokens34}}
+                {{agentchat/ws-transcript-item-2-bashfix-findings-on-893c7c8}}
+                {{agentchat/ws-transcript-item-is-that-also-true-on-the-live-s}}
+                {{agentchat/ws-transcript-item-no-the-live-site-is-still-the}}
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+        </div>
+        {{common/ws-agent-composer-automaticlow-2}}
+      </div>
+    </div>
+  </figure>
+  {{agentchat/part-written-to-while-it-works-your}}
+  <figure class="part">
+    <figcaption class="board-label">Three agents already running</figcaption>
+    <div class="part-cell part-agent-work">
+      <div class="ws-agent-pane">
+        {{agentchat/ws-agent-head-agentsreview-nubex-monorepo-dif}}
+        <div class="ws-agent-live">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}" data-autoscrolling data-scrollable="start">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}" data-autoscrolling data-scrollable="start" data-top="13">
+              {{agentchat/ws-transcript-content-modelgpt-6-2-sol-hightokens34}}
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+        </div>
+        <p class="ws-agent-failure" role="alert">{{icon/circle-exclamation-point-4}}3 agents of this chat are already running. Try when one ends.</p>
+        {{common/ws-agent-composer-automaticlow}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/agentchat-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jainubexjobs}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-nubex}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-8}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div class="ws-agent-refs">
+                                      <button type="button" class="ws-agent-ref">
+                                        <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-7}}</span><span class="ws-agent-ref-words">
+                                          <span class="ws-agent-ref-name ws-notice-name">Report from Review Nubex monorepo diff</span><span class="ws-agent-ref-usage">No. The live site is still the static build, so it never decodes the fragment. Only the new router does.</span>
+                                        </span>{{icon/chevron-right-13}}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div class="ws-markdown"><p>You asked the reviewer about the live site: it is not affected. The fix is still needed before the new router ships.</p></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                        {{agentchat/ws-agent-pane-agentsreview-nubex-monorepo-dif}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

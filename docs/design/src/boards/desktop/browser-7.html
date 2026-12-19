@@ -1,0 +1,543 @@
+<!-- board/browser-point-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Pointer, off</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, hovered</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          <button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="false" title="Point at an Element ⇧⌘C" data-preview="hover" class="{{look/br-btn-base-4}}">
+            {{icon/square-mouse-pointer}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, focused</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          <button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="false" title="Point at an Element ⇧⌘C" data-preview="focus" class="{{look/br-btn-base-4}}">
+            {{icon/square-mouse-pointer}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, on</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure" data-point="true">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          {{browser/br-btn-point-at-an-element-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, on and hovered</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure" data-point="true">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          <button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="true" title="Stop Pointing ⎋" data-preview="hover" class="{{look/br-btn-base-4}}">
+            {{icon/square-mouse-pointer}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, on and focused</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure" data-point="true">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-acme-com-pricing}}
+          <button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="true" title="Stop Pointing ⎋" data-preview="focus" class="{{look/br-btn-base-4}}">
+            {{icon/square-mouse-pointer}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, disabled while the page loads</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{browser/br-btn-stop-loading}}
+          <div class="br-field" data-security="secure">
+            <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+            {{browser/br-url-address-https-acme-com-prici}}
+            <span class="br-progress" role="progressbar" aria-label="Loading" style="width: 45%;"></span>
+          </div>
+          {{browser/br-btn-point-at-an-element-3}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer, disabled with no page</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{browser/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-enter-a-web-address}}
+          {{browser/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, nothing under the pointer yet</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-pointing-at-the-page-2}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, over text</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-pointing-at-the-page}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, over a button</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="hover">
+          {{browser/br-pick-top-pointingdone}}
+          <p class="br-pick-label">Button “Choose Pro”</p>
+          <p class="br-pick-hint">Click or press Return to add it to the chat. ↑ ↓ move to its parent or child.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, over a form field</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-pointing-at-the-page-3}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, over a password field</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="password">
+          {{browser/br-pick-top-pointingdone}}
+          <p class="br-pick-label" data-plain="true">Password fields can’t be added.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, on a signed-in page</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-pointing-at-the-page-4}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, the element is gone</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="gone">
+          {{browser/br-pick-top-pointingdone}}
+          <p class="br-pick-label" data-plain="true">That element is gone. Move over the page and click another.</p>
+          <p class="br-pick-hint">Esc to stop.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, the page changed: pointing stopped</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="stopped">
+          <div class="br-pick-top">
+            {{icon/square-mouse-pointer-2}}
+            <strong>Pointing stopped</strong>
+          </div>
+          <p class="br-pick-label" data-plain="true">The page changed, so pointing stopped. Turn the pointer on to point at the new page.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing strip, Done focused</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="ready">
+          <div class="br-pick-top">
+            {{icon/square-mouse-pointer-2}}
+            <strong>Pointing</strong>
+            <button type="button" data-slot="button" title="Stop pointing ⎋" data-preview="focus" class="{{look/br-pick-done-base}}">Done</button>
+          </div>
+          <p class="br-pick-label" data-plain="true">Move over the page and click an element.</p>
+          <p class="br-pick-hint">Esc to stop.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing, over a price: outline in the page, label in the strip</figcaption>
+    <div class="part-cell part-browser part-browser-tall">{{browser/ws-inspector-body-browser-3}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing, over a form field</figcaption>
+    <div class="part-cell part-browser part-browser-tall">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page" data-picking>
+          {{browser/br-toolbar-plans-and-pricingacme-com-prici}}
+          <div class="br-page" data-kind="page">
+            <div class="br-sketch" aria-hidden="true">
+              <div class="br-sketch-nav">
+                <i></i>
+                <i></i>
+                <i></i>
+                <b></b>
+              </div>
+              <div class="br-sketch-body">
+                <h4>Plans</h4>
+                <div class="br-sketch-plans">
+                  {{browser/br-plan-free-0choose}}
+                  {{browser/br-plan-pro-19-monthchoose}}
+                  {{browser/br-plan-team-49-monthchoose}}
+                  <label class="br-plan-field" data-hot data-tag="input  240 × 30"><span></span></label>
+                </div>
+              </div>
+              <span class="br-sketch-tag">Page · native view</span>
+            </div>
+          </div>
+          {{browser/br-strip-pointing-at-the-page-3}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing, a signed-in page</figcaption>
+    <div class="part-cell part-browser part-browser-tall">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page" data-picking>
+          <div class="br-toolbar">
+            {{browser/br-tabrow-plans-and-pricing}}
+            <div class="br-strip br-address" data-security="secure" data-point="true">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{common/br-btn-reload}}
+              <div class="br-field" data-security="secure">
+                <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+                <button type="button" class="br-url" aria-label="Address: https://acme.com/account/plan" title="https://acme.com/account/plan">
+                  <b>acme.com</b><span>/account/plan</span>
+                </button>
+              </div>
+              {{browser/br-btn-point-at-an-element-2}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          {{browser/br-page-plansfree-0choosepro-19-monthc}}
+          {{browser/br-strip-pointing-at-the-page-4}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing, nothing pickable: the page is loading</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="loading">
+          <div class="br-toolbar">
+            {{browser/br-tabrow-plans-and-pricing}}
+            <div class="br-strip br-address" data-security="secure">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{browser/br-btn-stop-loading}}
+              <div class="br-field" data-security="secure">
+                <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+                {{browser/br-url-address-https-acme-com-prici}}
+                <span class="br-progress" role="progressbar" aria-label="Loading" style="width: 35%;"></span>
+              </div>
+              {{browser/br-btn-point-at-an-element-3}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          <div class="br-page" data-kind="loading">
+            <div class="br-sketch" aria-hidden="true">
+              <div class="br-sketch-nav">
+                <i></i>
+                <i></i>
+                <i></i>
+                <b></b>
+              </div>
+              {{browser/br-sketch-body-plansfree-0choosepro-19-monthc}}
+              <div class="br-sketch-veil"></div>
+              <span class="br-sketch-tag">Page · native view</span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing, nothing pickable: the page is blocked</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="blocked">
+          {{browser/br-toolbar-ferry-timetable-users-nick-docu}}
+          {{browser/br-page-blockedjai-browser-opens-a-file}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointing while an agent works in the tab: the pointer stays on</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page" data-picking>
+          <div class="br-toolbar">
+            {{browser/br-tabrow-ferry-timetablerelease-calendar}}
+            <div class="br-strip br-address" data-security="secure" data-point="true">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{common/br-btn-reload}}
+              {{browser/br-field-releases-acme-com-calendar}}
+              {{browser/br-btn-point-at-an-element-2}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          <div class="br-strip br-drive" data-mode="working">
+            <div class="br-drive-top">
+              <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+              <span class="br-drive-text" title="Working here · Clicking “March 2027”"><strong>Working here</strong><span class="br-drive-action"> · Clicking “March 2027”</span></span>
+              {{browser/br-drive-button-stop-the-tab-stays-open}}
+            </div>
+            <span class="sr-only" role="status">Working here</span>
+          </div>
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          {{browser/br-strip-pointing-at-the-page-2}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, one element</figcaption>
+    <div class="part-cell part-refrow">{{browser/mm-draft-strip-elements-from-the-page}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, several elements</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-draft-strip br-refs" role="list" aria-label="Elements from the page">
+        {{browser/mm-draft-chip-https-acme-com-pricing-main}}
+        <div role="listitem" class="mm-draft-chip br-ref" title="https://acme.com/pricing&#10;main › section.plans › article.pro › a.cta">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer-3}}</span>
+          <span class="mm-draft-chip-body"><span class="mm-draft-chip-name">Button “Choose Pro”</span><span class="mm-draft-chip-meta">acme.com/pricing</span></span>
+          <button type="button" data-slot="button" aria-label="Remove Button “Choose Pro”" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+        </div>
+        {{browser/mm-draft-chip-https-acme-com-pricing-footer}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, a long label and address</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-draft-strip br-refs" role="list" aria-label="Elements from the page">
+        <div role="listitem" class="mm-draft-chip br-ref" title="https://billing.acme.com/account/subscription/plans&#10;main › section › p">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer-3}}</span>
+          <span class="mm-draft-chip-body">
+            <span class="mm-draft-chip-name">Text “Billed annually at $228, or $24 a month if you prefer to pay monthly”</span><span class="mm-draft-chip-meta">billing.acme.com/account/subscription/plans</span>
+          </span>
+          <button type="button" data-slot="button" aria-label="Remove Text “Billed annually at $228, or $24 a month if you prefer to pay monthly”" class="{{look/mm-chip-remove-base}}">
+            {{icon/x-2}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, a form field</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-draft-strip br-refs" role="list" aria-label="Elements from the page">
+        <div role="listitem" class="mm-draft-chip br-ref" title="https://acme.com/pricing&#10;main › form.coupon › input">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer-3}}</span>
+          <span class="mm-draft-chip-body"><span class="mm-draft-chip-name">Field “Coupon code”</span><span class="mm-draft-chip-meta">acme.com/pricing</span></span>
+          <button type="button" data-slot="button" aria-label="Remove Field “Coupon code”" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, the page has changed since</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-draft-strip br-refs" role="list" aria-label="Elements from the page">
+        <div role="listitem" class="mm-draft-chip br-ref" data-changed="true" title="https://acme.com/pricing&#10;main › section.plans › article.pro › span.price">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer-3}}</span>
+          <span class="mm-draft-chip-body"><span class="mm-draft-chip-name">Text “$19 / month”</span><span class="mm-draft-chip-meta">acme.com · changed since</span></span>
+          {{browser/mm-chip-remove-remove-text-19-month}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, Remove focused</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-draft-strip br-refs" role="list" aria-label="Elements from the page">
+        <div role="listitem" class="mm-draft-chip br-ref" title="https://acme.com/pricing&#10;main › section.plans › article.pro › span.price">
+          <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer-3}}</span>
+          {{browser/mm-draft-chip-body-text-19-month-acme-com-pric}}
+          <button type="button" data-slot="button" aria-label="Remove Text “$19 / month”" data-preview="focus" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+        </div>
+        {{browser/mm-draft-chip-https-acme-com-pricing-footer}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Composer, with a question</figcaption>
+    <div class="part-cell part-refrow">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{browser/mm-draft-strip-elements-from-the-page}}
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Ask about this" placeholder="Ask about this" rows="2">Why is this price wrong?</textarea>
+        {{common/ws-composer-actions-automaticlow}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Sent message, one element</figcaption>
+    <div class="part-cell part-refrow">{{browser/mm-transcript-files-text-19-month-acme-com-pric}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Sent message, several</figcaption>
+    <div class="part-cell part-refrow">
+      <div class="mm-transcript-files br-sent-refs">
+        {{browser/mm-file-chip-text-19-month-on-acme-com}}
+        <button type="button" class="mm-file-chip" aria-label="Button “Choose Pro” on acme.com/pricing. Open the page" title="https://acme.com/pricing&#10;main › section.plans › article.pro › a.cta">
+          <span class="mm-file-chip-icon" aria-hidden="true">{{icon/square-mouse-pointer}}</span><span class="mm-file-chip-body"><span class="mm-file-chip-name">Button “Choose Pro”</span><span class="mm-file-chip-meta">acme.com/pricing</span></span>
+        </button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chip details, as a popover</figcaption>
+    <div class="part-cell part-refcard">
+      <div class="br-ref-card" role="dialog" aria-label="What is sent for Text “$19 / month”">
+        <h4>Sent with your message</h4>
+        {{browser/dl-pagehttps-acme-com-pricingele}}
+        {{browser/br-ref-foot-the-model-reads-it-as-page-cont}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chip details, a form field</figcaption>
+    <div class="part-cell part-refcard">
+      <div class="br-ref-card" role="dialog" aria-label="What is sent for Field “Coupon code”">
+        <h4>Sent with your message</h4>
+        <dl>
+          <dt>Page</dt>
+          <dd>https://acme.com/pricing</dd>
+          <dt>Element</dt>
+          <dd>field · main › form.coupon › input</dd>
+          <dt>Its text</dt>
+          <dd class="br-ref-text">Coupon code</dd>
+        </dl>
+        <p class="br-ref-note">A form field: its value is not sent.</p>
+        {{browser/br-ref-foot-the-model-reads-it-as-page-cont}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chip details, the page changed</figcaption>
+    <div class="part-cell part-refcard">
+      <div class="br-ref-card" role="dialog" aria-label="What is sent for Text “$19 / month”">
+        <h4>Sent with your message</h4>
+        {{browser/dl-pagehttps-acme-com-pricingele}}
+        <p class="br-ref-note">{{icon/rotate-ccw-clock-2}}The page has changed since you picked this. The text above is what it said then.</p>
+        {{browser/br-ref-foot-the-model-reads-it-as-page-cont}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chip details, a signed-in page</figcaption>
+    <div class="part-cell part-refcard">
+      <div class="br-ref-card" role="dialog" aria-label="What is sent for Text “Your plan: Pro, $19 / month”">
+        <h4>Sent with your message</h4>
+        <dl>
+          <dt>Page</dt>
+          <dd>https://acme.com/account/plan</dd>
+          <dt>Element</dt>
+          <dd>text · main › section.plans › article.pro › span.price</dd>
+          <dt>Its text</dt>
+          <dd class="br-ref-text">Your plan: Pro, $19 / month. Renews 3 Dec.</dd>
+        </dl>
+        <p class="br-ref-note">{{icon/user-round}}You were signed in on acme.com. This text came from your signed-in page.</p>
+        {{browser/br-ref-foot-the-model-reads-it-as-page-cont}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-popup -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">{{browser/ws-inspector-body-browser-17}}</div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/browser-ref -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{browser/resizable-panel-jaiacme-pricinga-quick-question}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{browser/ws-main-acme-pricingtodaytext-19-mo}}</div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

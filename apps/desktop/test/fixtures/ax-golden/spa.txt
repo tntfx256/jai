@@ -1,0 +1,7 @@
+(navigation)
+[1 link "One"] [2 link "Two"] [3 button "Push state"]
+(main)
+## View one
+- [4 button "alpha one"]
+- [5 button "beta one"]
+- [6 button "gamma one"]

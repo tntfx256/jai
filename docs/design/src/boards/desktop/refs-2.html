@@ -1,0 +1,69 @@
+<!-- board/refs-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-10}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                      <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>People get sent back to sign-in after they sign in. Find out why.</div></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <p>
+                                      <span class="ref-selected">The cookie is set, then lost after the redirect.</span>{{refs/ref-anchor-quote}} I changed two files; the tests still need to follow the redirect.
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        <div class="ref-dock">
+                          <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                            <div class="mm-draft-strip" role="list" aria-label="Context">
+                              {{refs/mm-draft-chip-compare-pricing-pageschat-yes}}
+                              {{refs/mm-draft-chip-inspectorpanes-tsxapps-desktop}}
+                              {{refs/mm-draft-chip-the-cookie-is-set-then-lost-a}}
+                            </div>
+                            <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Fix it the way we did for pricing.</textarea>
+                            {{common/ws-composer-actions-automaticlow}}
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{common/resizable-panel-jai-githooksapps-contains-modi}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

@@ -1,0 +1,554 @@
+<!-- planner/pl-pop-actions -->
+<div class="pl-pop-actions">{{planner/button-add-to-chat}}</div>
+
+<!-- planner/pl-pop-actions-2 -->
+<div class="pl-pop-actions">
+  {{planner/button-add-to-chat}}
+  <button type="button" data-slot="button" aria-label="Edit event" class="{{look/button-base}}">{{icon/pencil}}</button>
+  <button type="button" data-slot="button" aria-label="Delete event" class="{{look/button-base}}">{{icon/trash}}</button>
+</div>
+
+<!-- planner/pl-pop-facts-friday-dec-11-16-00-16-45goo -->
+<dl class="pl-pop-facts">
+  <div>
+    <dt>{{icon/clock}}</dt>
+    <dd>Friday, Dec 11 · 16:00–16:45</dd>
+  </div>
+  <div>
+    <dt>{{icon/map-pin}}</dt>
+    <dd>Google Meet</dd>
+  </div>
+  <div>
+    <dt>{{icon/users-2}}</dt>
+    <dd><span class="pl-who">Maya from Arc (organizer)</span><span class="pl-who" data-response="none">Alex Babaei</span></dd>
+  </div>
+  {{planner/div-calendar-nick-tntfx-io}}
+</dl>
+
+<!-- planner/pl-pop-head-interview-arc-screening -->
+<div class="pl-pop-head">
+  <span class="pl-swatch" data-tone="accent"></span>
+  <h3>Interview: Arc screening</h3>
+  {{planner/pl-pop-actions}}
+</div>
+
+<!-- planner/pl-pop-interview-arc-screening -->
+<div class="pl-pop" role="dialog" aria-label="Interview: Arc screening">
+  {{planner/pl-pop-head-interview-arc-screening}}
+  {{planner/pl-pop-facts-friday-dec-11-16-00-16-45goo}}
+  <p class="pl-pop-notes">30-minute screening. Have the JAI repository open.</p>
+  <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-spacing="2" aria-label="Your answer" class="{{look/pl-answer-base}}" style="--gap: 2;">
+    <button type="button" aria-disabled="false" aria-pressed="false" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default}}">Accept</button>
+    {{planner/pl-plain-maybe}}
+    {{planner/pl-plain-decline}}
+  </div>
+  <p class="pl-pop-note">Maya from Arc isn’t told your answer.</p>
+</div>
+
+<!-- planner/pl-time-mon7tue8wed9thu10fri11sat12sun1 -->
+<div class="pl-time" data-cols="7">
+  <div class="pl-days" style="grid-template-columns: 48px repeat(7, minmax(0px, 1fr));">
+    <span></span>
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Mon</span>
+      <span class="pl-date">7</span>
+    </div>
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Tue</span>
+      <span class="pl-date">8</span>
+    </div>
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Wed</span>
+      <span class="pl-date">9</span>
+    </div>
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Thu</span>
+      <span class="pl-date">10</span>
+    </div>
+    {{common/pl-dayhead-fri11}}
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Sat</span>
+      <span class="pl-date">12</span>
+    </div>
+    <div class="pl-dayhead">
+      <span class="pl-weekday">Sun</span>
+      <span class="pl-date">13</span>
+    </div>
+  </div>
+  <div class="pl-allday-row">
+    <span class="pl-hour-label">all-day</span>
+    <div class="pl-allday" style="grid-template-columns: repeat(7, minmax(0px, 1fr));">
+      <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-4}}" style="grid-column: 7 / span 1;">Deadline: PCM revision</button>
+      <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-4}}" style="grid-column: 3 / span 1;">Hetzner invoice due</button>
+    </div>
+  </div>
+  <div class="pl-hours" style="grid-template-columns: 48px repeat(7, minmax(0px, 1fr));">
+    {{common/pl-hour-labels-08-0009-0010-0011-0012-0013-001}}
+    {{planner/pl-col-algorithms-lecture10-00-12-00}}
+    <div class="pl-col">
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <button type="button" data-slot="button" data-tone="purple" class="{{look/pl-plain-base-3}}" style="top: 41.6667%; height: 16.6667%;">
+        <span class="pl-event-title">Research methods</span><span class="pl-event-time">13:00–15:00 · A-110</span>
+      </button>
+      <button type="button" data-slot="button" data-tone="accent" data-short="true" data-answer="declined" class="{{look/pl-plain-base-3}}" style="top: 8.33333%; height: 4.16667%;">
+        <span class="pl-event-title">Team sync (declined)</span><span class="pl-event-time">09:00–09:30</span>
+      </button>
+    </div>
+    {{planner/pl-col-algorithms-lecture10-00-12-00}}
+    <div class="pl-col">
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-3}}" style="top: 58.3333%; height: 8.33333%;">
+        <span class="pl-event-title">PCM article: reviewer notes</span><span class="pl-event-time">15:00–16:00</span>
+      </button>
+    </div>
+    {{planner/pl-col-interview-arc-screening16-00-1}}
+    <div class="pl-col">
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-3}}" style="top: 91.6667%; height: 16.6667%;">
+        <span class="pl-event-title">Dinner with Arash</span><span class="pl-event-time">19:00–21:00 · Kadıköy</span>
+      </button>
+    </div>
+    <div class="pl-col">
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+      <span class="pl-slot"></span>
+    </div>
+  </div>
+</div>
+
+<!-- planner/pl-todo-add-input-new-todo -->
+<input data-disabled disabled data-slot="input" aria-label="New todo" placeholder="New todo" maxlength="200" class="{{look/pl-todo-add-input-base}}" value>
+
+<!-- planner/pl-todo-add-list-my-tasks-example-org-gmail-com -->
+<span class="pl-todo-add-list">
+  <button type="button" data-slot="dropdown-menu-trigger" aria-label="List: My Tasks · alex@example.test" aria-haspopup="menu" aria-expanded="false" class="{{look/pl-control-base-2}}">
+    <span class="pl-control-text">My Tasks · alex@example.test</span>{{icon/chevron-down-3}}
+  </button>
+</span>
+
+<!-- planner/pl-todo-add-my-tasks-example-org-gmail-com -->
+<form class="pl-todo-add">
+  <span class="pl-check"></span>
+  {{common/pl-todo-add-input-new-todo}}
+  {{planner/pl-todo-add-list-my-tasks-example-org-gmail-com}}
+</form>
+
+<!-- planner/pl-todo-ask-add-book-flights-for-january-to -->
+<button type="button" data-slot="button" aria-label="Add Book flights for January to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button>
+
+<!-- planner/pl-todo-ask-add-order-seminar-snacks-to-cha -->
+<button type="button" data-slot="button" aria-label="Add Order seminar snacks to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button>
+
+<!-- planner/pl-todo-ask-delete-book-flights-for-january -->
+<button type="button" data-slot="button" aria-label="Delete Book flights for January" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+
+<!-- planner/pl-todo-ask-delete-order-seminar-snacks -->
+<button type="button" data-slot="button" aria-label="Delete Order seminar snacks" aria-disabled="true" aria-description="On a shared or assigned list, so JAI doesn’t change it." title="On a shared or assigned list, so JAI doesn’t change it." class="{{look/pl-todo-ask-base-2}}">
+  {{icon/trash}}
+</button>
+
+<!-- planner/pl-todo-ask-delete-send-the-signed-form-to -->
+<button type="button" data-slot="button" aria-label="Delete Send the signed form to the registrar" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+
+<!-- planner/pl-todo-book-flights-for-januarydec-13 -->
+<li class="pl-todo">
+  {{common/pl-check-done-book-flights-for-january}}{{planner/pl-todo-main-book-flights-for-januarydec-13}}{{planner/pl-todo-ask-add-book-flights-for-january-to}}{{planner/pl-todo-ask-delete-book-flights-for-january}}
+</li>
+
+<!-- planner/pl-todo-clean-up-old-worktreesto-do-n -->
+<li class="pl-todo">
+  <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="accent" aria-label="Done: Clean up old worktrees" class="{{look/pl-check-base}}"></span>{{planner/pl-todo-main-clean-up-old-worktreesto-do-n}}<button type="button" data-slot="button" aria-label="Add Clean up old worktrees to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button><button type="button" data-slot="button" aria-label="Delete Clean up old worktrees" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+</li>
+
+<!-- planner/pl-todo-group-todayreply-to-the-reviewer-on-f -->
+<section class="pl-todo-group">
+  <h3>Today</h3>
+  <ul>
+    {{common/pl-todo-reply-to-the-reviewer-on-figure}}
+    {{planner/pl-todo-prepare-questions-for-arctoday}}
+  </ul>
+</section>
+
+<!-- planner/pl-todo-main-book-flights-for-januarydec-13 -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Book flights for January</span>
+  <span class="pl-todo-meta"><span role="status"></span>Dec 13 · My Tasks · alex@example.test</span>
+</div>
+
+<!-- planner/pl-todo-main-clean-up-old-worktreesto-do-n -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Clean up old worktrees</span>
+  <span class="pl-todo-meta"><span role="status"></span>To Do · person12@example.test</span>
+</div>
+
+<!-- planner/pl-todo-main-order-seminar-snacksdec-15-th -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Order seminar snacks</span>
+  <span class="pl-todo-meta"><span role="status"></span>Dec 15 · Thesis group · alex@example.test · shared</span>
+</div>
+
+<!-- planner/pl-todo-main-prepare-questions-for-arctoday -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Prepare questions for Arc</span>
+  <span class="pl-todo-meta"><span role="status"></span>Today · To Do · person12@example.test</span>
+</div>
+
+<!-- planner/pl-todo-main-read-the-electron-45-release-no -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Read the Electron 45 release notes</span>
+  <span class="pl-todo-meta"><span role="status"></span>My Tasks · alex@example.test</span>
+</div>
+
+<!-- planner/pl-todo-main-reply-to-the-reviewer-on-figure -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Reply to the reviewer on figure 3</span>
+  <span class="pl-todo-meta"><span role="status"></span>Today · To Do</span>
+</div>
+
+<!-- planner/pl-todo-main-send-the-signed-form-to-the-reg -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Send the signed form to the registrar</span>
+  <span class="pl-todo-meta" data-overdue="true"><span role="status"></span>Dec 9 · To Do · person12@example.test</span>
+</div>
+
+<!-- planner/pl-todo-main-send-the-signed-form-to-the-reg-2 -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Send the signed form to the registrar</span>
+  <span class="pl-todo-meta" data-overdue="true"><span role="status"></span>Wed · To Do</span>
+</div>
+
+<!-- planner/pl-todo-main-water-plantsdec-1-my-tasks -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Water plants</span>
+  <span class="pl-todo-meta" data-overdue="true"><span role="status"></span>Dec 1 · My Tasks · alex@example.test</span>
+</div>
+
+<!-- planner/pl-todo-pay-hetzner-invoicewed-my-tas -->
+<li class="pl-todo" data-done="true">
+  <span data-checked role="checkbox" aria-checked="true" data-slot="checkbox" data-tone="green" aria-label="Done: Pay Hetzner invoice" class="{{look/pl-check-base}}">
+    <span data-checked data-slot="checkbox-indicator" class="{{look/checkbox-indicator-base}}">{{icon/check}}</span>
+  </span><div class="pl-todo-main">
+    <span class="pl-todo-title">Pay Hetzner invoice</span>
+    <span class="pl-todo-meta"><span role="status"></span>Wed · My Tasks</span>
+  </div>
+</li>
+
+<!-- planner/pl-todo-prepare-questions-for-arctoday -->
+<li class="pl-todo">
+  {{planner/pl-check-done-prepare-questions-for-arc}}{{planner/pl-todo-main-prepare-questions-for-arctoday}}<button type="button" data-slot="button" aria-label="Add Prepare questions for Arc to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button><button type="button" data-slot="button" aria-label="Delete Prepare questions for Arc" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+</li>
+
+<!-- planner/pl-todo-prepare-questions-for-arctoday-2 -->
+<li class="pl-todo">
+  {{planner/pl-check-done-prepare-questions-for-arc}}<div class="pl-todo-main">
+    <span class="pl-todo-title">Prepare questions for Arc</span>
+    <span class="pl-todo-meta"><span role="status"></span>Today 15:30 · To Do</span>
+  </div>
+</li>
+
+<!-- planner/pl-todo-reply-to-the-reviewer-on-figure -->
+<li class="pl-todo">{{common/pl-check-done-reply-to-the-reviewer-on}}{{planner/pl-todo-main-reply-to-the-reviewer-on-figure}}</li>
+
+<!-- planner/pl-todo-send-the-signed-form-to-the-reg -->
+<li class="pl-todo">
+  {{planner/pl-check-done-send-the-signed-form-to-t}}{{planner/pl-todo-main-send-the-signed-form-to-the-reg}}<button type="button" data-slot="button" aria-label="Add Send the signed form to the registrar to Chat" class="{{look/pl-todo-ask-base}}">
+    {{icon/message-square-plus}}
+  </button>{{planner/pl-todo-ask-delete-send-the-signed-form-to}}
+</li>
+
+<!-- planner/pl-todo-send-the-signed-form-to-the-reg-2 -->
+<li class="pl-todo">{{planner/pl-check-done-send-the-signed-form-to-t}}{{planner/pl-todo-main-send-the-signed-form-to-the-reg-2}}</li>
+
+<!-- planner/pl-todo-send-the-signed-form-to-the-reg-3 -->
+<li class="pl-todo">
+  <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="accent" aria-label="Done: Send the signed form to the registrar" aria-disabled="true" title="Marking done…" class="{{look/pl-check-base}}"></span><div class="pl-todo-main">
+    <span class="pl-todo-title">Send the signed form to the registrar</span>
+    <span class="pl-todo-meta"><span role="status"><span class="sr-only">Send the signed form to the registrar: </span>Marking done…</span> · To Do</span>
+  </div>
+</li>
+
+<!-- planner/pl-todo-send-the-signed-form-to-the-reg-4 -->
+<li class="pl-todo">
+  <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="accent" aria-label="Done: Send the signed form to the registrar" aria-disabled="true" title="Refresh to check this todo" class="{{look/pl-check-base}}"></span><div class="pl-todo-main">
+    <span class="pl-todo-title">Send the signed form to the registrar</span>
+    <span class="pl-todo-meta"><span role="status"><span class="sr-only">Send the signed form to the registrar: </span>Refresh to check this todo</span> · To Do</span>
+  </div>
+</li>
+
+<!-- planner/pl-todo-water-plantsdec-1-my-tasks -->
+<li class="pl-todo">
+  <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="green" aria-label="Done: Water plants" class="{{look/pl-check-base}}"></span>{{planner/pl-todo-main-water-plantsdec-1-my-tasks}}<button type="button" data-slot="button" aria-label="Add Water plants to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button><button type="button" data-slot="button" aria-label="Delete Water plants" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+</li>
+
+<!-- planner/provider-account-name-group-example-org-gmail-comconnected -->
+<div class="min-w-0">
+  <div class="provider-account-name">alex@example.test</div>
+  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Calendar · Tasks · Mail · used by 3 schedules
+  </div>
+</div>
+
+<!-- planner/relative-group -->
+<div class="provider-actions">
+  <span class="relative inline-flex">
+    <button type="button" data-slot="button" aria-label="Sign in again alex@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+  </span>
+  {{common/span-button-2}}
+</div>
+
+<!-- planner/resizable-panel-group-jaiplannerschedulesscientific-r -->
+{{#mac/split-5}}
+  {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        {{planner/ws-toolbar-planner}}
+      {{|}}
+        <div class="ws-card">
+          {{#mac/split-4}}
+            {{planner/resizable-panel-todaywhat-s-on-friday-three-eve}}
+          {{|}}
+            {{#mac/pane-3}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-inspector-dock">
+                  <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+                    <div class="pl-pane">
+                      {{common/pl-pane-head-fri-dec-11calendarsdayweekmont}}
+                      <div class="pl-pane-body">
+                        <div class="pl-time" data-cols="1">
+                          {{common/pl-days-fri11}}
+                          <div class="pl-hours" style="grid-template-columns: 48px repeat(1, minmax(0px, 1fr));">
+                            {{common/pl-hour-labels-08-0009-0010-0011-0012-0013-001}}
+                            <div class="pl-col" data-today="true">
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              <span class="pl-slot"></span>
+                              {{planner/pl-plain-interview-arc-screening16-00-1}}
+                              {{planner/pl-plain-gym08-00-09-00}}
+                              {{planner/pl-plain-write-thesis-outline10-00-12-30}}
+                              {{planner/pl-plain-prep-arc-questions15-00-16-00}}
+                              <div class="pl-event pl-draft" style="top: 41.6667%; height: 8.33333%;">
+                                <span class="pl-event-title">New Event</span>
+                                <span class="pl-event-time">13:00–14:00</span>
+                              </div>
+                              <span class="pl-now" style="top: 52.7778%;"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            {{/}}
+          {{/}}
+          <div class="sc-scrim">
+            <div class="part-cell ">
+              <div data-slot="dialog-portal">
+                {{common/dialog-overlay}}
+                <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+                  <form class="pl-editor flex min-h-0 flex-col gap-6" aria-label="New event">
+                    {{common/dialog-header-new-event}}
+                    <div class="pl-editor-body">
+                      {{common/pl-field-title}}
+                      <div class="pl-field-row">
+                        {{common/pl-field-datefri-dec-11-2026}}
+                        {{common/pl-field-starts}}
+                        <label class="pl-field pl-narrow"><span>Ends</span><input data-slot="input" readonly placeholder="HH:MM" class="{{look/input-base}}" value="14:00"></label>
+                      </div>
+                      {{common/pl-toggle-all-day}}
+                      <div class="pl-field">
+                        <span>Calendar</span>
+                        <button type="button" data-slot="button" class="{{look/pl-control-base}}">
+                          <span class="pl-swatch" data-tone="accent"></span><span class="pl-control-text">Calendar · person12@example.test</span>
+                        </button>
+                      </div>
+                      {{common/pl-field-place}}
+                      {{common/pl-field-notes}}
+                    </div>
+                    {{common/dialog-footer-canceladd}}
+                  </form>
+                  {{common/dialog-close-close}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- planner/resizable-panel-group-jaiplannerschedulesscientific-r-2 -->
+{{#mac/split-5}}
+  {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Planner</h1></div></header>
+      {{|}}
+        <div class="ws-card">
+          <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+            {{#mac/pane-7}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                <div class="ws-conversations">
+                  <div class="pl-chat-page">
+                    <section class="ws-session">
+                      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}" data-autoscrolling data-scrollable="start">
+                        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}" data-autoscrolling data-scrollable="start" data-top="95">
+                          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                            <div class="ws-day">Today</div>
+                            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                <div data-slot="message-content" class="{{look/message-content-base}}">
+                                  <div class="ws-markdown"><p>Here is today, and what is due.</p></div>
+                                  {{planner/sc-card-todayfri-dec-1108-00-09-00gym1}}
+                                </div>
+                              </div>
+                            </div>
+                            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                <div data-slot="message-content" class="{{look/message-content-base}}">
+                                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Show me next week</div></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                <div data-slot="message-content" class="{{look/message-content-base}}">
+                                  <div data-slot="trace" class="{{look/trace-base}}" aria-label="Tool activity">
+                                    <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+                                      <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="calendar_read, Completed" class="{{look/trace-collapsible-trigger-base}}">
+                                        <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                                          <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/wrench}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">calendar_read</span>
+                                        </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                  <div class="ws-markdown"><p>Next week has 9 entries.</p></div>
+                                  {{planner/sc-card-dec-14-20mon1410-00-algorithm}}
+                                </div>
+                              </div>
+                            </div>
+                            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                          </div>
+                        </div>
+                        {{common/ws-jump-latest-scroll-to-end}}
+                      </div>
+                      {{common/ws-composer-automaticlow}}
+                    </section>
+                  </div>
+                </div>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- planner/resizable-panel-todaywhat-s-on-friday-three-eve -->
+{{#mac/pane-2}}
+  {{planner/ws-conversations-group-todaywhat-s-on-friday-three-eve}}
+{{/}}
+
+<!-- planner/sc-card-dec-14-20mon1410-00-algorithm -->
+<div class="sc-card pl-card pl-weekcard">
+  <div class="sc-card-head">
+    {{icon/calendar-days-2}}
+    <span class="sc-card-title">Dec 14 – 20</span>
+    {{common/pl-card-tools-2}}
+  </div>
+  <div class="pl-weekcard-grid">
+    <div class="pl-weekcard-day">
+      <div class="pl-weekcard-name">Mon<b>14</b></div>
+      {{common/pl-plain-10-00-algorithms-lecture}}
+    </div>
+    <div class="pl-weekcard-day">
+      <div class="pl-weekcard-name">Tue<b>15</b></div>
+      <button type="button" data-slot="button" data-tone="purple" class="{{look/pl-plain-base-9}}">13:00 Research seminar</button>
+      <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-9}}">14:00 Call with Toptal recruiter</button>
+    </div>
+    <div class="pl-weekcard-day">
+      <div class="pl-weekcard-name">Wed<b>16</b></div>
+      {{common/pl-plain-10-00-algorithms-lecture}}
+    </div>
+    <div class="pl-weekcard-day">
+      <div class="pl-weekcard-name">Thu<b>17</b></div>
+      <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-9}}">11:00 Dentist</button>
+    </div>
+    <div class="pl-weekcard-day">
+      <div class="pl-weekcard-name">Fri<b>18</b></div>
+      <button type="button" data-slot="button" data-tone="purple" class="{{look/pl-plain-base-9}}">Lab report due</button>
+      <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-9}}">08:00 Gym</button>
+      <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-9}}">13:00 Thesis meeting</button>
+      <span class="pl-weekcard-more">+1 more</span>
+    </div>
+    <div class="pl-weekcard-day"><div class="pl-weekcard-name">Sat<b>19</b></div></div>
+    <div class="pl-weekcard-day"><div class="pl-weekcard-name">Sun<b>20</b></div></div>
+  </div>
+</div>
+
+<!-- planner/sc-card-head-fridaydec-11 -->
+<div class="sc-card-head">
+  {{icon/calendar-days-2}}
+  <span class="sc-card-title" data-todo-focus="true">Friday</span>
+  <span class="pl-card-sub">Dec 11</span>
+  {{common/pl-card-tools}}
+</div>

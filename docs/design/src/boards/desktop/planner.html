@@ -1,0 +1,457 @@
+<!-- board/pane-cal-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Titlebar · Calendar on show, inspector closed</figcaption>
+    <div class="part-cell part-pane">
+      {{planner/ws-titlebar-actions}}
+      <div class="ws-titlebar-actions">
+        {{common/ws-tip-anchor-8}}
+        <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+          {{planner/ws-tip-anchor}}
+          {{common/ws-tip-anchor-2}}
+          {{common/ws-tip-anchor-3}}
+          {{common/ws-tip-anchor-4}}
+          {{common/ws-tip-anchor-5}}
+          {{common/ws-tip-anchor-6}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reading for the first time</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          {{common/pl-pane-head-fri-dec-11calendarsdayweekmont}}
+          <div class="pl-pane-body">
+            <div class="pl-time" data-cols="1">
+              {{common/pl-days-fri11}}
+              <div class="pl-hours" style="grid-template-columns: 48px repeat(1, minmax(0px, 1fr));">
+                {{common/pl-hour-labels-08-0009-0010-0011-0012-0013-001}}
+                <div class="pl-col" data-today="true">
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-slot"></span>
+                  <span class="pl-now" style="top: 52.7778%;"></span>
+                </div>
+              </div>
+            </div>
+            <p class="pl-reading" role="status">Reading Outlook and Google…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No account connected</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+          <div class="pl-pane-body">
+            <div class="pl-pane-empty">
+              <p class="pl-empty-title">No calendars yet</p>
+              <p class="pl-empty">Add an Outlook or Google account to see its events and todos here.</p>
+              <button type="button" data-slot="button" class="{{look/button-base-11}}">Add an Account…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Every calendar hidden</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+          <div class="pl-pane-body">
+            <div class="pl-pane-empty">
+              <p class="pl-empty-title">All calendars are hidden</p>
+              <button type="button" data-slot="button" class="{{look/button-base-5}}">Show All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A week with nothing on</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          <header class="pl-pane-head">
+            <div class="pl-pane-row">
+              <h2 class="pl-pane-title">Dec 21 – 27</h2>
+              {{common/button-calendars}}
+            </div>
+            {{planner/pl-pane-row-dayweekmonthtoday}}
+          </header>
+          <div class="pl-pane-body">
+            <div class="pl-pane-agenda">
+              <section class="pl-pane-day"><h3>Mon, Dec 21<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Tue, Dec 22<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Wed, Dec 23<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Thu, Dec 24<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Fri, Dec 25<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Sat, Dec 26<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day"><h3>Sun, Dec 27<span class="pl-pane-none">Nothing on</span></h3></section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Offline · what was read, nothing changes</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+          {{planner/sc-notice-offline-showing-what-jai-read}}
+          <div class="pl-pane-body">
+            <div class="pl-pane-agenda">
+              {{planner/pl-pane-day-mon-dec-710-00-12-00algorithms}}
+              {{planner/pl-pane-day-tue-dec-809-00-09-30team-sync}}
+              {{planner/pl-pane-day-wed-dec-9all-dayhetzner-invoic}}
+              {{planner/pl-pane-day-thu-dec-1015-00-16-00pcm-artic}}
+              <section class="pl-pane-day" data-today="true">
+                <h3>Fri, Dec 11<span>Today</span></h3>
+                <ul>
+                  {{planner/li-08-00-09-00gym}}
+                  {{planner/li-10-00-12-30write-thesis-outline}}
+                  {{planner/li-16-00-16-45interview-arc-scree}}
+                </ul>
+              </section>
+              {{planner/pl-pane-day-sat-dec-1219-00-21-00dinner-wi}}
+              {{planner/pl-pane-day-sun-dec-13all-daydeadline-pcm}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Offline · a month never read</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          <header class="pl-pane-head">
+            <div class="pl-pane-row">
+              <h2 class="pl-pane-title">March 2027</h2>
+              {{common/button-calendars}}
+            </div>
+            {{planner/pl-pane-row-dayweekmonthtoday-2}}
+          </header>
+          <div class="sc-notice" data-tone="orange" role="status">
+            {{icon/shield-exclamation-point}}
+            <span>Offline, and this month was never saved. Reconnect to load it.</span>
+          </div>
+          <div class="pl-pane-body"><div class="pl-pane-empty"></div></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">An account signed out</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+          {{planner/sc-notice-google-stopped-jai-s-access-to}}
+          <div class="pl-pane-body">
+            <div class="pl-pane-agenda">
+              <section class="pl-pane-day"><h3>Mon, Dec 7<span class="pl-pane-none">Nothing on</span></h3></section>
+              <section class="pl-pane-day">
+                <h3>Tue, Dec 8</h3>
+                <ul>{{planner/li-09-00-09-30team-sync-declined}}</ul>
+              </section>
+              <section class="pl-pane-day"><h3>Wed, Dec 9<span class="pl-pane-none">Nothing on</span></h3></section>
+              {{planner/pl-pane-day-thu-dec-1015-00-16-00pcm-artic}}
+              <section class="pl-pane-day" data-today="true">
+                <h3>Fri, Dec 11<span>Today</span></h3>
+                <ul>
+                  {{planner/li-10-00-12-30write-thesis-outline}}
+                  {{planner/li-16-00-16-45interview-arc-scree}}
+                </ul>
+              </section>
+              <section class="pl-pane-day"><h3>Sat, Dec 12<span class="pl-pane-none">Nothing on</span></h3></section>
+              {{planner/pl-pane-day-sun-dec-13all-daydeadline-pcm}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The read failed</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-short="true">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-dec-7-13calendarsdayweekmonth}}
+          <div class="sc-notice" data-tone="red" role="status">
+            {{icon/shield-exclamation-point}}
+            <span>Couldn’t read your calendar.</span>
+            <button type="button" data-slot="button" class="{{look/button-base-5}}">Try Again</button>
+          </div>
+          <div class="pl-pane-body"><div class="pl-pane-empty"></div></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A change refused</figcaption>
+    <div class="part-cell part-pane">
+      <div class="part-cell ">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Nothing changed</h2>
+              <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Google didn’t save “New Year’s Eve”: Holidays in Türkiye is read-only.</p>
+            </div>
+            {{planner/alert-dialog-footer-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{planner/part-saved-the-new-event-on-its-da}}
+  {{planner/part-month-another-day-picked-wit}}
+  <figure class="part">
+    <figcaption class="board-label">Wide pane · Month</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pane-sample" data-wide="true">
+        <div class="pl-pane">
+          {{planner/pl-pane-head-december-2026calendarsdayweekmo}}
+          <div class="pl-pane-body">
+            <div class="pl-month">
+              <div class="pl-month-head">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+              </div>
+              {{planner/pl-month-cells-301210-00algorithms-lecture3456}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Calendars · open</figcaption>
+    <div class="part-cell part-pane">{{planner/pl-cals-nick-tntfx-iocalendarbirthdayst}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a day or a time</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" data-anchor-hidden style="{{layout/z-50-group}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">New Event…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Invitation · accepted</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pop" role="dialog" aria-label="Interview: Arc screening">
+        {{planner/pl-pop-head-interview-arc-screening}}
+        {{planner/pl-pop-facts-friday-dec-11-16-00-16-45goo}}
+        <p class="pl-pop-notes">30-minute screening. Have the JAI repository open.</p>
+        <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-spacing="2" aria-label="Your answer" class="{{look/pl-answer-base}}" style="--gap: 2;">
+          <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default}}">Accept</button>
+          {{planner/pl-plain-maybe}}
+          {{planner/pl-plain-decline}}
+        </div>
+        <p class="pl-pop-note">Maya from Arc isn’t told your answer.</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event opened · yours</figcaption>
+    <div class="part-cell part-pane">
+      <div class="pl-pop" role="dialog" aria-label="Gym">
+        <div class="pl-pop-head">
+          <span class="pl-swatch" data-tone="green"></span>
+          <h3>Gym</h3>
+          {{planner/pl-pop-actions-2}}
+        </div>
+        <dl class="pl-pop-facts">
+          <div>
+            <dt>{{icon/clock}}</dt>
+            <dd>Friday, Dec 11 · 08:00–09:00</dd>
+          </div>
+          <div>
+            <dt>{{icon/calendar-days-4}}</dt>
+            <dd><span class="inline-flex min-w-0 items-center gap-1">alex@example.test</span></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/pane-day -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Planner</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  <span class="ws-tip-anchor">{{common/ws-pane-tab-calendar}}<span class="ws-toolbar-tip" role="tooltip">Calendar</span></span>
+                  {{common/ws-tip-anchor-2}}
+                  {{common/ws-tip-anchor-3}}
+                  {{common/ws-tip-anchor-4}}
+                  {{common/ws-tip-anchor-5}}
+                  {{common/ws-tip-anchor-6}}
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{planner/resizable-panel-todaywhat-s-on-friday-three-eve}}
+              {{|}}
+                {{#mac/pane-3}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+                        <div class="pl-pane">
+                          {{common/pl-pane-head-fri-dec-11calendarsdayweekmont}}
+                          <div class="pl-pane-body">
+                            <div class="pl-time" data-cols="1">
+                              {{common/pl-days-fri11}}
+                              <div class="pl-hours" style="grid-template-columns: 48px repeat(1, minmax(0px, 1fr));">
+                                {{common/pl-hour-labels-08-0009-0010-0011-0012-0013-001}}
+                                {{planner/pl-col-interview-arc-screening16-00-1}}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/pane-month -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiplannerschedulesscientific-r}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{planner/ws-toolbar-planner}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{planner/resizable-panel-todaywhat-s-on-friday-three-eve}}
+              {{|}}
+                {{#mac/pane-3}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+                        <div class="pl-pane">
+                          {{planner/pl-pane-head-december-2026calendarsdayweekmo}}
+                          <div class="pl-pane-body">
+                            <div class="pl-pane-month">
+                              <div data-slot="calendar" class="{{look/calendar-base}}" lang="en-US" data-mode="single" data-required="true">
+                                <div class="relative flex flex-col gap-4 md:flex-row rdp-months">
+                                  {{planner/pl-hidden-navigation-bar}}
+                                  <div class="flex w-full flex-col gap-4 rdp-month">
+                                    {{planner/pl-hidden-december-2026}}
+                                    <table role="grid" aria-multiselectable="false" aria-label="December 2026" class="w-full border-collapse rdp-month_grid">
+                                      {{planner/thead-motuwethfrsasu}}
+                                      <tbody class="rdp-weeks">
+                                        <tr class="mt-2 flex w-full rdp-week">
+                                          {{planner/td-30}}
+                                          {{planner/td-1}}
+                                          {{planner/pl-has-events-2}}
+                                          {{planner/td-3}}
+                                          {{planner/td-4}}
+                                          {{planner/td-5}}
+                                          {{planner/td-6}}
+                                        </tr>
+                                        <tr class="mt-2 flex w-full rdp-week">
+                                          {{planner/pl-has-events-7}}
+                                          {{planner/pl-has-events-8}}
+                                          {{planner/pl-has-events-9}}
+                                          {{planner/pl-has-events-10}}
+                                          <td class="{{look/pl-has-events-base-2}}" role="gridcell" aria-selected="true" data-day="2026-12-11" data-selected="true" data-today="true">
+                                            <button type="button" data-slot="button" data-day="12/11/2026" data-selected-single="true" aria-label="Today, Friday, December 11th, 2026, selected" class="{{look/button-base-8}}">11</button>
+                                          </td>
+                                          {{planner/pl-has-events-12}}
+                                          {{planner/pl-has-events-13}}
+                                        </tr>
+                                        {{planner/tr-14151617181920}}
+                                        {{planner/tr-21222324252627}}
+                                        {{planner/tr-28293031123}}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+                              <section class="pl-pane-day" data-today="true">
+                                <h3>Fri, Dec 11<span>Today</span></h3>
+                                <ul>
+                                  {{planner/li-08-00-09-00gym}}
+                                  {{planner/li-10-00-12-30write-thesis-outline}}
+                                  {{planner/li-15-00-16-00prep-arc-questions}}
+                                  {{planner/li-16-00-16-45interview-arc-scree}}
+                                </ul>
+                              </section>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/pane-new -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{planner/resizable-panel-group-jaiplannerschedulesscientific-r}}
+  {{/}}
+{{/}}

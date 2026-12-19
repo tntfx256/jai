@@ -1,0 +1,162 @@
+<!-- board/chatstatus-parts -->
+<div class="parts-sheet">
+  {{chatstatus/part-every-status-at-rest-jaireleas}}
+  <figure class="part">
+    <figcaption class="board-label">The chat that is open: no status</figcaption>
+    <div class="part-cell workspace part-sidebar sd-cell">
+      {{#mac/body}}
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                {{common/cl-row-nubex}}
+                {{chatstatus/cl-row-scientific-research-method}}
+                {{common/cl-row-jobs}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hovered: the more button</figcaption>
+    <div class="part-cell workspace part-sidebar sd-cell">
+      {{#mac/body}}
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="srm" data-preview="hover">
+                  {{chatstatus/ws-chat-scientific-research-method-don}}{{common/cl-more-more-for-scientific-research-me}}
+                </li>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="jobs" data-preview="hover">
+                  {{common/ws-chat-jobs}}{{common/cl-more-more-for-jobs}}
+                </li>
+                {{chatstatus/cl-row-mvp-plan}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus</figcaption>
+    <div class="part-cell workspace part-sidebar sd-cell">
+      {{#mac/body}}
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                {{chatstatus/cl-row-scientific-research-method}}
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mvp" data-preview="focus">
+                  {{chatstatus/ws-chat-mvp-plan-needs-you}}{{common/cl-more-more-for-mvp-plan}}
+                </li>
+                {{common/cl-row-jobs}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  {{chatstatus/part-menu-open-jaiscientific-researc}}
+  <figure class="part">
+    <figcaption class="board-label">Long title keeps its dot</figcaption>
+    <div class="part-cell workspace part-sidebar sd-cell">
+      {{#mac/body}}
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="long">
+                  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="long" title="Compare the competitors' pricing pages with ours and list what changed since October: Working">
+                    <span class="cl-title">Compare the competitors' pricing pages with ours and list what changed since October</span><span class="cl-dot" data-kind="working" role="img" aria-label="Working"></span>
+                  </button>{{chatstatus/cl-more-more-for-compare-the-competitor}}
+                </li>
+                {{chatstatus/cl-row-gemaxiom}}
+                {{chatstatus/cl-row-test}}
+              </ul>
+            </section>
+          </div>
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A closed folder: a chat inside needs you</figcaption>
+    <div class="part-cell workspace part-sidebar sd-cell">
+      {{#mac/body}}
+        {{#mac/sidebar-4}}
+          <div class="cl-list" role="tree" aria-label="Chats">
+            <section role="none" class="cl-folder" data-folder="atlas" style="--tree-depth: 0;">
+              <div class="cl-heading-row select-none" data-slot="context-menu-trigger">
+                <div class="cl-heading" role="treeitem" aria-level="1" aria-expanded="false">
+                  {{icon/chevron-right-9}}
+                  <span class="cl-title">Atlas</span>
+                  <span class="cl-dot" data-kind="question" role="img" aria-label="Needs you"></span>
+                </div>
+                <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for folder Atlas" aria-haspopup="menu" aria-expanded="false" class="{{look/cl-folder-more-base}}">
+                  {{icon/ellipsis}}
+                </button>
+              </div>
+            </section>
+            <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+              <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>{{common/cl-row-jobs}}</ul>
+            </section>
+          </div>
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+</div>
+
+<!-- board/chatstatus-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-4}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    {{common/cl-row-advanced-ai}}
+                    {{chatstatus/cl-row-scientific-research-method}}
+                    {{chatstatus/cl-row-mvp-plan}}
+                    {{common/cl-row-nubex}}
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="jobs">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="jobs" title="Jobs: Working">
+                        <span class="cl-title">Jobs</span><span class="cl-dot" data-kind="working" role="img" aria-label="Working"></span>
+                      </button>{{common/cl-more-more-for-jobs}}
+                    </li>
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="movies" data-preview="hover">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="movies">
+                        <span class="cl-title">Movies</span>
+                      </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Movies" aria-haspopup="menu" aria-expanded="false">
+                        {{icon/ellipsis}}
+                      </button>
+                    </li>
+                    {{chatstatus/cl-row-gemaxiom}}
+                    {{chatstatus/cl-row-test}}
+                    {{common/cl-row-release-notes}}
+                    {{common/cl-row-compare-pricing-pages}}
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="long">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="long">
+                        <span class="cl-title">Compare the competitors' pricing pages with ours and list what changed since October</span>
+                      </button>{{chatstatus/cl-more-more-for-compare-the-competitor}}
+                    </li>
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{common/resizable-panel-nubextodaydesign-the-nubex-pilo}}
+    {{/}}
+  {{/}}
+{{/}}

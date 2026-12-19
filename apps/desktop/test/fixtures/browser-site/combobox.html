@@ -1,0 +1,48 @@
+<!doctype html><title>Combobox</title>
+<h1>Work experience</h1>
+<!-- A combobox drawn as a div around an input, as component libraries draw it (ARIA 1.1): the div has the role and the name. -->
+<label id="company-label">Company</label>
+<div id="company" role="combobox" aria-labelledby="company-label" aria-expanded="false" aria-haspopup="listbox" tabindex="-1">
+  <input id="company-input" aria-autocomplete="list" aria-controls="company-list" autocomplete="off" />
+</div>
+<ul id="company-list" role="listbox" aria-label="Companies" hidden></ul>
+<p>Chosen: <span id="chosen"></span></p>
+<!-- Two fields in one box: which one was meant isn't known, so typing into the box is refused. -->
+<div id="range" role="combobox" aria-label="Date range" aria-expanded="false">
+  <input id="from" placeholder="From" /> <input id="to" placeholder="To" />
+</div>
+<!-- A password field wrapped in a combobox, turned into plain text by the page's own button after the page was read: still refused. -->
+<div id="secret-box" role="combobox" aria-label="Secret" aria-expanded="false">
+  <input id="secret" type="password" />
+</div>
+<button id="show" onclick="document.getElementById('secret').type = 'text'">Show it</button>
+<!-- An input hidden inside a button: not a field anyone sees, and a button doesn't take text. -->
+<div id="pick" role="button" aria-label="Pick" tabindex="0">Pick<input id="sneak" aria-hidden="true" tabindex="-1" style="opacity:0;position:absolute;left:-9999px" /></div>
+<!-- A select-like combobox around a read-only input: it is clicked open, not typed into. -->
+<div id="plan" role="combobox" aria-label="Plan" aria-expanded="false" tabindex="0"><input id="plan-input" readonly value="Basic" /></div>
+<script>
+  const KNOWN = ["Confidential client", "Freelance Clients", "Self-employed"];
+  const box = document.getElementById("company");
+  const input = document.getElementById("company-input");
+  const list = document.getElementById("company-list");
+  function choose(text) {
+    input.value = text;
+    document.getElementById("chosen").textContent = text;
+    list.hidden = true;
+    box.setAttribute("aria-expanded", "false");
+  }
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    list.replaceChildren();
+    const shown = q ? KNOWN.filter((k) => k.toLowerCase().includes(q)) : [];
+    for (const text of shown) {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.textContent = text;
+      li.addEventListener("click", () => choose(text));
+      list.append(li);
+    }
+    list.hidden = shown.length === 0;
+    box.setAttribute("aria-expanded", String(shown.length > 0));
+  });
+</script>

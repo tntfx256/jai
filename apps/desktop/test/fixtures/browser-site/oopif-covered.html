@@ -1,0 +1,24 @@
+<!doctype html> <title>Covered cross-site frame</title>
+<style>
+  body {
+    margin: 0;
+  }
+  #cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 560px;
+    height: 300px;
+    background: rgba(200, 200, 200, 0.9);
+  }
+</style>
+<iframe
+  id="held"
+  name="held"
+  title="Held"
+  src="{{cross}}/oopif-child.html"
+  width="520"
+  height="270"
+  style="position: absolute; left: 10px; top: 10px"
+></iframe>
+<div id="cover">Cookie banner</div>

@@ -1,0 +1,90 @@
+<!-- board/ac-settings -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">One account · nothing to pick</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div>
+        {{accounts/article-outlook}}
+        <article class="provider-card" data-account-card="google" aria-label="Google">
+          <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+            {{common/card-header-google-3}}
+            <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail" role="status">No Google account. Add one for its calendar, tasks and mail.</p></div>
+          </div>
+        </article>
+      </div>
+      {{common/p-schedules-that-start-on-an-emai}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Both providers · defaults picked</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      {{accounts/provider-card-group-new-events-todos-and-draftswhe}}
+      {{common/p-schedules-that-start-on-an-emai}}
+    </div>
+  </figure>
+  {{accounts/part-default-signed-out-jai-doesn}}
+  <figure class="part">
+    <figcaption class="board-label">One has mail only · it can’t be picked</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div>
+        {{accounts/article-outlook-2}}
+        <article class="provider-card" data-account-card="google" aria-label="Google">
+          <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+            {{common/card-header-google-3}}
+            <div data-slot="card-content" class="px-(--card-spacing)">
+              <div class="provider-accounts">
+                <div class="provider-account">
+                  {{accounts/button-colour-for-example-org-gmail-com}}
+                  <div class="min-w-0 flex-1">
+                    <div class="provider-account-name">alex@example.test</div>
+                    <div class="text-xs text-muted-foreground" role="status"><span class>Connected</span> · Mail only · sign in again to add Calendar and Tasks</div>
+                  </div>
+                  <div class="provider-actions">
+                    <button type="button" aria-disabled="false" data-slot="tooltip-trigger" aria-label="Sign in again alex@example.test" class="{{look/tooltip-trigger-base}}">
+                      {{icon/log-in}}
+                    </button>
+                    {{common/tooltip-trigger-remove-example-org-gmail-com}}
+                  </div>
+                </div>
+                {{accounts/group-button-group-252116007-st-atlas-edu-trconnec}}
+              </div>
+            </div>
+            {{accounts/card-footer-default-accountexample-org-gmail-c}}
+          </div>
+        </article>
+      </div>
+      {{common/p-schedules-that-start-on-an-emai}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove the default · says what takes its place</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove alex@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI signs it out and stops using this account. New Google events, todos and drafts then go to person1@example.test.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/ac-settings-window -->
+<div class="parts-sheet">
+  <div class="part-cell part-settings">
+    <div data-slot="dialog-portal">
+      {{common/dialog-overlay}}
+      <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+        {{common/settings-toolbar-settings}}
+        {{#mac/body-51}}
+          {{common/settings-nav-settings-sections}}
+        {{/}}
+        {{common/dialog-close-close}}
+      </div>
+    </div>
+  </div>
+</div>

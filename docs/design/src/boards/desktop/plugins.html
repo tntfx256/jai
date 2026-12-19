@@ -1,0 +1,495 @@
+<!-- board/plugins-context -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">JAI (default)</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-contextjai-default-claude-code}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Claude Code</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-context}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1">JAI (default)</option>
+              {{plugins/native-select-option-claude-code}}
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-as-claude-code-does-compacts-a}}
+          {{plugins/p-it-doesn-t-compact-inside-a-rep}}
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Codex</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-contextjai-default-claude-code-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Context menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Context menu">
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">JAI (default)</li>
+        <li class="rounded-md px-2 py-1">Claude Code</li>
+        <li class="rounded-md px-2 py-1">Codex</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-context}}
+          <div class="{{look/native-select-wrapper-default-4}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-compacts-at-65-of-the-model-s}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-context}}
+          <div class="{{look/native-select-wrapper-default-5}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-compacts-at-65-of-the-model-s}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        {{plugins/plugin-line-contextjai-default-claude-code-2}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Checking…</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set by --jai-context</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-context}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1">JAI (default)</option>
+              {{plugins/native-select-option-claude-code}}
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-as-claude-code-does-compacts-a}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-context=claude-code@1</code> for this launch.</p>
+          {{plugins/p-it-doesn-t-compact-inside-a-rep}}
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved choice not in this version</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        {{plugins/plugin-line-contextjai-default-claude-code}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-compacts-at-65-of-the-model-s}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">The saved context codex@2 isn’t in this version, so JAI uses JAI.</p>
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        {{plugins/plugin-line-contextjai-default-claude-code}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          {{plugins/p-compacts-at-65-of-the-model-s}}
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Load failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="context" class="plugin-row">
+        {{plugins/plugin-line-contextjai-default-claude-code-2}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t load the context choice.</p>
+          <p class="pb-3 text-xs text-muted-foreground"></p>
+          {{plugins/p-applies-from-each-chat-s-next-m-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-fold -->
+<div class="sz-sheet">
+  <figure class="part">
+    <figcaption class="board-label">(a) Folded rows, Web opened · window 680 × 500</figcaption>
+    <div class="sz-window" style="width: 680px; height: 500px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Folded rows, Web opened · window 1100 × 760</figcaption>
+    <div class="sz-window" style="width: 1100px; height: 760px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Folded rows, Web opened · window 1728 × 1080</figcaption>
+    <div class="sz-window" style="width: 1728px; height: 1080px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      {{plugins/dialog-portal-settingsappearanceaccountsprovi}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Folded rows, no Tavily key: Web open by itself · window 1100 × 760</figcaption>
+    {{common/ws-traffic-group-settingsappearanceaccountsprovi}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">(a) Folded rows, Memory, Instructions and Logger opened · window 1728 × 1080</figcaption>
+    <div class="sz-window" style="width: 1728px; height: 1080px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings-2}}
+          {{#mac/body-70}}
+            {{common/settings-nav-settings-sections-2}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Later, not built: an MCP servers group after Tools, made up · window 1728 × 1080</figcaption>
+    <div class="sz-window" style="width: 1728px; height: 1080px;">
+      <div class="ws-traffic sz-traffic" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings-2}}
+          {{#mac/body-71}}
+            {{plugins/settings-nav-settings-sections}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-foldparts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Web folded, key set</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-closed data-slot="collapsible" data-plugin="web" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Web</span>{{plugins/plugin-status-tavily-key-set}}
+            </button>
+            {{common/native-select-wrapper-tavily-default}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-closed data-slot="collapsible" data-plugin="web" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" aria-expanded="false" data-slot="collapsible-trigger" data-look="hover" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Web</span>{{plugins/plugin-status-tavily-key-set}}
+            </button>
+            {{common/native-select-wrapper-tavily-default}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-closed data-slot="collapsible" data-plugin="web" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" aria-expanded="false" data-slot="collapsible-trigger" data-look="focus" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Web</span>{{plugins/plugin-status-tavily-key-set}}
+            </button>
+            {{common/native-select-wrapper-tavily-default}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Opened by a click</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        {{plugins/plugin-row-webtavily-default-searches-and}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No key: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+          {{common/plugin-line-webtavily-default}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div class="pb-3">
+              <p class="text-xs text-muted-foreground">Searches and reads pages</p>
+              <div data-secret="tavily" class="mt-2">
+                <div class="flex items-center justify-between gap-4">
+                  <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                    <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span>No Tavily key yet</span>
+                  </p>
+                  <div class="flex shrink-0 gap-1.5"><button type="button" data-slot="button" class="{{look/button-base-5}}">Add key</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Adding a key</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        {{plugins/plugin-row-webtavily-default-searches-and-2}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        {{plugins/plugin-row-webtavily-default-searches-and-3}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Key can’t be read: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        {{plugins/plugin-row-webtavily-default-searches-and-4}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: jobs running under Example search: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-open data-slot="collapsible" data-plugin="web" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" data-panel-open aria-expanded="true" data-slot="collapsible-trigger" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Web</span><span class="plugin-status"><span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-amber-500"></span><span class="truncate">2 background jobs</span></span>
+            </button>
+            {{plugins/native-select-wrapper-tavily-default-example-search}}
+          </div>
+          {{plugins/plugin-body-searches-with-example-searchexa}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Files off for this launch</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+        <h3 class="plugin-group">Tools</h3>
+        <div data-closed data-slot="collapsible" data-plugin="files" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Files</span><span class="plugin-status"><span class="truncate">Not on for this launch</span></span>
+            </button>
+            {{plugins/native-select-wrapper-off}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Memory opened: lessons</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-memorynonelearned-1learned-2lea}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Instructions opened: Scope and files</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-instructionsclaude-codecodexgem}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Made up: a skipped file: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+          {{plugins/plugin-line-instructionsclaude-codecodexgem-3}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <p class="pb-3 text-xs text-muted-foreground">GEMINI.md files and @ imports, sent as Gemini CLI sends them.</p>
+            <div class="pl-4" role="group" aria-label="Instructions options">
+              {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+              <div class="pb-2" role="group" aria-label="Files every chat gets">
+                <p class="pb-1 text-xs text-muted-foreground">No files of yours found. Each chat gets its folder’s own.</p>
+                <ul class="grid gap-0.5 text-xs">
+                  <li class="flex gap-1.5">
+                    <span aria-hidden="true" class="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-500"></span><span class="min-w-0 break-all text-muted-foreground"><code>~/.gemini/GEMINI.md</code> skipped: a link</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            {{plugins/p-scope-stands-in-for-each-tool-s}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Logger opened: File's options and saved logs</figcaption>
+    <div class="part-cell pp-part settings-pane">{{plugins/plugin-card-logs}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Logger can’t write: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+        <h3 class="plugin-group">Logs</h3>
+        <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+          {{plugins/plugin-line-loggernoneconsolefile-default}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+            <div class="pl-4" role="group" aria-label="File logger options">
+              <p role="alert" class="py-1 text-xs text-destructive">Can’t write to the logs folder: permission denied. Nothing is recorded until it can.</p>
+              {{plugins/label-keep-logs-forolder-days-are-rem}}
+              {{plugins/label-largest-filepast-this-the-rest}}
+              {{plugins/label-total-sizethe-oldest-days-are-r}}
+            </div>
+            {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+            <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set at launch: open by itself</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+        <h3 class="plugin-group">Logs</h3>
+        <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+          {{plugins/plugin-line-loggernoneconsolefile-default-2}}
+          <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <p class="pb-3 text-xs text-muted-foreground">One line per event, in JAI’s Terminal output.</p>
+            {{plugins/p-set-by-jai-log-console-1-for}}
+            <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After picking Codex on a folded row: it opens</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        {{plugins/plugin-row-contextjai-default-claude-code-2}}
+      </div>
+    </div>
+  </figure>
+  {{plugins/part-a-save-failed-open-by-itselfch}}
+  <figure class="part">
+    <figcaption class="board-label">Loading</figcaption>
+    <div class="part-cell pp-part settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+        <h3 class="plugin-group">Chats</h3>
+        <div data-closed data-slot="collapsible" data-plugin="skills" class="plugin-row">
+          <div class="plugin-line">
+            <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+              {{icon/chevron-right-18}}<span class="plugin-name">Skills</span><span class="plugin-status"><span class="truncate">Checking…</span></span>
+            </button>
+            {{plugins/native-select-wrapper-noneworkspace-1workspace-2-def}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

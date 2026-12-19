@@ -1,0 +1,129 @@
+<!-- accounts/resizable-panel-group-todaywhat-s-today-four-entries -->
+{{#mac/split-4}}
+  {{#mac/pane-2}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-conversations">
+        <section class="ws-session">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-day">Today</div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                        <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>What’s today?</div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      <div class="ws-markdown"><p>Four entries and three todos.</p></div>
+                      {{accounts/sc-card-todayfri-dec-11all-dayrepublic}}
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+          {{common/ws-composer-automaticlow}}
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-3}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-inspector-dock">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-calendar" aria-labelledby="pane-tab-calendar" aria-label="Calendar">
+          <div class="pl-pane">
+            {{common/pl-pane-head-fri-dec-11calendarsdayweekmont}}
+            <div class="pl-pane-body">
+              <div class="pl-time" data-cols="1">
+                {{common/pl-days-fri11}}
+                <div class="pl-allday-row">
+                  <span class="pl-hour-label">all-day</span>
+                  <div class="pl-allday" style="grid-template-columns: repeat(1, minmax(0px, 1fr));">
+                    <button type="button" data-slot="button" data-tone="orange" class="{{look/pl-plain-base-4}}" style="grid-column: 1 / span 1;">Republic Day (observed)</button>
+                  </div>
+                </div>
+                <div class="pl-hours" style="grid-template-columns: 48px repeat(1, minmax(0px, 1fr));">
+                  {{common/pl-hour-labels-08-0009-0010-0011-0012-0013-001}}
+                  <div class="pl-col" data-today="true">
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <span class="pl-slot"></span>
+                    <button type="button" data-slot="button" data-tone="purple" class="{{look/pl-plain-base-3}}" style="top: 16.6667%; height: 16.6667%;">
+                      <span class="pl-event-title">Algorithms lecture</span><span class="pl-event-time">10:00–12:00</span>
+                    </button>
+                    <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-3}}" style="top: 41.6667%; height: 8.33333%;">
+                      <span class="pl-event-title">Lunch with Arash</span><span class="pl-event-time">13:00–14:00</span>
+                    </button>
+                    <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-3}}" style="top: 75%; height: 8.33333%;">
+                      <span class="pl-event-title">Gym</span><span class="pl-event-time">17:00–18:00</span>
+                    </button>
+                    <span class="pl-now" style="top: 52.7778%;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{/}}
+
+<!-- accounts/sc-card-todayfri-dec-11all-dayrepublic -->
+<div class="sc-card pl-card pl-agenda">
+  {{common/sc-card-head-todayfri-dec-11}}
+  <ul class="pl-agenda-list">
+    <li>
+      <button type="button" data-slot="button" data-tone="orange" class="{{look/pl-plain-base-2}}">
+        <span class="pl-agenda-time">All day</span><span class="pl-agenda-bar"></span><span class="pl-agenda-title">Republic Day (observed)</span>
+      </button>
+    </li>
+    {{common/li-10-00-12-00algorithms-lecture}}
+    <li>
+      <button type="button" data-slot="button" data-tone="accent" class="{{look/pl-plain-base-2}}">
+        <span class="pl-agenda-time">13:00–14:00</span><span class="pl-agenda-bar"></span><span class="pl-agenda-title">Lunch with Arash</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" data-slot="button" data-tone="green" class="{{look/pl-plain-base-2}}">
+        <span class="pl-agenda-time">17:00–18:00</span><span class="pl-agenda-bar"></span><span class="pl-agenda-title">Gym</span>
+      </button>
+    </li>
+  </ul>
+  <ul class="pl-agenda-todos">
+    {{common/pl-todo-reply-to-the-reviewer-on-figure-2}}
+    {{accounts/pl-todo-book-flights-for-januarytoday}}
+    {{accounts/pl-todo-send-the-signed-form-to-the-reg}}
+  </ul>
+</div>
+
+<!-- accounts/shrink-0-group-default-accountexample-org-gmail-c -->
+<div class="flex items-center justify-between gap-3">
+  <span class="shrink-0 text-[13px]">Default account</span>
+  <button type="button" data-slot="dropdown-menu-trigger" aria-label="Default Google account: alex@example.test" aria-haspopup="menu" aria-expanded="false" class="{{look/dropdown-menu-trigger-base}}">
+    <span class="pl-account-dot inline-block shrink-0 " data-tone="green" aria-hidden="true"></span><span class="truncate">alex@example.test</span>{{icon/chevron-down-3}}
+  </button>
+</div>
+
+<!-- accounts/span-252116007-st-atlas-edu-tr -->
+<span class="inline-flex min-w-0 items-center gap-1">
+  <span class="pl-account-dot inline-block shrink-0 " data-tone="purple" aria-hidden="true"></span><span class="truncate">person1@example.test</span>
+</span>

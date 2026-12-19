@@ -1,0 +1,5 @@
+dist/
+# Written by `pnpm --filter @jai/mobile prepare:native` from Package.swift.template: Capacitor rewrites it for the app's own paths.
+/Package.swift
+/android/build/
+/android/.gradle/

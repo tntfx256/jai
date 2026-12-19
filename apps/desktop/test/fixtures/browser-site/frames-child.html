@@ -1,0 +1,61 @@
+<!doctype html><title>Child</title>
+<style>
+  body {
+    margin: 8px;
+    font: 14px sans-serif;
+  }
+  #box {
+    height: 80px;
+    overflow: auto;
+    border: 1px solid;
+    margin: 8px 0;
+  }
+  #box div {
+    height: 30px;
+  }
+</style>
+<p>Child at <span id="where"></span></p>
+<button id="cb" onclick="log('button clicked')">Child button</button>
+<input
+  id="ci"
+  aria-label="Child input"
+  oninput="typed(this.value)"
+  onkeydown="if (event.key === 'Enter') log('enter');"
+/>
+<x-card role="button" tabindex="0" aria-label="Card button" onclick="log('card clicked')"></x-card>
+<input id="cp" type="password" aria-label="Child password" />
+<div id="box" role="region" aria-label="Child rows">
+  <div><button onclick="log('row 1')">Row 1</button></div>
+  <div><button onclick="log('row 2')">Row 2</button></div>
+  <div><button onclick="log('row 3')">Row 3</button></div>
+  <div><button onclick="log('row 4')">Row 4</button></div>
+  <div><button onclick="log('row 5')">Row 5</button></div>
+  <div><button onclick="log('row 6')">Row 6</button></div>
+  <div><button onclick="log('row 7')">Row 7</button></div>
+  <div><button onclick="log('row 8')">Row 8</button></div>
+</div>
+<p id="log" role="status"></p>
+<script>
+  document.getElementById("where").textContent = location.host + location.pathname;
+  // A page around the frame may take the focus as text arrives (frames-steal.html#after); from another origin it cannot be asked.
+  function typed(value) {
+    log("input=" + value);
+    try {
+      if (parent !== window && parent.stealFocus) parent.stealFocus();
+    } catch (error) {}
+  }
+  // A custom element whose inside is in its shadow tree: what is on top of a click on it is inside the shadow tree, not the element.
+  customElements.define(
+    "x-card",
+    class extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: "open" }).innerHTML =
+          '<span style="display: inline-block; padding: 6px 12px; border: 1px solid">Card</span>';
+      }
+    },
+  );
+  function log(text) {
+    document.getElementById("log").textContent += text + ";";
+  }
+</script>

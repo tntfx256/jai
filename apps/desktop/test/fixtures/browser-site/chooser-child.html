@@ -1,0 +1,48 @@
+<!doctype html> <title>Chooser child</title>
+<style>
+  body {
+    margin: 0;
+    font: 14px sans-serif;
+  }
+</style>
+<input
+  type="file"
+  id="cf"
+  aria-label="Frame file"
+  style="position: absolute; left: 250px; top: 10px"
+/>
+<button
+  id="cb"
+  style="position: absolute; left: 10px; top: 10px; width: 200px; height: 36px"
+  onclick="document.getElementById('cf').click()"
+>
+  Choose in the frame
+</button>
+<button
+  id="cv"
+  style="position: absolute; left: 10px; top: 60px; width: 200px; height: 36px"
+  onclick="
+    document.getElementById('cf').click();
+    setTimeout(() => parent.postMessage('remove', '*'), 600);
+  "
+>
+  Choose, then vanish
+</button>
+<button
+  id="cr"
+  style="position: absolute; left: 10px; top: 110px; width: 200px; height: 36px"
+  onclick="
+    document.getElementById('cf').click();
+    parent.postMessage('remove', '*');
+  "
+>
+  Choose, vanish at once
+</button>
+<script>
+  window.log = [];
+  const input = document.getElementById("cf");
+  for (const type of ["input", "change", "cancel"])
+    input.addEventListener(type, () =>
+      window.log.push("cf:" + type + ":" + Array.from(input.files, (f) => f.name).join("|")),
+    );
+</script>

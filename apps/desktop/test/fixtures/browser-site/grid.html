@@ -1,0 +1,28 @@
+<!doctype html> <title>Grid</title>
+<style>
+  body {
+    margin: 0;
+  }
+  button {
+    position: absolute;
+    width: 120px;
+    height: 60px;
+  }
+</style>
+<button id="b1" style="left: 20px; top: 20px" onclick="hit(1)">One</button>
+<button id="b2" style="left: 420px; top: 20px" onclick="hit(2)">Two</button>
+<button id="b3" style="left: 820px; top: 20px" onclick="hit(3)">Three</button>
+<button id="b4" style="left: 20px; top: 270px" onclick="hit(4)">Four</button>
+<button id="b5" style="left: 420px; top: 270px" onclick="hit(5)">Five</button>
+<button id="b6" style="left: 820px; top: 270px" onclick="hit(6)">Six</button>
+<button id="b7" style="left: 20px; top: 520px" onclick="hit(7)">Seven</button>
+<button id="b8" style="left: 420px; top: 520px" onclick="hit(8)">Eight</button>
+<button id="b9" style="left: 820px; top: 520px" onclick="hit(9)">Nine</button>
+<p id="log" role="status" style="position: absolute; left: 20px; top: 760px; margin: 0">none</p>
+<script>
+  const clicked = [];
+  function hit(n) {
+    clicked.push(n);
+    document.getElementById("log").textContent = "clicked " + clicked.join(",");
+  }
+</script>

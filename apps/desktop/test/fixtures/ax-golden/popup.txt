@@ -1,0 +1,4 @@
+# Popups
+[1 link "Open in new tab"] [2 button "window.open"] [3 link "Same-tab link"] [4 button "window.open in 1.5 seconds"] [5 button "window.open with no address"]
+(form)
+[6 button "Send by POST to a new window"]

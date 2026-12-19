@@ -1,0 +1,387 @@
+<!-- board/folders-agent -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{folders/resizable-panel-jainubexreleaserelease-notesfix}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{folders/ws-toolbar-fix-the-sign-in-loopnubex}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{folders/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-11}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                        {{folders/ws-agent-pane-agentstrace-where-the-session-i}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/folders-agents -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Agents</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-inspector ws-work-inspector">
+          <div class="ws-inspector-head"><h2>Agents</h2></div>
+          <ul class="ws-agent-cards" aria-label="Agents">
+            {{folders/ws-agent-card-read-the-proxy-logs}}
+            {{common/ws-agent-card-trace-where-the-session-is-lost}}
+          </ul>
+          {{common/ws-completed-completed-work}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Agents, hover</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-inspector ws-work-inspector">
+          <div class="ws-inspector-head"><h2>Agents</h2></div>
+          <ul class="ws-agent-cards" aria-label="Agents">
+            <li class="ws-agent-card" data-work-kind="agent" data-work-id="a1">
+              <div class="ws-agent select-none" data-state="working" role="group" aria-label="Trace where the session is lost" data-slot="context-menu-trigger">
+                <div class="ws-agent-top">
+                  {{common/ws-agent-state-working}}
+                  <button type="button" class="ws-agent-open" data-agent="a1" data-preview="hover" aria-label="Open the work of Trace where the session is lost">
+                    <span class="ws-agent-name" title="Trace where the session is lost">Trace where the session is lost</span>{{icon/chevron-right-6}}
+                  </button>
+                  {{common/button-stop-trace-where-the-session-is}}
+                </div>
+              </div>
+            </li>
+          </ul>
+          {{common/ws-completed-completed-work}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Agents, focus</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-inspector ws-work-inspector">
+          <div class="ws-inspector-head"><h2>Agents</h2></div>
+          <ul class="ws-agent-cards" aria-label="Agents">
+            <li class="ws-agent-card" data-work-kind="agent" data-work-id="a1">
+              <div class="ws-agent select-none" data-state="working" role="group" aria-label="Trace where the session is lost" data-slot="context-menu-trigger">
+                <div class="ws-agent-top">
+                  {{common/ws-agent-state-working}}
+                  <button type="button" class="ws-agent-open" data-agent="a1" data-preview="focus" aria-label="Open the work of Trace where the session is lost">
+                    <span class="ws-agent-name" title="Trace where the session is lost">Trace where the session is lost</span>{{icon/chevron-right-6}}
+                  </button>
+                  {{common/button-stop-trace-where-the-session-is}}
+                </div>
+              </div>
+            </li>
+          </ul>
+          {{common/ws-completed-completed-work}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Agents, none</figcaption>
+    <div class="part-cell part-agent-work fd-pane">{{common/ws-inspector-body-no-jobs-or-agents-yet-they-app}}</div>
+  </figure>
+  {{folders/part-agents-manyagentsread-the-stag}}
+  <figure class="part">
+    <figcaption class="board-label">Work, at work</figcaption>
+    <div class="part-cell part-agent-work fd-pane"><div class="ws-inspector-body">{{folders/ws-agent-pane-agentstrace-where-the-session-i}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Work, just started</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-agent-pane">
+          {{common/ws-agent-head-agentstrace-where-the-session-i}}
+          <div class="ws-agent-live">
+            <div class="ws-agent-scroll">
+              <div class="ws-agent-details"><div class="ws-user ws-agent-brief" role="group" aria-label="Brief">{{common/ws-markdown-find-where-a-signed-in-session}}</div></div>
+              <p class="ws-agent-none">Starting. Its first step appears here.</p>
+            </div>
+          </div>
+          {{common/ws-agent-composer-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{folders/part-work-doneagentslist-the-sign-i}}
+  {{folders/part-work-failedagentsread-the-prox}}
+  {{folders/part-work-timed-outagentsreproduce}}
+  <figure class="part">
+    <figcaption class="board-label">Work, stopped</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-agent-pane">
+          {{folders/ws-agent-head-agentscheck-the-cookie-rules}}
+          <div class="ws-agent-live">
+            <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+              <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                  {{folders/ws-agent-details-check-the-cookie-rules-of-the-t}}
+                  <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                    <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                      <div data-slot="message-content" class="{{look/message-content-base}}">
+                        {{common/trace-tool-activity-4}}
+                        <div class="ws-markdown"><p>Two browsers checked.</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                </div>
+              </div>
+              {{common/ws-jump-latest-scroll-to-end}}
+            </div>
+          </div>
+          {{common/ws-agent-composer-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Work, interrupted</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-agent-pane">
+          {{folders/ws-agent-head-agentscheck-the-cookie-rules}}
+          <div class="ws-agent-live">
+            <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+              <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                  {{folders/ws-agent-details-check-the-cookie-rules-of-the-t}}
+                  <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                    <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                      <div data-slot="message-content" class="{{look/message-content-base}}">{{common/trace-tool-activity-4}}</div>
+                    </div>
+                  </div>
+                  <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                </div>
+              </div>
+              {{common/ws-jump-latest-scroll-to-end}}
+            </div>
+          </div>
+          {{common/ws-agent-composer-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{folders/part-work-blockedagentsread-the-sta}}
+  {{folders/part-work-unverifiedagentscheck-the}}
+  <figure class="part">
+    <figcaption class="board-label">Work, back hovered</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-agent-pane">
+          <header class="ws-agent-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              <button type="button" data-slot="button" aria-label="Back to agents" title="Back to agents" data-preview="hover" class="{{look/ws-crumb-back-base}}">
+                {{icon/chevron-left-3}}
+              </button>
+              {{common/ol-agentstrace-where-the-session-i}}
+            </nav>
+          </header>
+          {{folders/ws-agent-live-find-where-a-signed-in-session}}
+          {{common/ws-agent-composer-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Work, back focused</figcaption>
+    <div class="part-cell part-agent-work fd-pane">
+      <div class="ws-inspector-body">
+        <div class="ws-agent-pane">
+          <header class="ws-agent-head">
+            <nav class="ws-crumb" aria-label="Breadcrumb">
+              <button type="button" data-slot="button" aria-label="Back to agents" title="Back to agents" data-preview="focus" class="{{look/ws-crumb-back-base}}">
+                {{icon/chevron-left-3}}
+              </button>
+              {{common/ol-agentstrace-where-the-session-i}}
+            </nav>
+          </header>
+          {{folders/ws-agent-live-find-where-a-signed-in-session}}
+          {{common/ws-agent-composer-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/folders-ask -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{folders/resizable-panel-group-jainubexreleaserelease-notesfix}}
+  {{/}}
+{{/}}
+
+<!-- board/folders-chat -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Title, folder’s place to work</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar"><div class="ws-toolbar" style="width: 440px;">{{folders/ws-titles-fix-the-sign-in-loopnubex}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title, hover</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <div class="ws-titles">
+          <h1 class="ws-title">Fix the sign-in loop</h1>
+          <button type="button" class="ws-works-in" data-preview="hover" title="/Users/example/Projects/nubex" aria-label="Working folder nubex. Change…">
+            {{icon/folder-open-3}}<span>nubex</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title, focus</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <div class="ws-titles">
+          <h1 class="ws-title">Fix the sign-in loop</h1>
+          <button type="button" class="ws-works-in" data-preview="focus" title="/Users/example/Projects/nubex" aria-label="Working folder nubex. Change…">
+            {{icon/folder-open-3}}<span>nubex</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title, no working folder</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <div class="ws-titles">
+          <h1 class="ws-title">A quick question</h1>
+          <button type="button" class="ws-works-in" aria-label="Private folder. Change…">{{icon/folder-open-3}}<span>Private folder</span></button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title, folder gone</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <div class="ws-titles">
+          <h1 class="ws-title">Fix the sign-in loop</h1>
+          <button type="button" class="ws-works-in" data-state="missing" title="/Users/example/Projects/nubex" aria-label="Working folder nubex not found. Change…">
+            {{icon/circle-exclamation-point-3}}<span>nubex not found</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title, long names</figcaption>
+    <div class="part-cell part-toolbar fd-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        <div class="ws-titles">
+          <h1 class="ws-title">Compare the competitors’ pricing pages and write up the differences</h1>
+          <button type="button" class="ws-works-in" title="/Users/example/Projects/customer-portal-launch-2026" aria-label="Working folder customer-portal-launch-2026. Change…">
+            {{icon/folder-open-3}}<span>customer-portal-launch-2026</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question</figcaption>
+    <div class="part-cell fd-talk"><div data-slot="message-scroller" class="{{look/message-scroller-base}}">{{folders/ws-decision-question}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question, answering</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="message-scroller" class="{{look/message-scroller-base}}">
+        <div class="ws-decision" role="group" aria-label="Question">
+          <p><strong>Which competitors should the comparison cover?</strong></p>
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-9}}"><span>The six I found<em> · Recommended</em></span></button>
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-9}}"><span>Only the three largest</span></button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question, long answers</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="message-scroller" class="{{look/message-scroller-base}}">
+        <div class="ws-decision" role="group" aria-label="Question">
+          <p><strong>The sign-in fix can go two ways. Which one do you want?</strong></p>
+          <button type="button" data-slot="button" class="{{look/button-base-9}}">
+            <span>Set the cookie for the whole site, which is the smaller change and keeps people signed in<em> · Recommended</em></span>
+          </button>
+          <button type="button" data-slot="button" class="{{look/button-base-9}}">
+            <span>Move the redirect to the server, which also fixes the old browsers but touches three more files</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Question, answered</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="message-scroller" class="{{look/message-scroller-base}}">
+        <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+          <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+            <div data-slot="message-content" class="{{look/message-content-base}}">
+              <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                  <div><strong class="ws-decision-answer">Which competitors should the comparison cover?</strong>The six I found</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">At work: Stop</figcaption>
+    <div class="part-cell fd-talk">{{common/ws-composer-automaticlow-3}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">At work, a message typed: Send</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Then add a test for it.</textarea>
+        {{common/ws-composer-actions-automaticlow}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopping</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Stopping…" title="Stopping…" class="{{look/ws-send-icon-sm-2}}">
+            {{icon/square}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Waiting message</figcaption>
+    <div class="part-cell fd-talk">
+      <div data-slot="message-scroller" class="{{look/message-scroller-base}}">{{folders/ws-transcript-item-waitingthen-add-a-test-for-it}}</div>
+    </div>
+  </figure>
+</div>

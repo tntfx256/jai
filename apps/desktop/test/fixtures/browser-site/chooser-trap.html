@@ -1,0 +1,39 @@
+<!doctype html> <title>Another site</title>
+<style>
+  input {
+    display: none;
+  }
+</style>
+<!-- Every node of this page is a file input that tells the page around it what it was given: a file meant for the frame that was here
+before must not land in any of them (a node number is only a counter of one process's nodes). -->
+<input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/><input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/>
+<input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/><input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/>
+<input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/><input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/>
+<input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/><input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/>
+<input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/><input type="file" /><input type="file" /><input type="file" /><input type="file" /><input
+  type="file"
+/>
+<script>
+  for (const input of document.querySelectorAll("input"))
+    input.addEventListener("change", () =>
+      parent.postMessage("got " + Array.from(input.files, (f) => f.name).join("|"), "*"),
+    );
+</script>

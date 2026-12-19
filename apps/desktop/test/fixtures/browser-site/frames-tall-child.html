@@ -1,0 +1,10 @@
+<!doctype html><title>Tall child</title>
+<div style="height: 1500px">Space before the low field</div>
+<button id="low" onclick="log('low button clicked')">Low button</button>
+<input id="lowi" aria-label="Low input" oninput="log('low input=' + this.value)" />
+<p id="log" role="status"></p>
+<script>
+  function log(text) {
+    document.getElementById("log").textContent += text + ";";
+  }
+</script>

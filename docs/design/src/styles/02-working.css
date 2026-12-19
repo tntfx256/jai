@@ -1,0 +1,173 @@
+/* Working indicator in the chat drawings. */
+.wk-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  color: var(--fg2);
+  font-size: 13px;
+}
+.wk-line[data-state="waits"] {
+  color: var(--accent);
+}
+.wk-words {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A change of state (JaiFace.tsx, docs/design/working-sign.md): the faces cross in 280 ms, the words go out and then come in. */
+.wk-text {
+  display: grid;
+  min-width: 0;
+}
+.wk-text > * {
+  grid-area: 1 / 1;
+}
+.jf-stack {
+  display: grid;
+  flex: none;
+}
+.jf-stack > * {
+  grid-area: 1 / 1;
+  display: grid;
+}
+.jf-in {
+  animation: jf-in 280ms ease-out both;
+}
+.jf-out {
+  animation: jf-out 280ms ease-out both;
+  pointer-events: none;
+}
+.wk-words-in {
+  animation: wk-in 140ms ease-out 140ms both;
+}
+.wk-words-out {
+  animation: wk-out 140ms ease-out both;
+  pointer-events: none;
+}
+@keyframes jf-in {
+  from {
+    opacity: 0;
+    scale: 1.1;
+  }
+}
+@keyframes jf-out {
+  from {
+    opacity: var(--from, 1);
+    scale: calc(1.1 - 0.1 * var(--from, 1));
+  }
+  to {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes wk-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wk-out {
+  from {
+    opacity: var(--from, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jf-in,
+  .jf-out,
+  .wk-words-in,
+  .wk-words-out {
+    animation: none;
+  }
+  .jf-out,
+  .wk-words-out {
+    display: none;
+  }
+}
+/* JAI's face (JaiFace): a ring of maths glyphs whose shape and motion say the state. */
+.jf {
+  flex: none;
+  user-select: none;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  fill: currentColor;
+}
+.jf text {
+  font-family: Menlo, ui-monospace, monospace;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.jf :is(.jf-spin, .jf-spin-back, .jf-comet) {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+}
+.jf[data-state="think"] .jf-spin {
+  animation: jf-turn 7s linear infinite;
+}
+.jf[data-state="think"] .jf-spin-back {
+  animation: jf-turn 4.5s linear infinite reverse;
+}
+.jf[data-state="write"] .jf-pen {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 26;
+  stroke-dasharray: 100 100;
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+  animation: jf-write 3.2s ease-in-out infinite;
+}
+.jf[data-state="tool"] {
+  fill: var(--accent);
+}
+.jf[data-state="tool"] .jf-comet {
+  animation: jf-turn 2s linear infinite;
+}
+.jf[data-state="tools"] {
+  fill: var(--accent);
+}
+.jf[data-state="tools"] .jf-comet {
+  animation: jf-turn 3.2s linear infinite;
+}
+.jf[data-state="waits"] {
+  fill: var(--accent);
+}
+@keyframes jf-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes jf-write {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  70%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+/* Still frames (Reduce Motion, and the board's still row): each state keeps its own form. */
+.jf[data-still] * {
+  animation: none !important;
+}
+.jf[data-still][data-state="write"] .jf-pen {
+  stroke-dashoffset: 35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jf * {
+    animation: none !important;
+  }
+  .jf[data-state="write"] .jf-pen {
+    stroke-dashoffset: 35;
+  }
+}

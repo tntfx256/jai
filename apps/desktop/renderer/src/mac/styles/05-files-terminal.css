@@ -1,0 +1,556 @@
+/* Files pane (docs/design/file-explorer.md). Rows are the shared FileTree of @jai/ui; these are the pane around them. */
+.fp-pane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+}
+.fp-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 4px 10px;
+  min-width: 0;
+}
+.fp-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 13px var(--font);
+}
+.fp-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px 8px;
+}
+.fp-note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding-right: 6px;
+  color: var(--fg3);
+  font-size: 12px;
+}
+.fp-note[data-failed] {
+  color: var(--t-red);
+}
+.fp-foot {
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.fp-spin {
+  animation: fp-spin 1s linear infinite;
+}
+@keyframes fp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-spin {
+    animation: none;
+  }
+}
+.fp-empty,
+.fp-nopreview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--fg3);
+}
+.fp-empty-title {
+  max-width: 100%;
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.fp-empty-detail {
+  margin: 0;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.fp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+/* The preview: the header is the agent pane's, so the way back and the expand control sit where they do there. */
+.fp-preview-head {
+  padding: 6px 6px 4px 6px;
+  flex: none;
+}
+.fp-toggle {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.fp-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 14px var(--font);
+}
+.fp-preview-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* One gap from the container's edges; the radius is the parent's less that gap (the container pattern). */
+  margin: 0 var(--panel-gap) var(--panel-gap);
+  border-radius: calc(var(--panel-radius) - var(--panel-gap));
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* An HTML file as a page: it fills the preview's box. While an edge beside it is dragged it takes no pointer, or the drag would stop over it. */
+.fp-html {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+}
+.workspace:has([data-separator="active"]) .fp-html {
+  pointer-events: none;
+}
+/* With no header above it (nothing picked yet, side by side) it keeps the same gap from the top. */
+.fp-preview-body:first-child {
+  margin-top: var(--panel-gap);
+}
+.fp-markdown {
+  padding: 4px 14px 14px;
+}
+.fp-code {
+  min-width: max-content;
+  padding: 6px 0 10px;
+  font: 12px/1.55 var(--mono);
+  outline: none;
+}
+.fp-code:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.fp-line {
+  display: flex;
+}
+.fp-line code {
+  font: inherit;
+  white-space: pre;
+  padding-right: 16px;
+}
+.fp-gutter {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: 40px;
+  padding-right: 10px;
+  background: var(--card);
+  color: var(--fg2);
+  text-align: right;
+  user-select: none;
+}
+.tok-comment {
+  color: var(--t-muted);
+}
+.tok-string {
+  color: var(--t-green);
+}
+.tok-keyword {
+  color: var(--purple);
+}
+.tok-number {
+  color: var(--t-orange);
+}
+.fp-cut {
+  color: var(--fg2);
+  font-style: italic;
+}
+.fp-image-board {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 160px;
+  padding: 12px;
+  background: conic-gradient(var(--hover) 25%, transparent 0 50%, var(--hover) 0 75%, transparent 0)
+    0 0 / 16px 16px;
+}
+.fp-image-board img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--line);
+}
+/* It scrolls itself, not the preview's body: which pages are near the view is measured against it (PdfPreview). */
+.fp-pdf {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  overflow: auto;
+  padding: 8px;
+  outline: none;
+}
+.fp-page {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+.fp-page figcaption {
+  color: var(--fg3);
+  font-size: 11px;
+  line-height: 12px;
+}
+.fp-sheet {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 8.5 / 11;
+  padding: 10% 9%;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 8px #0003;
+}
+.fp-sheet i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #c9c9ce;
+}
+.fp-sheet .fp-gap {
+  height: 8px;
+  background: transparent;
+}
+.fp-crumb-sep {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg3);
+}
+
+/* The code view: CodeMirror fills the preview body; its colours are these classes. */
+.fp-cm {
+  height: 100%;
+  min-height: 0;
+}
+.tok-function {
+  color: var(--t-accent);
+}
+.tok-type {
+  color: var(--teal);
+}
+.tok-heading {
+  color: var(--t-accent);
+  font-weight: 600;
+}
+.tok-link {
+  color: var(--link);
+}
+/* The Files pane's tree is windowed: the list is as tall as all its rows, and only those in view are drawn, each placed by its offset. */
+.fp-tree-window {
+  position: relative;
+  width: 100%;
+}
+.fp-tree-window > [data-row] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+}
+
+/* A rendered Markdown file in the Files pane: the chat reply's styles, a wide table scrolls by itself, an image fits the pane. */
+.fp-markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.fp-md-table {
+  overflow-x: auto;
+}
+.fp-md-table:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* A Markdown file's front matter, read as properties above its text (MarkdownProperties.tsx): a key column and a value column; a nested
+   value is indented under its key, a list of words is a row of chips. */
+.fp-props {
+  margin: 10px 0 4px;
+  padding: 8px 12px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--inset);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fp-props-title {
+  margin: 0 0 6px;
+  font: 600 11px/1.4 var(--font);
+  color: var(--fg2);
+}
+.fp-props-rows {
+  display: grid;
+  row-gap: 6px;
+  margin: 0;
+}
+.fp-props-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.fp-props-row dt {
+  min-width: 0;
+  color: var(--fg2);
+  font: 12px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.fp-props-row dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  /* A multi-line value (`|` in YAML) keeps its lines. */
+  white-space: pre-line;
+}
+.fp-props-row[data-nested] {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+}
+.fp-props-row[data-nested] > dd {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+/* A nested key is indented inside the same key column, so every value lines up with the ones above it. */
+.fp-props-row[data-nested] > dd .fp-props-row > dt {
+  padding-left: 10px;
+}
+.fp-props-row[data-nested] > dd .fp-props-row[data-nested] > dd .fp-props-row > dt {
+  padding-left: 20px;
+}
+.fp-props-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fp-props-chip {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12px;
+  line-height: 20px;
+}
+.fp-props .fp-props-items {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  list-style: decimal;
+}
+.fp-props-empty {
+  color: var(--fg2);
+}
+.fp-props-note {
+  margin: 0 0 6px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.fp-props .fp-props-raw {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font: 12px/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+
+/* A page drawn by pdf.js: the sheet is exactly the canvas, whose size is set in the page's pixels. */
+.fp-sheet.fp-sheet-live {
+  display: block;
+  padding: 0;
+  aspect-ratio: auto;
+  max-width: 100%;
+  overflow: hidden;
+}
+.fp-sheet-live canvas {
+  display: block;
+}
+
+/* The narrowest pane of the agent work board (docs/design/agent-work.md). */
+
+/* The pane wide enough for the tree and a preview side by side (docs/design/file-explorer.md, "Wide"). Both sit on the pane; the preview's body is the card. */
+.fp-host {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+}
+/* The edge between the tree and the preview draws nothing, like the sidebar's: the cursor says it. With the tree hidden, 4px of it
+   stay at the pane's left to drag it out. A pane too narrow for both columns has no edge, and its one column has the whole width. */
+.fp-divider {
+  width: 0;
+  background: transparent;
+  cursor: col-resize;
+}
+.fp-divider::after {
+  width: 8px !important;
+}
+.fp-divider:focus-visible {
+  background: var(--edge);
+}
+/* 6px in, because the right sidebar's own divider takes the pane's first 5px, and below the header, clear of the toggle. The library
+   places edges and panels by position, so the preview's panel starts with the edge and its content reaches back over it: the toggle
+   stays where it was. */
+.fp-group[data-tree-hidden] > .fp-divider {
+  z-index: 1;
+  width: 4px;
+  margin: 40px -4px 0 6px;
+}
+/* No wider than drawn: more would reach the sidebar's divider and the preview's text. */
+.fp-group[data-tree-hidden] > .fp-divider::after {
+  width: 4px !important;
+}
+.fp-group:not([data-split]) > [data-panel] {
+  flex-grow: 1 !important;
+}
+.fp-group:not([data-split]) > [data-panel]:has(> div > .fp-pane[hidden]) {
+  display: none !important;
+}
+.fp-group[data-tree-hidden] .fp-split-view {
+  margin-left: -6px;
+}
+.fp-split-tree,
+.fp-split-view {
+  min-width: 0;
+}
+.fp-split-tree[hidden],
+.fp-split-view[hidden] {
+  display: none;
+}
+/* The tree's toggle starts the tree's header or, with the tree hidden, the preview's: the same spot in both. */
+.fp-head:has(> .fp-tree-toggle) {
+  padding-left: 6px;
+}
+.fp-tree-toggle + .fp-title {
+  margin-left: 0;
+}
+/* Terminal pane (docs/design/terminal.md). The strip is the Browser's; the body is a card on the pane, as the preview's is, and the screen in it
+   is drawn in the --term-* colours, on the card's own ground. */
+.tm-pane {
+  min-height: 0;
+}
+.tm-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 var(--panel-gap) var(--panel-gap);
+  border-radius: calc(var(--panel-radius) - var(--panel-gap));
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.tm-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  color: var(--fg);
+  font: 12px/1.45 var(--mono);
+  white-space: pre-wrap;
+}
+.tm-ended {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 6px 6px 10px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.tm-ended > span {
+  flex: 1;
+}
+.tm-failed {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg2);
+}
+.tm-failed > strong {
+  color: var(--fg);
+}
+.tm-failed > p {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 12px;
+}
+.tm-pane > .br-tabset {
+  flex: none;
+}
+
+/* A tab's title as a field (Rename): the tab's own size, the accent as its ring. */
+.br-tab-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  margin: 0 -2px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--inset);
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* The screen of the shell on show: xterm's element is moved in here, and fills it. */
+.tm-screens {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px 4px 4px 8px;
+  overflow: hidden;
+}
+.tm-screens > .tm-screen-host,
+.tm-screens .xterm {
+  height: 100%;
+}
+/* xterm paints the theme's ground on its scrollable element; its viewport (black in its own sheet) is left clear over it. */
+.tm-screens .xterm-viewport {
+  background-color: transparent;
+}
+.tm-notice {
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--fg2);
+  font-size: 12px;
+}

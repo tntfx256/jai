@@ -1,0 +1,550 @@
+<!-- plugins/button-show-logs-in-finder -->
+<button type="button" data-slot="button" class="{{look/button-base-5}}">{{icon/folder-open-2}}Show Logs in Finder</button>
+
+<!-- plugins/dialog-portal-settingsappearanceaccountsprovi -->
+<div data-slot="dialog-portal">
+  {{common/dialog-overlay}}
+  <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+    {{common/settings-toolbar-settings-2}}
+    {{#mac/body-69}}
+      {{common/settings-nav-settings-sections-2}}
+    {{/}}
+    {{common/dialog-close-close}}
+  </div>
+</div>
+
+<!-- plugins/dialog-portal-settingsappearanceaccountsprovi-2 -->
+<div data-slot="dialog-portal">
+  {{common/dialog-overlay}}
+  <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+    {{common/settings-toolbar-settings-2}}
+    {{#mac/body-72}}
+      {{common/settings-nav-settings-sections-2}}
+    {{/}}
+    {{common/dialog-close-close}}
+  </div>
+</div>
+
+<!-- plugins/dialog-portal-settingsappearanceaccountsprovi-3 -->
+<div data-slot="dialog-portal">
+  {{common/dialog-overlay}}
+  <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+    <div data-slot="dialog-header" class="flex flex-col gap-1.5 settings-toolbar">
+      <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Settings</h2>
+      <div class="plugin-search">
+        <div data-slot="input-group" role="group" class="{{look/input-group-base-2}}">
+          {{common/input-group-addon}}
+          <input data-slot="input-group-control" aria-label="Search plugins" placeholder="Search plugins" class="{{look/input-group-control-base-2}}" type="search" value="lgr">
+          {{plugins/input-group-addon}}
+        </div>
+      </div>
+    </div>
+    {{#mac/body-73}}
+      {{common/settings-nav-settings-sections-2}}
+    {{/}}
+    {{common/dialog-close-close}}
+  </div>
+</div>
+
+<!-- plugins/dialog-portal-settingsappearanceaccountsprovi-4 -->
+<div data-slot="dialog-portal">
+  {{common/dialog-overlay}}
+  <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+    <div data-slot="dialog-header" class="flex flex-col gap-1.5 settings-toolbar">
+      <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Settings</h2>
+      <div class="plugin-search">
+        <div data-slot="input-group" role="group" class="{{look/input-group-base-2}}">
+          {{common/input-group-addon}}
+          <input data-slot="input-group-control" aria-label="Search plugins" placeholder="Search plugins" class="{{look/input-group-control-base-2}}" type="search" value="key">
+          {{plugins/input-group-addon}}
+        </div>
+      </div>
+    </div>
+    {{#mac/body-74}}
+      {{common/settings-nav-settings-sections-2}}
+    {{/}}
+    {{common/dialog-close-close}}
+  </div>
+</div>
+
+<!-- plugins/dialog-portal-settingsappearanceaccountsprovi-5 -->
+<div data-slot="dialog-portal">
+  {{common/dialog-overlay}}
+  <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base-2}}" style="--nested-dialogs: 0;">
+    <div data-slot="dialog-header" class="flex flex-col gap-1.5 settings-toolbar">
+      <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Settings</h2>
+      <div class="plugin-search">
+        <div data-slot="input-group" role="group" class="{{look/input-group-base-2}}">
+          {{common/input-group-addon}}
+          <input data-slot="input-group-control" aria-label="Search plugins" placeholder="Search plugins" class="{{look/input-group-control-base-2}}" type="search" value="zebra">
+          {{plugins/input-group-addon}}
+        </div>
+      </div>
+    </div>
+    {{#mac/body-76}}
+      {{common/settings-nav-settings-sections-2}}
+    {{/}}
+    {{common/dialog-close-close}}
+  </div>
+</div>
+
+<!-- plugins/flex-group-file-logger-options -->
+<div class="pl-4" role="group" aria-label="File logger options">
+  {{plugins/label-keep-logs-forolder-days-are-rem}}
+  {{plugins/label-largest-filepast-this-the-rest}}
+  {{plugins/label-total-sizethe-oldest-days-are-r}}
+</div>
+
+<!-- plugins/flex-group-instructions-options -->
+<div class="pl-4" role="group" aria-label="Instructions options">
+  {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+  {{plugins/pb-1-group-files-every-chat-gets}}
+</div>
+
+<!-- plugins/flex-group-no-tavily-key-yetadd-key -->
+<div class="flex items-center justify-between gap-4">
+  <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+    <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span>No Tavily key yet</span>
+  </p>
+  <div class="flex shrink-0 gap-1.5"><button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-5}}">Add key</button></div>
+</div>
+
+<!-- plugins/flex-group-no-tavily-key-yetadd-keysavecan -->
+<div data-secret="tavily" class="mt-2">
+  {{plugins/flex-group-no-tavily-key-yetadd-key}}
+  <form class="mt-2 flex items-center gap-1.5">
+    <input data-slot="input" maxlength="1024" aria-label="Tavily key" placeholder="API key" class="{{look/input-base}}" type="password" value="tvly-dev-0000">
+    <button type="submit" data-slot="button" class="{{look/button-base-11}}">Save</button>
+    <button type="button" data-slot="button" class="{{look/button-base-4}}">Cancel</button>
+  </form>
+</div>
+
+<!-- plugins/group-button-group-replace-keyremove-key -->
+<div class="flex shrink-0 gap-1.5">
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Replace key</button>
+  <button type="button" data-slot="button" class="{{look/button-base-4}}">Remove key</button>
+</div>
+
+<!-- plugins/input-group-addon -->
+<div role="group" data-slot="input-group-addon" data-align="inline-end" class="{{look/input-group-addon-base-2}}">
+  <button type="button" data-slot="button" data-size="icon-xs" aria-label="Clear search" title="Clear" class="{{look/button-icon-xs}}">{{icon/x}}</button>
+</div>
+
+<!-- plugins/label-keep-logs-forolder-days-are-rem -->
+<label class="flex items-center justify-between gap-4 py-2">
+  <span class="min-w-0"><span class="block text-sm">Keep logs for</span><span class="block text-xs text-muted-foreground">Older days are removed.</span></span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+    <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Keep logs for">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="3">3 days</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="7">7 days</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="14" selected>14 days (default)</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="30">30 days</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="90">90 days</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- plugins/label-largest-filepast-this-the-rest -->
+<label class="flex items-center justify-between gap-4 py-2">
+  <span class="min-w-0">
+    <span class="block text-sm">Largest file</span><span class="block text-xs text-muted-foreground">Past this, the rest of that day isn’t recorded.</span>
+  </span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+    <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Largest file">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="16">16 MB</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="64" selected>64 MB (default)</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="256">256 MB</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- plugins/label-scopehome-down-to-the-chat-s-fo -->
+<label class="flex items-center justify-between gap-4 py-2">
+  <span class="min-w-0">
+    <span class="block text-sm">Scope</span><span class="block text-xs text-muted-foreground">Home down to the chat’s folder, and its subfolders.</span>
+  </span>{{plugins/native-select-wrapper-global-default-local}}
+</label>
+
+<!-- plugins/label-total-sizethe-oldest-days-are-r -->
+<label class="flex items-center justify-between gap-4 py-2">
+  <span class="min-w-0"><span class="block text-sm">Total size</span><span class="block text-xs text-muted-foreground">The oldest days are removed first.</span></span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+    <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Total size">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="256">256 MB</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="1024" selected>1 GB (default)</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="5120">5 GB</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</label>
+
+<!-- plugins/min-w-0-group-learn-from-workafter-an-agent-s -->
+<div class="flex items-center justify-between gap-4 py-2">
+  {{plugins/span-learn-from-workafter-an-agent-s}}
+  <span data-unchecked role="switch" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Learn from work" class="{{look/switch-sm}}">
+    <span data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span>
+</div>
+
+<!-- plugins/min-w-0-group-use-lessonsadds-up-to-2-000-cha -->
+<div class="flex items-center justify-between gap-4 py-2">
+  {{plugins/span-use-lessonsadds-up-to-2-000-cha}}
+  <span data-unchecked role="switch" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Use lessons" class="{{look/switch-sm}}">
+    <span data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span>
+</div>
+
+<!-- plugins/min-w-0-group-use-lessonsadds-up-to-2-000-cha-2 -->
+<div class="flex items-center justify-between gap-4 py-2">
+  {{plugins/span-use-lessonsadds-up-to-2-000-cha}}
+  <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="sm" aria-label="Use lessons" class="{{look/switch-sm}}">
+    <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span>
+</div>
+
+<!-- plugins/native-select-option-claude-code -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1" selected>Claude Code</option>
+
+<!-- plugins/native-select-option-codex -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1" selected>Codex</option>
+
+<!-- plugins/native-select-option-console -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1" selected>Console</option>
+
+<!-- plugins/native-select-option-file-default -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1">File (default)</option>
+
+<!-- plugins/native-select-option-global-default -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="global">Global (default)</option>
+
+<!-- plugins/native-select-option-learned-3 -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3" selected>Learned 3</option>
+
+<!-- plugins/native-select-option-learned-4-default -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@4">Learned 4 (default)</option>
+
+<!-- plugins/native-select-option-none -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1" selected>None</option>
+
+<!-- plugins/native-select-option-workspace-2-default -->
+<option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2">Workspace 2 (default)</option>
+
+<!-- plugins/native-select-wrapper-global-default-local -->
+<div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+  <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Scope">
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="global" selected>Global (default)</option>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="local">Local</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- plugins/native-select-wrapper-noneworkspace-1workspace-2-def -->
+<div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+  <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills" disabled>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+    {{plugins/native-select-option-workspace-2-default}}
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- plugins/native-select-wrapper-off -->
+<div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+  <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Files" disabled>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="off" selected>Off</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- plugins/native-select-wrapper-tavily-default-example-search -->
+<div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+  <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Web">
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="tavily@1">Tavily (default)</option>
+    <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="example@1" selected>Example search</option>
+  </select>
+  {{icon/chevron-down-4}}
+</div>
+
+<!-- plugins/p-applies-from-each-chat-s-next-m -->
+<p class="pb-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too. Switching deletes nothing; the Learned versions share what is saved.</p>
+
+<!-- plugins/p-applies-from-each-chat-s-next-m-2 -->
+<p class="pb-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ and the Planner’s too.</p>
+
+<!-- plugins/p-applies-from-each-chat-s-next-m-3 -->
+<p class="pb-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too. Switching changes no skill file.</p>
+
+<!-- plugins/p-as-claude-code-does-compacts-a -->
+<p class="pb-3 text-xs text-muted-foreground">As Claude Code does: compacts about 33,000 tokens before the window’s end, and at 367,000 at most (167,000 of 200,000), into a nine-part summary, and keeps every tool result until then.</p>
+
+<!-- plugins/p-both-off-by-default-in-jai-s-t -->
+<p class="pb-1 text-xs text-muted-foreground">Both off by default: in JAI’s test, lessons didn’t raise scores and cost about a quarter more tokens.</p>
+
+<!-- plugins/p-claude-md-files-claude-rules -->
+<p class="pb-3 text-xs text-muted-foreground">CLAUDE.md files, .claude/rules and @ imports, sent as Claude Code sends them.</p>
+
+<!-- plugins/p-compacts-at-65-of-the-model-s -->
+<p class="pb-3 text-xs text-muted-foreground">Compacts at 65% of the model’s window into a five-part summary, keeps recent turns whole and recalls related earlier ones.</p>
+
+<!-- plugins/p-it-doesn-t-compact-inside-a-rep -->
+<p class="pb-2 text-xs text-muted-foreground">It doesn’t compact inside a reply: a reply that fills its room ends at a checkpoint, and the next one compacts first.</p>
+
+<!-- plugins/p-like-1-and-it-can-search-skill -->
+<p class="pb-3 text-xs text-muted-foreground">Like 1, and it can search skills, so the list given to the model can be cut short. A chat can propose a skill; you save it on a card.</p>
+
+<!-- plugins/p-like-1-but-a-shared-memory-is -->
+<p class="pb-3 text-xs text-muted-foreground">Like 1, but a shared memory is recalled only when the chat names it.</p>
+
+<!-- plugins/p-like-2-with-fewer-closer-less -->
+<p class="pb-3 text-xs text-muted-foreground">Like 2, with fewer, closer lessons and better-ranked recall and search.</p>
+
+<!-- plugins/p-scope-stands-in-for-each-tool-s -->
+<p class="py-2 text-xs text-muted-foreground">Scope stands in for each tool’s own folder rules. Applies from each chat’s next message; agents get AGENTS.md files as before.</p>
+
+<!-- plugins/p-set-by-jai-log-console-1-for -->
+<p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-log=console@1</code> for this launch.</p>
+
+<!-- plugins/part-a-save-failed-open-by-itselfch -->
+<figure class="part">
+  <figcaption class="board-label">A save failed: open by itself</figcaption>
+  <div class="part-cell pp-part settings-pane">
+    <div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+      <h3 class="plugin-group">Chats</h3>
+      <div data-open data-slot="collapsible" data-plugin="router" class="plugin-row">
+        <div class="plugin-line">
+          <button type="button" data-panel-open aria-expanded="true" data-slot="collapsible-trigger" class="plugin-trigger">
+            {{icon/chevron-right-18}}<span class="plugin-name">Router</span>
+          </button>
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Router">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="keywords@1">Keywords</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="cards@1" selected>Model cards (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          <p class="pb-3 text-xs text-muted-foreground">The model and effort for the work: Luna for light questions, Sol for most work (medium, high when hard), Terra for images, Astra when work keeps failing. Overrides your saved defaults.</p>
+          <p class="pb-2 text-xs text-muted-foreground">Applies to Automatic from each chat’s next message, agents’ too. A model you pick is not routed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- plugins/part-lessons-loadingmemorynonelearne -->
+<figure class="part">
+  <figcaption class="board-label">Lessons loading</figcaption>
+  <div class="part-cell part-provider settings-pane">
+    <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+      {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+      <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+        {{plugins/p-like-1-but-a-shared-memory-is}}
+        <div class="pl-4" role="group" aria-label="Lessons">
+          <p class="pt-1 text-xs font-medium text-muted-foreground">Lessons</p>
+          <div class="flex items-center justify-between gap-4 py-2">
+            {{plugins/span-learn-from-workafter-an-agent-s}}
+            <span data-disabled data-unchecked role="switch" aria-disabled="true" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Learn from work" class="{{look/switch-sm}}">
+              <span data-disabled data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-2">
+            {{plugins/span-use-lessonsadds-up-to-2-000-cha}}
+            <span data-disabled data-unchecked role="switch" aria-disabled="true" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Use lessons" class="{{look/switch-sm}}">
+              <span data-disabled data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+            </span>
+          </div>
+          {{plugins/p-both-off-by-default-in-jai-s-t}}
+        </div>
+        {{plugins/p-applies-from-each-chat-s-next-m}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- plugins/part-loadinginstructionsclaude-codec -->
+<figure class="part">
+  <figcaption class="board-label">Loading</figcaption>
+  <div class="part-cell part-provider settings-pane">
+    <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+      <div class="plugin-line">
+        {{plugins/plugin-trigger-instructions}}
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Instructions" disabled>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="gemini-cli@1">Gemini CLI</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1">JAI (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+      <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+        <p class="pb-3 text-xs text-muted-foreground">Checking…</p>
+        <div class="pl-4" role="group" aria-label="Instructions options">
+          <label class="flex items-center justify-between gap-4 py-2">
+            <span class="min-w-0"><span class="block text-sm">Scope</span><span class="block text-xs text-muted-foreground"></span></span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+              <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Scope" disabled>
+                <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+                {{plugins/native-select-option-global-default}}
+                <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="local">Local</option>
+              </select>
+              {{icon/chevron-down-4}}
+            </div>
+          </label>
+        </div>
+        {{plugins/p-scope-stands-in-for-each-tool-s}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- plugins/part-set-by-jai-instructionsinstru -->
+<figure class="part">
+  <figcaption class="board-label">Set by --jai-instructions</figcaption>
+  <div class="part-cell part-provider settings-pane">
+    <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+      <div class="plugin-line">
+        {{plugins/plugin-trigger-instructions}}
+        <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+          <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Instructions" disabled>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@3" selected>jai@3</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="gemini-cli@1">Gemini CLI</option>
+            <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1">JAI (default)</option>
+          </select>
+          {{icon/chevron-down-4}}
+        </div>
+      </div>
+      <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+        <p class="pb-3 text-xs text-muted-foreground">JAI’s files as one message in your role, where Codex sends its own.</p>
+        <p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-instructions=jai@3</code> for this launch.</p>
+        {{plugins/flex-group-instructions-options}}
+        {{plugins/p-scope-stands-in-for-each-tool-s}}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- plugins/pb-1-group-files-every-chat-gets -->
+<div class="pb-2" role="group" aria-label="Files every chat gets">
+  <p class="pb-1 text-xs text-muted-foreground">Every chat gets these, then its folder’s own:</p>
+  <ul class="grid gap-0.5 text-xs">
+    <li class="flex gap-1.5">
+      <span aria-hidden="true" class="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500"></span><span class="min-w-0 break-all"><code>~/.agents/AGENTS.md</code></span>
+    </li>
+  </ul>
+</div>
+
+<!-- plugins/plugin-body-compacts-at-65-of-the-model-s -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  {{plugins/p-compacts-at-65-of-the-model-s}}
+  {{plugins/p-applies-from-each-chat-s-next-m-2}}
+</div>
+
+<!-- plugins/plugin-body-like-1-and-it-can-search-skill -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  {{plugins/p-like-1-and-it-can-search-skill}}
+  {{plugins/p-applies-from-each-chat-s-next-m-3}}
+</div>
+
+<!-- plugins/plugin-body-like-1-but-a-shared-memory-is -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  {{plugins/p-like-1-but-a-shared-memory-is}}
+  {{plugins/pt-1-group-lessons}}
+  {{plugins/p-applies-from-each-chat-s-next-m}}
+</div>
+
+<!-- plugins/plugin-body-saves-each-chat-s-requests-and -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+  {{plugins/flex-group-file-logger-options}}
+  {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+  <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+</div>
+
+<!-- plugins/plugin-body-searches-with-example-searchexa -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  <div class="pb-3">
+    <p class="text-xs text-muted-foreground">Searches with Example search</p>
+    <div data-secret="example" class="mt-2">
+      <div class="flex items-center justify-between gap-4">
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+          <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span>Example key set</span>
+        </p>
+        {{plugins/group-button-group-replace-keyremove-key}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- plugins/plugin-body-your-agents-agents-md-first -->
+<div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+  <p class="pb-3 text-xs text-muted-foreground">Your ~/.agents/AGENTS.md first, then each folder’s AGENTS.md.</p>
+  {{plugins/flex-group-instructions-options}}
+  {{plugins/p-scope-stands-in-for-each-tool-s}}
+</div>
+
+<!-- plugins/plugin-card-chats -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+  <h3 class="plugin-group">Chats</h3>
+  {{plugins/plugin-row-memorynonelearned-1learned-2lea}}
+  {{plugins/plugin-row-contextjai-default-claude-code}}
+  {{plugins/plugin-row-skillsnoneworkspace-1workspace}}
+  {{plugins/plugin-row-instructionsclaude-codecodexgem}}
+</div>
+
+<!-- plugins/plugin-card-chats-2 -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats" hidden><h3 class="plugin-group">Chats</h3></div>
+
+<!-- plugins/plugin-card-logs -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs">
+  <h3 class="plugin-group">Logs</h3>
+  {{plugins/plugin-row-loggernoneconsolefile-default}}
+</div>
+
+<!-- plugins/plugin-card-logs-2 -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Logs" hidden><h3 class="plugin-group">Logs</h3></div>
+
+<!-- plugins/plugin-card-tools -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools">
+  <h3 class="plugin-group">Tools</h3>
+  {{plugins/plugin-row-webtavily-default-searches-and}}
+  {{plugins/plugin-row-bashthis-mac-default-runs-comm}}
+  {{plugins/plugin-row-filesoffnot-on-for-this-launch}}
+  {{plugins/plugin-row-imagesthis-mac-default-looks-a}}
+  {{plugins/plugin-row-browserbrowser-pane-default-op}}
+</div>
+
+<!-- plugins/plugin-card-tools-2 -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Tools" hidden><h3 class="plugin-group">Tools</h3></div>
+
+<!-- plugins/plugin-line-contextjai-default-claude-code -->
+<div class="plugin-line">
+  {{plugins/plugin-trigger-context}}
+  <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+    <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</div>
+
+<!-- plugins/plugin-line-contextjai-default-claude-code-2 -->
+<div class="plugin-line">
+  {{plugins/plugin-trigger-context}}
+  <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+    <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context" disabled>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1">JAI (default)</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+      <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+    </select>
+    {{icon/chevron-down-4}}
+  </div>
+</div>

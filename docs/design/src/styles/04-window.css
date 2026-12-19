@@ -1,0 +1,312 @@
+.workspace {
+  --toolbar-height: 40px;
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  width: clamp(740px, calc(100vw - 32px), 1280px);
+  height: clamp(600px, calc(100vh - 132px), 800px);
+  background: var(--ground);
+  border-radius: var(--window-radius);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+}
+.ws-side {
+  display: flex;
+  flex-flow: column;
+  padding: 0 8px 10px;
+  min-width: 0;
+}
+.ws-side-toolbar {
+  display: flex;
+  height: var(--toolbar-height);
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.ws-traffic {
+  display: flex;
+  width: 64px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+}
+.ws-traffic i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.ws-traffic i:nth-child(2) {
+  background: #febc2e;
+}
+.ws-traffic i:nth-child(3) {
+  background: #28c840;
+}
+.ws-brand-menu {
+  flex: none;
+  gap: 5px;
+  padding-inline: 4px;
+  font-size: 14px;
+}
+.ws-bird {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+.cl-list {
+  min-height: 0;
+  overflow: auto;
+  margin-top: 4px;
+}
+.cl-heading {
+  padding: 5px 8px;
+  font: 500 14px var(--font);
+  color: var(--fg2);
+}
+.cl-drop-zone {
+  min-height: 20px;
+}
+.cl-row {
+  position: relative;
+}
+.ws-chat {
+  width: 100%;
+}
+.cl-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-row {
+  --swap: 0;
+}
+.cl-row:is(:hover, :focus-within, :has([aria-expanded="true"])),
+.cl-row[data-preview="hover"],
+.cl-row[data-preview="focus"] {
+  --swap: 1;
+}
+.cl-row .cl-more {
+  width: 24px;
+  height: 24px;
+  top: 4px;
+  right: 3px;
+  opacity: var(--swap);
+  scale: calc(0.6 + 0.4 * var(--swap));
+  transition:
+    opacity 140ms ease,
+    scale 140ms ease;
+}
+.cl-dot {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: calc(1 - var(--swap));
+  scale: calc(1 - 0.5 * var(--swap));
+  transition:
+    opacity 140ms ease,
+    scale 140ms ease;
+}
+.cl-dot[data-kind="done"] {
+  background: var(--accent);
+}
+.cl-dot[data-kind="question"] {
+  background: var(--orange);
+}
+.cl-dot[data-kind="error"] {
+  background: var(--red);
+}
+.cl-dot[data-kind="working"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cl-dot[data-kind="interrupted"] {
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-row .cl-more,
+  .cl-dot {
+    transition: opacity 100ms linear;
+    scale: none;
+  }
+}
+.cl-row:is(:hover, :focus-within) .ws-chat,
+.cl-row:has([aria-expanded="true"]) .ws-chat {
+  padding-right: 32px;
+}
+.cl-row:has(.cl-more) .ws-chat:not(:hover):not(:focus-visible) {
+  padding-right: 8px;
+}
+.cl-row:is(:hover, :focus-within):has(.cl-more) .ws-chat,
+.cl-row:has(.cl-dot) .ws-chat:not(:hover):not(:focus-visible) {
+  padding-right: 32px;
+}
+.cl-list :is(.ws-chat, .cl-more, .cl-folder-more, .cl-heading[role="treeitem"]):focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+[data-chat-action-dialog="rename"] {
+  --tw-shadow-color: rgb(0 0 0 / 6%);
+}
+.cl-drop-before {
+  box-shadow: inset 0 2px var(--accent);
+}
+.cl-drop-target .cl-heading,
+.cl-drop-target[data-folder=""] > .cl-drop-zone {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.cl-drop-target[data-folder=""] > .cl-drop-zone {
+  border-radius: var(--radius-xl);
+}
+.cl-dragging {
+  opacity: 0.45;
+}
+.cl-error {
+  color: var(--red);
+}
+.cl-nowrap {
+  white-space: nowrap;
+}
+.cl-heading-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cl-heading-row .cl-heading {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-heading[draggable="true"] {
+  cursor: grab;
+}
+.cl-folder-more {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+.cl-heading-row:is(:hover, :focus-within):has(.cl-folder-more) .cl-heading,
+.cl-heading-row:has(.cl-folder-more[aria-expanded="true"]) .cl-heading {
+  padding-right: 32px;
+}
+.cl-heading-row:is(:hover, :focus-within) .cl-folder-more,
+.cl-folder-more[aria-expanded="true"] {
+  opacity: 1;
+}
+.ws-sidebar-divider {
+  background: transparent;
+  width: 1px;
+}
+.ws-sidebar-divider:focus-visible {
+  background: var(--edge);
+}
+.ws-sidebar-divider,
+.ws-inspector-divider {
+  cursor: col-resize;
+}
+.ws-sidebar-divider::after,
+.ws-inspector-divider::after {
+  width: 8px !important;
+}
+.workspace[data-sidebar-collapsed="true"] .ws-sidebar-divider {
+  width: 4px;
+}
+.ws-main,
+.ws-session {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-toolbar {
+  height: var(--toolbar-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px;
+}
+.ws-compact-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.ws-compact-toolbar .ws-traffic {
+  padding-left: 4px;
+  width: 63px;
+}
+.ws-title {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 4px 4px 0;
+  border-radius: var(--surface-radius);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ws-conversations,
+.ws-session {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.ws-conversations {
+  display: flex;
+}
+.ws-transcript {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Only adjustable docks take space from the chat. Fixed illustrations, including
+   the Download page and Transparency examples, keep their drawn proportions. */
+.workspace:not([style])[data-sidebar-collapsed="false"] {
+  container: drawing / inline-size;
+}
+.ws-card > [data-group] > [data-panel]:has(+ .ws-inspector-divider + [data-dock]) {
+  flex: 1 !important;
+}
+/* Keep the selected pane visible as a sheet when it cannot fit beside the chat. */
+@container drawing (width < 868px) {
+  .ws-inspector-divider:has(+ [data-dock]) {
+    display: none !important;
+  }
+  .ws-inspector-divider:not([hidden]) + [data-dock] {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(320px, 86%) !important;
+    background: var(--card);
+    box-shadow: -12px 0 32px #0003;
+    z-index: 3;
+  }
+  .ws-inspector-divider + [data-dock]:has(#pane-browser) {
+    width: calc(100% - 40px) !important;
+  }
+  [data-dock] .ws-inspector-dock {
+    padding-left: var(--panel-gap);
+  }
+}

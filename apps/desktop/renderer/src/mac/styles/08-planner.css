@@ -1,0 +1,693 @@
+/* Planner (docs/design/planner.md): a page above Schedules; its Calendar (Day, Week, Month) and Todos are panes of the inspector. */
+.pl-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+/*
+ * @jai/ui's Button (or toggle) as a tile, row, chip or link that the Planner's own class draws: its shape, size and colours come off.
+ * `:where` weighs nothing, so every class rule here still wins.
+ */
+:where(.pl-plain) {
+  display: inline-block;
+  flex-shrink: 1;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  align-items: normal;
+  justify-content: normal;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  white-space: normal;
+  transition: none;
+  translate: none;
+}
+:where(.pl-plain:disabled, .pl-plain[data-disabled]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pl-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.pl-seg-item {
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  font: 500 12px var(--font);
+  color: var(--fg2);
+}
+.pl-seg-item[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pl-seg-item:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+}
+/* tones: a calendar's colour, from the theme's own */
+[data-tone="accent"] {
+  --tone: var(--accent);
+}
+[data-tone="green"] {
+  --tone: var(--green);
+}
+[data-tone="purple"] {
+  --tone: var(--purple);
+}
+[data-tone="orange"] {
+  --tone: var(--orange);
+}
+[data-tone="teal"] {
+  --tone: var(--teal);
+}
+
+/* Day and Week */
+.pl-time {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pl-days {
+  display: grid;
+  padding: 8px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pl-dayhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--fg2);
+}
+.pl-date {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  font: 500 13px var(--font);
+  color: var(--fg);
+}
+.pl-dayhead[data-today] .pl-date {
+  background: var(--red);
+  color: #fff;
+}
+.pl-allday-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pl-allday {
+  display: grid;
+  gap: 2px 4px;
+}
+.pl-chip,
+.pl-line[data-allday] {
+  min-width: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font: 500 11px var(--font);
+  text-align: left;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--tone) 22%, var(--card));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-hours {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  overflow: auto;
+  padding: 8px 8px 0 0;
+}
+.pl-hour-labels {
+  display: flex;
+  flex-direction: column;
+}
+.pl-hour-label {
+  flex: 1;
+  min-height: 44px;
+  padding-right: 8px;
+  font-size: 10px;
+  color: var(--fg3);
+  text-align: right;
+  translate: 0 -6px;
+}
+.pl-allday-row .pl-hour-label {
+  min-height: 0;
+  translate: none;
+  align-self: center;
+}
+.pl-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+}
+.pl-col[data-today] {
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
+}
+.pl-slot {
+  flex: 1;
+  min-height: 44px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.pl-event {
+  position: absolute;
+  left: 2px;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, var(--card));
+  text-align: left;
+  overflow: hidden;
+}
+.pl-event[data-answer="pending"] {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 14%, var(--card)) 0 6px,
+    color-mix(in srgb, var(--tone) 6%, var(--card)) 6px 12px
+  );
+}
+.pl-event[data-look="selected"],
+.pl-chip[data-look="selected"],
+.pl-line[data-look="selected"] {
+  background: var(--tone);
+  color: #fff;
+}
+.pl-event[data-look="selected"] .pl-event-time {
+  color: rgba(255, 255, 255, 0.85);
+}
+.pl-event[data-answer="declined"] .pl-event-title {
+  text-decoration: line-through;
+  color: var(--fg2);
+}
+.pl-event:focus-visible,
+.pl-chip:focus-visible,
+.pl-line:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: 1px;
+}
+/* Under three quarters of an hour there is room for one line. */
+.pl-event[data-short] {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-block: 0;
+}
+.pl-event[data-short] .pl-event-title {
+  flex: none;
+  max-width: 100%;
+}
+.pl-draft {
+  --tone: var(--accent);
+  border: 1px dashed var(--accent);
+  border-left-width: 3px;
+}
+.pl-event-title {
+  font: 500 12px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-event-time {
+  font-size: 11px;
+  color: var(--fg2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-now {
+  position: absolute;
+  left: -4px;
+  right: 0;
+  height: 2px;
+  background: var(--red);
+  z-index: 1;
+}
+.pl-now::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* Month */
+.pl-month {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+}
+.pl-month-head {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 8px 0 6px;
+  font-size: 12px;
+  color: var(--fg2);
+  text-align: right;
+}
+.pl-month-head span {
+  padding-right: 8px;
+}
+.pl-month-cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.pl-cell {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 4px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.pl-cell[data-out] {
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+}
+.pl-cell[data-out] .pl-cell-date {
+  color: var(--fg3);
+}
+.pl-cell-date {
+  align-self: flex-end;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  font: 500 12px var(--font);
+}
+.pl-cell[data-today] .pl-cell-date {
+  background: var(--red);
+  color: #fff;
+}
+.pl-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  text-align: left;
+}
+.pl-line:not([data-allday])::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.pl-line-time {
+  flex: none;
+  color: var(--fg2);
+}
+.pl-line-title {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-more {
+  align-self: flex-start;
+  padding: 0 4px;
+  font: 500 11px var(--font);
+  color: var(--fg2);
+}
+
+/* Todos */
+.pl-todos {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 8px;
+  overflow: auto;
+}
+.pl-todo-group h3 {
+  margin: 8px 8px 2px;
+  font: 500 11px var(--font);
+  color: var(--fg2);
+}
+.pl-todo-group h3[data-overdue] {
+  color: var(--t-red);
+}
+.pl-todo-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-todo,
+.pl-todo-add {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-lg);
+}
+.pl-todo:hover,
+.pl-todo[data-look="hover"] {
+  background: var(--hover);
+}
+.pl-todo[data-look="focus"] {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: -1px;
+}
+/* The tick is @jai/ui's Checkbox, drawn round in the account's colour. */
+:where(.pl-check) {
+  background: transparent;
+}
+.pl-check [data-slot="checkbox-indicator"] svg {
+  width: 11px;
+  height: 11px;
+}
+.pl-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--tone, var(--fg2)) 80%, transparent);
+  color: #fff;
+}
+.pl-check:is(button, [role="checkbox"]):not([data-disabled], [aria-disabled="true"]):hover {
+  background: color-mix(in srgb, var(--tone, var(--fg2)) 30%, transparent);
+  cursor: pointer;
+}
+.pl-todo[data-done] .pl-check {
+  background: var(--tone);
+  border-color: var(--tone);
+}
+.pl-check:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--fg2) 82%, transparent);
+  outline-offset: 2px;
+}
+.pl-todo-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pl-todo-title {
+  font-size: 13px;
+}
+.pl-todo[data-done] .pl-todo-title {
+  color: var(--fg2);
+  text-decoration: line-through;
+}
+.pl-todo-meta {
+  font-size: 11px;
+  color: var(--fg2);
+}
+.pl-todo-meta[data-overdue] {
+  color: var(--t-red);
+}
+.pl-todo-add {
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin: 2px 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pl-todo-add .pl-check {
+  border-style: dashed;
+}
+.pl-todo-add-text {
+  flex: 1;
+  font-size: 13px;
+}
+.pl-todo-add-list {
+  flex-basis: 100%;
+  padding-left: 24px;
+  font-size: 11px;
+  color: var(--fg2);
+}
+.pl-empty {
+  margin: 12px 8px;
+  font-size: 13px;
+  color: var(--fg2);
+}
+
+/* An event opened and the calendars menu: floating containers */
+.pl-pop,
+.pl-cals {
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.pl-pop {
+  width: 300px;
+  padding: 12px;
+}
+.pl-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-pop-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 14px var(--font);
+}
+.pl-pop-actions {
+  display: flex;
+  margin: -4px -4px -4px 0;
+}
+.pl-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.pl-pop-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+.pl-pop-facts > div {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+}
+.pl-pop-facts dt {
+  flex: none;
+  color: var(--fg2);
+}
+.pl-pop-facts dd {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+}
+.pl-repeats {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--fg2);
+}
+.pl-who[data-response="declined"] {
+  color: var(--fg2);
+  text-decoration: line-through;
+}
+.pl-who[data-response="none"],
+.pl-who[data-response="tentative"] {
+  color: var(--fg2);
+}
+.pl-ro {
+  color: var(--fg2);
+}
+.pl-pop-notes {
+  margin: 10px 0 0;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--fg2);
+}
+.pl-answer {
+  display: flex;
+  margin-top: 12px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.pl-answer .pl-seg-item {
+  flex: 1;
+}
+/* The editors' fields scroll between their dialog's header and footer, out to its sides, so the scrollbar and focus rings have room. */
+.pl-editor-body,
+.sc-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: auto;
+  margin: -4px -24px;
+  padding: 4px 24px;
+}
+.pl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--fg2);
+}
+/* The fields are @jai/ui's; this is only their size in the sheet. */
+.pl-field :is(input, textarea) {
+  font-size: 13px;
+  color: var(--fg);
+}
+/* A long note scrolls in its own box, so the fields under it stay in reach. */
+.pl-field textarea {
+  max-height: calc(10lh + 16px);
+  overflow: auto;
+}
+/* A button that shows what is picked: the date, the calendar, a todo's list. */
+.pl-control {
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--fg);
+}
+.pl-control-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.pl-field-row {
+  display: flex;
+  gap: 8px;
+}
+/* The board's open date picker, in the box a popover would give it. */
+.pl-narrow {
+  flex: 0 0 76px;
+}
+.pl-field-row > .pl-field:first-child {
+  min-width: 0;
+}
+.pl-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.pl-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pl-person {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--fg);
+}
+.pl-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--t-red);
+}
+.pl-cals {
+  width: 240px;
+  padding: 6px;
+}
+.pl-cals h4 {
+  margin: 6px 8px 2px;
+  font: 500 11px var(--font);
+  color: var(--fg2);
+}
+.pl-cal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+.pl-cal:hover {
+  background: var(--hover);
+}
+.pl-cal-check {
+  border-radius: 4px;
+}
+.pl-cal-check[data-on],
+.pl-cal-check[data-on]:not([data-disabled]):hover {
+  background: var(--tone);
+  border-color: var(--tone);
+}
+.pl-cals-foot {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  text-align: left;
+  color: var(--fg2);
+}
+.pl-anchor {
+  position: absolute;
+  z-index: 3;
+  translate: 0 -55%;
+}
+.pl-anchor[data-side="left"] {
+  right: calc(100% + 6px);
+}
+.pl-anchor[data-side="right"] {
+  left: calc(100% + 6px);
+}
+.pl-reading {
+  position: absolute;
+  inset: auto 0 12px;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg2);
+}
+.pl-empty-title {
+  margin: 0;
+  font: 600 14px var(--font);
+}

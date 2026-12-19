@@ -1,0 +1,303 @@
+<!-- board/notify-kinds -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Needs you: a question (stays)</figcaption>
+    {{common/part-cell-questionfix-the-sign-in-loopsho}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Needs you: reply failed, with waiting messages (stays)</figcaption>
+    <div class="part-cell part-notify">{{notifications/article-reply-failed}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Needs you: usage limit (stays)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="limit" aria-label="Usage limit reached">
+        {{icon/gauge}}
+        <div class="nt-text">
+          <strong class="nt-title">Usage limit reached</strong>
+          <span class="nt-source">Release notes</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">Every Claude account is used up until 16:00.</p>
+        <div class="nt-actions">
+          <button type="button" data-slot="button" class="{{look/button-base-16}}">Open Providers</button>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Needs you: a sign-in expired (stays)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="failed" aria-label="Sign-in expired">
+        {{icon/circle-exclamation-point-8}}
+        <div class="nt-text">
+          <strong class="nt-title">Sign-in expired</strong>
+          <span class="nt-source">Claude · work account</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">Sign in again to keep using this account.</p>
+        <div class="nt-actions"><button type="button" data-slot="button" class="{{look/button-base-16}}">Open Providers</button></div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Needs you: agent reports waiting (stays)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="paused" aria-label="Reports waiting">
+        {{icon/circle-pause-3}}
+        <div class="nt-text">
+          <strong class="nt-title">Reports waiting</strong>
+          <span class="nt-source">Ship the pricing page</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">Paused: the chat and its agents are going in circles.</p>
+        {{notifications/nt-actions-resumeopen-chat}}
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Needs you: an agent failed (stays)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="failed" aria-label="Agent failed">
+        {{icon/circle-exclamation-point-8}}
+        <div class="nt-text">
+          <strong class="nt-title">Agent failed</strong>
+          <span class="nt-source">Check the links</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">It ran out of time before it reported.</p>
+        <div class="nt-actions"><button type="button" data-slot="button" class="{{look/button-base-16}}">View Work</button></div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Good to know: reply ready (leaves after 6 s)</figcaption>
+    {{common/part-cell-reply-readypricing-page-copyi-r}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Good to know: a download (leaves after 6 s)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="download" aria-label="Download finished">
+        {{icon/arrow-down-to-line}}
+        <div class="nt-text">
+          <strong class="nt-title">Download finished</strong>
+          <span class="nt-source">Browser</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">invoice-november.pdf</p>
+        <div class="nt-actions"><button type="button" data-slot="button" class="{{look/button-base-24}}">Show in Finder</button></div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Proposal: an announcement from the assistant (leaves after 6 s)</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="announcement" aria-label="Tests are green">
+        {{icon/megaphone}}
+        <div class="nt-text">
+          <strong class="nt-title">Tests are green</strong>
+          <span class="nt-source">Fix the sign-in loop</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">All 214 tests pass. I am starting on the review notes.</p>
+        {{common/nt-actions-open-chat}}
+      </article>
+    </div>
+  </figure>
+</div>
+
+<!-- board/notify-states -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Long text: three lines at most, options wrap</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="question" aria-label="Question">
+        {{icon/circle-question-mark-2}}
+        <div class="nt-text">
+          <strong class="nt-title">Question</strong>
+          <span class="nt-source">Move the billing service to the new queue and keep the old one running for a week</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">The old queue still has 1,204 messages that were never acknowledged. Draining them first takes about a day, and switching now means they are replayed on the new one, possibly twice for the oldest ones.</p>
+        <div class="nt-actions">
+          <button type="button" data-slot="button" class="{{look/button-base-16}}">Run both queues for a week</button>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Switch over today</button>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No actions, no source</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="announcement" aria-label="Learning saved">
+        {{icon/megaphone}}
+        <div class="nt-text"><strong class="nt-title">Learning saved</strong></div>
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">I noted that you prefer short answers.</p>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Dismiss, hovered</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="done" aria-label="Reply ready">
+        {{icon/circle-check-3}}
+        <div class="nt-text">
+          <strong class="nt-title">Reply ready</strong>
+          <span class="nt-source">Notes</span>
+        </div>
+        <button type="button" data-slot="button" aria-label="Dismiss" data-preview="hover" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <p class="nt-body">Done.</p>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Action, keyboard focus</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="paused" aria-label="Reports waiting">
+        {{icon/circle-pause-3}}
+        {{notifications/nt-text-reports-waitingnotes}}
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <div class="nt-actions">
+          <button type="button" data-slot="button" data-preview="focus" class="{{look/button-base-16}}">Resume</button>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Action, pressed</figcaption>
+    <div class="part-cell part-notify">
+      <article class="nt" data-kind="paused" aria-label="Reports waiting">
+        {{icon/circle-pause-3}}
+        {{notifications/nt-text-reports-waitingnotes}}
+        <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+        <div class="nt-actions">
+          <button type="button" data-slot="button" data-preview="pressed" class="{{look/button-base-16}}">Resume</button>
+          <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Five at once: three shown, the rest counted</figcaption>
+    <div class="part-cell part-notify part-notify-stack">{{notifications/nt-stack-notifications}}</div>
+  </figure>
+</div>
+
+<!-- board/notify-system -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Question: a click opens the chat</figcaption>
+    <div class="part-cell part-notify">
+      <div class="nt-banner">
+        <span class="nt-banner-icon" aria-hidden="true">J</span>
+        <div class="nt-banner-text">
+          <strong>Question</strong>
+          <span>Fix the sign-in loop</span>
+          <p>Should the session stay in a cookie, or move to a token?</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Permission: a click opens JAI on the Allow / Deny sheet</figcaption>
+    <div class="part-cell part-notify">
+      <div class="nt-banner">
+        <span class="nt-banner-icon" aria-hidden="true">J</span>
+        <div class="nt-banner-text">
+          <strong>Permission needed</strong>
+          <span>Release notes</span>
+          <p>Antigravity wants to run a command.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">With its one button</figcaption>
+    <div class="part-cell part-notify">
+      <div class="nt-banner">
+        <span class="nt-banner-icon" aria-hidden="true">J</span>
+        <div class="nt-banner-text">
+          <strong>Reply failed</strong>
+          <span>Release notes</span>
+          <p>Two messages are waiting.</p>
+        </div>
+        <span class="nt-banner-button">Resume</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Reply ready: a click opens the chat</figcaption>
+    <div class="part-cell part-notify">
+      <div class="nt-banner">
+        <span class="nt-banner-icon" aria-hidden="true">J</span>
+        <div class="nt-banner-text">
+          <strong>Reply ready</strong>
+          <span>Pricing page copy</span>
+          <p>I rewrote the three plans.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Download: its one button</figcaption>
+    <div class="part-cell part-notify">
+      <div class="nt-banner">
+        <span class="nt-banner-icon" aria-hidden="true">J</span>
+        <div class="nt-banner-text">
+          <strong>Download finished</strong>
+          <p>invoice-november.pdf</p>
+        </div>
+        <span class="nt-banner-button">Show in Finder</span>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/notify-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Fix the sign-in loop</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  {{common/ws-tip-anchor-9}}
+                  {{common/ws-tip-anchor-4}}
+                  {{common/ws-tip-anchor-5}}
+                  {{common/ws-tip-anchor-6}}
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{common/resizable-panel-todaypeople-get-sent-back-to-si}}
+              {{|}}
+                {{#mac/pane-11}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+                        <p class="fp-note fp-empty-note">No agents in this chat.</p>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+              {{notifications/nt-stack-notifications}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

@@ -1,0 +1,46 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../chat-state"
+    },
+    {
+      "path": "../core-client"
+    },
+    {
+      "path": "../engine"
+    },
+    {
+      "path": "../providers"
+    },
+    {
+      "path": "../plugin-api"
+    },
+    {
+      "path": "../plugins/router"
+    },
+    {
+      "path": "../plugins/memory"
+    },
+    {
+      "path": "../plugins/logger"
+    },
+    {
+      "path": "../plugins/skills"
+    },
+    {
+      "path": "../plugins/instructions"
+    },
+    {
+      "path": "../accounts"
+    }
+  ]
+}

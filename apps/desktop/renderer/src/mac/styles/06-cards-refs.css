@@ -1,0 +1,532 @@
+/* An agent as a card in the message that started it (AgentRefs.tsx, docs/design/message-cards.md). */
+.ws-agent-refs {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  max-width: 420px;
+}
+.ws-agent-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+button.ws-agent-ref {
+  cursor: pointer;
+}
+button.ws-agent-ref:hover {
+  background: var(--hover);
+}
+button.ws-agent-ref:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ws-agent-ref[data-gone] {
+  color: var(--fg2);
+}
+.ws-agent-ref .ws-agent-state {
+  padding: 0;
+}
+.ws-agent-ref-name {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ws-agent-ref-chevron {
+  flex: none;
+  color: var(--fg3);
+}
+
+/* The popup of a link's hover card holds only the card, which draws its own surface. */
+.ghc-popup {
+  outline: 0;
+}
+.ghc {
+  display: grid;
+  gap: 6px;
+  width: 320px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 12px 32px #0003;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.ghc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg2);
+}
+.ghc-title {
+  margin: 0;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ghc-sub {
+  margin: 0;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.ghc-stats {
+  display: grid;
+  gap: 3px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.ghc-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-ref-icon-inline {
+  display: inline-flex;
+  flex: none;
+}
+.ws-ref-icon-inline[data-tone="green"] {
+  color: var(--t-green);
+}
+.ws-ref-icon-inline[data-tone="purple"] {
+  color: var(--purple);
+}
+.ws-ref-icon-inline[data-tone="red"] {
+  color: var(--t-red);
+}
+.ws-ref-icon-inline[data-tone="muted"] {
+  color: var(--fg2);
+}
+.ghc-add {
+  color: var(--t-green);
+}
+.ghc-del {
+  color: var(--t-red);
+}
+.ghc-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.ghc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ghc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ghc-assignee {
+  color: var(--fg2);
+}
+.ghc-bar {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--hover);
+}
+
+/* Refs (Refs.tsx, docs/design/refs.md). */
+.ref-chip {
+  padding-block: 0;
+  padding-left: 0;
+}
+.ref-chip-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 0 6px 8px;
+  text-align: left;
+}
+.ref-dock {
+  position: relative;
+  flex: none;
+}
+.ref-float {
+  position: fixed;
+  z-index: 60;
+  translate: -100% 0;
+}
+.ref-details {
+  display: grid;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.ref-details h4 {
+  margin: 0;
+  font: 600 13px var(--font);
+}
+.ref-details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+.ref-details dt,
+.ref-details p {
+  color: var(--fg2);
+}
+.ref-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ref-details p {
+  margin: 0;
+}
+.ws-session .ref-dock > .ref-picker {
+  position: absolute;
+  z-index: 2;
+  bottom: 100%;
+  left: 4px;
+  width: min(480px, calc(100% - 8px));
+}
+.ref-picker {
+  height: auto;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+.ref-picker mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.ref-row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ref-row-meta {
+  flex: 1 0 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg2);
+  font-size: 12px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ref-anchor {
+  position: relative;
+}
+.ref-anchor > .ref-bar {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+}
+.ref-bar {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+}
+.ref-dialog-quote,
+.ref-quote blockquote {
+  margin: 0;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  padding-left: 10px;
+  color: var(--fg2);
+}
+.ref-dialog-quote {
+  max-height: 120px;
+  overflow-y: auto;
+}
+.ref-sent {
+  display: grid;
+  gap: 8px;
+}
+.ref-quote {
+  margin: 0;
+}
+.ref-quote button {
+  text-align: left;
+}
+.ref-quote blockquote {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ref-quote figcaption {
+  margin-top: 4px;
+  padding-left: 12px;
+}
+.ref-sent + .ws-user-text {
+  margin-top: 12px;
+}
+.ref-picker [data-slot="command-list"] {
+  max-height: 270px;
+}
+.ref-dialog-quote[data-code] {
+  white-space: pre;
+  overflow-x: auto;
+  font: 12px/1.6 var(--mono, ui-monospace, monospace);
+}
+.fp-line[data-selected] code {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.ref-quote small {
+  display: block;
+  margin-top: 2px;
+  padding-left: 12px;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.ref-bar {
+  font-family: var(--font);
+}
+.ref-quote blockquote {
+  white-space: pre-wrap;
+}
+
+/* The reports line sits with the composer, where Resume is acted on. */
+.ws-above-composer {
+  flex: none;
+  padding: 0 4px;
+}
+
+/* What an agent ran on and used (docs/design/agent-card.md). */
+.ws-agent-usage {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-agent-run {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.ws-agent-run dt {
+  color: var(--fg2);
+}
+.ws-agent-run dd {
+  margin: 0;
+}
+.ws-agent-ref-words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ws-agent-ref-usage {
+  overflow: hidden;
+  color: var(--fg2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Background jobs (docs/design/jobs.md): a command in the code face, one line of what it last printed, and its output in a body of its own. */
+.ws-job-name {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ws-agent-ref-name.ws-job-name {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Current and completed work in the inspector (docs/design/completed-work.md). */
+.ws-work-inspector {
+  gap: 8px;
+}
+.ws-work-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  container-type: inline-size;
+}
+.ws-work-list > li + li {
+  box-shadow: 0 -1px var(--line);
+}
+.ws-work-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ws-work-row .ws-agent-open,
+.ws-completed-toggle {
+  gap: 6px;
+  padding: 0 4px;
+  border-radius: var(--radius-md);
+}
+.ws-work-job .ws-agent-open {
+  min-height: 24px;
+  gap: 5px;
+}
+.ws-work-row .ws-agent-state {
+  padding: 0;
+}
+.ws-work-row .ws-agent-name {
+  flex: 1;
+}
+.ws-work-row .ws-job-name {
+  font-size: 11.5px;
+}
+.ws-work-row .ws-agent-open:not(:disabled):hover,
+.ws-completed-toggle:hover {
+  background: var(--hover);
+}
+.ws-work-row .ws-agent-open:focus-visible,
+.ws-work-row .ws-work-action:focus-visible,
+.ws-completed-toggle:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: -2px;
+}
+.ws-work-row .ws-work-action {
+  border-radius: var(--radius-md);
+}
+.ws-work-row .ws-work-action[aria-disabled="true"] {
+  opacity: 0.55;
+}
+.ws-work-stat,
+.ws-completed-count {
+  flex: none;
+  color: var(--fg2);
+  font: 400 12px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.ws-work-job-text {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+.ws-work-tail {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg2);
+  font: 400 12px var(--font);
+}
+.ws-work-exit {
+  color: var(--t-red);
+}
+@container (min-width: 408px) {
+  .ws-work-job-text:has(.ws-work-tail) .ws-job-name {
+    flex: 3 1 0;
+  }
+  .ws-work-tail {
+    display: block;
+    flex: 2 1 0;
+  }
+}
+.ws-work-item .ws-agent-failure {
+  margin: 0;
+  padding: 2px 4px 4px;
+}
+.ws-completed-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 600 14px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.ws-completed-toggle svg {
+  flex: none;
+  color: var(--fg2);
+}
+.ws-completed-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.ws-completed-toggle:active {
+  background: var(--sel);
+}
+.ws-completed-groups,
+.ws-completed-groups > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ws-completed-groups {
+  margin-top: 4px;
+}
+/* Completed rows are looser than the current ones: 32 px instead of 24 and 28. */
+.ws-completed-groups .ws-work-row .ws-agent-open {
+  min-height: 32px;
+}
+.ws-completed-groups h3 {
+  margin: 0;
+  padding: 0 6px;
+  color: var(--fg2);
+  font: 600 12px var(--font);
+}
+.ws-job-output {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-xl);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.ws-job-typed {
+  color: var(--fg2);
+}
+.ws-job-output:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 1px;
+}
+.ws-agent-pane [aria-disabled="true"],
+.ws-agent [data-slot="button"][aria-disabled="true"] {
+  opacity: 0.5;
+}
+.ws-job-note {
+  color: var(--fg2);
+  font-family: var(--font);
+}

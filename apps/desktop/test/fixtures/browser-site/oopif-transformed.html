@@ -1,0 +1,27 @@
+<!doctype html> <title>Transformed cross-site frames</title>
+<style>
+  body {
+    margin: 0;
+  }
+  iframe {
+    position: absolute;
+  }
+</style>
+<iframe
+  id="plain"
+  name="plain"
+  title="Plain"
+  src="{{cross}}/oopif-child.html"
+  width="520"
+  height="270"
+  style="left: 10px; top: 10px"
+></iframe>
+<iframe
+  id="scaled"
+  name="scaled"
+  title="Scaled"
+  src="{{cross}}/oopif-child.html"
+  width="520"
+  height="270"
+  style="left: 600px; top: 10px; transform: scale(0.5); transform-origin: 0 0"
+></iframe>

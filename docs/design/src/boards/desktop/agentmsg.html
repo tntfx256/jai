@@ -1,0 +1,119 @@
+<!-- board/agentmsg-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">A message that started two agents</figcaption>
+    <div class="part-cell part-msg">{{agentmsg/ws-reply-2-delegation-actionsresearch-ne}}</div>
+  </figure>
+  {{agentmsg/part-every-stateworking-check-the-e}}
+  <figure class="part">
+    <figcaption class="board-label">Failed, with the chat's words under it</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref">
+          {{common/ws-agent-state-failed}}<span class="ws-agent-ref-words"><span class="ws-agent-ref-name">Review SRM midterm slides</span><span class="ws-agent-ref-usage">GPT 6.2 Sol · High</span></span>{{icon/chevron-right-13}}
+        </button>
+      </div>
+      <div class="ws-markdown"><p>The review did not run: Google refused access to that model. I will use another one.</p></div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Archived: not a button</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <div class="ws-agent-ref" data-gone>
+          <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-7}}</span>
+          <span class="ws-agent-ref-words">
+            <span class="ws-agent-ref-name">Check the export sizes</span><span class="ws-agent-ref-usage">GPT 6.2 Sol · High · 1.05M in · 6.1k out</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Long title</figcaption>
+    <div class="part-cell part-msg"><div class="ws-agent-refs">{{agentmsg/ws-agent-ref-verify-every-figure-caption-ta}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hovered</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" data-preview="hover">
+          <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-7}}</span>{{agentmsg/ws-agent-ref-words-list-the-article-s-open-claimsg}}{{icon/chevron-right-13}}
+        </button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus</figcaption>
+    <div class="part-cell part-msg">
+      <div class="ws-agent-refs">
+        <button type="button" class="ws-agent-ref" data-preview="focus">
+          <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-7}}</span>{{agentmsg/ws-agent-ref-words-list-the-article-s-open-claimsg}}{{icon/chevron-right-13}}
+        </button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow chat</figcaption>
+    <div class="part-cell part-msg part-msg-narrow">
+      <div class="ws-agent-refs">
+        {{agentmsg/ws-agent-ref-verify-every-figure-caption-ta}}
+        {{agentmsg/ws-agent-ref-research-nexor-market-and-compe}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/agentmsg-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaimvp-plannubex}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">MVP plan</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                                    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                                      <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Research the market for Nexor, and check what I wrote about the substitutes.</div></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                                <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                                  <div data-slot="message-content" class="{{look/message-content-base}}">{{agentmsg/ws-reply-2-delegation-actionsresearch-ne}}</div>
+                                </div>
+                              </div>
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        {{common/ws-composer-automaticlow-2}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

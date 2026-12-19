@@ -1,0 +1,403 @@
+<!-- board/browser-states -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Page, no tab open</figcaption>
+    <div class="part-cell part-browser">{{browser/ws-inspector-body-browser-6}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, no page open</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="empty">
+          <div class="br-toolbar">
+            {{browser/br-tabrow-new-tab}}
+            {{browser/br-strip-enter-a-web-address}}
+          </div>
+          {{browser/br-page-no-page-openopen-a-link-from-th}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, offline</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="offline">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            <div class="br-strip br-address" data-security="secure">
+              {{browser/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{common/br-btn-reload}}
+              {{browser/br-field-releases-acme-com-calendar}}
+              {{browser/br-btn-point-at-an-element}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          {{browser/br-page-you-re-offlinepages-can-t-load}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, could not load</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="failed">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            <div class="br-strip br-address" data-security="secure">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{common/br-btn-reload}}
+              {{browser/br-field-releases-acme-com-calendar}}
+              {{browser/br-btn-point-at-an-element}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          <div class="br-page" data-kind="failed">
+            <div class="br-state" data-kind="failed">
+              {{icon/triangle-exclamation-point-2}}
+              <h3>Can’t open releases.acme.com</h3>
+              <p>The server didn’t answer. Check the address, then try again.</p>
+              <div class="br-state-actions">
+                <button type="button" data-slot="button" class="{{look/button-base-11}}">Try Again</button>
+                <button type="button" data-slot="button" class="{{look/button-base-5}}">Open With Safari</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, certificate not valid</figcaption>
+    {{browser/part-cell-ferry-timetablenot-securereleas}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, address blocked</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="blocked">
+          {{browser/br-toolbar-ferry-timetable-users-nick-docu}}
+          {{browser/br-page-blockedjai-browser-opens-a-file}}
+          <div class="br-strip br-notice" data-tone="warn" role="status">
+            {{icon/ban}}
+            <span>Blocked an address that isn’t a web page.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, loading</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="loading">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            <div class="br-strip br-address" data-security="secure">
+              {{common/br-btn-back}}
+              {{common/br-btn-forward}}
+              {{browser/br-btn-stop-loading}}
+              <div class="br-field" data-security="secure">
+                <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+                {{browser/br-url-address-https-releases-acme}}
+                <span class="br-progress" role="progressbar" aria-label="Loading" style="width: 40%;"></span>
+              </div>
+              {{browser/br-btn-point-at-an-element-3}}
+              {{common/br-btn-more}}
+            </div>
+          </div>
+          {{browser/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page, a dialog or menu is open: a still</figcaption>
+    <div class="part-cell part-browser">{{browser/ws-inspector-body-browser-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, a download was saved to Downloads</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="info" role="status">
+            {{icon/globe-3}}
+            <span>Saved “buyukada-timetable.pdf” to Downloads.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, a download could not be downloaded</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="warn" role="status">
+            {{icon/triangle-exclamation-point}}
+            <span>“buyukada-timetable.pdf” couldn’t be downloaded.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, a pop-up opened as a tab</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{browser/br-toolbar-ferry-timetablerelease-calendar}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="info" role="status">
+            {{icon/globe-3}}
+            <span>A pop-up from acme.com opened in this tab.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Notice, Stop did not go through</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            {{browser/br-tabrow-ferry-timetablerelease-calendar}}
+            {{browser/br-strip-releases-acme-com-calendar}}
+          </div>
+          {{browser/br-strip-working-here-clicking-march}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="warn" role="status">
+            {{icon/triangle-exclamation-point}}
+            <span>The agent could not be stopped: This chat is already stopping.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pane at its minimum width</figcaption>
+    <div class="part-cell part-browser part-browser-min">{{common/ws-inspector-body-browser}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow window: the Browser is a wide sheet over the chat</figcaption>
+    <div class="part-cell part-narrow">
+      {{#mac/window}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{browser/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+          {{|}}
+            {{#mac/pane-21}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  {{common/ws-toolbar-weekend-in-istanbul}}
+                {{|}}
+                  <div class="ws-card">
+                    {{browser/resizable-panel-group-todaywhen-does-the-ferry-to-b-y}}
+                    <div class="ws-inspector-scrim"></div>
+                    <div class="ws-inspector-sheet" data-wide="true" role="dialog" aria-label="Right sidebar">{{common/ws-inspector-body-browser}}</div>
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Where things draw</figcaption>
+    <div class="part-cell part-bronly">
+      <div class="br-anatomy">
+        <div data-k="dom">Toolbar · the tabs and “+”; then the address, the pointer and ⋯</div>
+        <div data-k="dom">Address · a strip, with the pointer</div>
+        <div data-k="dom">Agent at work · a strip: what it is doing, and Stop</div>
+        <div data-k="native">Page · native view, no app DOM. While pointing, the page engine draws the outline inside it</div>
+        <div data-k="dom">Pointing · a strip: the label of what is under the pointer</div>
+        <div data-k="dom">Notice · a strip</div>
+        <p><i data-k="dom"></i>App DOM <i data-k="native"></i>Native view</p>
+        <p>Menus over the pane are native. A dialog, sheet or open menu swaps the view for a still. No page: the view is detached and the area is DOM.</p>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-tabs -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+                        <section class="br-pane" aria-label="Browser" data-page="page">
+                          <div class="br-toolbar">
+                            <header class="br-tabrow">
+                              <div class="br-tabset">
+                                <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                                  {{browser/br-tab-b-y-kada-weather}}
+                                  {{browser/br-tab-island-hotels}}
+                                  {{common/br-tab-ferry-timetable}}
+                                  {{browser/br-tab-ferry-fares-working-here}}
+                                </div>
+                                {{common/br-btn-new-tab}}
+                              </div>
+                            </header>
+                            {{common/br-strip-ferries-example-timetable-buyuk}}
+                          </div>
+                          {{common/br-page-b-y-kada-ferriespage-native-v}}
+                        </section>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/browser-transcript -->
+<div class="parts-sheet">
+  {{browser/part-browser-calls-one-reply3-brows}}
+  {{browser/part-browser-calls-one-opened2-brow}}
+  {{browser/part-browser-calls-running2-browser}}
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, one refused</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">
+        <div data-open data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+          {{browser/trace-collapsible-trigger-2-browser-actions-1-refused}}
+          <div data-open data-slot="trace-collapsible-content" class="{{look/trace-collapsible-content-base}}" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div data-slot="trace-collapsible-content-inner" class="{{look/trace-collapsible-content-inner-base}}">
+              <span data-slot="trace-line" class="{{look/trace-line-base}}">
+                <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/keyboard}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">Type “launch” in “Search”</span><span data-slot="trace-description" class="shrink-0 text-muted-foreground/70 tabular-nums">400 ms</span>
+              </span>
+              <span data-slot="trace-line" data-status="error" class="{{look/trace-line-base}}">
+                <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/ban-3}}</span><span data-slot="trace-title" class="min-w-0 truncate motion-reduce:shimmer-none flex-1">Typing into a password field was refused</span><span data-slot="trace-description" class="shrink-0 tabular-nums text-destructive">100 ms</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, refused: the tab is in use by another agent (not built, P4)</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">
+        <div data-open data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+          {{browser/trace-collapsible-trigger-2-browser-actions-1-refused}}
+          <div data-open data-slot="trace-collapsible-content" class="{{look/trace-collapsible-content-base}}" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div data-slot="trace-collapsible-content-inner" class="{{look/trace-collapsible-content-inner-base}}">
+              {{browser/trace-line-open-releases-acme-com-calendar}}
+              {{browser/trace-line-in-use-by-another-agent-relea}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, the same refusal opened: the record keeps the tab and the sentence (not built, P4)</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">
+        <div data-open data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+          <button type="button" data-panel-open aria-expanded="true" data-slot="trace-collapsible-trigger" aria-label="In use by another agent: “Release calendar”" class="{{look/trace-collapsible-trigger-base}}">
+            {{browser/trace-line-in-use-by-another-agent-relea}}<span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+          </button>
+          <div data-open data-slot="trace-collapsible-content" class="{{look/trace-collapsible-content-base}}" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+            <div data-slot="trace-collapsible-content-inner" class="{{look/trace-collapsible-content-inner-base}}">
+              <div>
+                <p class="mb-1 text-xs font-medium">Input</p>
+                <pre class="br-call-block">{"action":"read","tab":"t3"}</pre>
+              </div>
+              <div>
+                <p class="mb-1 text-xs font-medium">Record: the action and address, not the page</p>
+                <pre class="br-call-block">refused · “Release calendar” is in use by another agent</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, the page could not load</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">
+        <span data-slot="trace-line" data-status="error" class="{{look/trace-line-base}}">
+          <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/ban-3}}</span>{{browser/trace-title-open-releases-acme-com-calendar}}<span data-slot="trace-description" class="shrink-0 tabular-nums text-destructive">8.2 s</span>
+        </span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, one call, closed</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">{{browser/trace-line-click-next-month-800-ms}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Browser calls, five actions, closed</figcaption>
+    <div class="part-cell part-brtranscript ">
+      <div data-slot="trace" class="{{look/trace-base}}" aria-label="Browser activity">
+        <div data-closed data-slot="trace-collapsible" class="flex w-full min-w-0 flex-col">
+          <button type="button" aria-expanded="false" data-slot="trace-collapsible-trigger" aria-label="5 Browser actions" class="{{look/trace-collapsible-trigger-base-2}}">
+            <span data-slot="trace-line" class="{{look/trace-line-base-2}}">
+              <span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base}}">{{icon/globe-2}}</span><span data-slot="trace-title" class="{{look/trace-title-base}}">5 Browser actions</span>
+            </span><span data-slot="trace-icon" aria-hidden="true" class="{{look/trace-icon-base-2}}">{{icon/chevron-right}}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  {{common/ws-inspector-dock-group-ferry-timetableferries-example}}
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

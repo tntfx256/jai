@@ -1,0 +1,55 @@
+/* The renderer's Tailwind entry: the shared registry from @jai/ui plus the Mac screens. */
+@import "@jai/ui/registry.css";
+@source "./mac";
+
+/* Settings' cards are @jai/ui's Card; this is only the space between them. */
+.provider-card {
+  margin-bottom: 10px;
+}
+.provider-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.provider-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.provider-account [aria-disabled="true"] {
+  opacity: 0.5;
+}
+.provider-account {
+  padding: 9px 0;
+}
+.provider-account:first-child {
+  padding-top: 0;
+}
+.provider-account:last-child {
+  padding-bottom: 0;
+}
+.provider-account-name {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.provider-detail:not(:first-child) {
+  margin-top: 8px;
+}
+.provider-detail {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.provider-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.75rem;
+}
+.provider-prompt p {
+  flex-basis: 100%;
+}

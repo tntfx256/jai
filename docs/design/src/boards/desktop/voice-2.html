@@ -1,0 +1,343 @@
+<!-- board/voice-dictating -->
+<div class="parts-sheet">
+  <p class="parts-note">Starting</p>
+  <figure class="part">
+    <figcaption class="board-label">Idle</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{common/ws-mic-dictate}}
+          <span class="sr-only" role="status"></span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">First press: macOS asks for the microphone</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/loader-circle-3}}
+          <div class="mm-banner-text"><p>Answer the macOS question to start dictating.</p></div>
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate}}
+          <span class="sr-only" role="status">Waiting for microphone access</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Listening</p>
+  <figure class="part">
+    <figcaption class="board-label">Listening, nothing said yet</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="0" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-11}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening: final words, then the ones not final yet</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai-2}}
+        {{voice/ws-draft-overlay-when-does-the-basilica-cistern}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-12}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, after text typed first</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" data-pending rows="2">Also: When does the Basilica Cistern open on Sundays, is it open</textarea>
+        <div class="ws-draft-overlay" aria-hidden="true" style="width: 530px; height: 40px; margin-top: -40px;">
+          Also: When does the Basilica Cistern open on Sundays,<span class="ws-draft-pending"> is it open</span>​
+        </div>
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="3" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-13}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, cannot hear anything</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>Cannot hear you. Check the input in System Settings, Sound.</p></div>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{voice/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="0" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-14}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Held, nothing said yet</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Listening… release to stop" rows="2"></textarea>
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Release to stop" data-state="listening" data-held="true" data-level="1" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-15}}
+          </button>
+          <span class="sr-only" role="status">Listening. Release to stop</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Held: words arriving</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai-2}}
+        {{voice/ws-draft-overlay-when-does-the-basilica-cistern}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Release to stop" data-state="listening" data-held="true" data-level="2" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-16}}
+          </button>
+          <span class="sr-only" role="status">Listening. Release to stop</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A reply is running, nothing said yet: Stop stays</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="0" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-17}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-stop-current-reply}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A reply is running, words arriving: Queue message</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai-2}}
+        {{voice/ws-draft-overlay-when-does-the-basilica-cistern}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-18}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-queue-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow window</figcaption>
+    <div class="part-cell part-voice part-voice-narrow">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        {{voice/input-group-control-message-jai-2}}
+        <div class="ws-draft-overlay" aria-hidden="true" style="width: 330px; height: 45px; margin-top: -45px;">
+          When does the Basilica Cistern open on Sundays,<span class="ws-draft-pending"> and is there a queue early</span>​
+        </div>
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-19}}
+          </button>
+          <span class="sr-only" role="status">Listening</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Send pressed while listening, and after</p>
+  <figure class="part">
+    <figcaption class="board-label">Send pressed: waiting for the last words, up to 1 s</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" readonly data-pending rows="2">When does the Basilica Cistern open on Sundays, and is there a</textarea>
+        <div class="ws-draft-overlay" aria-hidden="true" style="width: 530px; height: 40px; margin-top: -40px;">
+          When does the Basilica Cistern open on Sundays,<span class="ws-draft-pending"> and is there a</span>​
+        </div>
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-busy="true" title="Finishing the last words" data-state="finishing" class="{{look/ws-mic-icon-sm}}">
+            {{icon/clipped-art-20}}
+          </button>
+          <span class="sr-only" role="status">Finishing the last words</span>
+          <button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Sending…" class="{{look/ws-send-icon-sm}}">{{icon/loader-circle-2}}</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After Send: in the chat, composer empty, microphone off</figcaption>
+    <div class="part-cell part-voice">
+      <div class="mq-pane">
+        <div class="mq-stage mq-stage-pane">
+          {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+          {{common/ws-transcript-item-saturday-is-sultanahmet-and-sun}}
+          <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+            <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+              <div data-slot="message-content" class="{{look/message-content-base}}">
+                <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                  <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>When does the Basilica Cistern open on Sundays, and is there a queue early?</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{common/ws-composer-automaticlow-2}}
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Stopped</p>
+  <figure class="part">
+    <figcaption class="board-label">Stopped by a click, Esc or Send: every word final, to be corrected</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">When does the Basilica Sister open on Sundays</textarea>
+        {{voice/ws-composer-actions-automaticlowdictation-stopped}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Edited while listening: dictation stops, the words stay</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">When does the Basilica Cistern open on Sundays, and is there a queue</textarea>
+        {{voice/ws-composer-actions-automaticlowdictation-stopped}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopped by itself, after silence</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>Stopped listening: no speech for 30 seconds.</p></div>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{voice/input-group-control-message-jai-3}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{common/ws-mic-dictate}}
+          <span class="sr-only" role="status">Dictation stopped: no speech for 30 seconds</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/voice-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+          {{|}}
+            <div class="ws-card">
+              <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+                {{#mac/pane-7}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="ws-session">
+                        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                              <div class="ws-day">Today</div>
+                              {{common/ws-transcript-item-plan-two-days-for-us-saturday}}
+                              {{common/ws-transcript-item-saturday-is-sultanahmet-and-sun}}
+                              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                            </div>
+                          </div>
+                          {{common/ws-jump-latest-scroll-to-end}}
+                        </div>
+                        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                          <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Listening… Esc to stop" data-pending rows="2">When does the Basilica Cistern open on Sundays, and is there a queue early</textarea>
+                          <div class="ws-draft-overlay" aria-hidden="true" style="width: 1025px; height: 40px; margin-top: -40px;">
+                            When does the Basilica Cistern open on Sundays,<span class="ws-draft-pending"> and is there a queue early</span>​
+                          </div>
+                          <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+                            {{common/ws-model-control-model}}
+                            {{common/dropdown-menu-trigger-effort}}
+                            <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" class="{{look/ws-mic-icon-sm}}">
+                              {{icon/clipped-art}}
+                            </button>
+                            <span class="sr-only" role="status">Listening</span>
+                            {{common/ws-send-send-message-2}}
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              </div>
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

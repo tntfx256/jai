@@ -1,0 +1,35 @@
+{
+  "name": "@jai/mobile-native",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "The phone's native half (Swift on iPhone, Java on Android) as a Capacitor plugin: streamed HTTP, a loopback listener, the sign-in browser, the keychain and an Android keep-alive.",
+  "files": [
+    "src",
+    "ios",
+    "android",
+    "Package.swift"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "devDependencies": {
+    "@capacitor/core": "9.1.1"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  }
+}

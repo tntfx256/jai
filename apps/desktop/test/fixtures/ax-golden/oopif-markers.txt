@@ -1,0 +1,22 @@
+# Frame origins
+(iframe "Same origin")
+Inside the frame
+[1 button "Frame button"] [2 textbox "Frame input"]
+(iframe "Sibling" 127.0.0.1:8791)
+Inside the frame
+[3 button "Frame button"] [4 textbox "Frame input"]
+(iframe "Pay" localhost:8790)
+Inside the frame
+[5 button "Frame button"] [6 textbox "Frame input"]
+(iframe "Srcdoc")
+[7 button "Srcdoc button"]
+(iframe "Data" sandboxed)
+[8 button "Data button"]
+(iframe "Sandboxed" sandboxed)
+Inside the frame
+[9 button "Frame button"] [10 textbox "Frame input"]
+(iframe "Blob")
+[11 button "Blob button"]
+(iframe "Wide" xn--bcher-kva.localhost:8790)
+Inside the frame
+[12 button "Frame button"] [13 textbox "Frame input"]

@@ -1,0 +1,2 @@
+# Dialogs
+[1 button "Alert"] [2 button "Confirm"] [3 button "Prompt"] [4 button "Arm beforeunload"] [5 link "Leave page"]

@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible problem
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: JAI version and macOS version
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private messages, or account identifiers. Report suspected vulnerabilities privately to jai@tntfx.io as described in SECURITY.md.

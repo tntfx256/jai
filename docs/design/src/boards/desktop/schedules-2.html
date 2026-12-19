@@ -1,0 +1,487 @@
+<!-- board/sched-run-rows -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Running, finished</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="working">{{schedules/pl-plain-today-09-00weekdays-at-09-001m}}</div>
+      <div class="sc-run" data-state="done">{{schedules/pl-plain-mon-09-00weekdays-at-09-004m-11}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Late: the Mac was asleep</figcaption>
+    <div class="part-cell part-sc part-sc-wide"><div class="sc-run" data-state="done">{{schedules/pl-plain-fri-11-14weekdays-at-09-00-2h}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed: Run Again</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="failed">
+        {{schedules/pl-plain-thu-09-00weekdays-at-09-00claud}}
+        {{schedules/button-run-again}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopped, from Run Now</figcaption>
+    <div class="part-cell part-sc part-sc-wide"><div class="sc-run" data-state="stopped">{{schedules/pl-plain-wed-16-40run-now40s}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Missed: no chat to open</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="missed">
+        {{schedules/pl-plain-tue-09-00weekdays-at-09-00the-m}}
+        {{schedules/button-run-again}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">From an email</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="done">
+        <button type="button" data-slot="button" class="{{look/pl-plain-base-13}}">
+          {{schedules/ws-agent-state-finished}}<span class="sc-run-text"><span class="sc-run-when">Today 07:12</span><span class="sc-run-cause">Email from person2@example.test: “Invoice 0912-4471”</span></span><span class="sc-run-time">38s</span>{{icon/chevron-right-3}}
+        </button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hovered, keyboard focus</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-look="hover" data-state="done">{{schedules/pl-plain-mon-09-00weekdays-at-09-004m-11}}</div>
+      <div class="sc-run" data-look="focus" data-state="done">{{schedules/pl-plain-fri-11-14weekdays-at-09-00-2h}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete: hover, keyboard focus</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-look="hover" data-state="done">
+        {{schedules/pl-plain-mon-09-00weekdays-at-09-004m-11}}
+        {{schedules/sc-run-delete-delete-run}}
+      </div>
+      <div class="sc-run" data-look="focus" data-state="done">
+        {{schedules/pl-plain-fri-11-14weekdays-at-09-00-2h}}
+        {{schedules/sc-run-delete-delete-run}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Failed: Ask, Run Again and Delete</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-run-thu-09-00weekdays-at-09-00claud}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working: no Delete</figcaption>
+    <div class="part-cell part-sc part-sc-wide">{{schedules/sc-run-today-09-00weekdays-at-09-001m}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete a run: asks first</figcaption>
+    <div class="part-cell part-sc-dialog">
+      <div class="part-cell part-dialog">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Delete the Mon 09:00 run?</h2>
+              <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Its chat is deleted too. This can’t be undone.</p>
+            </div>
+            {{common/alert-dialog-footer-canceldelete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Delete a missed run</figcaption>
+    <div class="part-cell part-sc-dialog">
+      <div class="part-cell part-dialog">
+        <div data-slot="alert-dialog-portal">
+          {{common/alert-dialog-overlay}}
+          <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+            <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+              <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Delete the Tue 09:00 run?</h2>
+              <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">It leaves the list. This can’t be undone.</p>
+            </div>
+            {{common/alert-dialog-footer-canceldelete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No runs yet: the Runs pane</figcaption>
+    <div class="part-cell part-sc part-sc-wide"><p class="sc-none sc-runs-none">No runs yet. The first is Today 18:00.</p></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Several sources: one line each</figcaption>
+    <div class="part-cell part-sc part-sc-wide"><div class="sc-part-page">{{schedules/sc-page-schedulesjob-hunter-alertsrun}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Several sources in two accounts</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-part-page">
+        <section class="sc-page" data-fill="true">
+          {{schedules/sc-head-schedulesjob-hunter-alertsrun}}
+          <div class="sc-body" data-fill="true">
+            <dl class="sc-facts">
+              <dt>{{icon/mail-2}}</dt>
+              <dd>
+                <ul class="sc-fact-list">
+                  <li>person4@example.test about “new job”<span class="sc-fact-note">person10@example.test</span></li>
+                  <li>person15@example.test about “job”<span class="sc-fact-note">alex@example.test</span></li>
+                  <li>person7@example.test<span class="sc-fact-note">alex@example.test</span></li>
+                </ul>
+              </dd>
+              <dt>{{icon/folder-open}}</dt>
+              <dd>~/Projects/jobs<span class="sc-fact-note">Automatic · Medium</span></dd>
+            </dl>
+            {{schedules/sc-task-one-job-alert-email-started-thi}}
+          </div>
+        </section>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">In a run’s title bar</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="ws-titles sc-title-part">
+        {{schedules/sc-run-back-back-to-morning-brief}}
+        <h1 class="ws-title">Morning brief · Sat 09:00</h1>
+        <span class="sc-origin" title="Weekdays at 09:00">{{icon/calendar-clock-2}}<span>Weekdays at 09:00 · 2h 14m late</span></span>
+      </div>
+      <div class="ws-titles sc-title-part">
+        <button type="button" data-slot="button" aria-label="Back to Hetzner invoices" title="Back to Hetzner invoices" class="{{look/sc-run-back-base}}">
+          {{icon/chevron-left-3}}
+        </button>
+        <h1 class="ws-title">Invoices · Tue 22:13</h1>
+        <span class="sc-origin" title="Email from person2@example.test: “Invoice 0912-4471”">{{icon/mail-2}}<span>Email from person2@example.test: “Invoice 0912-4471”</span></span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Run Now on an email schedule: looking for mail</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-part-page">
+        <section class="sc-page" data-fill="true">
+          <header class="sc-head">
+            <button type="button" data-slot="button" class="{{look/sc-back-base}}">{{icon/chevron-left}}Schedules</button>
+            <div class="sc-head-row">
+              <h1 class="sc-title">Job Hunter — Alerts</h1>
+              <div class="sc-actions">
+                {{schedules/switch-pause}}
+                <button type="button" data-disabled disabled data-slot="button" title="Looking for the latest matching email" class="{{look/button-base-5}}">
+                  {{icon/loader-circle}}Looking for mail…
+                </button>
+                <button type="button" data-slot="button" aria-label="Edit" class="{{look/button-base-18}}">{{icon/pencil}}</button>
+                {{schedules/button-more}}
+              </div>
+            </div>
+          </header>
+          {{schedules/sc-body-contact-toptal-com-about-new-j}}
+        </section>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A run from Run Now: whose email it used</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-run" data-state="working">{{schedules/pl-plain-today-21-09run-now-toptal-co}}</div>
+      <div class="ws-titles sc-title-part">
+        <button type="button" data-slot="button" aria-label="Back to Job Hunter — Alerts" title="Back to Job Hunter — Alerts" class="{{look/sc-run-back-base}}">
+          {{icon/chevron-left-3}}
+        </button>
+        <h1 class="ws-title">Job Hunter — Alerts · Tue 22:13</h1>
+        <span class="sc-origin" title="Run Now · Toptal &lt;person4@example.test&gt;: “We Found a New Job for You: Senior Full-Stack AI Engineer”">
+          {{icon/mail-2}}<span>Run Now · Toptal &lt;person4@example.test&gt;: “We Found a New Job for You: Senior Full-Stack AI Engineer”</span>
+        </span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Nothing matches: no run starts</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-notice" data-tone="orange" role="status">
+        {{icon/shield-exclamation-point}}
+        <span>No email matches Job Hunter — Alerts in the last 30 days, so Run Now had nothing to run with.</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Nothing matches, and a mailbox could not be read</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-notice" data-tone="orange" role="status">
+        {{icon/shield-exclamation-point}}
+        <span>No email matches in Gmail. Outlook needs you to connect again, so it wasn’t read.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-5}}">Settings…</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The mail could not be read: no run starts</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      <div class="sc-notice" data-tone="red" role="status">
+        {{icon/shield-exclamation-point}}
+        <span>Gmail couldn’t be read, so Run Now didn’t start. Check the connection and try again.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-5}}">Try Again</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">What stops runs</figcaption>
+    <div class="part-cell part-sc part-sc-wide">
+      {{schedules/sc-notice-jai-can-t-wake-this-mac-yet-so}}
+      <div class="sc-notice" data-tone="red" role="status">
+        {{icon/shield-exclamation-point}}
+        <span>Gmail isn’t connected. Hetzner invoices won’t start.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-5}}">Settings…</button>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/sched-runnow -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{schedules/ws-toolbar-job-hunter-alerts}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-8}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">
+                      <section class="sc-page" data-fill="true">
+                        <header class="sc-head">
+                          <button type="button" data-slot="button" class="{{look/sc-back-base}}">{{icon/chevron-left}}Schedules</button>
+                          <div class="sc-head-row">
+                            <h1 class="sc-title">Job Hunter — Alerts</h1>
+                            <div class="sc-actions">
+                              {{schedules/switch-pause}}
+                              <button type="button" data-disabled disabled data-slot="button" title="A run is working" class="{{look/button-base-5}}">{{icon/play}}Run Now</button>
+                              <button type="button" data-slot="button" aria-label="Edit" class="{{look/button-base-18}}">{{icon/pencil}}</button>
+                              {{schedules/button-more}}
+                            </div>
+                          </div>
+                        </header>
+                        {{schedules/sc-body-contact-toptal-com-about-new-j}}
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-runs" aria-labelledby="pane-tab-runs" aria-label="Runs">
+                        <ul class="sc-runs sc-runs-pane">
+                          <li>
+                            <div class="sc-run" data-state="working">
+                              {{schedules/pl-plain-today-21-09run-now-toptal-co}}
+                              {{schedules/sc-run-ask-ask-about-this-run}}
+                            </div>
+                          </li>
+                          {{schedules/li-today-11-17toptal-contact-topt}}
+                          {{schedules/li-today-11-17toptal-contact-topt-2}}
+                          {{schedules/li-yesterday-18-10toptal-contact}}
+                          {{schedules/li-yesterday-14-40arc-talent-arc}}
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-runs -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Morning brief</h1></div>
+              {{schedules/ws-titlebar-actions}}
+            </header>
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{schedules/resizable-panel-schedulesmorning-briefrun-nowwe}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-runs" aria-labelledby="pane-tab-runs" aria-label="Runs">
+                        <ul class="sc-runs sc-runs-pane">
+                          <li>{{schedules/sc-run-today-09-00weekdays-at-09-001m}}</li>
+                          <li>
+                            <div class="sc-run" data-look="hover" data-state="done">
+                              {{schedules/pl-plain-mon-09-00weekdays-at-09-004m-11}}
+                              {{schedules/sc-run-ask-ask-about-this-run}}
+                              {{schedules/sc-run-delete-delete-run}}
+                            </div>
+                          </li>
+                          <li>
+                            <div class="sc-run" data-state="done">
+                              {{schedules/pl-plain-fri-11-14weekdays-at-09-00-2h}}
+                              {{schedules/sc-run-ask-ask-about-this-run}}
+                              {{schedules/sc-run-delete-delete-run}}
+                            </div>
+                          </li>
+                          <li>{{schedules/sc-run-thu-09-00weekdays-at-09-00claud}}</li>
+                          <li>
+                            <div class="sc-run" data-state="stopped">
+                              {{schedules/pl-plain-wed-16-40run-now40s}}
+                              {{schedules/sc-run-ask-ask-about-this-run}}
+                              {{schedules/sc-run-delete-delete-run}}
+                            </div>
+                          </li>
+                          <li>
+                            <div class="sc-run" data-state="missed">
+                              {{schedules/pl-plain-tue-09-00weekdays-at-09-00the-m}}
+                              {{schedules/sc-run-ask-ask-about-this-run}}
+                              {{schedules/button-run-again}}
+                              {{schedules/sc-run-delete-delete-run}}
+                            </div>
+                          </li>
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-sidebar -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Not open</figcaption>
+    <div class="part-cell part-sc"><div class="ws-side sc-side">{{common/sc-entry-block-schedules}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Open</figcaption>
+    <div class="part-cell part-sc"><div class="ws-side sc-side">{{schedules/sc-entry-block-schedules}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hovered, keyboard focus</figcaption>
+    <div class="part-cell part-sc">
+      <div class="ws-side sc-side">
+        <div class="sc-entry-block">
+          <button type="button" data-slot="button" data-look="hover" class="{{look/pl-plain-base}}">{{icon/calendar-clock}}<span>Schedules</span></button>
+          <hr class="sc-rule">
+        </div>
+        <div class="sc-entry-block">
+          <button type="button" data-slot="button" data-look="focus" class="{{look/pl-plain-base}}">{{icon/calendar-clock}}<span>Schedules</span></button>
+          <hr class="sc-rule">
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A run is working, a run failed</figcaption>
+    <div class="part-cell part-sc">
+      <div class="ws-side sc-side">
+        <div class="sc-entry-block">
+          <button type="button" data-slot="button" class="{{look/pl-plain-base}}">
+            {{icon/calendar-clock}}<span>Schedules</span><span class="sc-dot" data-tone="accent" role="img" aria-label="A run is working"></span>
+          </button>
+          <hr class="sc-rule">
+        </div>
+        <div class="sc-entry-block">
+          <button type="button" data-slot="button" class="{{look/pl-plain-base}}">
+            {{icon/calendar-clock}}<span>Schedules</span><span class="sc-dot" data-tone="red" role="img" aria-label="A run failed"></span>
+          </button>
+          <hr class="sc-rule">
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/sched-sources -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research-2}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{schedules/ws-toolbar-job-hunter-alerts}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{#mac/pane-8}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-conversations">{{schedules/sc-page-schedulesjob-hunter-alertsrun}}</div>
+                  </div>
+                {{/}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">
+                      <section class="ws-inspector-body" role="tabpanel" id="pane-runs" aria-labelledby="pane-tab-runs" aria-label="Runs">
+                        <ul class="sc-runs sc-runs-pane">
+                          {{schedules/li-today-11-17toptal-contact-topt}}
+                          {{schedules/li-today-11-17toptal-contact-topt-2}}
+                          {{schedules/li-yesterday-18-10toptal-contact}}
+                          {{schedules/li-yesterday-14-40arc-talent-arc}}
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/sched-talk -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{schedules/resizable-panel-jaischedulesscientific-research}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Morning brief</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  <span class="ws-tip-anchor">
+                    <button type="button" role="tab" id="pane-tab-runs" aria-label="Runs" title="Runs" aria-selected="false" class="ws-pane-tab">{{icon/rotate-ccw-clock}}</button>
+                  </span>
+                  {{schedules/ws-tip-anchor-2}}
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">{{schedules/resizable-panel-group-schedulesmorning-briefrun-nowwe}}</div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

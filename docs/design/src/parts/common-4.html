@@ -1,0 +1,555 @@
+<!-- common/pl-cal-row-group-example-org-gmail-com -->
+<div>
+  <div class="pl-cal-row">
+    <label class="pl-cal">
+      <span data-checked role="checkbox" aria-checked="true" data-slot="checkbox" data-tone="green" data-on="true" class="{{look/pl-check-base-2}}">
+        <span data-checked data-slot="checkbox-indicator" class="{{look/checkbox-indicator-base}}">{{icon/check}}</span>
+      </span><input aria-hidden="true" type="checkbox" checked style="{{layout/input}}" value="on">alex@example.test
+    </label>
+    <button type="button" data-slot="button" aria-label="Colour for alex@example.test" aria-expanded="false" class="{{look/pl-plain-base-7}}">
+      <span class="pl-swatch" data-tone="green"></span>
+    </button>
+  </div>
+</div>
+
+<!-- common/pl-card-tools -->
+<span class="pl-card-tools">
+  <button type="button" data-slot="button" aria-label="Add here" class="{{look/button-base}}">{{icon/plus}}</button>{{common/button-open-in-calendar}}
+</span>
+
+<!-- common/pl-card-tools-2 -->
+<span class="pl-card-tools">
+  <button type="button" data-slot="button" aria-label="Previous week" class="{{look/button-base}}">{{icon/chevron-left}}</button><button type="button" data-slot="button" aria-label="Next week" class="{{look/button-base}}">{{icon/chevron-right}}</button>{{common/button-open-in-calendar}}
+</span>
+
+<!-- common/pl-change-deletedgymtoday-08-00-09-00-tn -->
+<div data-slot="item" data-variant="default" data-size="xs" class="{{look/pl-change-xs}}" role="listitem" data-state="done">
+  {{common/item-media-3}}
+  <div data-slot="item-content" class="{{look/item-content-base}}">
+    {{common/item-title-deletedgym}}
+    {{common/item-description-today-08-00-09-00-example-org-gma}}
+  </div>
+  {{common/item-actions-undo-3}}
+</div>
+
+<!-- common/pl-change-deletedgymtoday-08-00-09-00-tn-2 -->
+<div data-slot="item" data-variant="default" data-size="xs" class="{{look/pl-change-xs}}" role="listitem" data-state="undo-failed">
+  {{common/item-media-3}}
+  <div data-slot="item-content" class="{{look/item-content-base}}">
+    {{common/item-title-deletedgym}}
+    {{common/item-description-today-08-00-09-00-example-org-gma}}
+    <p class="text-xs text-[color:var(--t-red)]">Couldn’t undo: you’re offline. It’s still deleted.</p>
+  </div>
+  {{common/item-actions-undo-3}}
+</div>
+
+<!-- common/pl-check -->
+<span data-checked role="checkbox" aria-checked="true" data-slot="checkbox" data-tone="purple" data-on="true" class="{{look/pl-check-base-2}}">
+  <span data-checked data-slot="checkbox-indicator" class="{{look/checkbox-indicator-base}}">{{icon/check}}</span>
+</span>
+
+<!-- common/pl-check-done-book-flights-for-january -->
+<span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="green" aria-label="Done: Book flights for January" class="{{look/pl-check-base}}"></span>
+
+<!-- common/pl-check-done-reply-to-the-reviewer-on -->
+<span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="accent" aria-label="Done: Reply to the reviewer on figure 3" class="{{look/pl-check-base}}"></span>
+
+<!-- common/pl-dayhead-fri11 -->
+<div class="pl-dayhead" data-today="true">
+  <span class="pl-weekday">Fri</span>
+  <span class="pl-date">11</span>
+</div>
+
+<!-- common/pl-days-fri11 -->
+<div class="pl-days" style="grid-template-columns: 48px repeat(1, minmax(0px, 1fr));">
+  <span></span>
+  {{common/pl-dayhead-fri11}}
+</div>
+
+<!-- common/pl-field-datefri-dec-11-2026 -->
+<div class="pl-field">
+  <span>Date</span>
+  <button type="button" data-slot="popover-trigger" aria-label="Date: Fri, Dec 11, 2026" data-base-ui-click-trigger aria-haspopup="dialog" aria-expanded="false" class="{{look/pl-control-base}}">
+    <span class="pl-control-text">Fri, Dec 11, 2026</span>{{icon/calendar-days-5}}
+  </button>
+</div>
+
+<!-- common/pl-field-notes -->
+<label class="pl-field">
+  <span>Notes</span><textarea data-slot="textarea" class="{{look/textarea-base}}" readonly placeholder="Add notes" rows="3" maxlength="8000"></textarea>
+</label>
+
+<!-- common/pl-field-place -->
+<label class="pl-field">
+  <span>Place</span><input data-slot="input" readonly placeholder="Add a place" maxlength="500" class="{{look/input-base}}" value="Atlas, room C-12">
+</label>
+
+<!-- common/pl-field-starts -->
+<label class="pl-field pl-narrow"><span>Starts</span><input data-slot="input" readonly placeholder="HH:MM" class="{{look/input-base}}" value="13:00"></label>
+
+<!-- common/pl-field-title -->
+<label class="pl-field">
+  <span>Title</span><input data-slot="input" readonly placeholder="New Event" maxlength="200" class="{{look/input-base}}" value="Office hours with Dr. Kaya">
+</label>
+
+<!-- common/pl-hour-labels-08-0009-0010-0011-0012-0013-001 -->
+<div class="pl-hour-labels">
+  <span class="pl-hour-label">08:00</span>
+  <span class="pl-hour-label">09:00</span>
+  <span class="pl-hour-label">10:00</span>
+  <span class="pl-hour-label">11:00</span>
+  <span class="pl-hour-label">12:00</span>
+  <span class="pl-hour-label">13:00</span>
+  <span class="pl-hour-label">14:00</span>
+  <span class="pl-hour-label">15:00</span>
+  <span class="pl-hour-label">16:00</span>
+  <span class="pl-hour-label">17:00</span>
+  <span class="pl-hour-label">18:00</span>
+  <span class="pl-hour-label">19:00</span>
+</div>
+
+<!-- common/pl-nav-move-in-time -->
+<div class="pl-nav" role="group" aria-label="Move in time">
+  <button type="button" data-slot="button" aria-label="Previous" class="{{look/button-base}}">{{icon/chevron-left}}</button>
+  <button type="button" data-slot="button" class="{{look/button-base-5}}">Today</button>
+  <button type="button" data-slot="button" aria-label="Next" class="{{look/button-base}}">{{icon/chevron-right}}</button>
+</div>
+
+<!-- common/pl-pane-head-fri-dec-11calendarsdayweekmont -->
+<header class="pl-pane-head">
+  <div class="pl-pane-row">
+    <h2 class="pl-pane-title">Fri, Dec 11</h2>
+    {{common/button-calendars}}
+  </div>
+  <div class="pl-pane-row">
+    <div data-orientation="horizontal" role="group" data-slot="toggle-group" data-spacing="2" aria-label="View" class="{{look/pl-seg-base}}" style="--gap: 2;">
+      <button type="button" data-pressed aria-disabled="false" aria-pressed="true" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default}}">Day</button>
+      {{common/pl-plain-week}}
+      {{common/pl-plain-month}}
+    </div>
+    {{common/pl-nav-move-in-time}}
+  </div>
+</header>
+
+<!-- common/pl-plain-10-00-algorithms-lecture -->
+<button type="button" data-slot="button" data-tone="purple" class="{{look/pl-plain-base-9}}">10:00 Algorithms lecture</button>
+
+<!-- common/pl-plain-docs -->
+<button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/book-open}}<span>Docs</span></button>
+
+<!-- common/pl-plain-download -->
+<button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/download}}<span>Download</span></button>
+
+<!-- common/pl-plain-month -->
+<button type="button" aria-disabled="false" aria-pressed="false" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default}}">Month</button>
+
+<!-- common/pl-plain-planner -->
+<button type="button" data-slot="button" data-active="true" aria-current="page" class="{{look/pl-plain-base}}">{{icon/calendar-days}}<span>Planner</span></button>
+
+<!-- common/pl-plain-privacy -->
+<button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/shield-check-2}}<span>Privacy</span></button>
+
+<!-- common/pl-plain-week -->
+<button type="button" aria-disabled="false" aria-pressed="false" data-slot="toggle-group-item" data-variant="default" data-size="default" data-spacing="2" class="{{look/pl-plain-default}}">Week</button>
+
+<!-- common/pl-todo-add-input-new-todo -->
+<input data-slot="input" aria-label="New todo" placeholder="New todo" maxlength="200" class="{{look/pl-todo-add-input-base}}" value>
+
+<!-- common/pl-todo-add-new-todomy-tasks-example-org-gma -->
+<li class="pl-todo-add">
+  <span class="pl-check"></span><span class="pl-todo-add-text">New todo</span><span class="pl-todo-add-list">My Tasks · alex@example.test</span>
+</li>
+
+<!-- common/pl-todo-ask-add-reply-to-the-reviewer-on-fi -->
+<button type="button" data-slot="button" aria-label="Add Reply to the reviewer on figure 3 to Chat" class="{{look/pl-todo-ask-base}}">{{icon/message-square-plus}}</button>
+
+<!-- common/pl-todo-ask-delete-reply-to-the-reviewer-on -->
+<button type="button" data-slot="button" aria-label="Delete Reply to the reviewer on figure 3" class="{{look/pl-todo-ask-base-2}}">{{icon/trash}}</button>
+
+<!-- common/pl-todo-group-todayreply-to-the-reviewer-on-f -->
+<section class="pl-todo-group">
+  <h3>Today</h3>
+  <ul>{{common/pl-todo-reply-to-the-reviewer-on-figure}}</ul>
+</section>
+
+<!-- common/pl-todo-main-reply-to-the-reviewer-on-figure -->
+<div class="pl-todo-main">
+  <span class="pl-todo-title">Reply to the reviewer on figure 3</span>
+  <span class="pl-todo-meta"><span role="status"></span>Today · To Do · person12@example.test</span>
+</div>
+
+<!-- common/pl-todo-reply-to-the-reviewer-on-figure -->
+<li class="pl-todo">
+  {{common/pl-check-done-reply-to-the-reviewer-on}}{{common/pl-todo-main-reply-to-the-reviewer-on-figure}}{{common/pl-todo-ask-add-reply-to-the-reviewer-on-fi}}{{common/pl-todo-ask-delete-reply-to-the-reviewer-on}}
+</li>
+
+<!-- common/pl-todo-reply-to-the-reviewer-on-figure-2 -->
+<li class="pl-todo">{{common/pl-check-done-reply-to-the-reviewer-on}}{{common/pl-todo-main-reply-to-the-reviewer-on-figure}}</li>
+
+<!-- common/pl-toggle-all-day -->
+<label class="pl-toggle">
+  <span data-unchecked data-readonly role="switch" aria-checked="false" aria-readonly="true" data-slot="switch" data-size="sm" class="{{look/switch-sm}}">
+    <span data-unchecked data-readonly data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+  </span><input aria-hidden="true" type="checkbox" style="{{layout/input}}" value="on">All day
+</label>
+
+<!-- common/plugin-card-chats -->
+<div data-slot="card" data-size="sm" class="{{look/plugin-card-sm}}" role="group" aria-label="Chats">
+  <h3 class="plugin-group">Chats</h3>
+  <div data-closed data-slot="collapsible" data-plugin="memory" class="plugin-row">
+    <div class="plugin-line">
+      <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+        {{icon/chevron-right-18}}<span class="plugin-name">Memory</span><span class="plugin-status"><span class="truncate">Lessons off</span></span>
+      </button>
+      <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+        <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@4" selected>Learned 4 (default)</option>
+        </select>
+        {{icon/chevron-down-4}}
+      </div>
+    </div>
+  </div>
+  <div data-closed data-slot="collapsible" data-plugin="context" class="plugin-row">
+    <div class="plugin-line">
+      <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Context</span></button>
+      <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+        <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Context">
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+        </select>
+        {{icon/chevron-down-4}}
+      </div>
+    </div>
+  </div>
+  <div data-closed data-slot="collapsible" data-plugin="skills" class="plugin-row">
+    <div class="plugin-line">
+      <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Skills</span></button>
+      <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+        <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Skills">
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@1">Workspace 1</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="workspace@2" selected>Workspace 2 (default)</option>
+        </select>
+        {{icon/chevron-down-4}}
+      </div>
+    </div>
+  </div>
+  <div data-closed data-slot="collapsible" data-plugin="router" class="plugin-row">
+    <div class="plugin-line">
+      <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">{{icon/chevron-right-18}}<span class="plugin-name">Router</span></button>
+      <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+        <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Router">
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="keywords@1">Keywords</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="cards@1" selected>Model cards (default)</option>
+        </select>
+        {{icon/chevron-down-4}}
+      </div>
+    </div>
+  </div>
+  <div data-closed data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+    <div class="plugin-line">
+      <button type="button" aria-expanded="false" data-slot="collapsible-trigger" class="plugin-trigger">
+        {{icon/chevron-right-18}}<span class="plugin-name">Instructions</span><span class="plugin-status"><span class="truncate">Global · 1 file</span></span>
+      </button>
+      <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+        <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Instructions">
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="gemini-cli@1">Gemini CLI</option>
+          <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+        </select>
+        {{icon/chevron-down-4}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- common/plugin-line-webtavily-default -->
+<div class="plugin-line">
+  {{common/plugin-trigger-web}}
+  {{common/native-select-wrapper-tavily-default}}
+</div>
+
+<!-- common/plugin-trigger-web -->
+<button type="button" data-panel-open aria-expanded="true" data-slot="collapsible-trigger" class="plugin-trigger">
+  {{icon/chevron-right-18}}<span class="plugin-name">Web</span>
+</button>
+
+<!-- common/provider-account-group-nick-tntfx-ioconnected-calend -->
+<div class="provider-accounts">{{common/min-w-0-group-nick-tntfx-ioconnected-calend}}</div>
+
+<!-- common/provider-account-name-group-252116007-st-atlas-edu-trcon -->
+<div class="min-w-0 flex-1">
+  <div class="provider-account-name">person1@example.test</div>
+  {{common/div-connected-calendar-tasks}}
+</div>
+
+<!-- common/provider-account-name-group-nick-tntfx-ioconnected-calen -->
+<div class="min-w-0">
+  <div class="provider-account-name">person12@example.test</div>
+  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Calendar · To Do · Mail
+  </div>
+</div>
+
+<!-- common/provider-account-name-group-nick-tntfx-ioconnected-calen-2 -->
+<div class="min-w-0 flex-1">
+  <div class="provider-account-name">person12@example.test</div>
+  <div class="text-xs text-muted-foreground" role="status"><span class>Connected</span> · Calendar · To Do · Mail</div>
+</div>
+
+<!-- common/provider-account-name-group-personal-example-testconnect -->
+<div class="min-w-0">
+  <div class="provider-account-name">personal@example.test</div>
+  <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected
+  </div>
+</div>
+
+<!-- common/provider-account-name-group-example-org-gmail-comconnected -->
+<div class="min-w-0 flex-1">
+  <div class="provider-account-name">alex@example.test</div>
+  {{common/div-connected-calendar-tasks}}
+</div>
+
+<!-- common/relative-group -->
+<div class="provider-actions">{{common/span-button-2}}</div>
+
+<!-- common/relative-group-2 -->
+<div class="provider-actions">
+  <span class="relative inline-flex">
+    <button type="button" data-slot="button" aria-label="Sign back in alex@example.test" class="{{look/button-base}}">{{icon/log-in}}</button>
+  </span>
+  {{common/span-button-2}}
+</div>
+
+<!-- common/resizable-panel-group-jaiweekend-in-istanbulreview-th -->
+{{#mac/split-5}}
+  {{common/resizable-panel-jaiweekend-in-istanbulreview-th}}
+{{|}}
+  {{#mac/pane-4}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      {{#mac/title-and-content}}
+        <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Weekend in Istanbul</h1></div></header>
+      {{|}}
+        {{common/ws-card-todayhelp-me-plan-a-quiet-weeke}}
+      {{/}}
+    </div>
+  {{/}}
+{{/}}
+
+<!-- common/resizable-panel-jai-githooksapps-contains-modi -->
+{{#mac/pane-11}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="ws-inspector-dock">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+        <div class="fp-pane">
+          {{common/fp-head-jai}}
+          <div class="fp-scroll">
+            <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in jai">
+              {{common/file-tree-item-githooks}}
+              {{common/file-tree-item-apps-contains-modified-files}}
+              {{common/file-tree-item-desktop-contains-modified-file}}
+              {{common/file-tree-item-dist-ignored}}
+              {{common/file-tree-item-node-modules-ignored}}
+              {{common/file-tree-item-renderer-contains-modified-fil}}
+              {{common/file-tree-item-src-contains-modified-files}}
+              {{common/file-tree-item-mac-contains-modified-files}}
+              {{common/file-tree-item-agentpane-tsx}}
+              {{common/file-tree-item-filespane-tsx-untracked}}
+              <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="6" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 44px;">
+                <span aria-hidden="true" class="size-4 shrink-0"></span>
+                <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                {{common/file-tree-name-inspectorpanes-tsx}}
+                <span class="sr-only">, modified</span>
+              </div>
+              {{common/file-tree-item-jaiapp-tsx-modified}}
+              {{common/file-tree-item-layout-css-modified}}
+              {{common/file-tree-item-test}}
+              {{common/file-tree-item-package-json-modified}}
+              {{common/file-tree-item-docs-contains-untracked-files}}
+              {{common/file-tree-item-file-explorer-plan-md-untracke}}
+              {{common/file-tree-item-packages}}
+              {{common/file-tree-item-node-modules-ignored-2}}
+              {{common/file-tree-item-gitignore}}
+              {{common/file-tree-item-package-json}}
+              {{common/file-tree-item-pnpm-lock-yaml-modified}}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-jaifix-the-sign-in-loopcompare -->
+{{#mac/pane}}
+  {{common/h-full-group-jaifix-the-sign-in-loopcompare}}
+{{/}}
+
+<!-- common/resizable-panel-jaimvp-plannubex -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mvp">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="mvp">
+                  <span class="cl-title">MVP plan</span>
+                </button>{{common/cl-more-more-for-mvp-plan}}
+              </li>
+              {{common/cl-row-nubex-2}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-jainubexjobs -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              {{common/cl-row-nubex}}
+              {{common/cl-row-jobs}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- chat/workspace-sidebar -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="a">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="a">
+                  <span class="cl-title">Plan the context system</span>
+                </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Plan the context system" aria-haspopup="menu" aria-expanded="false">
+                  {{icon/ellipsis}}
+                </button>
+              </li>
+              {{common/cl-row-review-the-chat-workspace}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-jaiplannerschedulesscientific-r -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-3}}
+        <div class="sc-entry-block">
+          {{common/pl-plain-planner}}
+          {{common/sc-entry-block-schedules}}
+        </div>
+      {{|}}
+        {{common/cl-list-chats}}
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-jaiweekend-in-istanbula-quick-q -->
+{{#mac/pane}}
+  {{common/h-full-group-jaiweekend-in-istanbula-quick-q}}
+{{/}}
+
+<!-- common/resizable-panel-jaiweekend-in-istanbulreview-th -->
+{{#mac/pane}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    <div class="h-full">
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="a">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="a">
+                  <span class="cl-title">Weekend in Istanbul</span>
+                </button>{{common/cl-more-more-for-weekend-in-istanbul}}
+              </li>
+              {{common/cl-row-review-the-chat-workspace}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-nubextodaydesign-the-nubex-pilo -->
+{{#mac/pane-4}}
+  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+    {{#mac/title-and-content}}
+      <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Nubex</h1></div></header>
+    {{|}}
+      <div class="ws-card">
+        <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+          {{#mac/pane-7}}
+            {{common/ws-conversations-group-todaydesign-the-nubex-pilot-sta}}
+          {{/}}
+        </div>
+      </div>
+    {{/}}
+  </div>
+{{/}}
+
+<!-- common/resizable-panel-todaypeople-get-sent-back-to-si -->
+{{#mac/pane-10}}
+  {{common/ws-conversations-group-todaypeople-get-sent-back-to-si}}
+{{/}}
+
+<!-- common/sc-card-actions-ask-about-it -->
+<div class="sc-card-actions">{{common/button-ask-about-it}}</div>
+
+<!-- common/sc-card-head-todayfri-dec-11 -->
+<div class="sc-card-head">
+  {{icon/calendar-days-2}}
+  <span class="sc-card-title" data-todo-focus="true">Today</span>
+  <span class="pl-card-sub">Fri, Dec 11</span>
+  {{common/pl-card-tools}}
+</div>
+
+<!-- common/sc-card-head-todos3-open -->
+<div class="sc-card-head">
+  {{icon/list-todo-2}}
+  <span class="sc-card-title" data-todo-focus="true">Todos</span>
+  <span class="pl-card-sub">3 open</span>
+</div>
+
+<!-- common/sc-entry-block-marketplacedocsdownloadprivacy -->
+<div class="sc-entry-block">
+  <button type="button" data-slot="button" data-active="true" aria-current="page" class="{{look/pl-plain-base}}">{{icon/store}}<span>Marketplace</span></button>
+  {{common/pl-plain-docs}}
+  {{common/pl-plain-download}}
+  {{common/pl-plain-privacy}}
+  <hr class="sc-rule">
+</div>
+
+<!-- common/sc-entry-block-schedules -->
+<div class="sc-entry-block">
+  <button type="button" data-slot="button" class="{{look/pl-plain-base}}">{{icon/calendar-clock}}<span>Schedules</span></button>
+  <hr class="sc-rule">
+</div>

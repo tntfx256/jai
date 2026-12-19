@@ -1,0 +1,133 @@
+<!-- agentchat/part-written-to-while-it-works-your -->
+<figure class="part">
+  <figcaption class="board-label">Written to while it works: your message waits</figcaption>
+  <div class="part-cell part-agent-work">
+    <div class="ws-agent-pane">
+      {{common/ws-agent-head-agentsreview-nubex-monorepo-dif}}
+      <div class="ws-agent-live">
+        <div data-slot="message-scroller" class="{{look/ws-transcript-base}}" data-autoscrolling data-scrollable="start">
+          <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}" data-autoscrolling data-scrollable="start" data-top="9">
+            <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+              {{agentchat/ws-agent-details-modelgpt-6-2-sol-hightokens34}}
+              {{agentchat/ws-transcript-item-2-bashfix-findings-on-893c7c8}}
+              {{agentchat/ws-transcript-item-is-that-also-true-on-the-live-s}}
+              {{agentchat/ws-transcript-item-no-the-live-site-is-still-the}}
+              <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                  <div data-slot="message-content" class="{{look/message-content-base}}">
+                    <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                      <div data-slot="bubble-content" class="{{look/ws-user-base-2}}">
+                        <div>
+                          <span class="mm-queued-label">Waiting</span>
+                          <span>And check the offline page too.</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+                      <div class="mq-actions">
+                        <button type="button" data-slot="button" data-queue-send aria-label="Send Now: And check the offline page too." class="{{look/button-base-5}}">Send Now</button>
+                        <button type="button" data-slot="dropdown-menu-trigger" aria-label="More for And check the offline page too." aria-haspopup="menu" aria-expanded="false" class="{{look/button-base}}">
+                          {{icon/ellipsis}}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+            </div>
+          </div>
+          {{common/ws-jump-latest-scroll-to-end}}
+        </div>
+      </div>
+      {{common/ws-agent-composer-automaticlow-2}}
+    </div>
+  </div>
+</figure>
+
+<!-- agentchat/ws-agent-details-modelgpt-6-2-sol-hightokens34 -->
+<div class="ws-agent-details">
+  <dl class="ws-agent-run">
+    <div class="contents">
+      <dt>Model</dt>
+      <dd>GPT 6.2 Sol · High</dd>
+    </div>
+    <div class="contents">
+      <dt>Tokens</dt>
+      <dd>345k in · 3.4k out</dd>
+    </div>
+  </dl>
+  {{common/ws-user-brief}}
+</div>
+
+<!-- agentchat/ws-agent-head-agentsreview-nubex-monorepo-dif -->
+<header class="ws-agent-head">
+  {{common/ws-crumb-breadcrumb-2}}
+  <button type="button" data-slot="button" aria-label="Archive Review Nubex monorepo diff" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+</header>
+
+<!-- agentchat/ws-agent-pane-agentsreview-nubex-monorepo-dif -->
+<div class="ws-agent-pane">
+  {{agentchat/ws-agent-head-agentsreview-nubex-monorepo-dif}}
+  <div class="ws-agent-live">
+    <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+      <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+        {{agentchat/ws-transcript-content-modelgpt-6-2-sol-hightokens34}}
+      </div>
+      {{common/ws-jump-latest-scroll-to-end}}
+    </div>
+  </div>
+  {{common/ws-agent-composer-automaticlow}}
+</div>
+
+<!-- agentchat/ws-message-footer-gpt-6-2-sol-view-route-detail -->
+<div data-slot="message-footer" class="{{look/ws-message-footer-base}}">
+  <button type="button" data-slot="button" class="{{look/ws-route-base}}">gpt-6.2-sol · View route details</button>
+</div>
+
+<!-- agentchat/ws-transcript-content-modelgpt-6-2-sol-hightokens34 -->
+<div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+  {{agentchat/ws-agent-details-modelgpt-6-2-sol-hightokens34}}
+  {{agentchat/ws-transcript-item-2-bashfix-findings-on-893c7c8}}
+  {{agentchat/ws-transcript-item-is-that-also-true-on-the-live-s}}
+  <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+    <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+      <div data-slot="message-content" class="{{look/message-content-base}}">
+        <div class="ws-markdown"><p>No. The live site is still the static build, so it never decodes the fragment. Only the new router does.</p></div>
+        {{agentchat/ws-message-footer-gpt-6-2-sol-view-route-detail}}
+      </div>
+    </div>
+  </div>
+  <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+</div>
+
+<!-- agentchat/ws-transcript-item-2-bashfix-findings-on-893c7c8 -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}">
+      {{common/trace-tool-activity-2}}
+      <div class="ws-markdown"><p>Fix findings on 893c7c8: <code>main.tsx:64</code> throws on a bad fragment.</p></div>
+      {{agentchat/ws-message-footer-gpt-6-2-sol-view-route-detail}}
+    </div>
+  </div>
+</div>
+
+<!-- agentchat/ws-transcript-item-is-that-also-true-on-the-live-s -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}">
+      <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+        <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Is that also true on the live site?</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- agentchat/ws-transcript-item-no-the-live-site-is-still-the -->
+<div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+    <div data-slot="message-content" class="{{look/message-content-base}}">
+      <div class="ws-markdown" data-streaming="true"><p>No. The live site is still the static build, so it nev</p></div>
+    </div>
+  </div>
+</div>

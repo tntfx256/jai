@@ -1,0 +1,524 @@
+<!-- board/plugins-logger -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">File (default)</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-loggernoneconsolefile-default}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Console</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-logger}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              {{plugins/native-select-option-console}}
+              {{plugins/native-select-option-file-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">One line per event, in JAI’s Terminal output.</p>
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-days}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">None, logs still saved</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        {{plugins/plugin-line-loggernoneconsolefile-default-3}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Records nothing of what is sent to models.</p>
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-days}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">None, nothing saved</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        {{plugins/plugin-line-loggernoneconsolefile-default-3}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Records nothing of what is sent to models.</p>
+          <div class="flex items-center justify-between gap-4 py-2">
+            <span class="text-xs text-muted-foreground" role="status">No logs saved.</span>
+            <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-5}}">{{icon/folder-open-2}}Show Logs in Finder</button>
+          </div>
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Logger menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Logger menu">
+        <li class="rounded-md px-2 py-1">None</li>
+        <li class="rounded-md px-2 py-1">Console</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">File (default)</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keep logs for, menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Keep logs for, menu">
+        <li class="rounded-md px-2 py-1">3 days</li>
+        <li class="rounded-md px-2 py-1">7 days</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">14 days (default)</li>
+        <li class="rounded-md px-2 py-1">30 days</li>
+        <li class="rounded-md px-2 py-1">90 days</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chat menu, with saved logs</figcaption>
+    <div class="part-cell part-dialog">
+      <ul class="{{look/ul-base}}" aria-label="Chat menu">
+        <li class="flex justify-between rounded-md px-2 py-1">Rename</li>
+        <li class="flex justify-between rounded-md px-2 py-1">Move To<span aria-hidden="true">›</span></li>
+        <li class="flex justify-between rounded-md px-2 py-1">Working Folder…</li>
+        <li class="flex justify-between rounded-md px-2 py-1">Copy ID</li>
+        <li class="flex justify-between rounded-md bg-accent px-2 py-1 text-accent-foreground">Show Logs in Finder</li>
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        <li class="flex justify-between rounded-md px-2 py-1">Delete</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Lowering a cap removes logs</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Keep logs for 3 days?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">Logs from 6 older days, 208 MB, are removed now.</p>
+          </div>
+          <div data-slot="alert-dialog-footer" class="{{look/alert-dialog-footer-base}}">
+            <button type="button" data-slot="alert-dialog-cancel" class="{{look/button-base-9}}">Cancel</button>
+            <button type="button" data-slot="alert-dialog-action" class="{{look/alert-dialog-action-base}}">Remove Older Logs</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-logger}}
+          <div class="{{look/native-select-wrapper-default-4}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-saves-each-chat-s-requests-and}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-logger}}
+          <div class="{{look/native-select-wrapper-default-5}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-saves-each-chat-s-requests-and}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-logger}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+              {{plugins/native-select-option-file-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Checking…</p>
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set by --jai-log</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-logger}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Logger" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="console@1">Console</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="file@1" selected>File (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+          <p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-log=file@1</code> for this launch.</p>
+          {{plugins/flex-group-file-logger-options}}
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved logger not in this version</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        {{plugins/plugin-line-loggernoneconsolefile-default}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+          <p class="pb-2 text-xs text-muted-foreground" role="status">The saved logger file@2 isn’t in this version, so JAI uses File.</p>
+          {{plugins/flex-group-file-logger-options}}
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Folder can’t be written</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        {{plugins/plugin-line-loggernoneconsolefile-default}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+          <div class="pl-4" role="group" aria-label="File logger options">
+            <p role="alert" class="py-1 text-xs text-destructive">Can’t write to the logs folder: the disk is full. Nothing is recorded until it can.</p>
+            {{plugins/label-keep-logs-forolder-days-are-rem}}
+            {{plugins/label-largest-filepast-this-the-rest}}
+            {{plugins/label-total-sizethe-oldest-days-are-r}}
+          </div>
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="logger" class="plugin-row">
+        {{plugins/plugin-line-loggernoneconsolefile-default}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          <p class="pb-3 text-xs text-muted-foreground">Saves each chat’s requests and replies, a file per day.</p>
+          {{plugins/flex-group-file-logger-options}}
+          {{plugins/text-xs-group-saved-logs-312-mb-over-9-dayss}}
+          <p class="py-2 text-xs text-muted-foreground">Applies from each chat’s next message, agents’ too.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-memory -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">None</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-memorynonelearned-1learned-2lea-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Learned 1</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1" selected>Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+              {{plugins/native-select-option-learned-4-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Recalls up to three memories that best share words with your last messages.</p>
+          {{plugins/pt-1-group-lessons}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Learned 2</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2" selected>Learned 2</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+              {{plugins/native-select-option-learned-4-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Like 1, with lessons written for similar tasks, not for one file.</p>
+          {{plugins/pt-1-group-lessons}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Learned 3</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              {{plugins/native-select-option-learned-3}}
+              {{plugins/native-select-option-learned-4-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-2-with-fewer-closer-less}}
+          {{plugins/pt-1-group-lessons}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Learned 4 (default)</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-memorynonelearned-1learned-2lea}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Memory menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Memory menu">
+        <li class="rounded-md px-2 py-1">None</li>
+        <li class="rounded-md px-2 py-1">Learned 1</li>
+        <li class="rounded-md px-2 py-1">Learned 2</li>
+        <li class="rounded-md px-2 py-1">Learned 3</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Learned 4 (default)</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-4}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@4" selected>Learned 4 (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-like-1-but-a-shared-memory-is}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-5}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@4" selected>Learned 4 (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-like-1-but-a-shared-memory-is}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value selected></option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@3">Learned 3</option>
+              {{plugins/native-select-option-learned-4-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Checking…</p>
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set by --jai-memory: lessons still change</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-memory}}
+          <div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Memory" disabled>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="none@1">None</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@1">Learned 1</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="learned@2">Learned 2</option>
+              {{plugins/native-select-option-learned-3}}
+              {{plugins/native-select-option-learned-4-default}}
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-2-with-fewer-closer-less}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">Set by <code>--jai-memory=learned-v3</code> for this launch.</p>
+          {{plugins/pt-1-group-lessons-2}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saved choice not in this version</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-but-a-shared-memory-is}}
+          <p class="pb-2 text-xs text-muted-foreground" role="status">The saved memory learned@5 isn’t in this version, so JAI uses Learned 4.</p>
+          {{plugins/pt-1-group-lessons}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          {{plugins/p-like-1-but-a-shared-memory-is}}
+          {{plugins/pt-1-group-lessons}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Lessons on</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-but-a-shared-memory-is}}
+          <div class="pl-4" role="group" aria-label="Lessons">
+            <p class="pt-1 text-xs font-medium text-muted-foreground">Lessons</p>
+            <div class="flex items-center justify-between gap-4 py-2">
+              {{plugins/span-learn-from-workafter-an-agent-s}}
+              <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="sm" aria-label="Learn from work" class="{{look/switch-sm}}">
+                <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+              </span>
+            </div>
+            {{plugins/min-w-0-group-use-lessonsadds-up-to-2-000-cha-2}}
+            {{plugins/p-both-off-by-default-in-jai-s-t}}
+          </div>
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Using lessons, not learning</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-but-a-shared-memory-is}}
+          {{plugins/pt-1-group-lessons-2}}
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{plugins/part-lessons-loadingmemorynonelearne}}
+  <figure class="part">
+    <figcaption class="board-label">Lessons: save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="memory" class="plugin-row">
+        {{plugins/plugin-line-memorynonelearned-1learned-2lea}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-like-1-but-a-shared-memory-is}}
+          <div class="pl-4" role="group" aria-label="Lessons">
+            <p class="pt-1 text-xs font-medium text-muted-foreground">Lessons</p>
+            <p role="alert" class="py-1 text-xs text-destructive">Couldn’t save that choice.</p>
+            {{plugins/min-w-0-group-learn-from-workafter-an-agent-s}}
+            {{plugins/min-w-0-group-use-lessonsadds-up-to-2-000-cha}}
+            {{plugins/p-both-off-by-default-in-jai-s-t}}
+          </div>
+          {{plugins/p-applies-from-each-chat-s-next-m}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

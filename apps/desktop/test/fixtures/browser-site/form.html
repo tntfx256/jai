@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Form test</title>
+    <style>
+      body {
+        font: 16px sans-serif;
+      }
+      label {
+        display: block;
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Contact</h1>
+    <form
+      id="f"
+      onsubmit="
+        event.preventDefault();
+        document.getElementById('log').textContent =
+          'submitted:' + new URLSearchParams(new FormData(this)).toString();
+      "
+    >
+      <label>Name <input id="name" name="name" required /></label>
+      <label>Email <input id="email" name="email" type="email" /></label>
+      <label>Password <input id="pw" name="pw" type="password" /></label>
+      <label
+        >Country
+        <select id="country" name="country">
+          <option>Austria</option>
+          <option>Turkey</option>
+          <option>Iran</option>
+        </select></label
+      >
+      <label><input type="checkbox" id="agree" name="agree" /> I agree</label>
+      <label><input type="radio" name="plan" value="free" checked /> Free</label
+      ><label><input type="radio" name="plan" value="pro" /> Pro</label>
+      <label>Message <textarea id="msg" name="msg"></textarea></label>
+      <button type="submit" id="send">Send</button>
+      <button type="button" id="off" disabled>Disabled one</button>
+    </form>
+    <p>Keydown count: <span id="kd">0</span>, input events: <span id="ie">0</span></p>
+    <input id="auto" placeholder="autocomplete box" aria-label="Autocomplete" />
+    <ul id="sug"></ul>
+    <script>
+      let kd = 0,
+        ie = 0;
+      const a = document.getElementById("auto");
+      a.addEventListener("keydown", () => {
+        document.getElementById("kd").textContent = ++kd;
+      });
+      a.addEventListener("input", () => {
+        document.getElementById("ie").textContent = ++ie;
+        document.getElementById("sug").innerHTML = a.value
+          ? '<li><a href="#s1">' +
+            a.value +
+            ' suggestion one</a></li><li><a href="#s2">' +
+            a.value +
+            " suggestion two</a></li>"
+          : "";
+      });
+    </script>
+    <div id="log" role="status"></div>
+    <div id="shadowhost"></div>
+    <script>
+      const r = document.getElementById("shadowhost").attachShadow({ mode: "open" });
+      r.innerHTML = "<button id=sb>Shadow button</button><span> shadow text</span>";
+      r.getElementById("sb").onclick = () =>
+        (document.getElementById("log").textContent = "shadow clicked");
+    </script>
+    <div style="position: relative; height: 60px">
+      <button id="covered" style="position: absolute; left: 0; top: 0">Covered button</button>
+      <div
+        style="
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 200px;
+          height: 40px;
+          background: rgba(0, 0, 0, 0.1);
+        "
+        id="cover"
+      >
+        cover
+      </div>
+    </div>
+    <div
+      id="clicker"
+      style="cursor: pointer; padding: 6px; border: 1px solid"
+      onclick="document.getElementById('log').textContent = 'div clicked'"
+    >
+      Click this plain div
+    </div>
+  </body>
+</html>

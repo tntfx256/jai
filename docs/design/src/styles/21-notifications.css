@@ -1,0 +1,220 @@
+.nt-stack {
+  position: absolute;
+  top: calc(2 * var(--panel-gap));
+  right: calc(2 * var(--panel-gap));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 340px;
+  max-width: calc(100% - 2 * var(--panel-gap));
+}
+.nt {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 6px;
+  align-items: start;
+  padding: 10px 8px 10px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+  font-size: 13px;
+}
+.nt-icon {
+  margin-top: 2px;
+  color: var(--fg2);
+}
+.nt[data-kind="question"] .nt-icon,
+.nt[data-kind="limit"] .nt-icon,
+.nt[data-kind="paused"] .nt-icon {
+  color: var(--orange);
+}
+.nt[data-kind="failed"] .nt-icon {
+  color: var(--red);
+}
+.nt[data-kind="done"] .nt-icon {
+  color: var(--green);
+}
+.nt[data-kind="announcement"] .nt-icon {
+  color: var(--accent);
+}
+.nt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nt-title {
+  font-weight: 600;
+}
+.nt-source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg2);
+  font-size: 12px;
+}
+.nt-close:hover,
+.nt-close[data-preview="hover"] {
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.nt-body {
+  display: -webkit-box;
+  overflow: hidden;
+  grid-column: 2 / 4;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.nt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / 4;
+  gap: 6px;
+  margin-top: 2px;
+}
+.nt-actions [data-preview="focus"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nt-actions [data-preview="pressed"] {
+  translate: 0 1px;
+  filter: brightness(0.9);
+}
+.nt-more {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--radius-xl);
+  background: var(--raise);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+  color: var(--fg2);
+  font-size: 12px;
+}
+.ws-card .ws-conversations {
+  position: relative;
+}
+.nt-host .nt-stack[data-all] {
+  max-height: calc(100% - 2 * var(--panel-gap));
+  overflow-y: auto;
+  top: 0;
+  right: 0;
+  width: calc(340px + 4 * var(--panel-gap));
+  padding: calc(2 * var(--panel-gap));
+}
+.workspace:has(.ws-inspector-sheet #pane-browser) .nt-host .nt-stack {
+  display: none;
+}
+.part-notify {
+  width: 356px;
+  padding: 8px;
+}
+.part-notify-stack .nt-stack {
+  position: static;
+}
+.nt-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 340px;
+  padding: 10px 12px;
+  border-radius: var(--window-radius);
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    var(--shadow);
+  font-size: 13px;
+}
+.nt-banner-icon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+.nt-banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.nt-banner-text p {
+  margin: 0;
+}
+.nt-banner-button {
+  align-self: center;
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: 12px;
+}
+.ws-notice-icon {
+  flex: none;
+  color: var(--fg2);
+}
+.ws-agent-ref-name.ws-notice-name {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-notice-body {
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+}
+.ws-agent-composer {
+  flex: none;
+}
+.ws-compacted {
+  margin: 8px 0;
+}
+.ws-compacted > .ws-disclosure-summary {
+  width: fit-content;
+  color: var(--fg2);
+  font-size: 13px;
+}
+.ws-compacted > .ws-disclosure-summary:hover {
+  color: var(--fg);
+}
+.ws-compacted > .ws-notice-body {
+  margin-top: 6px;
+  padding-block: 8px;
+}
+.ws-folder-move {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--fg2);
+  font-size: 13px;
+}
+.ws-folder-move svg {
+  flex: none;
+}
+.ws-folder-move strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+.ws-works-in[data-worktree] {
+  max-width: 340px;
+}
+.ws-works-branch {
+  color: var(--fg3);
+}

@@ -1,0 +1,212 @@
+<!-- board/phone-mac -->
+<div class="flex flex-wrap items-start gap-6 p-4">
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac · Settings → Phones</figcaption>
+    <div class="{{look/part-cell-base}}">
+      <div class="flex flex-col gap-2">
+        <div data-slot="item" data-variant="outline" data-size="sm" class="{{look/item-sm-13}}">
+          <div data-slot="item-content" class="{{look/item-content-base-2}}">
+            <div data-slot="item-title" class="{{look/item-title-base-2}}">Alex’s iPhone</div>
+            <p data-slot="item-description" class="{{look/item-description-base-2}}">Linked · last seen 9:41</p>
+          </div>
+          <div data-slot="item-actions" class="flex items-center gap-2">
+            <button type="button" data-slot="button" aria-label="Unlink Alex’s iPhone" class="{{look/button-base}}">{{icon/trash}}</button>
+          </div>
+        </div>
+        <button type="button" data-slot="button" class="{{look/button-base-9}}">Link a phone</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac · Link a phone</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Link a phone</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Scan this code with JAI on the phone, or type 4F2-9KQ there. The code runs out in 5 minutes.</p>
+          </div>
+          <div data-slot="card" data-size="sm" class="{{look/card-sm-11}}">QR</div>
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part m-0">
+    <figcaption class="board-label">Mac · Confirm</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Link “Alex’s iPhone”?</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">It will see your chats and settings, and it can run commands and change files on this Mac. The code on the phone is 4F2-9KQ.</p>
+          </div>
+          <div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" data-slot="button" class="{{look/button-base-9}}">Don’t Link</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Link</button>
+          </div>
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/phone-mac-linked -->
+{{#mobile/pair}}
+  {{#mobile/device}}
+    {{#mobile/iphone-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-settingslink-a-mac}}
+          {{phone/px-4-group-alex-s-macbooklinked-synced-9}}
+          {{phone/nav-sections-5}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">iPhone</figcaption>
+  {{/}}
+{{|}}
+  {{#mobile/device}}
+    {{#mobile/android-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-link-a-mac}}
+          {{phone/px-4-group-alex-s-macbooklinked-synced-9}}
+          {{phone/nav-sections-6}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">Android</figcaption>
+  {{/}}
+{{/}}
+
+<!-- board/phone-model -->
+{{#mobile/pair}}
+  {{#mobile/device}}
+    {{#mobile/iphone-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-chatsweekend-in-istanbulno-mac}}
+          {{phone/flex-group-plan-two-days-for-us-saturday-4}}
+          {{phone/input-group-automatic}}
+          {{phone/group-card-group-modelautomaticpicks-a-model-for}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">iPhone</figcaption>
+  {{/}}
+{{|}}
+  {{#mobile/device}}
+    {{#mobile/android-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-weekend-in-istanbulno-mac}}
+          {{phone/flex-group-plan-two-days-for-us-saturday-4}}
+          {{phone/input-group-automatic}}
+          {{phone/group-card-group-modelautomaticpicks-a-model-for}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">Android</figcaption>
+  {{/}}
+{{/}}
+
+<!-- board/phone-new -->
+{{#mobile/pair}}
+  {{#mobile/device}}
+    {{#mobile/iphone-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-chatsnew-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho}}
+          {{phone/group-input-group-group-automaticpictures-can-be-added}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">iPhone</figcaption>
+  {{/}}
+{{|}}
+  {{#mobile/device}}
+    {{#mobile/android-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-new-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho}}
+          {{phone/group-input-group-group-automaticpictures-can-be-added}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">Android</figcaption>
+  {{/}}
+{{/}}
+
+<!-- board/phone-new-first -->
+{{#mobile/pair}}
+  {{#mobile/device}}
+    {{#mobile/iphone-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-chatsnew-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho-2}}
+          {{phone/group-alert-group-no-model-yetadd-one-to-send-a-m}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">iPhone</figcaption>
+  {{/}}
+{{|}}
+  {{#mobile/device}}
+    {{#mobile/android-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-new-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho-2}}
+          {{phone/group-alert-group-no-model-yetadd-one-to-send-a-m}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">Android</figcaption>
+  {{/}}
+{{/}}
+
+<!-- board/phone-new-off -->
+{{#mobile/pair}}
+  {{#mobile/device}}
+    {{#mobile/iphone-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-chatsnew-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho-2}}
+          {{phone/group-input-group-group-automaticpictures-can-be-added}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">iPhone</figcaption>
+  {{/}}
+{{|}}
+  {{#mobile/device}}
+    {{#mobile/android-2}}
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <div class="flex min-h-0 flex-1 flex-col bg-background">
+          {{phone/header-new-chat}}
+          {{phone/flex-group-what-are-we-working-on-this-pho-2}}
+          {{phone/group-input-group-group-automaticpictures-can-be-added}}
+        </div>
+      </div>
+    {{/}}
+  {{|}}
+    <figcaption class="board-label">Android</figcaption>
+  {{/}}
+{{/}}

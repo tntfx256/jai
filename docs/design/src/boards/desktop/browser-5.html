@@ -1,0 +1,796 @@
+<!-- board/browser-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Address, default</figcaption>
+    {{browser/part-cell-ferries-example-timetable-buyuk}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, back and field hovered</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          <div class="br-field" data-preview="hover" data-security="secure">
+            <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+            {{common/br-url-address-https-ferries-exampl}}
+          </div>
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, Back hovered</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          <button type="button" data-slot="button" aria-label="Back" title="Back ⌘[" data-preview="hover" class="{{look/br-btn-base-2}}">{{icon/chevron-left-3}}</button>
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{common/br-field-ferries-example-timetable-buyuk}}
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, Reload focused</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          <button type="button" data-slot="button" aria-label="Reload" title="Reload ⌘R" data-preview="focus" class="{{look/br-btn-base-2}}">{{icon/rotate-cw-2}}</button>
+          {{common/br-field-ferries-example-timetable-buyuk}}
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, typing</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          <div class="br-field" data-editing data-preview="focus" data-security="secure">
+            <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+            <span class="br-url" role="textbox" aria-label="Address"><mark>https://releases.acme.com/calendar/2027/03</mark><i aria-hidden="true"></i></span>
+          </div>
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, loading</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          <button type="button" data-slot="button" aria-label="Forward" title="Forward ⌘]" class="{{look/br-btn-base-3}}">{{icon/chevron-right-16}}</button>
+          {{browser/br-btn-stop-loading}}
+          <div class="br-field" data-security="secure">
+            <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+            {{browser/br-url-address-https-releases-acme}}
+            <span class="br-progress" role="progressbar" aria-label="Loading" style="width: 58%;"></span>
+          </div>
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, not secure (http)</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="insecure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          <div class="br-field" data-security="insecure">
+            <span class="br-site" role="img" aria-label="Not secure">{{icon/triangle-exclamation-point}}</span>
+            <span class="br-sec">Not Secure</span>
+            <button type="button" class="br-url" aria-label="Address: http://ferries.example/timetable" title="http://ferries.example/timetable">
+              <b>ferries.example</b><span>/timetable</span>
+            </button>
+          </div>
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, certificate not valid</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="certificate">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-not-securereleases-acme-com-cal}}
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, a long address</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          <div class="br-field" data-security="secure">
+            <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+            <button type="button" class="br-url" aria-label="Address: https://releases.acme.com/calendar/2027/03/launch-week/schedule?view=agenda&amp;team=growth&amp;filter=blocked" title="https://releases.acme.com/calendar/2027/03/launch-week/schedule?view=agenda&amp;team=growth&amp;filter=blocked">
+              <b>releases.acme.com</b><span>/calendar/2027/03/launch-week/schedule?view=agenda&amp;team=growth&amp;filter=blocked</span>
+            </button>
+          </div>
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, an agent works in the tab: the person edits it as in any tab</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-address" data-security="secure">
+          {{common/br-btn-back}}
+          {{common/br-btn-forward}}
+          {{common/br-btn-reload}}
+          {{browser/br-field-releases-acme-com-calendar}}
+          {{common/br-btn-point-at-an-element}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Address, pointer off (default)</figcaption>
+    {{browser/part-cell-ferries-example-timetable-buyuk}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pane, ⋯ menu open (native in the app)</figcaption>
+    <div class="part-cell part-browser part-browser-menu">
+      {{browser/ws-inspector-body-browser-5}}
+      <div>
+        <div data-open data-side="bottom" data-align="end" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-22}}">
+          <div data-side="bottom" data-align="end" data-open role="menu" data-slot="dropdown-menu-content" aria-label="Browser" class="{{look/cl-menu-base}}">
+            {{browser/dropdown-menu-item-copy-address}}
+            {{browser/dropdown-menu-item-open-with-safari}}
+            {{browser/dropdown-menu-item-open-with-google-chrome}}
+            {{common/dropdown-menu-separator}}
+            {{browser/dropdown-menu-item-import-cookies}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">⋯ focused</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            {{common/br-tabrow-ferry-timetable}}
+            {{browser/br-strip-ferries-example-timetable-buyuk}}
+          </div>
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs, one tab: the card’s title</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser"><div class="ws-box"><header class="ws-box-head br-card-head"><div class="br-tabset">{{common/br-tabs-browser-tabs}}</div></header></div></div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs, two tabs, no agent at work</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{browser/br-toolbar-ferry-timetablerelease-calendar}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs, an agent works in the second tab, the first is open</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            <header class="br-tabrow">
+              <div class="br-tabset">
+                <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                  {{common/br-tab-ferry-timetable}}
+                  {{browser/br-tab-release-calendar-working-here-2}}
+                </div>
+                {{common/br-btn-new-tab}}
+              </div>
+            </header>
+            {{common/br-strip-ferries-example-timetable-buyuk}}
+          </div>
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Tabs, the second tab open, hovering the first</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            <header class="br-tabrow">
+              <div class="br-tabset">
+                <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                  <div role="tab" aria-selected="false" class="br-tab" title="Ferry timetable" data-preview="hover">
+                    {{icon/globe-3}}
+                    <span class="br-tab-title">Ferry timetable</span>
+                    {{common/br-tab-close-close-ferry-timetable}}
+                  </div>
+                  {{browser/br-tab-release-calendar-working-here}}
+                </div>
+                {{common/br-btn-new-tab}}
+              </div>
+            </header>
+            {{browser/br-strip-releases-acme-com-calendar}}
+          </div>
+          {{browser/br-strip-working-here-clicking-march}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  {{browser/part-tabs-four-tabs-an-agent-works}}
+  <figure class="part">
+    <figcaption class="board-label">Tabs, four tabs, one picked with the keyboard</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          <div class="br-toolbar">
+            <header class="br-tabrow">
+              <div class="br-tabset">
+                <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="end">
+                  {{browser/br-tab-ferry-timetable}}
+                  {{browser/br-tab-release-calendar-working-here-2}}
+                  <div role="tab" aria-selected="true" class="br-tab" title="Plans and pricing" data-preview="focus">
+                    {{icon/globe-3}}
+                    <span class="br-tab-title">Plans and pricing</span>
+                    {{browser/br-tab-close-close-plans-and-pricing}}
+                  </div>
+                  <div role="tab" aria-selected="false" class="br-tab" title="Changelog">
+                    {{icon/globe-3}}
+                    <span class="br-tab-title">Changelog</span>
+                    <button type="button" class="br-tab-close" aria-label="Close Changelog" title="Close Tab">{{icon/x-4}}</button>
+                  </div>
+                </div>
+                {{common/br-btn-new-tab}}
+              </div>
+            </header>
+            {{browser/br-strip-acme-com-pricing-2}}
+          </div>
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, the chat’s own agent works</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-working-here-clicking-march}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, working, a long action</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            <span class="br-drive-text" title="Working here · Filling 3 fields on releases.acme.com/calendar/2027/03/launch-week/schedule and submitting the form">
+              <strong>Working here</strong>{{browser/br-drive-action-filling-3-fields-on-releases}}
+            </span>
+            {{browser/br-drive-button-stop-the-tab-stays-open}}
+          </div>
+          <span class="sr-only" role="status">Working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, working, no action named yet</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            <span class="br-drive-text" title="Working here"><strong>Working here</strong></span>
+            {{browser/br-drive-button-stop-the-tab-stays-open}}
+          </div>
+          <span class="sr-only" role="status">Working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, Stop focused</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            {{browser/br-drive-text-working-here-clicking-march}}
+            <button type="button" data-slot="button" title="Stop. The tab stays open." data-preview="focus" class="{{look/br-drive-button-base}}">Stop</button>
+          </div>
+          <span class="sr-only" role="status">Working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, Stop pressed: stopping</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            {{browser/br-drive-text-working-here-clicking-march}}
+            <button type="button" data-disabled disabled data-slot="button" title="Stop. The tab stays open." class="{{look/br-drive-button-base}}">Stopping…</button>
+          </div>
+          <span class="sr-only" role="status">Working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, stopped: the tab stays open</figcaption>
+    <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-stopped-the-tab-stays-opendis}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, another agent, named by its chat’s title</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            <span class="br-drive-text" title="Find the release dates · Reading the fares table">
+              <strong><bdi>Find the release dates</bdi></strong><span class="br-drive-action"> · Reading the fares table</span>
+            </span>
+            {{browser/br-drive-button-stop-find-the-release-dates-th}}
+          </div>
+          <span class="sr-only" role="status">Find the release dates · working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, another agent, no action named yet</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            <span class="br-drive-text" title="Find the release dates · working here">
+              <strong><bdi>Find the release dates</bdi></strong><span class="br-drive-action"> · working here</span>
+            </span>
+            {{browser/br-drive-button-stop-find-the-release-dates-th}}
+          </div>
+          <span class="sr-only" role="status">Find the release dates · working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, another agent stopped</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="stopped">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="stopped" aria-hidden="true"></span>
+            <span class="br-drive-text" title="Find the release dates stopped · the tab stays open">
+              <strong><bdi>Find the release dates</bdi> stopped</strong><span class="br-drive-action"> · the tab stays open</span>
+            </span>
+            {{browser/br-drive-button-dismiss-this-notice}}
+          </div>
+          <span class="sr-only" role="status">Find the release dates stopped · the tab stays open</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Strip, an agent with no name known</figcaption>
+    <div class="part-cell part-brstrip">
+      <div class="ws-browser">
+        <div class="br-strip br-drive" data-mode="working">
+          <div class="br-drive-top">
+            <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+            <span class="br-drive-text" title="An agent · Reading the fares table">
+              <strong><bdi>An agent</bdi></strong><span class="br-drive-action"> · Reading the fares table</span>
+            </span>
+            <button type="button" data-slot="button" title="Stop the agent. The tab stays open." class="{{look/br-drive-button-base}}">Stop</button>
+          </div>
+          <span class="sr-only" role="status">An agent is working here</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Stopped: the address is the person’s as in any tab</figcaption>
+    <div class="part-cell part-browser">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{browser/br-toolbar-ferry-timetablerelease-calendar}}
+          {{browser/br-strip-stopped-the-tab-stays-opendis}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <h3 class="parts-note">Toolbar, built: the menu in the address row, hovered and focused (the focus ring is the preview’s stand-in for the keyboard’s), Forward left out under 256 px.</h3>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">240: the address row, Forward is left out</figcaption>
+      <div class="part-cell part-browser part-braddr" style="width: 240px;">{{common/ws-inspector-body-browser}}</div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Address, ⋯ hovered</figcaption>
+      <div class="part-cell part-brstrip">
+        <div class="ws-browser">
+          <div class="br-strip br-address" data-security="secure">
+            {{common/br-btn-back}}
+            {{common/br-btn-forward}}
+            {{common/br-btn-reload}}
+            {{common/br-field-ferries-example-timetable-buyuk}}
+            {{common/br-btn-point-at-an-element}}
+            <button type="button" data-slot="dropdown-menu-trigger" aria-label="More" title="More" data-preview="hover" aria-haspopup="menu" aria-expanded="false" class="{{look/br-btn-base-2}}">
+              {{icon/ellipsis}}
+            </button>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Address, ⋯ focused</figcaption>
+      <div class="part-cell part-brstrip"><div class="ws-browser">{{browser/br-strip-ferries-example-timetable-buyuk}}</div></div>
+    </figure>
+  </div>
+  <h3 class="parts-note">Pressed ⋯, and × hovered, focused and pressed: built, set by hand here.</h3>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">Address, ⋯ pressed</figcaption>
+      <div class="part-cell part-brstrip">
+        <div class="ws-browser">
+          <div class="br-strip br-address" data-security="secure">
+            {{common/br-btn-back}}
+            {{common/br-btn-forward}}
+            {{common/br-btn-reload}}
+            {{common/br-field-ferries-example-timetable-buyuk}}
+            {{common/br-btn-point-at-an-element}}
+            <button type="button" data-slot="dropdown-menu-trigger" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false" class="{{look/br-btn-base-2}}" data-preview="pressed">
+              {{icon/ellipsis}}
+            </button>
+          </div>
+        </div>
+      </div>
+    </figure>
+    {{browser/part-on-a-tab-rest-hovered-focu}}
+    {{browser/part-on-a-tab-an-agent-works-in-i}}
+  </div>
+  <h3 class="parts-note">Tabs, built: one list in the order the tabs opened, a mark where an agent works, ×, and the tab on show kept in view. Widths are the build’s (190 px, at least 64; the tab on show at least 116, 130 with a mark).</h3>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">Tabs, one</figcaption>
+      {{browser/part-cell-ferry-timetableferries-example}}
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Tabs, two</figcaption>
+      {{browser/part-cell-ferry-timetableb-y-kada-weather}}
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Tabs, ten: the strip scrolls, the tab on show stays in view</figcaption>
+      <div class="part-cell part-browser part-brrow" style="width: 420px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="page">
+            <div class="br-toolbar">
+              <header class="br-tabrow">
+                <div class="br-tabset">
+                  <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="both" data-left="246">
+                    {{browser/br-tab-ferry-timetable}}
+                    {{browser/br-tab-b-y-kada-weather}}
+                    {{browser/br-tab-island-hotels}}
+                    {{browser/br-tab-ferry-fares}}
+                    {{browser/br-tab-map-of-the-island}}
+                    {{browser/br-tab-packing-list}}
+                    {{browser/br-tab-cafes-on-the-quay}}
+                    {{browser/br-tab-changelog}}
+                    {{browser/br-tab-sunset-times}}
+                    {{browser/br-tab-night-ferry-back}}
+                  </div>
+                  {{browser/br-btn-new-tab}}
+                </div>
+              </header>
+              {{common/br-strip-ferries-example-timetable-buyuk}}
+            </div>
+            {{common/br-page-b-y-kada-ferriespage-native-v}}
+          </section>
+        </section>
+      </div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">No tab: only “+”, and the empty page</figcaption>
+      <div class="part-cell part-browser" style="height: 330px;">{{browser/ws-inspector-body-browser-6}}</div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">240: the tab row, the tab on show keeps its title</figcaption>
+      <div class="part-cell part-browser part-brrow" style="width: 240px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="page">
+            <div class="br-toolbar">
+              <header class="br-tabrow">
+                <div class="br-tabset">
+                  <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                    {{common/br-tab-ferry-timetable}}
+                    <div role="tab" aria-selected="false" class="br-tab" title="Release calendar&#10;Compare train and ferry times · working here" aria-label="Release calendar, Compare train and ferry times · working here">
+                      {{icon/globe-3}}
+                      <span class="br-tab-title">Release calendar</span>
+                      {{browser/br-busy-compare-train-and-ferry-times}}
+                      {{browser/br-tab-close-close-release-calendar}}
+                    </div>
+                  </div>
+                  {{common/br-btn-new-tab}}
+                </div>
+              </header>
+              {{common/br-strip-ferries-example-timetable-buyuk}}
+            </div>
+            {{common/br-page-b-y-kada-ferriespage-native-v}}
+          </section>
+        </section>
+      </div>
+    </figure>
+  </div>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">Close the tab on show: the one to its right shows</figcaption>
+      <div class="part-brpair">
+        <figure class="part">
+          <figcaption class="board-label"></figcaption>
+          {{browser/part-cell-ferry-timetableb-y-kada-weather-2}}
+        </figure>
+        {{browser/part-ferry-timetableisland-hotelsfer}}
+      </div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Close the last tab on show: the one to its left shows</figcaption>
+      <div class="part-brpair">
+        <figure class="part">
+          <figcaption class="board-label"></figcaption>
+          <div class="part-cell part-browser part-brrow" style="width: 420px;">
+            <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+              <section class="br-pane" aria-label="Browser" data-page="page">
+                <div class="br-toolbar">
+                  <header class="br-tabrow">
+                    <div class="br-tabset">
+                      <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                        {{browser/br-tab-ferry-timetable}}
+                        {{browser/br-tab-b-y-kada-weather}}
+                        {{browser/br-tab-island-hotels-2}}
+                      </div>
+                      {{common/br-btn-new-tab}}
+                    </div>
+                  </header>
+                  {{common/br-strip-ferries-example-timetable-buyuk}}
+                </div>
+                {{common/br-page-b-y-kada-ferriespage-native-v}}
+              </section>
+            </section>
+          </div>
+        </figure>
+        <figure class="part">
+          <figcaption class="board-label"></figcaption>
+          {{browser/part-cell-ferry-timetableb-y-kada-weather}}
+        </figure>
+      </div>
+    </figure>
+    {{browser/part-close-a-tab-that-is-not-on-show}}
+    {{browser/part-close-a-tab-an-agent-works-in}}
+    <figure class="part">
+      <figcaption class="board-label">Close the only tab: no tab is left, “+” stays</figcaption>
+      <div class="part-brpair">
+        <figure class="part">
+          <figcaption class="board-label"></figcaption>
+          {{browser/part-cell-ferry-timetableferries-example}}
+        </figure>
+        <figure class="part">
+          <figcaption class="board-label"></figcaption>
+          <div class="part-cell part-browser part-brrow" style="width: 420px;">
+            <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+              <section class="br-pane" aria-label="Browser" data-page="page">
+                <div class="br-toolbar">
+                  {{browser/br-tabrow}}
+                  {{common/br-strip-ferries-example-timetable-buyuk}}
+                </div>
+                {{common/br-page-b-y-kada-ferriespage-native-v}}
+              </section>
+            </section>
+          </div>
+        </figure>
+      </div>
+    </figure>
+  </div>
+  {{browser/parts-col-group-240-1-tabferry-timetableferri}}
+  {{browser/parts-col-group-240-one-agent-at-work-in-the}}
+  <h3 class="parts-note">The mark’s tooltip, and a tab where an agent works while you are in another.</h3>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">Mark, hovered: the chat’s own agent</figcaption>
+      <div class="part-cell part-browser part-brrow part-brtip" style="width: 420px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="page">
+            <div class="br-toolbar">
+              <header class="br-tabrow">
+                <div class="br-tabset">
+                  <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                    {{common/br-tab-ferry-timetable}}
+                    {{browser/br-tab-b-y-kada-weather}}
+                    {{browser/br-tab-island-hotels}}
+                    <div role="tab" aria-selected="false" class="br-tab" title="Ferry fares&#10;Working here" aria-label="Ferry fares, Working here" data-preview="hover">
+                      {{icon/globe-3}}
+                      <span class="br-tab-title">Ferry fares</span>
+                      <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                      <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+                    </div>
+                  </div>
+                  {{common/br-btn-new-tab}}
+                </div>
+              </header>
+              {{common/br-strip-ferries-example-timetable-buyuk}}
+            </div>
+            {{common/br-page-b-y-kada-ferriespage-native-v}}
+          </section>
+        </section>
+        <span class="ws-toolbar-tip br-mark-tip" role="tooltip" style="left: 330.5px; top: 35.5px; right: auto;"><bdi>Working here</bdi></span>
+      </div>
+    </figure>
+    {{browser/part-mark-of-another-agent-hovered}}
+    {{browser/part-mark-hovered-at-240-a-long-na}}
+    <figure class="part">
+      <figcaption class="board-label">You are in another tab: the mark shows where an agent works, there is no strip</figcaption>
+      <div class="part-cell part-browser" style="width: 420px; height: 360px;">{{browser/ws-inspector-body-browser-10}}</div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">You are in another tab, the keyboard on the tab where an agent works</figcaption>
+      <div class="part-cell part-browser" style="width: 420px; height: 360px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="page">
+            <div class="br-toolbar">
+              <header class="br-tabrow">
+                <div class="br-tabset">
+                  <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                    {{common/br-tab-ferry-timetable}}
+                    {{browser/br-tab-b-y-kada-weather}}
+                    {{browser/br-tab-island-hotels}}
+                    <div role="tab" aria-selected="false" class="br-tab" title="Ferry fares&#10;Working here" aria-label="Ferry fares, Working here" data-preview="focus">
+                      {{icon/globe-3}}
+                      <span class="br-tab-title">Ferry fares</span>
+                      <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+                      <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+                    </div>
+                  </div>
+                  {{common/br-btn-new-tab}}
+                </div>
+              </header>
+              {{common/br-strip-ferries-example-timetable-buyuk}}
+            </div>
+            {{common/br-page-b-y-kada-ferriespage-native-v}}
+          </section>
+        </section>
+      </div>
+    </figure>
+  </div>
+  <h3 class="parts-note">Strips, built: what is said for another agent, a long name and a name written right to left.</h3>
+  {{browser/part-group-strip-working-another-agent}}
+  <h3 class="parts-note">Address list, built (#996): addresses visited as one types, the field drawn focused. The page is a still while it is open; with nothing to show there is no list. The row under the pointer is set by hand (the build has the look, for the real pointer); the site’s icon is not drawn: a row has the globe.</h3>
+  <div class="parts-group">
+    {{browser/part-address-list-matches-one-high}}
+    <figure class="part">
+      <figcaption class="board-label">Address list at the narrowest pane, 240</figcaption>
+      <div class="part-cell part-browser" style="width: 240px; height: 400px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="still">
+            <div class="br-toolbar">
+              {{common/br-tabrow-ferry-timetable}}
+              {{browser/br-strip-2}}
+              {{browser/br-suggest-anchor-b-y-kada-ferriesferries-example}}
+            </div>
+            {{browser/br-page-b-y-kada-ferriesstill-of-the-pa-2}}
+          </section>
+        </section>
+      </div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Address list over the empty page: no still, the page is ordinary DOM</figcaption>
+      <div class="part-cell part-browser" style="height: 400px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="empty">
+            <div class="br-toolbar">
+              {{browser/br-tabrow-new-tab}}
+              <div class="br-strip br-address" data-security="secure">
+                {{browser/br-btn-back}}
+                {{common/br-btn-forward}}
+                {{common/br-btn-reload}}
+                {{browser/br-field}}
+                {{browser/br-btn-point-at-an-element}}
+                {{common/br-btn-more}}
+              </div>
+              {{browser/br-suggest-anchor-b-y-kada-ferriesferries-example}}
+            </div>
+            {{browser/br-page-no-page-openopen-a-link-from-th}}
+          </section>
+        </section>
+      </div>
+    </figure>
+    <figure class="part">
+      <figcaption class="board-label">Address list in a tab an agent works in: the strip and Stop stay in view</figcaption>
+      <div class="part-cell part-browser" style="height: 400px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="still">
+            <div class="br-toolbar">
+              {{browser/br-tabrow-ferry-timetableb-y-kada-weather-5}}
+              {{browser/br-strip-2}}
+            </div>
+            {{browser/br-strip-working-here-reading-the-fare}}
+            <div class="br-suggest-anchor" data-below="true">{{browser/br-suggest-addresses-you-visited}}</div>
+            {{browser/br-page-b-y-kada-ferriesstill-of-the-pa-2}}
+          </section>
+        </section>
+      </div>
+    </figure>
+  </div>
+  <h3 class="parts-note">Several tabs, built: “+” after the tabs, the limit of 10 tabs, and a link that opens a tab.</h3>
+  {{browser/part-group-240-3-tabs-and-ferry-timet}}
+  <h3 class="parts-note">Icons, built: the site’s icon in the tab, in place of the globe. Invented letter marks.</h3>
+  <div class="parts-group">
+    <figure class="part">
+      <figcaption class="board-label">Icon: loaded · none or loading: the globe</figcaption>
+      <div class="part-cell part-browser part-brrow" style="width: 420px;">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+          <section class="br-pane" aria-label="Browser" data-page="page">
+            <div class="br-toolbar">
+              <header class="br-tabrow">
+                <div class="br-tabset">
+                  <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+                    <div role="tab" aria-selected="true" class="br-tab" title="Ferry timetable">
+                      {{browser/br-tab-mark}}
+                      <span class="br-tab-title">Ferry timetable</span>
+                      {{common/br-tab-close-close-ferry-timetable}}
+                    </div>
+                    <div role="tab" aria-selected="false" class="br-tab" title="Büyükada weather">
+                      <span class="br-tab-mark" aria-hidden="true"><img src="{{image/tab-icon-2}}" class="br-tab-icon" width="32" height="32" alt></span>
+                      <span class="br-tab-title">Büyükada weather</span>
+                      {{browser/br-tab-close-close-b-y-kada-weather}}
+                    </div>
+                    {{browser/br-tab-island-hotels}}
+                  </div>
+                  {{common/br-btn-new-tab}}
+                </div>
+              </header>
+              {{common/br-strip-ferries-example-timetable-buyuk}}
+            </div>
+            {{common/br-page-b-y-kada-ferriespage-native-v}}
+          </section>
+        </section>
+      </div>
+    </figure>
+    {{browser/part-icon-the-colour-of-the-tab-dar}}
+    {{browser/part-working-mark-after-the-globe}}
+  </div>
+</div>

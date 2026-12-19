@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "invented": true,
+  "freezeNote": "Labels and corpus authored before running either lexical or semantic evaluation. No owner records.",
+  "documents": [
+    {
+      "id": "backup",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "backup-policy",
+      "language": "en",
+      "path": "shared/.agents/memories/backup-policy.md",
+      "sha256": "20ef79a034b4e78e95849001af287046f6404173375e7eba69bf23eb17933d20"
+    },
+    {
+      "id": "concise",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "writing-style",
+      "language": "en",
+      "path": "shared/.agents/memories/writing-style.md",
+      "sha256": "def8a2b7105212979f56b30e51f8f7fa2d20e680bbc1d2a5620456a238f6bcf8"
+    },
+    {
+      "id": "bulk",
+      "kind": "memory",
+      "scope": "orchid",
+      "name": "import-limits",
+      "language": "en",
+      "path": "orchid/.agents/memories/import-limits.md",
+      "sha256": "2191dcbe250fbc0f1e761bcb8f068fa60dc65c834c19a4f01db0941d47f059ed"
+    },
+    {
+      "id": "shared-release",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "release-policy",
+      "language": "en",
+      "path": "shared/.agents/memories/release-policy.md",
+      "sha256": "a6bec1110b793f86617bfd526a7960821e1376e0bc6588a04f7fb07f4bffa10c"
+    },
+    {
+      "id": "orchid-release",
+      "kind": "memory",
+      "scope": "orchid",
+      "name": "release-policy",
+      "language": "en",
+      "path": "orchid/.agents/memories/release-policy.md",
+      "sha256": "7a825750211edddec02ccce54c20fb2ea6a1da527bb006de2e6a2bc35b8dd81c"
+    },
+    {
+      "id": "maple-release",
+      "kind": "memory",
+      "scope": "maple",
+      "name": "release-policy",
+      "language": "en",
+      "path": "maple/.agents/memories/release-policy.md",
+      "sha256": "c8146273b4b28331cb2baf8e100fd1f454f9954514a79fe593d314ade0132856"
+    },
+    {
+      "id": "timeouts",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "network-timeouts",
+      "language": "en",
+      "path": "shared/.agents/memories/network-timeouts.md",
+      "sha256": "f173012c44dca80285ee216d7f32bf502d396b501557b769a1d461d0f74107b8"
+    },
+    {
+      "id": "stale",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "stale-index",
+      "language": "en",
+      "path": "shared/.agents/memories/stale-index.md",
+      "sha256": "d666763e3ff01e68c7521c30562b4c39199664116bb2aa6c7ab730152be038ec"
+    },
+    {
+      "id": "tr-backup",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "yedekleme",
+      "language": "tr",
+      "path": "shared/.agents/memories/yedekleme.md",
+      "sha256": "1c19ed5d6790773b4244e3d66faad0639b5e7e029819cc5a1a85829c69045eb9"
+    },
+    {
+      "id": "tr-limit",
+      "kind": "memory",
+      "scope": "orchid",
+      "name": "istek-siniri",
+      "language": "tr",
+      "path": "orchid/.agents/memories/istek-siniri.md",
+      "sha256": "4466776c56a84c23176c71d45996de5dc0300503cf772b795a0f3add411562ec"
+    },
+    {
+      "id": "fa-backup",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "poshtiban",
+      "language": "fa",
+      "path": "shared/.agents/memories/poshtiban.md",
+      "sha256": "c55a1afe2a69612108aba93e5b537cade754f1d6194f34833dd91fece08f9205"
+    },
+    {
+      "id": "fa-log",
+      "kind": "memory",
+      "scope": "orchid",
+      "name": "roydad",
+      "language": "fa",
+      "path": "orchid/.agents/memories/roydad.md",
+      "sha256": "871c3517b8eaf2ca65af9805281e1cd42f6790b54643635e93065256ccb58193"
+    },
+    {
+      "id": "rollback",
+      "kind": "skill",
+      "scope": "shared",
+      "name": "restore-backup",
+      "language": "en",
+      "path": "shared/.agents/skills/restore-backup/SKILL.md",
+      "sha256": "717239879361c68af19672f7fb49b2b3f93869995758dc9a73ed72b447269479"
+    },
+    {
+      "id": "restore-checklist",
+      "kind": "support",
+      "scope": "shared",
+      "name": "restore-backup/references/checklist.md",
+      "language": "en",
+      "path": "shared/.agents/skills/restore-backup/references/checklist.md",
+      "sha256": "753301a11b3d759b712ee0ad2e2caf6b4e859505e62de56d7060e4cb7734f7b0"
+    },
+    {
+      "id": "review",
+      "kind": "skill",
+      "scope": "shared",
+      "name": "review-patch",
+      "language": "en",
+      "path": "shared/.agents/skills/review-patch/SKILL.md",
+      "sha256": "ad2bdbc2c83432d6c9bc52db4918dc63b7fe59959d020d95589071edf91f2725"
+    },
+    {
+      "id": "research",
+      "kind": "skill",
+      "scope": "shared",
+      "name": "verify-claim",
+      "language": "en",
+      "path": "shared/.agents/skills/verify-claim/SKILL.md",
+      "sha256": "28d5ac179320e766ff19568c0fb475e34ee6efc57c65eeea31a5cb0c78ced9b5"
+    },
+    {
+      "id": "tr-review",
+      "kind": "skill",
+      "scope": "shared",
+      "name": "kod-incelemesi",
+      "language": "tr",
+      "path": "shared/.agents/skills/kod-incelemesi/SKILL.md",
+      "sha256": "970f0ad85c8e9af63bb4f377a5b3e77d3b4e4ba1e0d9e79dca0fa7ec3344a567"
+    },
+    {
+      "id": "legacy-name",
+      "kind": "memory",
+      "scope": "shared",
+      "name": "Legacy_Record",
+      "language": "en",
+      "path": "shared/.agents/memories/Legacy_Record.md",
+      "sha256": "67de56f109effa5557bdf1a71e5f1097887db495e06442f8e34202f8e20acce8"
+    },
+    {
+      "id": "library-sync",
+      "kind": "library",
+      "scope": "shared",
+      "name": "device-sync.md",
+      "language": "en",
+      "path": "shared/library/device-sync.md",
+      "sha256": "c8d5ee6253d74c29ee292351f12388286f499a56c5392babce8b960f6a90256d"
+    },
+    {
+      "id": "library-vector",
+      "kind": "library",
+      "scope": "shared",
+      "name": "vector-index.md",
+      "language": "en",
+      "path": "shared/library/vector-index.md",
+      "sha256": "733b7b3233abbab382eddb814df02184eeada485ba0050cc76660b40a45d00f8"
+    },
+    {
+      "id": "library-tr",
+      "kind": "library",
+      "scope": "shared",
+      "name": "arama.md",
+      "language": "tr",
+      "path": "shared/library/arama.md",
+      "sha256": "2fcb143922352aa44feec4323b271b8b69e2c1094722a689a7e7a98267111c98"
+    },
+    {
+      "id": "library-fa",
+      "kind": "library",
+      "scope": "shared",
+      "name": "hamgamsazi.md",
+      "language": "fa",
+      "path": "shared/library/hamgamsazi.md",
+      "sha256": "b0ff9c966aed3bc02a5f986787046e62998816e5aa3f6170d9b16860ac5c2968"
+    }
+  ],
+  "queries": [
+    {
+      "id": "exact-name",
+      "text": "backup-policy",
+      "relevant": [
+        "backup"
+      ],
+      "tag": "exact",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-code",
+      "text": "bulk_max_records",
+      "relevant": [
+        "bulk"
+      ],
+      "tag": "exact-code",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-http",
+      "text": "HTTP 429 Retry-After",
+      "relevant": [
+        "timeouts"
+      ],
+      "tag": "exact-code",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-skill",
+      "text": "review-patch",
+      "relevant": [
+        "review"
+      ],
+      "tag": "exact",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-turkish",
+      "text": "yedekten geri yükleme",
+      "relevant": [
+        "tr-backup"
+      ],
+      "tag": "literal",
+      "language": "tr",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-persian",
+      "text": "ثبت رویداد",
+      "relevant": [
+        "fa-log"
+      ],
+      "tag": "literal",
+      "language": "fa",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "exact-library-code",
+      "text": "manifest.json",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-backup",
+      "text": "How can I recover documents after an accidental erase?",
+      "relevant": [
+        "rollback"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-style",
+      "text": "Please trim the padding and begin with what happened.",
+      "relevant": [
+        "concise"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-throttle",
+      "text": "What happens when the service says I am sending too much?",
+      "relevant": [
+        "timeouts"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-stale",
+      "text": "A note was edited outside the app; how do search results stay fresh?",
+      "relevant": [
+        "stale"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-review",
+      "text": "Check whether my change broke existing behavior.",
+      "relevant": [
+        "review"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-source",
+      "text": "How do I substantiate a doubtful assertion?",
+      "relevant": [
+        "research"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-tr",
+      "text": "Silinen belgelerimi arşivden nasıl kurtarırım?",
+      "relevant": [
+        "rollback"
+      ],
+      "tag": "paraphrase",
+      "language": "tr",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-tr-limit",
+      "text": "Kullanım hakkım bittiğinde hangi hesabın denendiğini görebilir miyim?",
+      "relevant": [
+        "tr-limit"
+      ],
+      "tag": "paraphrase",
+      "language": "tr",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "para-fa",
+      "text": "چگونه دلیل انتخاب مدل و منابع یک جواب را پیدا کنم؟",
+      "relevant": [
+        "fa-log"
+      ],
+      "tag": "paraphrase",
+      "language": "fa",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "cross-fa",
+      "text": "پیش از انتشار کد چگونه خطاهای تغییرات را بررسی کنم؟",
+      "relevant": [
+        "review",
+        "tr-review"
+      ],
+      "tag": "cross-language",
+      "language": "fa",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "cross-en",
+      "text": "Keep one offline copy and attempt a monthly recovery drill.",
+      "relevant": [
+        "tr-backup",
+        "fa-backup"
+      ],
+      "tag": "cross-language",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "scope-shared",
+      "text": "two independent reviewers",
+      "relevant": [
+        "shared-release"
+      ],
+      "tag": "scope",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "scope-orchid",
+      "text": "internal preview builds one maintainer",
+      "relevant": [
+        "orchid-release"
+      ],
+      "tag": "scope",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "scope-hidden",
+      "text": "MAPLE-ONLY-NEBULA",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "support-marker",
+      "text": "CEDAR-RESTORE-42",
+      "relevant": [
+        "restore-checklist"
+      ],
+      "tag": "support",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "legacy-marker",
+      "text": "AMBER-LEGACY-17",
+      "relevant": [
+        "legacy-name"
+      ],
+      "tag": "legacy",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "absent-en",
+      "text": "What is the launch date of the lunar aquarium?",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "en",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "absent-tr",
+      "text": "Mavi zürafanın pasaport numarası nedir?",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "tr",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "absent-fa",
+      "text": "شماره گذرنامه زرافه آبی چیست؟",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "fa",
+      "surface": "agents",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-exact",
+      "text": "Tombstones",
+      "relevant": [
+        "library-sync"
+      ],
+      "tag": "exact",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-code",
+      "text": "SQLite",
+      "relevant": [
+        "library-sync"
+      ],
+      "tag": "exact-code",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-para",
+      "text": "How can two computers exchange updates without copying an open database?",
+      "relevant": [
+        "library-sync"
+      ],
+      "tag": "paraphrase",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-vector",
+      "text": "cosine",
+      "relevant": [
+        "library-vector"
+      ],
+      "tag": "literal",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-tr",
+      "text": "Sözcükler farklı",
+      "relevant": [
+        "library-tr"
+      ],
+      "tag": "literal",
+      "language": "tr",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-tr-para",
+      "text": "Aynı fikri başka kelimelerle yazınca yine bulabilir miyim?",
+      "relevant": [
+        "library-tr"
+      ],
+      "tag": "paraphrase",
+      "language": "tr",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-fa",
+      "text": "ویرایش‌های همزمان",
+      "relevant": [
+        "library-fa"
+      ],
+      "tag": "literal",
+      "language": "fa",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-fa-para",
+      "text": "اگر دو دستگاه یک متن را تغییر دهند کدام نسخه باقی می‌ماند؟",
+      "relevant": [
+        "library-fa"
+      ],
+      "tag": "paraphrase",
+      "language": "fa",
+      "surface": "library",
+      "scope": "orchid"
+    },
+    {
+      "id": "fts-absent",
+      "text": "kumquat submarine orbit",
+      "relevant": [],
+      "tag": "no-answer",
+      "language": "en",
+      "surface": "library",
+      "scope": "orchid"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+<!-- board/chatfolder-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Title bar: the attached folder, as now</figcaption>
+    <div class="part-cell part-msg">
+      <button type="button" class="ws-works-in" title="/Users/example/Projects/nubex-ai" aria-label="Working folder nubex-ai. Change…">
+        {{icon/folder-open-3}}<span>nubex-ai</span>
+      </button>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Title bar: moved to a worktree</figcaption>
+    <div class="part-cell part-msg">{{chatfolder/ws-works-in-working-folder-nubex-ai-change}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">In the transcript: moved</figcaption>
+    <div class="part-cell part-msg">{{chatfolder/ws-folder-move-now-working-in-feat-nubex-monor}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Moved back</figcaption>
+    <div class="part-cell part-msg"><p class="ws-folder-move">{{icon/folder-open-6}}<span>Back in <strong>nubex-ai</strong> on main</span></p></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The worktree was removed</figcaption>
+    <div class="part-cell part-msg"><p class="ws-folder-move">{{icon/folder-x}}<span>The worktree was removed. Back in <strong>nubex-ai</strong>.</span></p></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A folder it may not move to</figcaption>
+    <div class="part-cell part-msg">
+      <p class="ws-folder-move">
+        {{icon/circle-exclamation-point-4}}<span>Could not move to <strong>Documents</strong>: it is not part of this project. Change the folder yourself in the title bar.</span>
+      </p>
+    </div>
+  </figure>
+</div>
+
+<!-- board/chatfolder-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jainubexjobs}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles">
+                <h1 class="ws-title">Nubex</h1>
+                {{chatfolder/ws-works-in-working-folder-nubex-ai-change}}
+              </div>
+              {{common/ws-titlebar-actions-2}}
+            </header>
+          {{|}}
+            <div class="ws-card">{{chatfolder/resizable-panel-group-todayturn-the-site-into-a-monor}}</div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}

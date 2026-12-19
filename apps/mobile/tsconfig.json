@@ -1,0 +1,59 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "lib": [
+      "es2024",
+      "dom"
+    ]
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../packages/accounts"
+    },
+    {
+      "path": "../../packages/chat-state"
+    },
+    {
+      "path": "../../packages/engine"
+    },
+    {
+      "path": "../../packages/plugin-api"
+    },
+    {
+      "path": "../../packages/plugins/instructions"
+    },
+    {
+      "path": "../../packages/plugins/logger"
+    },
+    {
+      "path": "../../packages/plugins/memory"
+    },
+    {
+      "path": "../../packages/plugins/router"
+    },
+    {
+      "path": "../../packages/plugins/skills"
+    },
+    {
+      "path": "../../packages/plugins/web"
+    },
+    {
+      "path": "../../packages/providers"
+    },
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/theme"
+    }
+  ],
+  "exclude": [
+    "src/ui"
+  ]
+}

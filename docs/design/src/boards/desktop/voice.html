@@ -1,0 +1,353 @@
+<!-- board/voice-button -->
+<div class="parts-sheet">
+  <p class="parts-note">At rest</p>
+  <figure class="part">
+    <figcaption class="board-label">Idle</figcaption>
+    <div class="part-cell part-mic">
+      {{common/ws-mic-dictate}}
+      <span class="sr-only" role="status"></span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. Click to start, or hold to talk." data-state="idle" data-preview="hover" class="{{look/ws-mic-icon-sm}}">
+        {{icon/mic}}
+      </button>
+      <span class="sr-only" role="status"></span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. Click to start, or hold to talk." data-state="idle" data-preview="focus" class="{{look/ws-mic-icon-sm}}">
+        {{icon/mic}}
+      </button>
+      <span class="sr-only" role="status"></span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pressed</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" title="Dictate. Click to start, or hold to talk." data-state="idle" data-preview="pressed" class="{{look/ws-mic-icon-sm}}">
+        {{icon/mic}}
+      </button>
+      <span class="sr-only" role="status"></span>
+    </div>
+  </figure>
+  <p class="parts-note">Getting ready</p>
+  <figure class="part">
+    <figcaption class="board-label">macOS is asking, first press only</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate}}
+      <span class="sr-only" role="status">Waiting for microphone access</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Downloading English</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate-2}}
+      <span class="sr-only" role="status">Downloading English dictation</span>
+    </div>
+  </figure>
+  <p class="parts-note">Microphone on</p>
+  <figure class="part">
+    <figcaption class="board-label">Listening, silence</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="0" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-2}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, quiet</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="1" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-3}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, speaking</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-4}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, loud</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="4" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-5}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, hover</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" data-preview="hover" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-6}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Listening, keyboard focus</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Stop dictating (Esc)" data-state="listening" data-level="2" data-preview="focus" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-7}}
+      </button>
+      <span class="sr-only" role="status">Listening</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Held (push to talk)</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Release to stop" data-state="listening" data-held="true" data-level="2" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-8}}
+      </button>
+      <span class="sr-only" role="status">Listening. Release to stop</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Held, keyboard focus</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-pressed="true" title="Release to stop" data-state="listening" data-held="true" data-level="2" data-preview="focus" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-9}}
+      </button>
+      <span class="sr-only" role="status">Listening. Release to stop</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Send pressed: last words</figcaption>
+    <div class="part-cell part-mic">
+      <button type="button" data-slot="button" data-size="icon-sm" aria-label="Dictate" aria-busy="true" title="Finishing the last words" data-state="finishing" class="{{look/ws-mic-icon-sm}}">
+        {{icon/clipped-art-10}}
+      </button>
+      <span class="sr-only" role="status">Finishing the last words</span>
+    </div>
+  </figure>
+  <p class="parts-note">Cannot start</p>
+  <figure class="part">
+    <figcaption class="board-label">Microphone off for JAI</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate-3}}
+      <span class="sr-only" role="status">The microphone is off for JAI</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">This Mac does not allow it</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate-4}}
+      <span class="sr-only" role="status">This Mac does not let JAI use the microphone</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">This Mac cannot dictate</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate-5}}
+      <span class="sr-only" role="status">Dictation is not available on this Mac</span>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No English model, or it failed</figcaption>
+    <div class="part-cell part-mic">
+      {{voice/ws-mic-dictate-6}}
+      <span class="sr-only" role="status">English dictation is not installed</span>
+    </div>
+  </figure>
+</div>
+
+<!-- board/voice-cannot -->
+<div class="parts-sheet">
+  <p class="parts-note">Microphone</p>
+  <figure class="part">
+    <figcaption class="board-label">Microphone off for JAI</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mm-banner-warning" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>Dictation needs the microphone, which is off for JAI.</p></div>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base}}">Permissions…</button>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-3}}
+          <span class="sr-only" role="status">The microphone is off for JAI</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Permissions…: Settings, Permissions, Microphone row</figcaption>
+    {{common/part-cell-microphonemicrophone-deniedlet}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">… after Request…: System Settings is open</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          {{common/text-sm-group-microphonemicrophone-waiting-f}}
+          <button type="button" data-disabled disabled data-slot="button" aria-label="Request Microphone" class="{{look/button-base-13}}">Request…</button>
+        </div>
+        {{common/br-steps-choose-privacy-security-then}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">… back from System Settings: JAI is reopened</figcaption>
+    <div class="part-cell part-perm settings-pane">
+      <div class="py-2.5" data-permission="Microphone">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-medium">Microphone</h3>
+            <p class="{{look/p-base}}" role="status">
+              <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Microphone, </span><span>Still off</span>
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+          </div>
+          {{common/button-request-microphone}}
+        </div>
+        {{common/br-warn-turned-it-on-reopen-jai}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Restricted on this Mac</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>This Mac does not let JAI use the microphone, so JAI cannot dictate.</p></div>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-4}}
+          <span class="sr-only" role="status">This Mac does not let JAI use the microphone</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">English dictation</p>
+  <figure class="part">
+    <figcaption class="board-label">Not installed</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mm-banner-warning" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>English dictation is not installed on this Mac.</p></div>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base}}">Download</button>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-6}}
+          <span class="sr-only" role="status">English dictation is not installed</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Downloading</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/loader-circle-3}}
+          <div class="mm-banner-text">
+            <p>Downloading English dictation… Dictation starts when it is done.</p>
+            <div class="mic-progress" role="progressbar" aria-label="Download"><span style="width: 40%;"></span></div>
+          </div>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base-2}}">Cancel</button>
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-2}}
+          <span class="sr-only" role="status">Downloading English dictation</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Download failed</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mm-banner-error" role="alert">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>English dictation did not download. Check the connection.</p></div>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base}}">Try again</button>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-7}}
+          <span class="sr-only" role="status">Dictation stopped working</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Failed</p>
+  <figure class="part">
+    <figcaption class="board-label">Dictation stopped working: the words so far stay</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mm-banner-error" role="alert">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>Dictation stopped working. The words so far are kept.</p></div>
+          <button type="button" data-slot="button" class="{{look/mm-banner-action-base}}">Try again</button>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{voice/input-group-control-message-jai-3}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-7}}
+          <span class="sr-only" role="status">Dictation stopped working</span>
+          {{common/ws-send-send-message-2}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Not available on this Mac</p>
+  <figure class="part">
+    <figcaption class="board-label">macOS older than 26: nothing to fix</figcaption>
+    <div class="part-cell part-voice">
+      <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+        <div class="mm-banner mic-notice mic-notice-quiet" role="status">
+          {{icon/mic-off-2}}
+          <div class="mm-banner-text"><p>Dictation is not available on this Mac. It needs macOS 26 or later.</p></div>
+          {{voice/mm-banner-dismiss-dismiss-dictation-message}}
+        </div>
+        {{common/input-group-control-message-jai}}
+        <div role="group" data-slot="input-group-addon" data-align="block-end" class="{{look/ws-composer-actions-base}}">
+          {{common/ws-model-control-model}}
+          {{common/dropdown-menu-trigger-effort}}
+          {{voice/ws-mic-dictate-5}}
+          <span class="sr-only" role="status">Dictation is not available on this Mac</span>
+          {{common/ws-send-send-message}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

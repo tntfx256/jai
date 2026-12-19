@@ -1,0 +1,187 @@
+<!-- board/skills-card -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">New, shared</figcaption>
+    <div class="part-cell part-skill">{{skills/ws-decision-save-a-skill}}</div>
+  </figure>
+  {{skills/part-new-in-the-project-longsave-t}}
+  {{skills/part-show-allsave-the-new-skill-des}}
+  <figure class="part">
+    <figcaption class="board-label">Update</figcaption>
+    <div class="part-cell part-skill">
+      <div class="ws-decision ss-card" role="group" aria-label="Save a skill">
+        <p><strong>Update the skill “release-notes”?</strong></p>
+        {{skills/p-agents-skills-release-notes}}
+        {{skills/ss-line-group-the-changes}}
+        {{skills/group-button-group-don-t-savesave}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pointer on Save</figcaption>
+    <div class="part-cell part-skill">
+      <div class="ws-decision ss-card" role="group" aria-label="Save a skill">
+        <p><strong>Update the skill “release-notes”?</strong></p>
+        {{skills/p-agents-skills-release-notes}}
+        {{skills/ss-line-group-the-changes}}
+        <div class="ss-actions">
+          <button type="button" data-slot="button" class="{{look/button-base-9}}">Don’t Save</button>
+          <button type="button" data-slot="button" class="{{look/button-base-32}}">Save</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard on Don’t Save</figcaption>
+    <div class="part-cell part-skill">
+      <div class="ws-decision ss-card" role="group" aria-label="Save a skill">
+        <p><strong>Update the skill “release-notes”?</strong></p>
+        {{skills/p-agents-skills-release-notes}}
+        {{skills/ss-line-group-the-changes}}
+        <div class="ss-actions">
+          <button type="button" data-slot="button" class="{{look/button-base-33}}">Don’t Save</button>
+          <button type="button" data-slot="button" class="{{look/button-base-9}}">Save</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Saving</figcaption>
+    <div class="part-cell part-skill">
+      <div class="ws-decision ss-card" role="group" aria-label="Save a skill">
+        <p><strong>Update the skill “release-notes”?</strong></p>
+        {{skills/p-agents-skills-release-notes}}
+        {{skills/ss-line-group-the-changes}}
+        <div class="ss-actions">
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-9}}">Don’t Save</button>
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-9}}">Saving…</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After Save</figcaption>
+    <div class="part-cell part-skill">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div><strong class="ws-decision-answer">Save the new skill “release-notes”?</strong>Save</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After Don’t Save</figcaption>
+    <div class="part-cell part-skill">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div><strong class="ws-decision-answer">Save the new skill “release-notes”?</strong>Don’t Save</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Replied instead</figcaption>
+    <div class="part-cell part-skill">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                      <div><strong class="ws-decision-answer">Save the new skill “release-notes”?</strong><span class="ss-note">Not saved.</span>Make it shorter first.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">The file changed meanwhile</figcaption>
+    <div class="part-cell part-skill">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                      <div>
+                        <strong class="ws-decision-answer">Save the new skill “release-notes”?</strong><span class="ss-note">Not saved: the file changed after this was proposed.</span>Save
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t write</figcaption>
+    <div class="part-cell part-skill">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}">
+                      <div><strong class="ws-decision-answer">Save the new skill “release-notes”?</strong><span class="ss-note">Not saved: the folder can’t be written.</span>Save</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/skills-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{skills/resizable-panel-group-jairelease-2-4a-quick-questionr}}
+  {{/}}
+{{/}}

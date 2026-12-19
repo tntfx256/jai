@@ -1,0 +1,558 @@
+<!-- browser/br-sketch-body-release-calendar -->
+<div class="br-sketch-body">
+  <h4>Release calendar</h4>
+  <div class="br-sketch-month">
+    <i></i>
+    <span></span>
+    <i></i>
+  </div>
+  {{common/br-sketch-grid}}
+  <p></p>
+  <p></p>
+  <p></p>
+</div>
+
+<!-- browser/br-sketch-release-calendarpage-native-v -->
+<div class="br-sketch" aria-hidden="true">
+  <div class="br-sketch-nav">
+    <i></i>
+    <i></i>
+    <i></i>
+    <b></b>
+  </div>
+  {{browser/br-sketch-body-release-calendar}}
+  <span class="br-sketch-tag">Page · native view</span>
+</div>
+
+<!-- browser/br-strip -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  <div class="br-field" data-editing data-preview="focus" data-security="secure">
+    <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+    <input class="br-url br-input" aria-label="Address" placeholder="Enter a web address" value="ferries.example/tickets">
+  </div>
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-2 -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{browser/br-field}}
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-acme-com-pricing -->
+<div class="br-strip br-address" data-security="secure" data-point="true">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{browser/br-field-acme-com-pricing}}
+  {{browser/br-btn-point-at-an-element-2}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-acme-com-pricing-2 -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{browser/br-field-acme-com-pricing}}
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-compare-train-and-ferry-times -->
+<div class="br-strip br-drive" data-mode="working">
+  <div class="br-drive-top">
+    <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+    <span class="br-drive-text" title="Compare train and ferry times · Reading the fares table">
+      <strong><bdi>Compare train and ferry times</bdi></strong><span class="br-drive-action"> · Reading the fares table</span>
+    </span>
+    <button type="button" data-slot="button" title="Stop Compare train and ferry times. The tab stays open." class="{{look/br-drive-button-base}}">Stop</button>
+  </div>
+  <span class="sr-only" role="status">Compare train and ferry times · working here</span>
+</div>
+
+<!-- browser/br-strip-couldn-t-reload-that-page-the -->
+<div class="br-strip br-notice" data-tone="warn" role="status">
+  {{icon/triangle-exclamation-point}}
+  <span>Couldn’t reload that page. The server didn’t answer.</span>
+  <button type="button" data-slot="button" class="{{look/br-notice-action-base}}">Try Again</button>
+</div>
+
+<!-- browser/br-strip-device-size -->
+<div class="br-strip br-device-bar" role="group" aria-label="Device size">
+  {{browser/br-device-select-fit-paneiphone-18-proiphone-18}}
+  {{browser/br-device-size}}
+  <span class="br-device-end">{{browser/br-btn-fit-pane}}</span>
+</div>
+
+<!-- browser/br-strip-enter-a-web-address -->
+<div class="br-strip br-address" data-security="secure">
+  {{browser/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{browser/br-field-enter-a-web-address}}
+  {{browser/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-ferries-example-fares -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  <div class="br-field" data-security="secure">
+    <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+    <button type="button" class="br-url" aria-label="Address: https://ferries.example/fares" title="https://ferries.example/fares">
+      <b>ferries.example</b><span>/fares</span>
+    </button>
+  </div>
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-ferries-example-timetable-buyuk -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{common/br-field-ferries-example-timetable-buyuk}}
+  {{common/br-btn-point-at-an-element}}
+  <button type="button" data-slot="dropdown-menu-trigger" aria-label="More" title="More" data-preview="focus" aria-haspopup="menu" aria-expanded="false" class="{{look/br-btn-base-2}}">
+    {{icon/ellipsis}}
+  </button>
+</div>
+
+<!-- browser/br-strip-pointing-at-the-page -->
+<div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="hover">
+  {{browser/br-pick-top-pointingdone}}
+  <p class="br-pick-label">Text “$19 / month”</p>
+  <p class="br-pick-hint">Click or press Return to add it to the chat. ↑ ↓ move to its parent or child.</p>
+</div>
+
+<!-- browser/br-strip-pointing-at-the-page-2 -->
+<div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="ready">
+  {{browser/br-pick-top-pointingdone}}
+  <p class="br-pick-label" data-plain="true">Move over the page and click an element.</p>
+  <p class="br-pick-hint">Esc to stop.</p>
+</div>
+
+<!-- browser/br-strip-pointing-at-the-page-3 -->
+<div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="hover">
+  {{browser/br-pick-top-pointingdone}}
+  <p class="br-pick-label">Field “Coupon code”</p>
+  <p class="br-pick-note">A form field: its value is never sent.</p>
+  <p class="br-pick-hint">Click or press Return to add it to the chat. ↑ ↓ move to its parent or child.</p>
+</div>
+
+<!-- browser/br-strip-pointing-at-the-page-4 -->
+<div class="br-strip br-pick" role="group" aria-label="Pointing at the page" data-kind="hover">
+  {{browser/br-pick-top-pointingdone}}
+  <p class="br-pick-label">Text “Your plan: Pro, $19 / month”</p>
+  <p class="br-pick-note br-pick-signed">{{icon/user-round}}You’re signed in on acme.com. The text of this element goes to the model.</p>
+  <p class="br-pick-hint">Click or press Return to add it to the chat. ↑ ↓ move to its parent or child.</p>
+</div>
+
+<!-- browser/br-strip-releases-acme-com-calendar -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{browser/br-field-releases-acme-com-calendar}}
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- browser/br-strip-stopped-the-tab-stays-opendis -->
+<div class="br-strip br-drive" data-mode="stopped">
+  <div class="br-drive-top">
+    <span class="br-drive-mark" data-mode="stopped" aria-hidden="true"></span>
+    <span class="br-drive-text" title="Stopped · the tab stays open"><strong>Stopped</strong><span class="br-drive-action"> · the tab stays open</span></span>
+    {{browser/br-drive-button-dismiss-this-notice}}
+  </div>
+  <span class="sr-only" role="status">Stopped · the tab stays open</span>
+</div>
+
+<!-- browser/br-strip-that-page-was-closed-to-save-me -->
+<div class="br-strip br-notice" data-tone="info" role="status">
+  {{icon/globe-3}}
+  <span>That page was closed to save memory. This is how it looked.</span>
+  <button type="button" data-slot="button" class="{{look/br-notice-action-base}}">Reload</button>
+</div>
+
+<!-- browser/br-strip-that-page-was-closed-to-save-me-2 -->
+<div class="br-strip br-notice" data-tone="info" role="status">
+  {{icon/globe-3}}
+  <span>That page was closed to save memory.</span>
+  <button type="button" data-slot="button" class="{{look/br-notice-action-base}}">Reload</button>
+</div>
+
+<!-- browser/br-strip-that-page-was-closed-to-save-me-3 -->
+<div class="br-strip br-notice" data-tone="info" role="status">
+  {{icon/globe-3}}
+  <span>That page was closed to save memory. This is how it looked.</span>
+  {{browser/br-notice-action-reloading}}
+</div>
+
+<!-- browser/br-strip-working-here-clicking-march -->
+<div class="br-strip br-drive" data-mode="working">
+  <div class="br-drive-top">
+    <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+    {{browser/br-drive-text-working-here-clicking-march}}
+    {{browser/br-drive-button-stop-the-tab-stays-open}}
+  </div>
+  <span class="sr-only" role="status">Working here</span>
+</div>
+
+<!-- browser/br-strip-working-here-reading-the-fare -->
+<div class="br-strip br-drive" data-mode="working">
+  <div class="br-drive-top">
+    <span class="br-drive-mark" data-mode="working" aria-hidden="true"></span>
+    <span class="br-drive-text" title="Working here · Reading the fares table">
+      <strong>Working here</strong><span class="br-drive-action"> · Reading the fares table</span>
+    </span>
+    {{browser/br-drive-button-stop-the-tab-stays-open}}
+  </div>
+  <span class="sr-only" role="status">Working here</span>
+</div>
+
+<!-- browser/br-suggest-addresses-you-visited -->
+<div class="br-suggest" role="listbox" aria-label="Addresses you visited">
+  <div class="br-sg" role="option" aria-selected="true" data-active="true" title="Büyükada ferries&#10;https://ferries.example/timetable/buyukada">
+    <span class="br-sg-icon" aria-hidden="true">{{icon/globe-3}}</span>
+    {{browser/br-sg-text-b-y-kada-ferriesferries-example}}
+    {{browser/br-sg-remove-remove-b-y-kada-ferries-from-hi}}
+  </div>
+  {{browser/br-sg-ferry-fares-and-tickets-https}}
+  {{browser/br-sg-fleet-status-report-sea-trials}}
+</div>
+
+<!-- browser/br-suggest-anchor-b-y-kada-ferriesferries-example -->
+<div class="br-suggest-anchor">{{browser/br-suggest-addresses-you-visited}}</div>
+
+<!-- browser/br-tab-b-y-kada-weather -->
+<div role="tab" aria-selected="false" class="br-tab" title="Büyükada weather">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Büyükada weather</span>
+  {{browser/br-tab-close-close-b-y-kada-weather}}
+</div>
+
+<!-- browser/br-tab-b-y-kada-weather-2 -->
+<div role="tab" aria-selected="true" class="br-tab" title="Büyükada weather">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Büyükada weather</span>
+  {{browser/br-tab-close-close-b-y-kada-weather}}
+</div>
+
+<!-- browser/br-tab-b-y-kada-weather-find-hotels-n -->
+<div role="tab" aria-selected="false" class="br-tab" title="Büyükada weather&#10;Find hotels near Galata · working here" aria-label="Büyükada weather, Find hotels near Galata · working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Büyükada weather</span>
+  {{browser/br-busy-find-hotels-near-galata-worki}}
+  {{browser/br-tab-close-close-b-y-kada-weather}}
+</div>
+
+<!-- browser/br-tab-cafes-on-the-quay -->
+<div role="tab" aria-selected="false" class="br-tab" title="Cafes on the quay">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Cafes on the quay</span>
+  <button type="button" class="br-tab-close" aria-label="Close Cafes on the quay" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-changelog -->
+<div role="tab" aria-selected="true" class="br-tab" title="Changelog">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Changelog</span>
+  <button type="button" class="br-tab-close" aria-label="Close Changelog" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-changelog-working-here -->
+<div role="tab" aria-selected="true" class="br-tab" title="Changelog&#10;Working here" aria-label="Changelog, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Changelog</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  <button type="button" class="br-tab-close" aria-label="Close Changelog" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-close-close-b-y-kada-weather -->
+<button type="button" class="br-tab-close" aria-label="Close Büyükada weather" title="Close Tab">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-close-close-b-y-kada-weather-2 -->
+<button type="button" class="br-tab-close" aria-label="Close Büyükada weather" title="Close Tab" data-preview="hover">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-close-close-changelog -->
+<button type="button" class="br-tab-close" aria-label="Close Changelog" title="Close Tab" data-preview="pressed">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-close-close-plans-and-pricing -->
+<button type="button" class="br-tab-close" aria-label="Close Plans and pricing" title="Close Tab">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-close-close-plans-and-pricing-2 -->
+<button type="button" class="br-tab-close" aria-label="Close Plans and pricing" title="Close Tab" data-preview="focus">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-close-close-release-calendar -->
+<button type="button" class="br-tab-close" aria-label="Close Release calendar" title="Close Tab">{{icon/x-4}}</button>
+
+<!-- browser/br-tab-ferries-example-fares -->
+<div role="tab" aria-selected="false" class="br-tab" title="ferries.example/fares">
+  {{icon/globe-3}}
+  <span class="br-tab-title">ferries.example/fares</span>
+  <button type="button" class="br-tab-close" aria-label="Close ferries.example/fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-fares -->
+<div role="tab" aria-selected="false" class="br-tab" title="Ferry fares">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry fares</span>
+  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-fares-2 -->
+<div role="tab" aria-selected="true" class="br-tab" title="Ferry fares">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry fares</span>
+  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-fares-compare-train-and -->
+<div role="tab" aria-selected="true" class="br-tab" title="Ferry fares&#10;Compare train and ferry times · working here" aria-label="Ferry fares, Compare train and ferry times · working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry fares</span>
+  {{browser/br-busy-compare-train-and-ferry-times}}
+  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-fares-working-here -->
+<div role="tab" aria-selected="false" class="br-tab" title="Ferry fares&#10;Working here" aria-label="Ferry fares, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry fares</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-fares-working-here-2 -->
+<div role="tab" aria-selected="true" class="br-tab" title="Ferry fares&#10;Working here" aria-label="Ferry fares, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry fares</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  <button type="button" class="br-tab-close" aria-label="Close Ferry fares" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-ferry-timetable -->
+<div role="tab" aria-selected="false" class="br-tab" title="Ferry timetable">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry timetable</span>
+  {{common/br-tab-close-close-ferry-timetable}}
+</div>
+
+<!-- browser/br-tab-find-ho -->
+<div role="tab" aria-selected="false" class="br-tab" title="جدول کشتی‌های بیوک‌آدا&#10;Find hotels near Galata · working here" aria-label="جدول کشتی‌های بیوک‌آدا, Find hotels near Galata · working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">جدول کشتی‌های بیوک‌آدا</span>
+  {{browser/br-busy-find-hotels-near-galata-worki}}
+  <button type="button" class="br-tab-close" aria-label="Close جدول کشتی‌های بیوک‌آدا" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-fleet-status-report-sea-trials -->
+<div role="tab" aria-selected="true" class="br-tab" title="Fleet status report: sea trials, maintenance windows and crew rotations&#10;Working here" aria-label="Fleet status report: sea trials, maintenance windows and crew rotations, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Fleet status report: sea trials, maintenance windows and crew rotations</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  <button type="button" class="br-tab-close" aria-label="Close Fleet status report: sea trials, maintenance windows and crew rotations" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-island-hotels -->
+<div role="tab" aria-selected="false" class="br-tab" title="Island hotels">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Island hotels</span>
+  <button type="button" class="br-tab-close" aria-label="Close Island hotels" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-island-hotels-2 -->
+<div role="tab" aria-selected="true" class="br-tab" title="Island hotels">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Island hotels</span>
+  <button type="button" class="br-tab-close" aria-label="Close Island hotels" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-island-hotels-working-here -->
+<div role="tab" aria-selected="false" class="br-tab" title="Island hotels&#10;Working here" aria-label="Island hotels, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Island hotels</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  <button type="button" class="br-tab-close" aria-label="Close Island hotels" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-map-of-the-island -->
+<div role="tab" aria-selected="false" class="br-tab" title="Map of the island">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Map of the island</span>
+  <button type="button" class="br-tab-close" aria-label="Close Map of the island" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-mark -->
+<span class="br-tab-mark" aria-hidden="true"><img src="{{image/tab-icon}}" class="br-tab-icon" width="32" height="32" alt></span>
+
+<!-- browser/br-tab-new-tab -->
+<div role="tab" aria-selected="false" class="br-tab" title="New tab">
+  {{icon/globe-3}}
+  <span class="br-tab-title">New tab</span>
+  <button type="button" class="br-tab-close" aria-label="Close New tab" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-new-tab-2 -->
+<div role="tab" aria-selected="true" class="br-tab" title="New tab">
+  {{icon/globe-3}}
+  <span class="br-tab-title">New tab</span>
+  <button type="button" class="br-tab-close" aria-label="Close New tab" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-night-ferry-back -->
+<div role="tab" aria-selected="false" class="br-tab" title="Night ferry back">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Night ferry back</span>
+  <button type="button" class="br-tab-close" aria-label="Close Night ferry back" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-packing-list -->
+<div role="tab" aria-selected="false" class="br-tab" title="Packing list">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Packing list</span>
+  <button type="button" class="br-tab-close" aria-label="Close Packing list" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tab-release-calendar-working-here -->
+<div role="tab" aria-selected="true" class="br-tab" title="Release calendar&#10;Working here" aria-label="Release calendar, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Release calendar</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  {{browser/br-tab-close-close-release-calendar}}
+</div>
+
+<!-- browser/br-tab-release-calendar-working-here-2 -->
+<div role="tab" aria-selected="false" class="br-tab" title="Release calendar&#10;Working here" aria-label="Release calendar, Working here">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Release calendar</span>
+  <span class="br-busy" role="img" aria-label="Working here" title="Working here"></span>
+  {{browser/br-tab-close-close-release-calendar}}
+</div>
+
+<!-- browser/br-tab-sunset-times -->
+<div role="tab" aria-selected="false" class="br-tab" title="Sunset times">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Sunset times</span>
+  <button type="button" class="br-tab-close" aria-label="Close Sunset times" title="Close Tab">{{icon/x-4}}</button>
+</div>
+
+<!-- browser/br-tabrow -->
+<header class="br-tabrow"><div class="br-tabset">{{common/br-btn-new-tab}}</div></header>
+
+<!-- browser/br-tabrow-ferry-timetableb-y-kada-weather -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="start" data-left="144">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-b-y-kada-weather}}
+      {{browser/br-tab-island-hotels}}
+      {{browser/br-tab-ferry-fares-working-here-2}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-ferry-timetableb-y-kada-weather-2 -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="start" data-left="144">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-b-y-kada-weather}}
+      {{browser/br-tab-island-hotels-working-here}}
+      {{browser/br-tab-ferry-fares-compare-train-and}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-ferry-timetableb-y-kada-weather-3 -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-b-y-kada-weather}}
+      {{browser/br-tab-island-hotels}}
+      {{browser/br-tab-ferry-fares-working-here-2}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-ferry-timetableb-y-kada-weather-4 -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-b-y-kada-weather}}
+      {{browser/br-tab-island-hotels-working-here}}
+      {{browser/br-tab-ferry-fares-compare-train-and}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-ferry-timetableb-y-kada-weather-5 -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs" data-cut="start" data-left="24">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-b-y-kada-weather}}
+      {{browser/br-tab-island-hotels}}
+      {{browser/br-tab-ferry-fares-working-here-2}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-ferry-timetablerelease-calendar -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+      {{browser/br-tab-ferry-timetable}}
+      {{browser/br-tab-release-calendar-working-here}}
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-new-tab -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs">{{browser/br-tab-new-tab-2}}</div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabrow-plans-and-pricing -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    <div class="br-tabs" role="tablist" aria-label="Browser tabs">
+      <div role="tab" aria-selected="true" class="br-tab" title="Plans and pricing">
+        {{icon/globe-3}}
+        <span class="br-tab-title">Plans and pricing</span>
+        {{browser/br-tab-close-close-plans-and-pricing}}
+      </div>
+    </div>
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- browser/br-tabs-browser-tabs -->
+<div class="br-tabs" role="tablist" aria-label="Browser tabs">
+  {{common/br-tab-ferry-timetable}}
+  {{browser/br-tab-b-y-kada-weather}}
+</div>

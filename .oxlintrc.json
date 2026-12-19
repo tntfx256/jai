@@ -1,0 +1,21 @@
+{
+  "jsPlugins": [
+    "eslint-plugin-better-tailwindcss"
+  ],
+  "settings": {
+    "better-tailwindcss": {
+      "cwd": "apps/desktop",
+      "entryPoint": "renderer/src/app.css"
+    }
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/release/**",
+    "apps/desktop/src/renderer.js"
+  ],
+  "rules": {
+    "no-debugger": "error",
+    "better-tailwindcss/no-conflicting-classes": "error",
+    "better-tailwindcss/no-concatenated-classes": "warn"
+  }
+}

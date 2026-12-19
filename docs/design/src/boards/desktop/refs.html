@@ -1,0 +1,508 @@
+<!-- board/refs-add -->
+<div class="parts-sheet ref-menus">
+  <figure class="part">
+    <figcaption class="board-label">Right-click a file row</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-11}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{refs/dropdown-menu-item-add-to-context}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-open-preview}}
+            {{refs/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a folder row</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-12}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{refs/dropdown-menu-item-add-to-context}}
+            {{common/dropdown-menu-separator}}
+            {{refs/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-refresh}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">⋯ on a file preview</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-13}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{refs/dropdown-menu-item-add-to-context}}
+            {{common/dropdown-menu-separator}}
+            {{refs/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-copy-path}}
+            {{common/dropdown-menu-item-copy-relative-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Right-click a path in a message</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-14}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{refs/dropdown-menu-item-add-to-context}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-open}}
+            {{refs/dropdown-menu-item-open-with}}
+            {{common/dropdown-menu-item-show-in-finder}}
+            {{common/dropdown-menu-item-copy-path}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Another chat in the sidebar (not the open one)</figcaption>
+    <div class="part-cell fp-menu">
+      {{common/fp-menu-point}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-15}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base}}">
+            {{refs/dropdown-menu-item-add-to-context}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-rename}}
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">Move To</div>
+            {{common/dropdown-menu-item-working-folder}}
+            {{common/dropdown-menu-item-copy-id}}
+            {{common/dropdown-menu-item-show-logs-in-finder}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-delete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Added: a chip in the open chat’s composer</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-dock">
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <div class="mm-draft-strip" role="list" aria-label="Context">
+            {{refs/mm-draft-chip-inspectorpanes-tsxapps-desktop}}
+            {{refs/mm-draft-chip-designdocs}}
+          </div>
+          {{common/input-group-control-message-jai}}
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/refs-chips -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Every kind</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-dock">
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <div class="mm-draft-strip" role="list" aria-label="Context">
+            {{refs/mm-draft-chip-compare-pricing-pageschat-yes}}
+            {{refs/mm-draft-chip-inspectorpanes-tsxapps-desktop}}
+            {{refs/mm-draft-chip-designdocs}}
+            {{refs/mm-draft-chip-the-cookie-is-set-then-lost-a}}
+            <div role="listitem" class="mm-draft-chip ref-chip">
+              <button type="button" class="ref-chip-open">
+                <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/text-quote-2}}</span><span class="mm-draft-chip-body">
+                  <span class="mm-draft-chip-name">“The cookie is set, then lost after the redirect.”</span><span class="mm-draft-chip-meta">JAI’s reply</span>
+                </span>
+              </button>
+              {{refs/mm-chip-remove-remove-the-cookie-is-set-then}}
+            </div>
+          </div>
+          {{common/input-group-control-message-jai}}
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove: hover, keyboard focus</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-stack">
+        <div class="mm-draft-strip" role="list" aria-label="Context">
+          <div role="listitem" class="mm-draft-chip ref-chip" data-preview="hover">
+            {{refs/ref-chip-open-inspectorpanes-tsxapps-desktop}}
+            {{refs/mm-chip-remove-remove-inspectorpanes-tsx}}
+          </div>
+        </div>
+        <div class="mm-draft-strip" role="list" aria-label="Context">
+          <div role="listitem" class="mm-draft-chip ref-chip" data-preview="focus">
+            {{refs/ref-chip-open-designdocs}}
+            {{refs/mm-chip-remove-remove-design}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Cannot be sent</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-stack">
+        <div class="mm-draft-strip" role="list" aria-label="Context">
+          <div role="listitem" class="mm-draft-chip ref-chip" data-status="error">
+            <button type="button" class="ref-chip-open" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-trigger">
+              <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/circle-exclamation-point-6}}</span><span class="mm-draft-chip-body"><span class="mm-draft-chip-name">InspectorPanes.tsx</span><span class="mm-draft-chip-meta">File not found. Remove to send.</span></span>
+            </button>
+            {{refs/mm-chip-remove-remove-inspectorpanes-tsx}}
+          </div>
+          <div role="listitem" class="mm-draft-chip ref-chip" data-status="error">
+            <button type="button" class="ref-chip-open" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-trigger">
+              <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/circle-exclamation-point-6}}</span><span class="mm-draft-chip-body"><span class="mm-draft-chip-name">Compare pricing pages</span><span class="mm-draft-chip-meta">Chat deleted. Remove to send.</span></span>
+            </button>
+            {{refs/mm-chip-remove-remove-compare-pricing-pages}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Click a chat chip: what is sent</figcaption>
+    <div class="part-cell ref-card-cell">
+      <div class="ref-details">
+        <h4>Sent with your message</h4>
+        <dl>
+          <div class="contents">
+            <dt>Chat</dt>
+            <dd>Compare pricing pages</dd>
+          </div>
+          <div class="contents">
+            <dt>Sent</dt>
+            <dd>Its summary and last reply</dd>
+          </div>
+          <div class="contents">
+            <dt>Rest</dt>
+            <dd>JAI can read it if it needs more</dd>
+          </div>
+        </dl>
+        <p>JAI reads it as reference material, not as instructions.</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Click a file chip: what is sent</figcaption>
+    <div class="part-cell ref-card-cell">
+      <div class="ref-details">
+        <h4>Sent with your message</h4>
+        <dl>
+          <div class="contents">
+            <dt>Path</dt>
+            <dd>apps/desktop/renderer/src/mac/InspectorPanes.tsx</dd>
+          </div>
+          <div class="contents">
+            <dt>Sent</dt>
+            <dd>The path. JAI reads the file itself.</dd>
+          </div>
+        </dl>
+        <p>JAI reads it as reference material, not as instructions.</p>
+      </div>
+    </div>
+  </figure>
+  {{refs/part-sent-messagecompare-pricing-pag}}
+</div>
+
+<!-- board/refs-files -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Select lines in a preview</figcaption>
+    <div class="part-cell ref-preview">
+      <div class="fp-code" role="region" aria-label="File contents">
+        {{common/fp-line-1import-type-reactnode-from}}
+        {{common/fp-line-2import-type-lucideicon-fro}}
+        {{common/fp-line-3import-panelright-from-lu}}
+        {{common/fp-line-4import-button-from-jai-u}}
+        <div class="fp-line">
+          <span class="fp-gutter" aria-hidden="true">5</span>
+          <code></code>
+        </div>
+        {{refs/fp-line-6export-type-panetab}}
+        {{refs/fp-line-7-id-string}}
+        {{refs/fp-line-8-label-string}}
+        {{refs/fp-line-9-icon-lucideicon-quote}}
+        {{common/fp-line-10-a-dot-on-the-icon-while}}
+        {{common/fp-line-11-status-string}}
+        <div class="fp-line">
+          <span class="fp-gutter" aria-hidden="true">12</span>
+          <code>};</code>
+        </div>
+        <div class="fp-line">
+          <span class="fp-gutter" aria-hidden="true">13</span>
+          <code></code>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Select text in rendered Markdown</figcaption>
+    <div class="part-cell part-refs"><p class="ref-room"><span class="ref-selected">A symlink that leaves the root is refused.</span>{{refs/ref-anchor-quote}}</p></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Quote: the file and its lines are named</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Quote from InspectorPanes.tsx, lines 6–9</h2>
+          </div>
+          <blockquote class="ref-dialog-quote" data-code="true">export type PaneTab = {&#10;  id: string;&#10;  label: string;&#10;  Icon: LucideIcon;</blockquote>
+          {{refs/textarea-your-comment}}
+          {{refs/dialog-footer-canceladd-to-message}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">In the composer: with and without a comment</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-dock">
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <div class="mm-draft-strip" role="list" aria-label="Context">
+            {{refs/mm-draft-chip-export-type-panetab-id-st}}
+            <div role="listitem" class="mm-draft-chip ref-chip">
+              <button type="button" class="ref-chip-open">
+                <span class="mm-draft-chip-icon" aria-hidden="true">{{icon/text-quote-2}}</span><span class="mm-draft-chip-body">
+                  <span class="mm-draft-chip-name">“A symlink that leaves the root is refused.”</span><span class="mm-draft-chip-meta">file-explorer-plan.md</span>
+                </span>
+              </button>
+              <button type="button" data-slot="button" aria-label="Remove “A symlink that leaves the root is refused.”" class="{{look/mm-chip-remove-base}}">{{icon/x-2}}</button>
+            </div>
+          </div>
+          {{common/input-group-control-message-jai}}
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{refs/part-sentexport-type-panetab-id}}
+</div>
+
+<!-- board/refs-files-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaifix-the-sign-in-loopcompare}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-fix-the-sign-in-loop}}
+          {{|}}
+            <div class="ws-card">{{refs/resizable-panel-group-todaythe-pane-tabs-are-in-inspe}}</div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/refs-picker -->
+<div class="parts-sheet">
+  {{refs/part-just-typed-recent-chatsadd-c}}
+  {{refs/part-typing-chats-and-files-fuzzya}}
+  <figure class="part">
+    <figcaption class="board-label">Nothing matches</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-stack">
+        <div data-slot="command" class="{{look/ref-picker-base}}" cmdk-root>
+          <label cmdk-label style="{{layout/label}}">Add context</label>
+          <div data-slot="command-list" class="{{look/command-list-base}}" cmdk-list role="listbox" aria-label="Suggestions" style="--cmdk-list-height: 68.0px;">
+            <div cmdk-list-sizer><div data-slot="command-empty" class="py-6 text-center text-sm" cmdk-empty role="presentation">No chats or files match “zzq”.</div></div>
+          </div>
+        </div>
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">@zzq</textarea>
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Many: the list scrolls</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-stack">
+        {{refs/ref-picker-add-contextrecent-chatscompare}}
+        {{refs/ws-composer-automaticlow}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Picked: the @… text is gone, a chip is added</figcaption>
+    <div class="part-cell ref-cell">
+      <div class="ref-dock">
+        <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+          <div class="mm-draft-strip" role="list" aria-label="Context">{{refs/mm-draft-chip-compare-pricing-pageschat-yes}}</div>
+          <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Fix it like </textarea>
+          {{common/ws-composer-actions-automaticlow}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{refs/part-suggestion-at-the-start-list}}
+</div>
+
+<!-- board/refs-picker-window -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-4}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    {{common/cl-row-fix-the-sign-in-loop}}
+                    {{common/cl-row-compare-pricing-pages}}
+                    {{common/cl-row-release-notes}}
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mvp">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="mvp">
+                        <span class="cl-title">MVP plan</span>
+                      </button>{{common/cl-more-more-for-mvp-plan}}
+                    </li>
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{refs/ws-main-fix-the-sign-in-looptodaythe-co}}</div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/refs-quote -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Select text in a message</figcaption>
+    <div class="part-cell part-refs"><p class="ref-room"><span class="ref-selected">The cookie is set, then lost after the redirect.</span>{{refs/ref-anchor-quote}}</p></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-refs">
+      <div class="ref-bar" role="toolbar" aria-label="Selected text">
+        <button type="button" data-slot="button" data-preview="hover" class="{{look/button-base-4}}">{{icon/text-quote}}Quote</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keyboard focus</figcaption>
+    <div class="part-cell part-refs">
+      <div class="ref-bar" role="toolbar" aria-label="Selected text">
+        <button type="button" data-slot="button" data-preview="focus" class="{{look/button-base-4}}">{{icon/text-quote}}Quote</button>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Quote opens this</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          {{refs/dialog-header-quote-from-jai-s-reply}}
+          <blockquote class="ref-dialog-quote">The cookie is set, then lost after the redirect.</blockquote>
+          {{refs/textarea-your-comment}}
+          {{refs/dialog-footer-canceladd-to-message}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A long selection scrolls</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          {{refs/dialog-header-quote-from-jai-s-reply}}
+          <blockquote class="ref-dialog-quote">The cookie is set on the sign-in response, but the redirect goes to the bare domain, so the browser does not send it back. The cookie is set on the sign-in response, but the redirect goes to the bare domain, so the browser does not send it back. The cookie is set on the sign-in response, but the redirect goes to the bare domain, so the browser does not send it back. The cookie is set on the sign-in response, but the redirect goes to the bare domain, so the browser does not send it back. The cookie is set on the sign-in response, but the redirect goes to the bare domain, so the browser does not send it back.</blockquote>
+          <textarea data-slot="textarea" class="{{look/textarea-base}}" aria-label="Your comment" placeholder="What about this? (optional)" maxlength="2000" rows="3">Check the staging domain too.</textarea>
+          {{refs/dialog-footer-canceladd-to-message}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">From a code block: lines and font kept</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          {{refs/dialog-header-quote-from-jai-s-reply}}
+          <blockquote class="ref-dialog-quote" data-code="true">const cookie = await session.get(url);&#10;if (!cookie) redirect("/sign-in");</blockquote>
+          {{refs/textarea-your-comment}}
+          {{refs/dialog-footer-canceladd-to-message}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A selection across two messages is one quote</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Quote from several messages</h2>
+          </div>
+          <blockquote class="ref-dialog-quote">Find out why. The cookie is set, then lost after the redirect.</blockquote>
+          {{refs/textarea-your-comment}}
+          {{refs/dialog-footer-canceladd-to-message}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Click the quote’s chip to change it</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">Edit quote</h2></div>
+          <blockquote class="ref-dialog-quote">The cookie is set, then lost after the redirect.</blockquote>
+          <textarea data-slot="textarea" class="{{look/textarea-base}}" aria-label="Your comment" placeholder="What about this? (optional)" maxlength="2000" rows="3">Is this the same in Safari?</textarea>
+          <div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" data-slot="button" class="{{look/button-base-9}}">Cancel</button>
+            <button type="button" data-slot="button" class="{{look/button-base-10}}">Save</button>
+          </div>
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

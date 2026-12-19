@@ -1,0 +1,113 @@
+<!-- chatstatus/cl-more-more-for-compare-the-competitor -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Compare the competitors' pricing pages with ours and list what changed since October" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- chatstatus/cl-row-gemaxiom -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="gem">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="gem">
+    <span class="cl-title">Gemaxiom</span>
+  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Gemaxiom" aria-haspopup="menu" aria-expanded="false">
+    {{icon/ellipsis}}
+  </button>
+</li>
+
+<!-- chatstatus/cl-row-mvp-plan -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="mvp">
+  {{chatstatus/ws-chat-mvp-plan-needs-you}}{{common/cl-more-more-for-mvp-plan}}
+</li>
+
+<!-- chatstatus/cl-row-scientific-research-method -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="srm">
+  {{chatstatus/ws-chat-scientific-research-method-don}}{{common/cl-more-more-for-scientific-research-me}}
+</li>
+
+<!-- chatstatus/cl-row-test -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="test">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="test" title="Test: Error">
+    <span class="cl-title">Test</span><span class="cl-dot" data-kind="error" role="img" aria-label="Error"></span>
+  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Test" aria-haspopup="menu" aria-expanded="false">
+    {{icon/ellipsis}}
+  </button>
+</li>
+
+<!-- chatstatus/part-every-status-at-rest-jaireleas -->
+<figure class="part">
+  <figcaption class="board-label">Every status, at rest</figcaption>
+  <div class="part-cell workspace part-sidebar sd-cell">
+    {{#mac/body}}
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="notes">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="notes" title="Release notes: Working">
+                  <span class="cl-title">Release notes</span><span class="cl-dot" data-kind="working" role="img" aria-label="Working"></span>
+                </button>{{common/cl-more-more-for-release-notes}}
+              </li>
+              {{chatstatus/cl-row-scientific-research-method}}
+              {{chatstatus/cl-row-mvp-plan}}
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="nubex">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="nubex" title="Nubex: Error">
+                  <span class="cl-title">Nubex</span><span class="cl-dot" data-kind="error" role="img" aria-label="Error"></span>
+                </button>{{common/cl-more-more-for-nubex}}
+              </li>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="pricing">
+                <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="pricing" title="Compare pricing pages: Interrupted">
+                  <span class="cl-title">Compare pricing pages</span><span class="cl-dot" data-kind="interrupted" role="img" aria-label="Interrupted"></span>
+                </button>{{common/cl-more-more-for-compare-pricing-pages}}
+              </li>
+              {{common/cl-row-jobs}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    {{/}}
+  </div>
+</figure>
+
+<!-- chatstatus/part-menu-open-jaiscientific-researc -->
+<figure class="part">
+  <figcaption class="board-label">Menu open</figcaption>
+  <div class="part-cell workspace part-sidebar sd-cell">
+    {{#mac/body}}
+      {{#mac/sidebar-4}}
+        <div class="cl-list" role="tree" aria-label="Chats">
+          <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+            <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+              <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="srm">
+                {{chatstatus/ws-chat-scientific-research-method-don}}<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Scientific Research Method" aria-haspopup="menu" aria-expanded="true" data-popup-open data-pressed>
+                  {{icon/ellipsis}}
+                </button>
+              </li>
+              {{chatstatus/cl-row-mvp-plan}}
+              {{common/cl-row-jobs}}
+            </ul>
+          </section>
+        </div>
+      {{/}}
+    {{/}}
+    <div>
+      <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-17}}">
+        <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="More for Scientific Research Method" class="{{look/cl-menu-base}}">
+          {{common/dropdown-menu-item-rename}}
+          {{common/dropdown-menu-sub-trigger-move-to}}
+          {{common/dropdown-menu-item-working-folder}}
+          {{common/dropdown-menu-item-copy-id}}
+          {{common/dropdown-menu-separator}}
+          {{common/dropdown-menu-item-delete}}
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- chatstatus/ws-chat-mvp-plan-needs-you -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="mvp" title="MVP plan: Needs you">
+  <span class="cl-title">MVP plan</span><span class="cl-dot" data-kind="question" role="img" aria-label="Needs you"></span>
+</button>
+
+<!-- chatstatus/ws-chat-scientific-research-method-don -->
+<button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="srm" title="Scientific Research Method: Done">
+  <span class="cl-title">Scientific Research Method</span><span class="cl-dot" data-kind="done" role="img" aria-label="Done"></span>
+</button>

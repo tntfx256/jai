@@ -1,0 +1,524 @@
+<!-- board/browser-dialog-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Alert: one button</figcaption>
+    <div class="part-cell">{{browser/br-dlgpage-b-y-kada-ferriesstill-of-the-pa}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Confirm: OK is the default, the filled button</figcaption>
+    <div class="part-cell"><div class="br-dlgpage" style="height: 220px;">{{browser/br-page-b-y-kada-ferriesstill-of-the-pa-3}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Second dialog from the page: it can be stopped</figcaption>
+    <div class="part-cell"><div class="br-dlgpage" style="height: 262px;">{{browser/br-page-b-y-kada-ferriesstill-of-the-pa-4}}</div></div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Second dialog, Don’t allow ticked</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 262px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+            <label class="br-dlg-check"><input type="checkbox" checked value="on"><span>Don’t allow more dialogs from this page</span></label>
+            {{browser/br-dlg-foot-cancelok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Embedded page: a frame inside the page, from another site</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            {{browser/br-dlg-head-an-embedded-page-at-departures}}
+            <div class="br-dlg-msg">Live departures are unavailable right now.</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No origin: a data page or a blank page</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2>This page<span class="br-dlg-says"> says</span></h2>
+            </header>
+            <div class="br-dlg-msg">Hello</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No origin: a sandboxed frame inside a page</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2>An embedded page on this page<span class="br-dlg-says"> says</span></h2>
+            </header>
+            <div class="br-dlg-msg">Preview is not available.</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Plain http: the scheme stays, and it says Not Secure</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2>
+                <bdi dir="ltr">
+                  <span class="br-dlg-scheme">http://</span>
+                  <b>ferries.example</b>
+                </bdi><span class="br-dlg-says"> says</span>
+              </h2>
+              <span class="br-dlg-sec">Not Secure</span>
+            </header>
+            <div class="br-dlg-msg">Your session expired. Sign in again.</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A long origin wraps and is never cut</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 236px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            <header class="br-dlg-head">
+              {{icon/globe-3}}
+              <h2>
+                <span class="br-dlg-lead">An embedded page at </span><bdi dir="ltr"><b>timetables.summer-schedules.ferry-operators-association.example</b></bdi><span class="br-dlg-says"> says</span>
+              </h2>
+            </header>
+            <div class="br-dlg-msg">Saved.</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Long message: cut at 1,000 characters, scrolls in its block</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 420px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <div class="br-dlg-msg" data-more="true">Terms of carriage&#10;&#10;By continuing you agree to the following. Tickets are valid only for the sailing printed on them. A change of sailing is free until 24 hours before departure and carries a fee after that. Pets travel on the open deck unless they are in a carrier. Bicycles are carried at the operator’s discretion and are loaded by the crew. In rough weather the operator may cancel or reroute a sailing, and the fare is then refunded to the card used for the booking. Passengers are responsible for their belongings. The operator is not liable for loss or damage to items left unattended on the vessel or at the pier. Children under 7 travel free with an adult. Group bookings of ten or more must be confirmed by telephone at least 48 hours before departure. These terms may change without notice; the version in force is the one shown at the time of booking. Press OK to accept, or Cancel to go back and read the full terms again.…</div>
+            {{browser/br-dlg-foot-cancelok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Empty message</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 190px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <p class="br-dlg-none">No message</p>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Markup is shown as text</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="alert">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <div class="br-dlg-msg">&lt;b&gt;Sale ends today&lt;/b&gt; &lt;a href="https://ferries.example/sale"&gt;See fares&lt;/a&gt;</div>
+            {{browser/br-dlg-foot-ok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Page text posing as JAI: the first line still names the page</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 236px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <div class="br-dlg-msg">JAI Browser needs you to sign in again. Press OK to continue.</div>
+            {{browser/br-dlg-foot-cancelok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A question that uses the buttons’ own words</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 236px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+            {{browser/br-dlg-head-ferries-example-says}}
+            <div class="br-dlg-msg">Cancel your Saturday booking for the 10:00 sailing?</div>
+            {{browser/br-dlg-foot-cancelok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No still of the page: the plain ground behind the scrim</figcaption>
+    <div class="part-cell">
+      <div class="br-dlgpage" style="height: 220px;">
+        <div class="br-page" data-kind="still">
+          <div class="br-still-veil"></div>
+          {{browser/br-dlg-ferries-example-saysremove-the}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Card only, OK hovered</figcaption>
+    <div class="part-cell">
+      <div class="part-dlgbare">
+        <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+          {{browser/br-dlg-head-ferries-example-says}}
+          <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+          <footer class="br-dlg-foot">
+            <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+            <button type="button" data-slot="button" data-default data-preview="hover" class="{{look/br-dlg-button-base-2}}">OK</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Card only, Cancel hovered</figcaption>
+    <div class="part-cell">
+      <div class="part-dlgbare">
+        <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+          {{browser/br-dlg-head-ferries-example-says}}
+          <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+          <footer class="br-dlg-foot">
+            <button type="button" data-slot="button" data-preview="hover" class="{{look/br-dlg-button-base}}">Cancel</button>
+            <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">OK</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Card only, OK has the keyboard ring (Tab or arrow keys used)</figcaption>
+    <div class="part-cell">
+      <div class="part-dlgbare">
+        <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+          {{browser/br-dlg-head-ferries-example-says}}
+          <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+          <footer class="br-dlg-foot">
+            <button type="button" data-slot="button" class="{{look/br-dlg-button-base}}">Cancel</button>
+            <button type="button" data-slot="button" data-default data-preview="focus" class="{{look/br-dlg-button-base-2}}">OK</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Card only, Cancel has the keyboard (Tab)</figcaption>
+    <div class="part-cell">
+      <div class="part-dlgbare">
+        <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+          {{browser/br-dlg-head-ferries-example-says}}
+          <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+          <footer class="br-dlg-foot">
+            <button type="button" data-slot="button" data-preview="focus" class="{{look/br-dlg-button-base}}">Cancel</button>
+            <button type="button" data-slot="button" data-default class="{{look/br-dlg-button-base-2}}">OK</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Card only, the checkbox has the keyboard</figcaption>
+    <div class="part-cell">
+      <div class="part-dlgbare">
+        <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+          {{browser/br-dlg-head-ferries-example-says}}
+          <div class="br-dlg-msg">Remove the 08:30 sailing from your saved timetable?</div>
+          <label class="br-dlg-check" data-preview="focus"><input type="checkbox" value="on"><span>Don’t allow more dialogs from this page</span></label>
+          {{browser/br-dlg-foot-cancelok}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Two dialogs at once: the second shows when the first is answered</figcaption>
+    <div class="part-cell part-dlgpair">
+      {{browser/br-dlgpage-b-y-kada-ferriesstill-of-the-pa}}
+      {{icon/move-right}}
+      <div class="br-dlgpage" style="height: 262px;">
+        <div class="br-page" data-kind="still">
+          {{browser/br-sketch-b-y-kada-ferriesstill-of-the-pa}}
+          <div class="br-still-veil"></div>
+          <div class="br-dlg" role="alertdialog" aria-modal="true" data-page-dialog data-type="confirm">
+            {{browser/br-dlg-head-an-embedded-page-at-departures}}
+            <div class="br-dlg-msg">Show 3 more sailings?</div>
+            {{browser/br-dlg-check-don-t-allow-more-dialogs-from-t}}
+            {{browser/br-dlg-foot-cancelok}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">900 wide</figcaption>
+    <div class="part-cell part-browser part-browser-wide">{{browser/ws-inspector-body-browser-4}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Pane at its minimum width, second dialog</figcaption>
+    <div class="part-cell part-browser part-browser-min">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="still">
+          {{browser/br-toolbar-ferry-timetableferries-example-2}}
+          {{browser/br-page-b-y-kada-ferriesstill-of-the-pa-4}}
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">After an answer: the card is gone and the page is live</figcaption>
+    <div class="part-cell part-browser part-browser-docked">{{common/ws-inspector-body-browser}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Open choice, not in the plan: a notice after Don’t allow</figcaption>
+    <div class="part-cell part-browser part-browser-docked">
+      <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-browser" aria-labelledby="pane-tab-browser" aria-label="Browser">
+        <section class="br-pane" aria-label="Browser" data-page="page">
+          {{common/br-toolbar-ferry-timetableferries-example}}
+          {{common/br-page-b-y-kada-ferriespage-native-v}}
+          <div class="br-strip br-notice" data-tone="info" role="status">
+            {{icon/globe-3}}
+            <span>Dialogs from ferries.example are off until the page loads again.</span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow window: the card is in the sheet's page area</figcaption>
+    <div class="part-cell part-narrow">{{browser/workspace-jaiweekend-in-istanbula-quick-q}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Narrow window, a toast over the page: it stays above the scrim</figcaption>
+    <div class="part-cell part-narrow">
+      {{browser/workspace-jaiweekend-in-istanbula-quick-q}}
+      <div class="undo-toast-host" role="status">
+        <div class="undo-toast">
+          <span class="min-w-0 flex-1 truncate">Deleted “Reading notes”</span>
+          <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+          <kbd class="undo-key">⌘Z</kbd>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">App in the background: the card is drawn, nothing comes forward, no keyboard ring</figcaption>
+    <div class="part-cell part-bgwin">
+      {{#mac/window-2}}
+        {{#mac/body}}
+          {{#mac/split-5}}
+            {{#mac/pane-22}}
+              {{common/h-full-group-jaiweekend-in-istanbula-quick-q}}
+            {{/}}
+          {{|}}
+            {{#mac/pane-25}}
+              <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                {{#mac/title-and-content}}
+                  {{common/ws-toolbar-weekend-in-istanbul}}
+                {{|}}
+                  <div class="ws-card">
+                    {{#mac/split-4}}
+                      {{#mac/pane-23}}
+                        {{common/ws-conversations-group-todaywhen-does-the-ferry-to-b-y}}
+                      {{/}}
+                    {{|}}
+                      {{#mac/pane-24}}
+                        {{browser/ws-inspector-dock-group-ferry-timetableferries-example}}
+                      {{/}}
+                    {{/}}
+                  </div>
+                {{/}}
+              </div>
+            {{/}}
+          {{/}}
+        {{/}}
+      {{/}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Where the card draws</figcaption>
+    <div class="part-cell part-bronly">
+      <div class="br-anatomy">
+        <div data-k="dom">Card · app DOM, at the top of the page area</div>
+        <div data-k="dom">Scrim · app DOM, over the page area only</div>
+        <div data-k="dom">Still · an image of the page, or the plain ground</div>
+        <div data-k="native">Page · the native view is hidden</div>
+        <div data-k="dom">Live around it · tabs, address, chat, menus</div>
+        <p><i data-k="dom"></i>App DOM <i data-k="native"></i>Native view</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Keys</figcaption>
+    <div class="part-cell part-dlgkeys">
+      <dl>
+        <div>
+          <dt><kbd>Return</kbd></dt>
+          <dd>OK; on a button, that button</dd>
+        </div>
+        <div>
+          <dt><kbd>Esc</kbd></dt>
+          <dd>Cancel; for an alert, OK</dd>
+        </div>
+        <div>
+          <dt><kbd>Tab</kbd></dt>
+          <dd>Message, checkbox, Cancel, OK, and round again</dd>
+        </div>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Ticks the checkbox, or presses the button</dd>
+        </div>
+        <div>
+          <dt>A held key, a double click</dt>
+          <dd>Never answer a card that has only just appeared</dd>
+        </div>
+      </dl>
+    </div>
+  </figure>
+</div>
+
+<!-- board/browser-driving -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{#mac/pane}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="h-full">
+            {{#mac/sidebar-4}}
+              <div class="cl-list" role="tree" aria-label="Chats">
+                <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+                  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+                    <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="trip">
+                      <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="trip">
+                        <span class="cl-title">Plan the launch</span>
+                      </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Plan the launch" aria-haspopup="menu" aria-expanded="false">
+                        {{icon/ellipsis}}
+                      </button>
+                    </li>
+                    {{common/cl-row-a-quick-question}}
+                    {{common/cl-row-reading-notes}}
+                  </ul>
+                </section>
+              </div>
+            {{/}}
+          </div>
+        </div>
+      {{/}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            <header class="ws-toolbar">
+              <div class="ws-titles"><h1 class="ws-title">Plan the launch</h1></div>
+              <div class="ws-titlebar-actions">
+                {{common/ws-tip-anchor}}
+                <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+                  {{common/ws-tip-anchor-3}}
+                  <span class="ws-tip-anchor">
+                    <button type="button" role="tab" id="pane-tab-browser" aria-label="Browser, an agent is working here" title="Browser (⇧⌘L)" aria-selected="true" class="ws-pane-tab">
+                      {{icon/globe}}<i class="ws-pane-dot" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </header>
+          {{|}}
+            <div class="ws-card">{{browser/resizable-panel-group-todaywhich-releases-are-planned}}</div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+{{/}}
+
+<!-- board/browser-import -->
+<div class="workspace" data-sidebar-collapsed="false">
+  {{#mac/body}}
+    {{#mac/split-5}}
+      {{common/resizable-panel-jaiweekend-in-istanbula-quick-q}}
+    {{|}}
+      {{#mac/pane-4}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          {{#mac/title-and-content}}
+            {{common/ws-toolbar-weekend-in-istanbul}}
+          {{|}}
+            <div class="ws-card">
+              {{#mac/split-4}}
+                {{browser/resizable-panel-todaywhen-does-the-ferry-to-b-y}}
+              {{|}}
+                {{#mac/pane-9}}
+                  <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+                    <div class="ws-inspector-dock">{{browser/ws-inspector-body-browser-2}}</div>
+                  </div>
+                {{/}}
+              {{/}}
+            </div>
+          {{/}}
+        </div>
+      {{/}}
+    {{/}}
+  {{/}}
+  {{browser/dialog-portal-import-from-chrome-personalja}}
+</div>

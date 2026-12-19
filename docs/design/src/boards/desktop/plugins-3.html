@@ -1,0 +1,439 @@
+<!-- board/plugins-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Claude Code</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-instructionsclaude-codecodexgem-2}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Codex</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-4}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">One AGENTS.md per folder, up to 32 KB, sent as Codex sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <div class="pb-2" role="group" aria-label="Files every chat gets">
+              <p class="pb-1 text-xs text-muted-foreground">Every chat gets these, then its folder’s own:</p>
+              <ul class="grid gap-0.5 text-xs">
+                <li class="flex gap-1.5">
+                  <span aria-hidden="true" class="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500"></span><span class="min-w-0 break-all"><code>~/.codex/AGENTS.md</code></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Gemini CLI</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-3}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">GEMINI.md files and @ imports, sent as Gemini CLI sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <div class="pb-2" role="group" aria-label="Files every chat gets">
+              <p class="pb-1 text-xs text-muted-foreground">Every chat gets these, then its folder’s own:</p>
+              <ul class="grid gap-0.5 text-xs">
+                <li class="flex gap-1.5">
+                  <span aria-hidden="true" class="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500"></span><span class="min-w-0 break-all"><code>~/.gemini/GEMINI.md</code></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">JAI (default)</figcaption>
+    <div class="part-cell part-provider settings-pane">{{plugins/plugin-row-instructionsclaude-codecodexgem}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Instructions menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Instructions menu">
+        <li class="rounded-md px-2 py-1">Claude Code</li>
+        <li class="rounded-md px-2 py-1">Codex</li>
+        <li class="rounded-md px-2 py-1">Gemini CLI</li>
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">JAI (default)</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Scope menu</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <ul class="grid gap-1 py-2 text-sm" aria-label="Scope menu">
+        <li class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Global (default)</li>
+        <li class="rounded-md px-2 py-1">Local</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Local scope</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-2}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          {{plugins/p-claude-md-files-claude-rules}}
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            <label class="flex items-center justify-between gap-4 py-2">
+              <span class="min-w-0"><span class="block text-sm">Scope</span><span class="block text-xs text-muted-foreground">Only the chat’s folder and its subfolders.</span></span><div class="{{look/native-select-wrapper-default-3}}" data-slot="native-select-wrapper" data-size="sm">
+                <select data-slot="native-select" data-size="sm" class="{{look/native-select-default}}" aria-label="Scope">
+                  {{plugins/native-select-option-global-default}}
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="local" selected>Local</option>
+                </select>
+                {{icon/chevron-down-4}}
+              </div>
+            </label>
+            <p class="pb-2 text-xs text-muted-foreground" role="status">Local: none of your home files. Each chat gets its folder’s own.</p>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No files found</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-3}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">GEMINI.md files and @ imports, sent as Gemini CLI sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <div class="pb-2" role="group" aria-label="Files every chat gets">
+              <p class="pb-1 text-xs text-muted-foreground">No files of yours found. Each chat gets its folder’s own.</p>
+            </div>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A file skipped</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-3}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">GEMINI.md files and @ imports, sent as Gemini CLI sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <div class="pb-2" role="group" aria-label="Files every chat gets">
+              <p class="pb-1 text-xs text-muted-foreground">No files of yours found. Each chat gets its folder’s own.</p>
+              <ul class="grid gap-0.5 text-xs">
+                <li class="flex gap-1.5">
+                  <span aria-hidden="true" class="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-500"></span><span class="min-w-0 break-all text-muted-foreground"><code>~/.gemini/GEMINI.md</code> skipped: a link out of its folder</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Looking for files</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-4}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">One AGENTS.md per folder, up to 32 KB, sent as Codex sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <p class="pb-2 text-xs text-muted-foreground" role="status">Looking for files…</p>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t look for files</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem-4}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">One AGENTS.md per folder, up to 32 KB, sent as Codex sends them.</p>
+          <div class="pl-4" role="group" aria-label="Instructions options">
+            {{plugins/label-scopehome-down-to-the-chat-s-fo}}
+            <p class="pb-2 text-xs text-muted-foreground" role="status">Couldn’t look for your files.</p>
+          </div>
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Hover</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-instructions}}
+          <div class="{{look/native-select-wrapper-default-4}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Instructions">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="gemini-cli@1">Gemini CLI</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-your-agents-agents-md-first}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        <div class="plugin-line">
+          {{plugins/plugin-trigger-instructions}}
+          <div class="{{look/native-select-wrapper-default-5}}" data-slot="native-select-wrapper" data-size="default">
+            <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}" aria-label="Instructions">
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="claude-code@1">Claude Code</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="codex@1">Codex</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="gemini-cli@1">Gemini CLI</option>
+              <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="jai@1" selected>JAI (default)</option>
+            </select>
+            {{icon/chevron-down-4}}
+          </div>
+        </div>
+        {{plugins/plugin-body-your-agents-agents-md-first}}
+      </div>
+    </div>
+  </figure>
+  {{plugins/part-loadinginstructionsclaude-codec}}
+  {{plugins/part-set-by-jai-instructionsinstru}}
+  <figure class="part">
+    <figcaption class="board-label">Saved choice not in this version</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p class="pb-3 text-xs text-muted-foreground">Your ~/.agents/AGENTS.md first, then each folder’s AGENTS.md.</p>
+          <p class="pb-2 text-xs text-muted-foreground" role="status">The saved choice codex@3 isn’t in this version, so the default, JAI, is used.</p>
+          {{plugins/flex-group-instructions-options}}
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Save failed</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-open data-slot="collapsible" data-plugin="instructions" class="plugin-row">
+        {{plugins/plugin-line-instructionsclaude-codecodexgem}}
+        <div data-open data-slot="collapsible-content" class="plugin-body" style="--collapsible-panel-height: auto; --collapsible-panel-width: auto; animation-name: none;">
+          <p role="alert" class="py-1 text-sm text-destructive">Couldn’t save that choice.</p>
+          <p class="pb-3 text-xs text-muted-foreground">Your ~/.agents/AGENTS.md first, then each folder’s AGENTS.md.</p>
+          {{plugins/flex-group-instructions-options}}
+          {{plugins/p-scope-stands-in-for-each-tool-s}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/plugins-reply -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Claude Code, Global</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: Claude Code (claude-code@1) · Global</p>
+            <ul class="max-h-40 overflow-auto break-all">
+              <li>sent · /Users/example/.claude/CLAUDE.md</li>
+              <li>sent · /Users/example/.agents/AGENTS.md</li>
+              <li>sent · /Users/example/Projects/jai/CLAUDE.md</li>
+            </ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">JAI, Global</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: JAI (jai@1) · Global</p>
+            <ul class="max-h-40 overflow-auto break-all">
+              <li>sent · /Users/example/.agents/AGENTS.md</li>
+              <li>sent · /Users/example/Projects/jai/AGENTS.md</li>
+            </ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Codex, a file cut at the budget</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: Codex (codex@1) · Global</p>
+            <ul class="max-h-40 overflow-auto break-all">
+              <li>sent · /Users/example/.codex/AGENTS.md</li>
+              <li>sent · /Users/example/Projects/jai/AGENTS.md</li>
+              <li>skipped · /Users/example/Projects/jai/AGENTS.md · loaded only 18432 of 40960 bytes under the 32768-byte project instruction budget</li>
+            </ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Gemini CLI, a file skipped</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: Gemini CLI (gemini-cli@1) · Global</p>
+            <ul class="max-h-40 overflow-auto break-all">
+              <li>sent · /Users/example/Projects/jai/GEMINI.md</li>
+              <li>skipped · /Users/example/.gemini/GEMINI.md · a link out of its folder</li>
+            </ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">JAI, Local</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: JAI (jai@1) · Local · your ~/.agents/AGENTS.md isn't read under Local</p>
+            <ul class="max-h-40 overflow-auto break-all"><li>sent · /Users/example/Projects/jai/AGENTS.md</li></ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Managed session</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div><p class="break-words">Instructions: Claude Code (claude-code@1) · Global · a managed session is sent only its new messages</p></div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Set by the switch, not in the menu</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <div>
+            <p class="break-words">Instructions: jai@3 · Global</p>
+            <ul class="max-h-40 overflow-auto break-all"><li>sent · /Users/example/.agents/AGENTS.md</li></ul>
+          </div>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">No files sent, an agent's reply, or one from before Instructions</figcaption>
+    <div class="part-cell part-dialog">
+      <div class="{{look/font-medium-group-base}}">
+        <p class="font-medium">Route details</p>
+        <div>
+          <p>Model: gpt-6.2-sol</p>
+          <p>Provider: chatgpt</p>
+          <p>Reason: Selected in the composer.</p>
+          <p>Effort: Low</p>
+          <p>First text: 1.8 s</p>
+          <p>Total: 9.4 s</p>
+          <p>Context: 13,600 tokens reported (3% of 400,000)</p>
+          <p>Sent with: recent turns</p>
+          <p>Compaction: not needed</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

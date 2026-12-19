@@ -1,0 +1,356 @@
+<!-- jobs/h-full-group-jaiadvanced-algorithmscientific -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="h-full">
+    {{#mac/sidebar-4}}
+      <div class="cl-list" role="tree" aria-label="Chats">
+        <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+          <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+            <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="algo">
+              <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="algo">
+                <span class="cl-title">Advanced Algorithm</span>
+              </button>{{common/cl-more-more-for-advanced-algorithm}}
+            </li>
+            {{common/cl-row-scientific-research-method}}
+          </ul>
+        </section>
+      </div>
+    {{/}}
+  </div>
+</div>
+
+<!-- jobs/part-hovered-keyboard-focuspython -->
+<figure class="part">
+  <figcaption class="board-label">Hovered, keyboard focus</figcaption>
+  <div class="part-cell ar-pane">
+    <div class="ws-inspector">
+      <ul class="ws-work-list">
+        <li>
+          <div class="ws-work-item ws-work-job" role="group" aria-label="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">
+            <div class="ws-work-row">
+              <button type="button" class="ws-agent-open" data-preview="hover" aria-label="Open the output of cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests · running · 2m 14s · … [ 93%]">
+                {{jobs/ws-agent-state-working}}{{jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub}}<span class="ws-work-stat">2m 14s</span>{{icon/chevron-right-14}}
+              </button>
+              {{jobs/ws-work-action-stop-job-cd-projects-worktree}}
+            </div>
+          </div>
+        </li>
+        <li>
+          <div class="ws-work-item ws-work-job" role="group" aria-label="python run_smoke.py --cap 1.00">
+            <div class="ws-work-row">
+              <button type="button" class="ws-agent-open" data-preview="focus" aria-label="Open the output of python run_smoke.py --cap 1.00 · done · 8m 32s · 180 calls · $0.41 settled">
+                <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span>{{jobs/ws-work-job-text-python-run-smoke-py-cap-1-00}}<span class="ws-work-stat">8m 32s</span>{{icon/chevron-right-14}}
+              </button>
+              {{jobs/ws-work-action-archive-job-python-run-smoke-py}}
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</figure>
+
+<!-- jobs/resizable-panel-jaiadvanced-algorithmscientific -->
+{{#mac/pane}}
+  {{jobs/h-full-group-jaiadvanced-algorithmscientific}}
+{{/}}
+
+<!-- jobs/resizable-panel-todayrun-the-smoke-test-capped -->
+{{#mac/pane-14}}
+  {{jobs/ws-conversations-group-todayrun-the-smoke-test-capped}}
+{{/}}
+
+<!-- jobs/ws-agent-foot-stops-the-job-only-not-the-rep -->
+<footer class="ws-agent-foot">
+  <span>Stops the job only, not the reply.</span>
+  <button type="button" data-slot="button" aria-label="Stop job cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests" title="Stop job" class="{{look/button-base}}">
+    {{icon/square-4}}
+  </button>
+</footer>
+
+<!-- jobs/ws-agent-head-agentsjob -->
+<header class="ws-agent-head">
+  <nav class="ws-crumb" aria-label="Breadcrumb">
+    {{common/ws-crumb-back-back-to-agents}}
+    <ol>
+      <li><button type="button" class="ws-crumb-link">Agents</button></li>
+      <li aria-current="page">Job</li>
+    </ol>
+  </nav>
+</header>
+
+<!-- jobs/ws-agent-name-cd-projects-worktree-nubex-ai -->
+<span class="ws-agent-name ws-job-name" title="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">python -I -m pytest -q apps/nubex/tests</span>
+
+<!-- jobs/ws-agent-ref-name-python-run-smoke-py-cap-1-00 -->
+<span class="ws-agent-ref-name ws-job-name" title="python run_smoke.py --cap 1.00">python run_smoke.py --cap 1.00</span>
+
+<!-- jobs/ws-agent-ref-python-i-m-pytest-q-apps-nub -->
+<button type="button" class="ws-agent-ref">
+  {{common/ws-agent-state-working}}<span class="ws-agent-ref-words">
+    <span class="ws-agent-ref-name ws-job-name" title="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">python -I -m pytest -q apps/nubex/tests</span><span class="ws-agent-ref-usage">2m 14s · … [ 93%]</span>
+  </span>{{icon/chevron-right-13}}
+</button>
+
+<!-- jobs/ws-agent-state-stopped -->
+<span class="ws-agent-state" data-tone="neutral" role="img" aria-label="Stopped" title="Stopped">{{icon/circle-stop-2}}</span>
+
+<!-- jobs/ws-agent-state-working -->
+<span class="ws-agent-state" data-tone="accent" role="img" aria-label="Working" title="Working">{{icon/clock-5}}</span>
+
+<!-- jobs/ws-agent-status-2m-14s -->
+<div class="ws-agent-status">
+  {{common/ws-agent-state-working}}
+  <span class="ws-agent-facts">2m 14s</span>
+</div>
+
+<!-- jobs/ws-completed-groups-jobsbash-wrapper-shwrapper-sh -->
+<div class="ws-completed-groups">
+  <div>
+    <h3>Jobs</h3>
+    <ul class="ws-work-list" aria-label="Completed jobs">
+      <li data-work-kind="job" data-work-id="j4">{{jobs/ws-work-item-bash-wrapper-sh}}</li>
+      <li data-work-kind="job" data-work-id="j5">{{jobs/ws-work-item-python-m-http-server-8000-2}}</li>
+      <li data-work-kind="job" data-work-id="completed-0">
+        <div class="ws-work-item ws-work-job" role="group" aria-label="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" aria-label="Open the output of cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests · done · 3s · no output">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span>{{jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub-2}}<span class="ws-work-stat">3s</span>{{icon/chevron-right-14}}
+            </button>
+            {{jobs/ws-work-action-archive-job-cd-projects-workt}}
+          </div>
+        </div>
+      </li>
+      <li data-work-kind="job" data-work-id="completed-1">
+        <div class="ws-work-item ws-work-job" role="group" aria-label="python -m http.server 8000">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" aria-label="Open the output of python -m http.server 8000 · done · 1h 10m · Serving HTTP on 127.0.0.1 port 8000 ...">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span><span class="ws-work-job-text"><span class="ws-agent-name ws-job-name" title="python -m http.server 8000">python -m http.server 8000</span></span><span class="ws-work-stat">1h 10m</span>{{icon/chevron-right-14}}
+            </button>
+            {{jobs/ws-work-action-archive-job-python-m-http-serv}}
+          </div>
+        </div>
+      </li>
+      <li data-work-kind="job" data-work-id="completed-2">
+        <div class="ws-work-item ws-work-job" role="group" aria-label="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" aria-label="Open the output of cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests · done · 2m 14s · … [ 93%]">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span>{{jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub-2}}<span class="ws-work-stat">2m 14s</span>{{icon/chevron-right-14}}
+            </button>
+            {{jobs/ws-work-action-archive-job-cd-projects-workt}}
+          </div>
+        </div>
+      </li>
+      <li data-work-kind="job" data-work-id="completed-3">
+        <div class="ws-work-item ws-work-job" role="group" aria-label="bash wrapper.sh">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" aria-label="Open the output of bash wrapper.sh · done · 2s · wrapper.sh: line 9: unexpected EOF while looking for matching `''">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span><span class="ws-work-job-text"><span class="ws-agent-name ws-job-name" title="bash wrapper.sh">bash wrapper.sh</span></span><span class="ws-work-stat">2s</span>{{icon/chevron-right-14}}
+            </button>
+            {{jobs/ws-work-action-archive-job-bash-wrapper-sh}}
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div>
+    <h3>Agents</h3>
+    <ul class="ws-work-list" aria-label="Completed agents">
+      <li data-work-kind="agent" data-work-id="agent-1">
+        <div class="ws-work-item ws-work-agent select-none" data-state="stopped" role="group" aria-label="Check the release notes" data-slot="context-menu-trigger">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" data-agent="agent-1" aria-label="Open the work of Check the release notes">
+              {{jobs/ws-agent-state-stopped}}<span class="ws-agent-name" title="Check the release notes">Check the release notes</span><span class="ws-work-stat">15m 40s</span>{{icon/chevron-right-14}}
+            </button>
+            <button type="button" data-slot="button" aria-label="Archive Check the release notes" title="Archive" class="{{look/ws-work-action-base-2}}">{{icon/archive-3}}</button>
+          </div>
+        </div>
+      </li>
+      <li data-work-kind="agent" data-work-id="a1">
+        <div class="ws-work-item ws-work-agent select-none" data-state="done" role="group" aria-label="Advise on the pre-evaluation plan" data-slot="context-menu-trigger">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" data-agent="a1" aria-label="Open the work of Advise on the pre-evaluation plan">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span><span class="ws-agent-name" title="Advise on the pre-evaluation plan">Advise on the pre-evaluation plan</span><span class="ws-work-stat">15m 40s</span>{{icon/chevron-right-14}}
+            </button>
+            <button type="button" data-slot="button" aria-label="Archive Advise on the pre-evaluation plan" title="Archive" class="{{look/ws-work-action-base-2}}">
+              {{icon/archive-3}}
+            </button>
+          </div>
+        </div>
+      </li>
+      <li data-work-kind="agent" data-work-id="agent-0">
+        <div class="ws-work-item ws-work-agent select-none" data-state="done" role="group" aria-label="Review the fixture data" data-slot="context-menu-trigger">
+          <div class="ws-work-row">
+            <button type="button" class="ws-agent-open" data-agent="agent-0" aria-label="Open the work of Review the fixture data">
+              <span class="ws-agent-state" data-tone="green" role="img" aria-label="Done" title="Done">{{icon/check-8}}</span><span class="ws-agent-name" title="Review the fixture data">Review the fixture data</span><span class="ws-work-stat">15m 40s</span>{{icon/chevron-right-14}}
+            </button>
+            <button type="button" data-slot="button" aria-label="Archive Review the fixture data" title="Archive" class="{{look/ws-work-action-base-2}}">{{icon/archive-3}}</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- jobs/ws-conversations-group-todayrun-the-smoke-test-capped -->
+<div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+  <div class="ws-conversations">
+    <section class="ws-session">
+      <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+        <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+          <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+            <div class="ws-day">Today</div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                    <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Run the smoke test, capped at $1.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+              <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                <div data-slot="message-content" class="{{look/message-content-base}}">
+                  <div class="ws-markdown"><p>The settings are fixed. The test suite is running; I will check it in about a minute.</p></div>
+                  <div class="ws-agent-refs">{{jobs/ws-agent-ref-python-i-m-pytest-q-apps-nub}}</div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+          </div>
+        </div>
+        {{common/ws-jump-latest-scroll-to-end}}
+      </div>
+      {{common/ws-composer-automaticlow-3}}
+    </section>
+  </div>
+</div>
+
+<!-- jobs/ws-inspector-body-agents -->
+<section class="ws-inspector-body" role="tabpanel" id="pane-agents" aria-labelledby="pane-tab-agents" aria-label="Agents">
+  <div class="ws-inspector ws-work-inspector">
+    <div class="ws-inspector-head"><h2>Jobs</h2></div>
+    {{jobs/ws-work-list-jobs}}
+    <p class="ws-agent-none">No current agents.</p>
+    <section class="ws-completed" aria-label="Completed work">
+      <h2>
+        <button type="button" class="ws-completed-toggle" aria-expanded="true">{{icon/chevron-right-7}}<span>Completed</span><span class="ws-completed-count">9</span></button>
+      </h2>
+      <div>{{jobs/ws-completed-groups-jobsbash-wrapper-shwrapper-sh}}</div>
+    </section>
+  </div>
+</section>
+
+<!-- jobs/ws-inspector-python-i-m-pytest-q-apps-nub -->
+<div class="ws-inspector"><ul class="ws-work-list"><li>{{jobs/ws-work-item-cd-projects-worktree-nubex-ai}}</li></ul></div>
+
+<!-- jobs/ws-job-output-command-and-output -->
+<pre class="ws-job-output" aria-label="Command and output">
+  {{jobs/ws-job-typed-cd-projects-worktree-nubex}}&#10;........................................................ [ 31%]&#10;........................................................ [ 62%]&#10;tests/test_freeze.py::test_price_ceiling&#10;........................................................ [ 93%]
+</pre>
+
+<!-- jobs/ws-job-typed-cd-projects-worktree-nubex -->
+<span class="ws-job-typed"><span aria-hidden="true">$ </span>cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests</span>
+
+<!-- jobs/ws-toolbar-advanced-algorithm -->
+<header class="ws-toolbar">
+  <div class="ws-titles"><h1 class="ws-title">Advanced Algorithm</h1></div>
+  <div class="ws-titlebar-actions">
+    {{common/ws-tip-anchor}}
+    <div role="tablist" aria-label="Panes" class="ws-pane-tabs">
+      <span class="ws-tip-anchor">
+        <button type="button" role="tab" id="pane-tab-agents" aria-label="Agents, a job is running" title="Agents" aria-selected="true" class="ws-pane-tab">
+          {{icon/graph-star}}<i class="ws-pane-dot" aria-hidden="true"></i>
+        </button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- jobs/ws-work-action-archive-job-bash-wrapper-sh -->
+<button type="button" data-slot="button" aria-label="Archive job bash wrapper.sh" title="Archive job" class="{{look/ws-work-action-base}}">{{icon/archive-2}}</button>
+
+<!-- jobs/ws-work-action-archive-job-cd-projects-workt -->
+<button type="button" data-slot="button" aria-label="Archive job cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests" title="Archive job" class="{{look/ws-work-action-base}}">
+  {{icon/archive-2}}
+</button>
+
+<!-- jobs/ws-work-action-archive-job-python-m-http-serv -->
+<button type="button" data-slot="button" aria-label="Archive job python -m http.server 8000" title="Archive job" class="{{look/ws-work-action-base}}">
+  {{icon/archive-2}}
+</button>
+
+<!-- jobs/ws-work-action-archive-job-python-run-smoke-py -->
+<button type="button" data-slot="button" aria-label="Archive job python run_smoke.py --cap 1.00" title="Archive job" class="{{look/ws-work-action-base}}">
+  {{icon/archive-2}}
+</button>
+
+<!-- jobs/ws-work-action-stop-job-cd-projects-worktree -->
+<button type="button" data-slot="button" aria-label="Stop job cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests" title="Stop job" class="{{look/ws-work-action-base}}">
+  {{icon/square-3}}
+</button>
+
+<!-- jobs/ws-work-item-bash-wrapper-sh -->
+<div class="ws-work-item ws-work-job" role="group" aria-label="bash wrapper.sh">
+  <div class="ws-work-row">
+    <button type="button" class="ws-agent-open" aria-label="Open the output of bash wrapper.sh · failed · 2s · exit 2 · wrapper.sh: line 9: unexpected EOF while looking for matching `''">
+      <span class="ws-agent-state" data-tone="red" role="img" aria-label="Failed" title="Failed">{{icon/circle-exclamation-point-7}}</span><span class="ws-work-job-text">
+        <span class="ws-agent-name ws-job-name" title="bash wrapper.sh">bash wrapper.sh</span><span class="ws-work-tail" title="wrapper.sh: line 9: unexpected EOF while looking for matching `''">wrapper.sh: line 9: unexpected EOF while looking for matching `''</span>
+      </span><span class="ws-work-stat"><span class="ws-work-exit">exit 2</span> · 2s</span>{{icon/chevron-right-14}}
+    </button>
+    {{jobs/ws-work-action-archive-job-bash-wrapper-sh}}
+  </div>
+</div>
+
+<!-- jobs/ws-work-item-cd-projects-worktree-nubex-ai -->
+<div class="ws-work-item ws-work-job" role="group" aria-label="cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests">
+  {{jobs/ws-work-row-python-i-m-pytest-q-apps-nub}}
+</div>
+
+<!-- jobs/ws-work-item-python-m-http-server-8000 -->
+<div class="ws-work-item ws-work-job" role="group" aria-label="python -m http.server 8000">
+  <div class="ws-work-row">
+    <button type="button" class="ws-agent-open" aria-label="Open the output of python -m http.server 8000 · running · 1h 10m · Serving HTTP on 127.0.0.1 port 8000 ...">
+      {{jobs/ws-agent-state-working}}{{jobs/ws-work-job-text-python-m-http-server-8000servi}}<span class="ws-work-stat">1h 10m</span>{{icon/chevron-right-14}}
+    </button>
+    <button type="button" data-slot="button" aria-label="Stop job python -m http.server 8000" title="Stop job" class="{{look/ws-work-action-base}}">{{icon/square-3}}</button>
+  </div>
+</div>
+
+<!-- jobs/ws-work-item-python-m-http-server-8000-2 -->
+<div class="ws-work-item ws-work-job" role="group" aria-label="python -m http.server 8000">
+  <div class="ws-work-row">
+    <button type="button" class="ws-agent-open" aria-label="Open the output of python -m http.server 8000 · stopped · 1h 11m · Serving HTTP on 127.0.0.1 port 8000 ...">
+      {{jobs/ws-agent-state-stopped}}{{jobs/ws-work-job-text-python-m-http-server-8000servi}}<span class="ws-work-stat">1h 11m</span>{{icon/chevron-right-14}}
+    </button>
+    {{jobs/ws-work-action-archive-job-python-m-http-serv}}
+  </div>
+</div>
+
+<!-- jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub -->
+<span class="ws-work-job-text">{{jobs/ws-agent-name-cd-projects-worktree-nubex-ai}}<span class="ws-work-tail" title="… [ 93%]">… [ 93%]</span></span>
+
+<!-- jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub-2 -->
+<span class="ws-work-job-text">{{jobs/ws-agent-name-cd-projects-worktree-nubex-ai}}</span>
+
+<!-- jobs/ws-work-job-text-python-m-http-server-8000servi -->
+<span class="ws-work-job-text">
+  <span class="ws-agent-name ws-job-name" title="python -m http.server 8000">python -m http.server 8000</span><span class="ws-work-tail" title="Serving HTTP on 127.0.0.1 port 8000 ...">Serving HTTP on 127.0.0.1 port 8000 ...</span>
+</span>
+
+<!-- jobs/ws-work-job-text-python-run-smoke-py-cap-1-00 -->
+<span class="ws-work-job-text"><span class="ws-agent-name ws-job-name" title="python run_smoke.py --cap 1.00">python run_smoke.py --cap 1.00</span></span>
+
+<!-- jobs/ws-work-list-jobs -->
+<ul class="ws-work-list" aria-label="Jobs">
+  <li data-work-kind="job" data-work-id="j1">{{jobs/ws-work-item-cd-projects-worktree-nubex-ai}}</li>
+  <li data-work-kind="job" data-work-id="j2">{{jobs/ws-work-item-python-m-http-server-8000}}</li>
+</ul>
+
+<!-- jobs/ws-work-row-python-i-m-pytest-q-apps-nub -->
+<div class="ws-work-row">
+  <button type="button" class="ws-agent-open" aria-label="Open the output of cd ~/Projects/worktree/nubex-ai/feat-nubex-monorepo &amp;&amp; python -I -m pytest -q apps/nubex/tests · running · 2m 14s · … [ 93%]">
+    {{jobs/ws-agent-state-working}}{{jobs/ws-work-job-text-python-i-m-pytest-q-apps-nub}}<span class="ws-work-stat">2m 14s</span>{{icon/chevron-right-14}}
+  </button>
+  {{jobs/ws-work-action-stop-job-cd-projects-worktree}}
+</div>

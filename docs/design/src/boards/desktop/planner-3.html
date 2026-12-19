@@ -1,0 +1,558 @@
+<!-- board/planner-accounts-parts -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Outlook, personal · connected, what JAI uses</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{common/min-w-0-group-nick-tntfx-ioconnected-calend}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · connected, used by schedules</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">{{planner/min-w-0-group-example-org-gmail-comconnected-c}}</div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · today’s Gmail sign-in, moved over: one more sign-in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">alex@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Mail only · sign in again to add Calendar and Tasks
+              </div>
+            </div>
+            {{planner/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · Mail unticked at sign-in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">alex@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>Connected · Calendar · Tasks · no Mail: 3 schedules wait
+              </div>
+            </div>
+            {{planner/relative-group}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · signed out by Google</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div data-slot="card" data-size="sm" class="{{look/card-sm-2}}">
+        <div data-slot="card-content" class="px-(--card-spacing)">
+          <div class="provider-account">
+            <div class="min-w-0">
+              <div class="provider-account-name">alex@example.test</div>
+              <div class="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50"></span>Signed out · Google stopped JAI’s access. 3 schedules wait.
+              </div>
+            </div>
+            {{common/relative-group-2}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · two accounts</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-google}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              {{planner/min-w-0-group-example-org-gmail-comconnected-c}}
+              <div class="provider-account">
+                <div class="min-w-0">
+                  <div class="provider-account-name">person5@example.test</div>
+                  {{common/size-1-5-group-connected-calendar-tasks}}
+                </div>
+                <div class="provider-actions">
+                  <span class="relative inline-flex">
+                    <button type="button" data-slot="button" aria-label="Remove person5@example.test" class="{{look/button-base}}">{{icon/trash}}</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Outlook · none yet</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-outlook}}
+          <div data-slot="card-content" class="px-(--card-spacing)"><p class="provider-detail">No Outlook account. Add one for its calendar, To Do and mail.</p></div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Outlook · signing in</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          <div data-slot="card-header" class="{{look/card-header-base}}">
+            <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Outlook</div>
+            <div data-slot="card-action" class="{{look/card-action-base}}">
+              <span class="relative inline-flex">
+                <button type="button" data-disabled disabled data-slot="button" aria-label="Add Outlook account" class="{{look/button-base}}">{{icon/plus}}</button>
+              </span>
+            </div>
+          </div>
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                {{common/provider-account-name-group-nick-tntfx-ioconnected-calen}}
+                <div class="provider-actions">
+                  <span class="relative inline-flex">
+                    <button type="button" data-disabled disabled data-slot="button" aria-label="Remove person12@example.test" class="{{look/button-base}}">{{icon/trash}}</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p class="provider-detail" role="status">Finish signing in to Microsoft in your browser…</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Outlook · the organization refused</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-outlook}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            {{common/provider-account-group-nick-tntfx-ioconnected-calend}}
+            <p role="alert" class="mt-2 text-sm break-words text-destructive">Atlas University didn’t let JAI in: an admin must approve it first. Nothing was added.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Google · same address again: its sign-in is replaced</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <article class="provider-card">
+        <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+          {{common/card-header-google-2}}
+          <div data-slot="card-content" class="px-(--card-spacing)">
+            <div class="provider-accounts">
+              <div class="provider-account">
+                {{planner/provider-account-name-group-example-org-gmail-comconnected}}
+                <div class="provider-actions">{{common/span-button-4}}</div>
+              </div>
+            </div>
+            <p class="provider-detail" role="status">Finish signing in to Google in your browser…</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Remove · schedules and calendars use it</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Remove alex@example.test?</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base-2}}">JAI signs it out. Its calendars and tasks leave the Planner, and Job Hunter — LinkedIn alerts, Arc alerts and Toptal alerts stop until you add it again.</p>
+          </div>
+          {{common/alert-dialog-footer-cancelremove}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Schedule editor · the account an email arrives in</figcaption>
+    <div class="part-cell part-planner">
+      <div class="pl-cals" role="listbox" aria-label="Account">
+        <h4>Email arrives in</h4>
+        <div class="pl-cal" role="option" aria-selected="true">
+          <span class="pl-menu-tick">{{icon/check-3}}</span>
+          <span class="flex-1">alex@example.test</span>
+          <span class="text-xs text-muted-foreground">Google</span>
+        </div>
+        <div class="pl-cal" role="option" aria-selected="false">
+          <span class="pl-menu-tick"></span>
+          <span class="flex-1">person5@example.test</span>
+          <span class="text-xs text-muted-foreground">Google</span>
+        </div>
+        <div class="pl-cal" role="option" aria-selected="false">
+          <span class="pl-menu-tick"></span>
+          <span class="flex-1">person12@example.test</span>
+          <span class="text-xs text-muted-foreground">Outlook</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/planner-cards -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Day · events by time, then todos</figcaption>
+    <div class="part-cell part-planner part-planner-wide">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-fridaydec-11}}
+        <ul class="pl-agenda-list">
+          <li>
+            <button type="button" data-slot="button" data-tone="green" data-look="hover" class="{{look/pl-plain-base-2}}">
+              <span class="pl-agenda-time">08:00–09:00</span><span class="pl-agenda-bar"></span><span class="pl-agenda-title">Gym</span>
+            </button>
+          </li>
+          {{planner/li-10-00-12-30write-thesis-outline}}
+          {{planner/li-16-00-16-45interview-arc-scree}}
+        </ul>
+        {{planner/pl-agenda-todos-send-the-signed-form-to-the-reg}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · nothing on it</figcaption>
+    <div class="part-cell part-planner part-planner-wide">
+      <div class="sc-card pl-card pl-agenda">
+        <div class="sc-card-head">
+          {{icon/calendar-days-2}}
+          <span class="sc-card-title" data-todo-focus="true">Saturday</span>
+          <span class="pl-card-sub">Dec 12</span>
+          {{common/pl-card-tools}}
+        </div>
+        <p class="pl-empty">Nothing on Saturday.</p>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · not today: only what is due on it, nothing overdue</figcaption>
+    <div class="part-cell part-planner part-planner-wide">
+      <div class="sc-card pl-card pl-agenda">
+        <div class="sc-card-head">
+          {{icon/calendar-days-2}}
+          <span class="sc-card-title" data-todo-focus="true">Thursday</span>
+          <span class="pl-card-sub">Dec 10</span>
+          {{common/pl-card-tools}}
+        </div>
+        <ul class="pl-agenda-list">{{planner/li-15-00-16-00pcm-article-reviewe}}</ul>
+        <ul class="pl-agenda-todos">
+          <li class="pl-todo">
+            <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" data-tone="green" aria-label="Done: Renew the library card" class="{{look/pl-check-base}}"></span><div class="pl-todo-main">
+              <span class="pl-todo-title">Renew the library card</span>
+              <span class="pl-todo-meta"><span role="status"></span>Dec 10 · My Tasks</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Week · seven small days</figcaption>
+    <div class="part-cell part-planner part-planner-wide">{{planner/sc-card-dec-14-20mon1410-00-algorithm}}</div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event · your own</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-eventcard">
+        {{planner/sc-card-head-gym}}
+        {{planner/pl-facts-friday-dec-11-08-00-09-00tnt}}
+        <div class="sc-card-actions">
+          <button type="button" data-slot="button" class="{{look/button-base-5}}">{{icon/pencil}}Edit</button>
+          <button type="button" data-slot="button" class="{{look/button-base-5}}">{{icon/trash}}Delete</button>
+          {{common/button-ask-about-it}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event · other people on it: read-only</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-eventcard">
+        <div class="sc-card-head">
+          <span class="pl-swatch" data-tone="accent"></span>
+          <span class="sc-card-title">PCM article: reviewer notes</span>
+        </div>
+        <ul class="pl-facts">
+          <li>{{icon/clock-2}}Friday, Dec 11 · 16:00–16:45</li>
+          <li>{{icon/calendar-days-6}}<span class="inline-flex min-w-0 items-center gap-1">Calendar · person12@example.test</span></li>
+          <li>{{icon/users-3}}Alex Babaei, Emre Aydın</li>
+        </ul>
+        <p class="pl-pop-note">Has other people on it, so JAI doesn’t change it.</p>
+        {{common/sc-card-actions-ask-about-it}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · loading</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-fridaydec-11}}
+        <ul class="pl-agenda-list" aria-busy="true" aria-label="Loading">
+          <li class="pl-skeleton-row"><span></span><span></span></li>
+          <li class="pl-skeleton-row"><span></span><span></span></li>
+          <li class="pl-skeleton-row"><span></span><span></span></li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · offline, shown from the cache</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-fridaydec-11}}
+        <p class="pl-card-note"><span>Offline. Shown as it was at 14:20.</span></p>
+        {{planner/pl-agenda-list-08-00-09-00gym10-00-12-30write}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · a read failed</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-fridaydec-11}}
+        <p class="pl-card-note" data-tone-note="error">
+          <span>Couldn’t read alex@example.test: it is signed out.</span><button type="button" data-slot="button" class="{{look/button-base-5}}">Sign in again</button>
+        </p>
+        <ul class="pl-agenda-list">
+          {{planner/li-10-00-12-30write-thesis-outline}}
+          {{planner/li-16-00-16-45interview-arc-scree}}
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Week · not saved for offline</figcaption>
+    <div class="part-cell part-planner part-planner-wide">
+      <div class="sc-card pl-card pl-weekcard">
+        <div class="sc-card-head">
+          {{icon/calendar-days-2}}
+          <span class="sc-card-title">Dec 21 – 27</span>
+          {{common/pl-card-tools-2}}
+        </div>
+        <p class="pl-card-note"><span>Offline, and this week was never saved. Reconnect to load it.</span></p>
+        <div class="pl-weekcard-grid">
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Mon<b>21</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Tue<b>22</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Wed<b>23</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Thu<b>24</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Fri<b>25</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Sat<b>26</b></div></div>
+          <div class="pl-weekcard-day"><div class="pl-weekcard-name">Sun<b>27</b></div></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Event · deleted since the card was drawn</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-eventcard" data-gone="true">
+        {{planner/sc-card-head-gym}}
+        {{planner/pl-facts-friday-dec-11-08-00-09-00tnt}}
+        <p class="pl-card-note"><span>This event was deleted since. It is no longer in Outlook or Google Calendar.</span></p>
+        <div class="sc-card-actions">
+          <button type="button" data-disabled disabled data-slot="button" class="{{look/button-base-5}}">{{icon/message-square-plus}}Ask about it</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · tick one, add one</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{planner/sc-card-head-todos4-open}}
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-send-the-signed-form-to-the-reg-2}}
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          {{planner/pl-todo-pay-hetzner-invoicewed-my-tas}}
+          {{planner/pl-todo-prepare-questions-for-arctoday-2}}
+          {{common/pl-todo-add-new-todomy-tasks-example-org-gma}}
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · ready to mark done</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{planner/sc-card-head-todos2-open}}
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-send-the-signed-form-to-the-reg-2}}
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          <li class="pl-todo-add"><span class="pl-check"></span><span class="pl-todo-add-text">New todo</span></li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · marking one done</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{planner/sc-card-head-todos2-open}}
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-send-the-signed-form-to-the-reg-3}}
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          {{planner/li-pl-todo-add}}
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · completion confirmed</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        <div class="sc-card-head">
+          {{icon/list-todo-2}}
+          <span class="sc-card-title" data-todo-focus="true">Todos</span>
+          <span class="pl-card-sub">1 open</span>
+        </div>
+        <p class="pl-card-note"><span>Marked done: Send the signed form to the registrar</span></p>
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          <li class="pl-todo-add"><span class="pl-check"></span><span class="pl-todo-add-text">New todo</span></li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · refresh failed</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{planner/sc-card-head-todos2-open}}
+        {{planner/pl-card-note-couldn-t-refresh-todos-retry}}
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-send-the-signed-form-to-the-reg-4}}
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          {{planner/li-pl-todo-add}}
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · ready to mark done</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-todayfriday-dec-11}}
+        {{planner/pl-agenda-list-08-00-09-00gym}}
+        <ul class="pl-agenda-todos">{{planner/pl-todo-send-the-signed-form-to-the-reg-2}}</ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · marking one done</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-todayfriday-dec-11}}
+        {{planner/pl-agenda-list-08-00-09-00gym}}
+        <ul class="pl-agenda-todos">{{planner/pl-todo-send-the-signed-form-to-the-reg-3}}</ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · completion confirmed</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-todayfriday-dec-11}}
+        <p class="pl-card-note"><span>Marked done: Send the signed form to the registrar</span></p>
+        {{planner/pl-agenda-list-08-00-09-00gym}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Day · refresh failed</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-agenda">
+        {{planner/sc-card-head-todayfriday-dec-11}}
+        {{planner/pl-card-note-couldn-t-refresh-todos-retry}}
+        {{planner/pl-agenda-list-08-00-09-00gym}}
+        <ul class="pl-agenda-todos">{{planner/pl-todo-send-the-signed-form-to-the-reg-4}}</ul>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Both cards · completion failed</figcaption>
+    <div class="part-cell ">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Nothing changed</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Couldn’t mark this todo done. Try again when you’re back online.</p>
+          </div>
+          {{planner/alert-dialog-footer-ok}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Both cards · save unconfirmed</figcaption>
+    <div class="part-cell ">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Check before trying again</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Couldn’t confirm whether this todo was marked done. Check the list before trying again.</p>
+          </div>
+          {{planner/alert-dialog-footer-ok}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Both cards · some copies saved</figcaption>
+    <div class="part-cell ">
+      <div data-slot="alert-dialog-portal">
+        {{common/alert-dialog-overlay}}
+        <div data-open role="dialog" data-slot="alert-dialog-content" data-size="default" class="{{look/alert-dialog-content-default}}" style="--nested-dialogs: 0;">
+          <div data-slot="alert-dialog-header" class="{{look/alert-dialog-header-base}}">
+            <h2 data-slot="alert-dialog-title" class="{{look/alert-dialog-title-base}}">Check before trying again</h2>
+            <p data-slot="alert-dialog-description" class="{{look/alert-dialog-description-base}}">Some copies were marked done. Check the remaining todos before trying again.</p>
+          </div>
+          {{planner/alert-dialog-footer-ok}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Todos · adding one</figcaption>
+    <div class="part-cell part-planner">
+      <div class="sc-card pl-card pl-todocard">
+        {{planner/sc-card-head-todos4-open}}
+        <ul class="pl-agenda-todos">
+          {{planner/pl-todo-send-the-signed-form-to-the-reg-2}}
+          {{planner/pl-todo-reply-to-the-reviewer-on-figure}}
+          <li class="pl-todo-add">
+            <span class="pl-check"></span><span class="pl-todo-add-text">Call the registrar</span><span class="pl-todo-add-list">My Tasks · alex@example.test</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/planner-chat -->
+{{#mac/window}}
+  {{#mac/body}}
+    {{planner/resizable-panel-group-jaiplannerschedulesscientific-r-2}}
+  {{/}}
+{{/}}

@@ -1,0 +1,69 @@
+<!-- refs/ws-main-fix-the-sign-in-looptodaythe-co -->
+{{#mac/title-and-content}}
+  <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Fix the sign-in loop</h1></div></header>
+{{|}}
+  <div class="ws-card">
+    <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
+      {{#mac/pane-7}}
+        <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+          <div class="ws-conversations">
+            <section class="ws-session">
+              <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+                <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+                  <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                    <div class="ws-day">Today</div>
+                    <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                      <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                        <div data-slot="message-content" class="{{look/message-content-base}}"><div class="ws-markdown"><p>The cookie is set, then lost after the redirect.</p></div></div>
+                      </div>
+                    </div>
+                    <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+                  </div>
+                </div>
+                {{common/ws-jump-latest-scroll-to-end}}
+              </div>
+              <div class="ref-dock">
+                <div data-slot="command" class="{{look/ref-picker-base}}" cmdk-root>
+                  <label cmdk-label style="{{layout/label}}">Add context</label>
+                  <div data-slot="command-list" class="{{look/command-list-base}}" cmdk-list role="listbox" aria-label="Suggestions" style="--cmdk-list-height: 232.0px;">
+                    <div cmdk-list-sizer>
+                      <div data-slot="command-group" class="{{look/command-group-base}}" cmdk-group role="presentation" data-value="Chats">
+                        <div cmdk-group-heading aria-hidden="true">Chats</div>
+                        <div cmdk-group-items role="group">
+                          <div data-slot="command-item" class="{{look/command-item-base}}" cmdk-item role="option" aria-disabled="false" aria-selected="true" data-disabled="false" data-selected="true" data-value="pricing">
+                            {{icon/message-square}}
+                            <span class="ref-row-label">Com<mark>p</mark><mark>a</mark>re prici<mark>n</mark>g pages</span>
+                            <span class="ref-row-meta">yesterday</span>
+                            {{icon/check-4}}
+                          </div>
+                          {{refs/command-item-plan-the-context-systemlast-wee}}
+                        </div>
+                      </div>
+                      <div data-slot="command-group" class="{{look/command-group-base}}" cmdk-group role="presentation" data-value="Files and folders">
+                        <div cmdk-group-heading aria-hidden="true">Files and folders</div>
+                        <div cmdk-group-items role="group">
+                          <div data-slot="command-item" class="{{look/command-item-base}}" cmdk-item role="option" aria-disabled="false" aria-selected="false" data-disabled="false" data-selected="false" data-value="panes">
+                            {{icon/file-code-corner}}
+                            <span class="ref-row-label">Ins<mark>p</mark>ectorP<mark>a</mark><mark>n</mark>es.tsx</span>
+                            <span class="ref-row-meta">apps/desktop/renderer/src/mac</span>
+                            {{icon/check-4}}
+                          </div>
+                          {{refs/command-item-filespane-tsxapps-desktop-rende}}
+                          {{refs/command-item-pane-notesdocs}}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-slot="input-group" role="group" class="{{look/ws-composer-base}}">
+                  <textarea data-slot="input-group-control" class="{{look/input-group-control-base}}" aria-label="Message JAI" placeholder="Message JAI" rows="2">Fix it like @pan</textarea>
+                  {{common/ws-composer-actions-automaticlow}}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      {{/}}
+    </div>
+  </div>
+{{/}}

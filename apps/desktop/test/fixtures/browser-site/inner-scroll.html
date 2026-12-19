@@ -1,0 +1,97 @@
+<!doctype html><title>Inner scroll</title>
+<style>
+  .box {
+    height: 120px;
+    overflow: auto;
+    border: 1px solid;
+    margin: 8px 0;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #rows li {
+    height: 40px;
+  }
+  /* Each batch is much taller than the box, so one reach of the end brings exactly one batch. */
+  #items li {
+    height: 60px;
+  }
+  /* A chat history: the newest message (the last in the page) is at the top, and the box starts at its bottom, so it overflows upward. */
+  #chat {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  #chat div {
+    height: 40px;
+    flex: none;
+  }
+  #spacer {
+    height: 2400px;
+  }
+</style>
+<h1>Inner scroll</h1>
+<p><a href="#outside">Outside link</a></p>
+<div id="rows" class="box" role="region" aria-label="Rows">
+  <ul>
+    <li>Row 1 <a href="#r1">open 1</a></li>
+    <li>Row 2 <a href="#r2">open 2</a></li>
+    <li>Row 3 <a href="#r3">open 3</a></li>
+    <li>Row 4 <a href="#r4">open 4</a></li>
+    <li>Row 5 <a href="#r5">open 5</a></li>
+    <li>Row 6 <a href="#r6">open 6</a></li>
+    <li>Row 7 <a href="#r7">open 7</a></li>
+    <li>Row 8 <a href="#r8">open 8</a></li>
+    <li>Row 9 <a href="#r9">open 9</a></li>
+    <li>Row 10 <a href="#r10">open 10</a></li>
+    <li>Row 11 <a href="#r11">open 11</a></li>
+    <li>Row 12 <a href="#r12">open 12</a></li>
+    <li>Row 13 <a href="#r13">open 13</a></li>
+    <li>Row 14 <a href="#r14">open 14</a></li>
+    <li>Row 15 <a href="#r15">open 15</a></li>
+    <li>Row 16 <a href="#r16">open 16</a></li>
+  </ul>
+</div>
+<div id="lazy" class="box" role="region" aria-label="Lazy rows">
+  <ul id="items"></ul>
+  <div id="end" style="height: 10px"></div>
+</div>
+<div id="chat" class="box" role="region" aria-label="Chat history">
+  <div>Msg 1 <a href="#m1">read 1</a></div>
+  <div>Msg 2 <a href="#m2">read 2</a></div>
+  <div>Msg 3 <a href="#m3">read 3</a></div>
+  <div>Msg 4 <a href="#m4">read 4</a></div>
+  <div>Msg 5 <a href="#m5">read 5</a></div>
+  <div>Msg 6 <a href="#m6">read 6</a></div>
+  <div>Msg 7 <a href="#m7">read 7</a></div>
+  <div>Msg 8 <a href="#m8">read 8</a></div>
+  <div>Msg 9 <a href="#m9">read 9</a></div>
+  <div>Msg 10 <a href="#m10">read 10</a></div>
+  <div>Msg 11 <a href="#m11">read 11</a></div>
+  <div>Msg 12 <a href="#m12">read 12</a></div>
+  <div>Msg 13 <a href="#m13">read 13</a></div>
+  <div>Msg 14 <a href="#m14">read 14</a></div>
+  <div>Msg 15 <a href="#m15">read 15</a></div>
+  <div>Msg 16 <a href="#m16">read 16</a></div>
+</div>
+<div id="spacer">The page goes on below the boxes.</div>
+<script>
+  let n = 0;
+  function more(count) {
+    for (let i = 0; i < count; i++) {
+      n++;
+      const li = document.createElement("li");
+      li.innerHTML = "Lazy " + n + ' <a href="#l' + n + '">load ' + n + "</a>";
+      items.appendChild(li);
+    }
+  }
+  more(3);
+  // The end of the list, seen from inside its box: a batch of five each time it comes into view, up to thirteen rows.
+  new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && n < 13) more(5);
+    },
+    { root: document.getElementById("lazy") },
+  ).observe(document.getElementById("end"));
+</script>

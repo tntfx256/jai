@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>JAI</title>
+    <script src="appearance.js"></script>
+    <link rel="stylesheet" href="app.css" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      /* A chosen appearance sets the form controls and the scrollbars too, whatever the system says. */
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: var(--card);
+      }
+      /* The screens fill the web view; the system's bars are kept clear (the insets are Capacitor's on Android, the web view's on iPhone). */
+      #root {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        height: var(--vvh, 100dvh);
+        padding: var(--safe-area-inset-top, env(safe-area-inset-top))
+          var(--safe-area-inset-right, env(safe-area-inset-right))
+          var(--safe-area-inset-bottom, env(safe-area-inset-bottom))
+          var(--safe-area-inset-left, env(safe-area-inset-left));
+        background: var(--card);
+        color: var(--fg);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- The self-test's log only: a Worker's output has nowhere else to go. The screens are src/ui, loaded by main.js. -->
+    <pre
+      id="log"
+      hidden
+      style="
+        font:
+          11px ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      "
+    ></pre>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

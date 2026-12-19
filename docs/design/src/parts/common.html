@@ -1,0 +1,552 @@
+<!-- common/alert-dialog-footer-canceldelete -->
+<div data-slot="alert-dialog-footer" class="{{look/alert-dialog-footer-base}}">
+  <button type="button" data-slot="alert-dialog-cancel" class="{{look/button-base-9}}">Cancel</button>
+  <button type="button" data-slot="alert-dialog-action" class="{{look/alert-dialog-action-base}}">Delete</button>
+</div>
+
+<!-- common/alert-dialog-footer-cancelremove -->
+<div data-slot="alert-dialog-footer" class="{{look/alert-dialog-footer-base}}">
+  <button type="button" data-slot="alert-dialog-cancel" class="{{look/button-base-9}}">Cancel</button>
+  <button type="button" data-slot="alert-dialog-action" class="{{look/alert-dialog-action-base}}">Remove</button>
+</div>
+
+<!-- common/alert-dialog-overlay -->
+<div data-open role="presentation" data-slot="alert-dialog-overlay" class="{{look/dialog-overlay-base}}" style="user-select: none;"></div>
+
+<!-- common/article-new-items -->
+<article class="provider-card" aria-label="New items">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+    <div data-slot="card-header" class="{{look/card-header-base}}">
+      <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">New events, todos and drafts</div>
+      <div data-slot="card-description" class="text-muted-foreground text-xs">When you name no account and no provider</div>
+    </div>
+    <div data-slot="card-content" class="px-(--card-spacing)">
+      <button type="button" data-slot="dropdown-menu-trigger" aria-label="Account for new items: Outlook · person12@example.test" aria-haspopup="menu" aria-expanded="false" class="{{look/dropdown-menu-trigger-base}}">
+        <span class="pl-account-dot inline-block shrink-0 " data-tone="accent" aria-hidden="true"></span><span class="truncate">Outlook · person12@example.test</span>{{icon/chevron-down-3}}
+      </button>
+    </div>
+  </div>
+</article>
+
+<!-- common/article-outlooknick-tntfx-ioconnected -->
+<article class="provider-card">
+  <div data-slot="card" data-size="sm" class="{{look/card-sm}}">
+    {{common/card-header-outlook}}
+    <div data-slot="card-content" class="px-(--card-spacing)">{{common/provider-account-group-nick-tntfx-ioconnected-calend}}</div>
+  </div>
+</article>
+
+<!-- common/article-question -->
+<article class="nt" data-kind="question" aria-label="Question">
+  {{icon/circle-question-mark-2}}
+  <div class="nt-text">
+    <strong class="nt-title">Question</strong>
+    <span class="nt-source">Fix the sign-in loop</span>
+  </div>
+  <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+  <p class="nt-body">Should the session stay in a cookie, or move to a token?</p>
+  <div class="nt-actions">
+    <button type="button" data-slot="button" class="{{look/button-base-16}}">Keep the cookie</button>
+    <button type="button" data-slot="button" class="{{look/button-base-24}}">Use a token</button>
+    <button type="button" data-slot="button" class="{{look/button-base-24}}">Open Chat</button>
+  </div>
+</article>
+
+<!-- common/article-reply-ready -->
+<article class="nt" data-kind="done" aria-label="Reply ready">
+  {{icon/circle-check-3}}
+  <div class="nt-text">
+    <strong class="nt-title">Reply ready</strong>
+    <span class="nt-source">Pricing page copy</span>
+  </div>
+  <button type="button" data-slot="button" aria-label="Dismiss" class="{{look/nt-close-base}}">{{icon/x}}</button>
+  <p class="nt-body">I rewrote the three plan descriptions and shortened the headline.</p>
+  {{common/nt-actions-open-chat}}
+</article>
+
+<!-- common/br-btn-back -->
+<button type="button" data-slot="button" aria-label="Back" title="Back ⌘[" class="{{look/br-btn-base-2}}">{{icon/chevron-left-3}}</button>
+
+<!-- common/br-btn-forward -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Forward" title="Forward ⌘]" class="{{look/br-btn-base-3}}">{{icon/chevron-right-16}}</button>
+
+<!-- common/br-btn-more -->
+<button type="button" data-slot="dropdown-menu-trigger" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false" class="{{look/br-btn-base-2}}">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/br-btn-new-tab -->
+<button type="button" data-slot="button" aria-label="New Tab" title="New Tab" class="{{look/br-btn-base}}">{{icon/plus-3}}</button>
+
+<!-- common/br-btn-point-at-an-element -->
+<button type="button" data-slot="button" aria-label="Point at an Element" aria-pressed="false" title="Point at an Element ⇧⌘C" class="{{look/br-btn-base-4}}">
+  {{icon/square-mouse-pointer}}
+</button>
+
+<!-- common/br-btn-reload -->
+<button type="button" data-slot="button" aria-label="Reload" title="Reload ⌘R" class="{{look/br-btn-base-2}}">{{icon/rotate-cw-2}}</button>
+
+<!-- common/br-field-ferries-example-timetable-buyuk -->
+<div class="br-field" data-security="secure">
+  <span class="br-site" role="img" aria-label="Secure connection">{{icon/globe-3}}</span>
+  {{common/br-url-address-https-ferries-exampl}}
+</div>
+
+<!-- common/br-page-b-y-kada-ferriespage-native-v -->
+<div class="br-page" data-kind="page">
+  <div class="br-sketch" aria-hidden="true">
+    <div class="br-sketch-nav">
+      <i></i>
+      <i></i>
+      <i></i>
+      <b></b>
+    </div>
+    {{common/br-sketch-body-b-y-kada-ferries}}
+    <span class="br-sketch-tag">Page · native view</span>
+  </div>
+</div>
+
+<!-- common/br-pane-browser -->
+<section class="br-pane" aria-label="Browser" data-page="page">
+  {{common/br-toolbar-ferry-timetableferries-example}}
+  {{common/br-page-b-y-kada-ferriespage-native-v}}
+</section>
+
+<!-- common/br-sketch-body-b-y-kada-ferries -->
+<div class="br-sketch-body">
+  <h4>Büyükada ferries</h4>
+  <div class="br-sketch-month">
+    <i></i>
+    <span></span>
+    <i></i>
+  </div>
+  {{common/br-sketch-grid}}
+  <p></p>
+  <p></p>
+  <p></p>
+</div>
+
+<!-- common/br-sketch-grid -->
+<div class="br-sketch-grid">
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i data-hot="true"></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i data-hot="true"></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i></i>
+  <i data-hot="true"></i>
+  <i></i>
+  <i></i>
+  <i></i>
+</div>
+
+<!-- common/br-steps-choose-privacy-security-then -->
+<ol class="br-steps perm-below text-xs">
+  <li>Choose Privacy &amp; Security, then Microphone.</li>
+  <li>Turn on JAI.</li>
+  <li>Come back here.</li>
+</ol>
+
+<!-- common/br-strip-ferries-example-timetable-buyuk -->
+<div class="br-strip br-address" data-security="secure">
+  {{common/br-btn-back}}
+  {{common/br-btn-forward}}
+  {{common/br-btn-reload}}
+  {{common/br-field-ferries-example-timetable-buyuk}}
+  {{common/br-btn-point-at-an-element}}
+  {{common/br-btn-more}}
+</div>
+
+<!-- common/br-tab-close-close-ferry-timetable -->
+<button type="button" class="br-tab-close" aria-label="Close Ferry timetable" title="Close Tab">{{icon/x-4}}</button>
+
+<!-- common/br-tab-ferry-timetable -->
+<div role="tab" aria-selected="true" class="br-tab" title="Ferry timetable">
+  {{icon/globe-3}}
+  <span class="br-tab-title">Ferry timetable</span>
+  {{common/br-tab-close-close-ferry-timetable}}
+</div>
+
+<!-- common/br-tabrow-ferry-timetable -->
+<header class="br-tabrow">
+  <div class="br-tabset">
+    {{common/br-tabs-browser-tabs}}
+    {{common/br-btn-new-tab}}
+  </div>
+</header>
+
+<!-- common/br-tabs-browser-tabs -->
+<div class="br-tabs" role="tablist" aria-label="Browser tabs">{{common/br-tab-ferry-timetable}}</div>
+
+<!-- common/br-toolbar-ferry-timetableferries-example -->
+<div class="br-toolbar">
+  {{common/br-tabrow-ferry-timetable}}
+  {{common/br-strip-ferries-example-timetable-buyuk}}
+</div>
+
+<!-- common/br-url-address-https-ferries-exampl -->
+<button type="button" class="br-url" aria-label="Address: https://ferries.example/timetable/buyukada" title="https://ferries.example/timetable/buyukada">
+  <b>ferries.example</b><span>/timetable/buyukada</span>
+</button>
+
+<!-- common/br-warn-turned-it-on-reopen-jai -->
+<div class="br-warn perm-below">
+  {{icon/shield-exclamation-point-2}}
+  <div class="grid flex-1 gap-1">
+    <span class="flex items-center justify-between gap-3 self-stretch">
+      Turned it on?<button type="button" data-slot="button" class="{{look/button-base-13}}">Reopen JAI…</button>
+    </span>
+  </div>
+</div>
+
+<!-- common/button-archive-check-the-export-sizes -->
+<button type="button" data-slot="button" aria-label="Archive Check the export sizes" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+
+<!-- common/button-archive-review-srm-midterm-slid -->
+<button type="button" data-slot="button" aria-label="Archive Review SRM midterm slides" title="Archive" class="{{look/button-base}}">{{icon/archive}}</button>
+
+<!-- common/button-ask-about-it -->
+<button type="button" data-slot="button" class="{{look/button-base-5}}">{{icon/message-square-plus}}Ask about it</button>
+
+<!-- common/button-calendars -->
+<button type="button" data-slot="button" aria-haspopup="dialog" class="{{look/button-base-4}}">Calendars{{icon/chevron-down-3}}</button>
+
+<!-- common/button-close -->
+<button type="button" data-slot="button" aria-label="Close" title="Close" class="{{look/button-base}}">{{icon/x-3}}</button>
+
+<!-- common/button-collapse-all-folders -->
+<button type="button" data-slot="button" aria-label="Collapse all folders" title="Collapse all folders" class="{{look/button-base}}">{{icon/chevrons-down-up}}</button>
+
+<!-- common/button-more -->
+<button type="button" data-slot="button" aria-label="More" title="More" class="{{look/button-base}}">{{icon/ellipsis-3}}</button>
+
+<!-- common/button-open-in-calendar -->
+<button type="button" data-slot="button" aria-label="Open in Calendar" class="{{look/button-base}}">{{icon/maximize-2}}</button>
+
+<!-- common/button-refresh -->
+<button type="button" data-slot="button" aria-label="Refresh" title="Refresh" class="{{look/button-base}}">{{icon/rotate-cw}}</button>
+
+<!-- common/button-request-full-disk-access -->
+<button type="button" data-slot="button" aria-label="Request Full Disk Access" class="{{look/button-base-13}}">Request…</button>
+
+<!-- common/button-request-microphone -->
+<button type="button" data-slot="button" aria-label="Request Microphone" class="{{look/button-base-13}}">Request…</button>
+
+<!-- common/button-request-screen-recording -->
+<button type="button" data-slot="button" aria-label="Request Screen Recording" class="{{look/button-base-13}}">Request…</button>
+
+<!-- common/button-send-message -->
+<button type="button" data-disabled disabled data-slot="button" data-size="icon-sm" aria-label="Send message" class="{{look/button-icon-sm-2}}">{{icon/arrow-up-3}}</button>
+
+<!-- common/button-stop-trace-where-the-session-is -->
+<button type="button" data-slot="button" aria-label="Stop Trace where the session is lost" title="Stop" class="{{look/button-base}}">{{icon/square-2}}</button>
+
+<!-- common/button-the-six-i-found-recommended -->
+<button type="button" data-slot="button" class="{{look/button-base-9}}"><span>The six I found<em> · Recommended</em></span></button>
+
+<!-- common/button-water-plants -->
+<button type="button" data-slot="button" title="Water plants" class="{{look/button-base-2}}"><span class="truncate ">Water plants</span></button>
+
+<!-- common/card-header-google -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Google</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">{{common/span-button}}</div>
+</div>
+
+<!-- common/card-header-google-2 -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Google</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">{{common/span-button-3}}</div>
+</div>
+
+<!-- common/card-header-google-3 -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Google</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">
+    <button type="button" aria-disabled="false" data-slot="tooltip-trigger" data-add-account="true" aria-label="Add Google account" class="{{look/tooltip-trigger-base}}">
+      {{icon/plus}}
+    </button>
+  </div>
+</div>
+
+<!-- common/card-header-outlook -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Outlook</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">
+    <span class="relative inline-flex"><button type="button" data-slot="button" aria-label="Add Outlook account" class="{{look/button-base}}">{{icon/plus}}</button></span>
+  </div>
+</div>
+
+<!-- common/card-header-outlook-2 -->
+<div data-slot="card-header" class="{{look/card-header-base}}">
+  <div data-slot="card-title" class="text-base font-medium" role="heading" aria-level="3">Outlook</div>
+  <div data-slot="card-action" class="{{look/card-action-base}}">
+    <button type="button" aria-disabled="false" data-slot="tooltip-trigger" data-add-account="true" aria-label="Add Outlook account" class="{{look/tooltip-trigger-base}}">
+      {{icon/plus}}
+    </button>
+  </div>
+</div>
+
+<!-- common/cl-list-chats -->
+<div class="cl-list" role="tree" aria-label="Chats">
+  <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+    <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+      {{common/cl-row-scientific-research-method}}
+      {{common/cl-row-advanced-algorithm}}
+      {{common/cl-row-weekend-in-istanbul}}
+    </ul>
+  </section>
+</div>
+
+<!-- common/cl-list-chats-2 -->
+<div class="cl-list" role="tree" aria-label="Chats">
+  <section role="none" class="cl-folder" data-folder style="--tree-depth: 0;">
+    <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5 cl-drop-zone" role="none" data-folder>
+      <li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="what">
+        <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="what">
+          <span class="cl-title">What is JAI?</span>
+        </button>{{common/cl-more-more-for-what-is-jai}}
+      </li>
+    </ul>
+  </section>
+</div>
+
+<!-- common/cl-more-more-for-a-quick-question -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for A quick question" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-advanced-ai -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Advanced AI" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-advanced-algorithm -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Advanced Algorithm" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-compare-pricing-pages -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Compare pricing pages" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-fix-the-sign-in-loop -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Fix the sign-in loop" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-jobs -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Jobs" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-mvp-plan -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for MVP plan" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-new-chat -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for New chat" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-nubex -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Nubex" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-release-notes -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Release notes" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-research-ethics -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Research Ethics" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-scientific-research-me -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Scientific Research Method" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-weekend-in-istanbul -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Weekend in Istanbul" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-more-more-for-what-is-jai -->
+<button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for What is JAI?" aria-haspopup="menu" aria-expanded="false">
+  {{icon/ellipsis}}
+</button>
+
+<!-- common/cl-row-a-quick-question -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="q">
+  {{common/ws-chat-a-quick-question}}{{common/cl-more-more-for-a-quick-question}}
+</li>
+
+<!-- common/cl-row-advanced-ai -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="ai">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="ai">
+    <span class="cl-title">Advanced AI</span>
+  </button>{{common/cl-more-more-for-advanced-ai}}
+</li>
+
+<!-- common/cl-row-advanced-algorithm -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="algo">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="algo">
+    <span class="cl-title">Advanced Algorithm</span>
+  </button>{{common/cl-more-more-for-advanced-algorithm}}
+</li>
+
+<!-- common/cl-row-compare-pricing-pages -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="pricing">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="pricing">
+    <span class="cl-title">Compare pricing pages</span>
+  </button>{{common/cl-more-more-for-compare-pricing-pages}}
+</li>
+
+<!-- common/cl-row-fix-the-sign-in-loop -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="login">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="login">
+    <span class="cl-title">Fix the sign-in loop</span>
+  </button>{{common/cl-more-more-for-fix-the-sign-in-loop}}
+</li>
+
+<!-- common/cl-row-jobs -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="jobs">
+  {{common/ws-chat-jobs}}{{common/cl-more-more-for-jobs}}
+</li>
+
+<!-- common/cl-row-nubex -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="nubex">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="nubex">
+    <span class="cl-title">Nubex</span>
+  </button>{{common/cl-more-more-for-nubex}}
+</li>
+
+<!-- common/cl-row-nubex-2 -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="nubex">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="nubex">
+    <span class="cl-title">Nubex</span>
+  </button>{{common/cl-more-more-for-nubex}}
+</li>
+
+<!-- common/cl-row-reading-notes -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="reading">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="reading">
+    <span class="cl-title">Reading notes</span>
+  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Reading notes" aria-haspopup="menu" aria-expanded="false">
+    {{icon/ellipsis}}
+  </button>
+</li>
+
+<!-- common/cl-row-release-notes -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="notes">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="notes">
+    <span class="cl-title">Release notes</span>
+  </button>{{common/cl-more-more-for-release-notes}}
+</li>
+
+<!-- common/cl-row-review-the-chat-workspace -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="b">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="b">
+    <span class="cl-title">Review the chat workspace</span>
+  </button><button type="button" data-slot="dropdown-menu-trigger" data-sidebar="menu-action" class="{{look/cl-more-base}}" aria-label="More for Review the chat workspace" aria-haspopup="menu" aria-expanded="false">
+    {{icon/ellipsis}}
+  </button>
+</li>
+
+<!-- common/cl-row-scientific-research-method -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="srm">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="srm">
+    <span class="cl-title">Scientific Research Method</span>
+  </button>{{common/cl-more-more-for-scientific-research-me}}
+</li>
+
+<!-- common/cl-row-scientific-research-method-2 -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="srm">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" data-active class="{{look/ws-chat-default-2}}" role="treeitem" aria-level="1" aria-selected="true" data-chat="srm">
+    <span class="cl-title">Scientific Research Method</span>
+  </button>{{common/cl-more-more-for-scientific-research-me}}
+</li>
+
+<!-- common/cl-row-weekend-in-istanbul -->
+<li data-slot="context-menu-trigger" data-sidebar="menu-item" class="group/menu-item relative cl-row select-none" role="none" data-id="ist">
+  <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default" class="{{look/ws-chat-default}}" role="treeitem" aria-level="1" aria-selected="false" data-chat="ist">
+    <span class="cl-title">Weekend in Istanbul</span>
+  </button>{{common/cl-more-more-for-weekend-in-istanbul}}
+</li>
+
+<!-- common/command-group-actions -->
+<div data-slot="command-group" class="{{look/command-group-base}}" aria-label="Actions" cmdk-group role="presentation" data-value="undefined">
+  <div cmdk-group-items role="group">
+    <div data-slot="command-item" class="{{look/command-item-base-2}}" cmdk-item role="option" aria-disabled="false" aria-selected="false" data-disabled="false" data-selected="false" data-value="action:chat">
+      {{icon/plus}}New chat<span data-slot="command-shortcut" class="{{look/command-shortcut-base}}">Cmd+N</span>{{icon/check-4}}
+    </div>
+    <div data-slot="command-item" class="{{look/command-item-base-2}}" cmdk-item role="option" aria-disabled="false" aria-selected="false" data-disabled="false" data-selected="false" data-value="action:folder">
+      {{icon/folder-plus}}New folder<span data-slot="command-shortcut" class="{{look/command-shortcut-base}}">Cmd+Shift+N</span>{{icon/check-4}}
+    </div>
+  </div>
+</div>
+
+<!-- common/command-input-wrapper -->
+<div data-slot="command-input-wrapper" class="p-1 pb-0">
+  <div data-slot="input-group" role="group" class="{{look/input-group-base-3}}">
+    <input data-slot="command-input" class="w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50" placeholder="Search chats and actions…" cmdk-input aria-autocomplete="list" role="combobox" aria-expanded="true" type="text" value>
+    <div role="group" data-slot="input-group-addon" data-align="inline-start" class="{{look/input-group-addon-base}}">{{icon/search-3}}</div>
+  </div>
+</div>
+
+<!-- common/dialog-close-close -->
+<button type="button" data-slot="dialog-close" class="{{look/dialog-close-base}}">{{icon/x}}<span class="sr-only">Close</span></button>
+
+<!-- common/dialog-footer-canceladd -->
+<div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  <button type="button" data-slot="button" class="{{look/button-base-9}}">Cancel</button>
+  <button type="submit" data-slot="button" class="{{look/button-base-10}}">Add</button>
+</div>
+
+<!-- common/dialog-footer-cancelcreate-chat -->
+<div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-2}}">Cancel</button>
+  <button type="submit" data-slot="button" class="{{look/button-base-10}}">Create Chat</button>
+</div>
+
+<!-- common/dialog-footer-cancelsave -->
+<div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  <button type="button" data-slot="button" class="{{look/button-base-9}}">Cancel</button>
+  <button type="submit" data-slot="button" class="{{look/button-base-10}}">Save</button>
+</div>
+
+<!-- common/dialog-footer-done -->
+<div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  <button type="button" data-slot="dialog-close" class="{{look/dialog-close-base-3}}">Done</button>
+</div>
+
+<!-- common/dialog-header-new-chat -->
+<div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">New Chat</h2></div>
+
+<!-- common/dialog-header-new-event -->
+<div data-slot="dialog-header" class="flex flex-col gap-1.5"><h2 data-slot="dialog-title" class="text-base leading-none font-medium">New Event</h2></div>
+
+<!-- common/dialog-header-spotlightfind-a-chat-or-create -->
+<div data-slot="dialog-header" class="flex flex-col gap-1.5 sr-only">
+  <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Spotlight</h2>
+  <p data-slot="dialog-description" class="{{look/dialog-description-base}}">Find a chat or create a chat or folder.</p>
+</div>
+
+<!-- common/dialog-overlay -->
+<div data-open role="presentation" data-slot="dialog-overlay" class="{{look/dialog-overlay-base}}" style="user-select: none;"></div>

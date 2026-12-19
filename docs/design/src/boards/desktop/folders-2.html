@@ -1,0 +1,290 @@
+<!-- board/folders-dialogs -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">New Folder</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-new-folder}}
+          <form class="grid gap-4">
+            <label class="grid gap-1.5">Name<input data-slot="input" required class="{{look/input-base}}" value></label>
+            {{folders/label-placetop-levelnubexnubex-rele}}
+            {{folders/div-working-foldernonechoose-option}}
+            {{folders/dialog-footer-cancelcreate-folder}}
+          </form>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">New Folder, filled</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-new-folder}}
+          <form class="grid gap-4">
+            <label class="grid gap-1.5">Name<input data-slot="input" required class="{{look/input-base}}" value="Nubex"></label>
+            {{folders/label-placetop-levelnubexnubex-rele}}
+            <div class="grid gap-1.5" role="group">
+              <span>Working folder</span>
+              {{folders/div-projects-nubexchange}}
+              <p class="text-xs text-muted-foreground">Optional. Chats in this folder work here.</p>
+            </div>
+            {{folders/dialog-footer-cancelcreate-folder}}
+          </form>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{folders/part-new-folder-inside-nubexnew-fol}}
+  <figure class="part">
+    <figcaption class="board-label">New Folder, name taken</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-new-folder}}
+          <form class="grid gap-4">
+            <label class="grid gap-1.5">Name<input data-slot="input" required class="{{look/input-base}}" value="Travel"></label>
+            {{folders/label-placetop-levelnubexnubex-rele}}
+            {{folders/div-working-foldernonechoose-option}}
+            <p role="alert" class="text-(--t-red)">A folder named “Travel” already exists. Choose another name.</p>
+            {{folders/dialog-footer-cancelcreate-folder}}
+          </form>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{folders/part-new-folder-creatingnew-foldern}}
+  <figure class="part">
+    <figcaption class="board-label">New Chat</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{common/dialog-header-new-chat}}
+          <form class="grid gap-4">
+            {{common/label-name}}
+            <label class="grid gap-1.5">
+              Folder<div class="{{look/native-select-wrapper-default-2}}" data-slot="native-select-wrapper" data-size="default">
+                <select data-slot="native-select" data-size="default" class="{{look/native-select-default}}">
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value>Top Level</option>
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="folder:nubex" selected>Nubex</option>
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="folder:release">Nubex › Release</option>
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="folder:travel">Travel</option>
+                  <option data-slot="native-select-option" class="bg-[Canvas] text-[CanvasText]" value="new">New Folder…</option>
+                </select>
+                {{icon/chevron-down-4}}
+              </div>
+            </label>
+            {{common/dialog-footer-cancelcreate-chat}}
+          </form>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working Folder… of a folder</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" data-sidebar-dialog class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-working-folderchats-in-nubex}}
+          <div class="grid gap-1.5" role="group" aria-label="Working folder">
+            {{folders/div-projects-nubexchange}}
+            <p class="text-xs text-muted-foreground">A chat at work finishes its reply where it is.</p>
+          </div>
+          {{folders/dialog-footer-cancelsave}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working Folder… of a folder, gone</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" data-sidebar-dialog class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-working-folderchats-in-nubex}}
+          <div class="grid gap-1.5" role="group" aria-label="Working folder">
+            {{folders/div-projects-nubexchange}}
+            <p class="text-xs text-(--t-red)" role="alert">This folder is gone. Choose another; until then, chats here can’t reply.</p>
+          </div>
+          {{folders/dialog-footer-cancelsave}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working Folder… of a chat, from its folder</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" data-sidebar-dialog class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-working-folder-fix-the-sign-in}}
+          <div class="grid gap-1.5" role="group" aria-label="Working folder">
+            {{folders/div-projects-nubexchoose}}
+            <p class="text-xs text-muted-foreground">From “Nubex”. Choose another for this chat only.</p>
+          </div>
+          {{folders/dialog-footer-cancelsave}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working Folder… of a chat, its own</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" data-sidebar-dialog class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          {{folders/dialog-header-working-folder-fix-the-sign-in}}
+          <div class="grid gap-1.5" role="group" aria-label="Working folder">
+            <div class="{{look/div-base}}">
+              {{icon/folder-open-4}}
+              <span class="min-w-0 flex-1 truncate " title="/Users/example/Projects/worktree/nubex/sign-in">…/worktree/nubex/sign-in</span>
+              {{folders/button-clear-working-folder}}
+              <button type="button" data-slot="button" class="{{look/button-base-5}}">Change…</button>
+            </div>
+            <p class="text-xs text-muted-foreground">Clear it to use Nubex’s folder.</p>
+          </div>
+          {{folders/dialog-footer-cancelsave}}
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Working Folder… of a chat, none</figcaption>
+    <div class="part-cell part-dialog">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" data-sidebar-dialog class="{{look/dialog-content-base-3}}" style="--nested-dialogs: 0;">
+          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
+            <h2 data-slot="dialog-title" class="text-base leading-none font-medium">Working Folder</h2>
+            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">“A quick question” and its agents run commands here.</p>
+          </div>
+          <div class="grid gap-1.5" role="group" aria-label="Working folder">
+            <div class="{{look/div-base}}">
+              {{icon/folder-open-4}}
+              <span class="min-w-0 flex-1 truncate text-muted-foreground">Private folder</span>
+              <button type="button" data-slot="button" class="{{look/button-base-5}}">Choose…</button>
+            </div>
+            <p class="text-xs text-muted-foreground">Commands run in a folder JAI keeps for this chat alone.</p>
+          </div>
+          {{folders/dialog-footer-cancelsave}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/folders-menus -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">JAI menu</figcaption>
+    <div class="part-cell fd-menu">
+      <button type="button" data-slot="dropdown-menu-trigger" aria-haspopup="menu" aria-expanded="true" class="{{look/ws-brand-menu-base}}" data-popup-open data-pressed>JAI</button>
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-3}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" class="{{look/dropdown-menu-content-base-2}}">
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+              {{icon/plus}} New Chat <span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⌘N</span>
+            </div>
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+              {{icon/folder-plus}} New Folder <span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⇧⌘N</span>
+            </div>
+            {{common/dropdown-menu-separator}}
+            <div role="menuitem" data-slot="dropdown-menu-item" data-variant="default" class="{{look/dropdown-menu-item-default}}">
+              {{icon/settings}} Settings… <span data-slot="dropdown-menu-shortcut" class="{{look/dropdown-menu-shortcut-base}}">⌘,</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Folder menu</figcaption>
+    <div class="part-cell workspace part-sidebar fd-tall">
+      {{#mac/body-5}}
+        {{folders/sidebar-wrapper-jainubexreleaserelease-notesfix}}
+      {{/}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-4}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="More for folder Travel" class="{{look/cl-menu-base}}">
+            {{folders/dropdown-menu-item-new-chat}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-rename}}
+            {{common/dropdown-menu-sub-trigger-move-to}}
+            {{common/dropdown-menu-item-working-folder}}
+            {{common/dropdown-menu-item-copy-id}}
+            {{common/dropdown-menu-separator}}
+            {{folders/dropdown-menu-item-remove-folder}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chat menu</figcaption>
+    <div class="part-cell workspace part-sidebar">
+      {{#mac/body-5}}
+        {{folders/sidebar-wrapper-jainubexreleaserelease-notesfix-2}}
+      {{/}}
+      <div>
+        <div data-open data-side="bottom" data-align="start" role="presentation" class="isolate z-50 outline-none" style="{{layout/z-50-group-5}}">
+          <div data-side="bottom" data-align="start" data-open role="menu" data-slot="dropdown-menu-content" aria-label="More for Fix the sign-in loop" class="{{look/cl-menu-base}}">
+            {{common/dropdown-menu-item-rename}}
+            {{common/dropdown-menu-sub-trigger-move-to}}
+            {{common/dropdown-menu-item-working-folder}}
+            {{common/dropdown-menu-item-copy-id}}
+            {{common/dropdown-menu-separator}}
+            {{common/dropdown-menu-item-delete}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  {{folders/part-move-to-a-folder-jainubexrelea}}
+  {{folders/part-move-to-a-chat-jainubexrelease}}
+  <figure class="part">
+    <figcaption class="board-label">Folder removed</figcaption>
+    <div class="part-cell part-toast fd-toast">
+      <div class="undo-toast">
+        <span class="min-w-0 flex-1 truncate">Removed “Travel”. Its chat is at the top level.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+        <kbd class="undo-key">⌘Z</kbd>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chat moved, its place to work changed</figcaption>
+    <div class="part-cell part-toast fd-toast">
+      <div class="undo-toast">
+        <span class="min-w-0 flex-1 truncate">Moved to “Nubex”. Works in nubex.</span>
+        <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+        <kbd class="undo-key">⌘Z</kbd>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chat moved</figcaption>
+    <div class="part-cell part-toast fd-toast">
+      <div class="undo-toast">
+        <span class="min-w-0 flex-1 truncate">Moved to “Travel”</span>
+        <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+        <kbd class="undo-key">⌘Z</kbd>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Chat deleted</figcaption>
+    <div class="part-cell part-toast fd-toast">
+      <div class="undo-toast">
+        <span class="min-w-0 flex-1 truncate">Deleted “Fix the sign-in loop”</span>
+        <button type="button" data-slot="button" class="{{look/button-base-4}}">Undo</button>
+        <kbd class="undo-key">⌘Z</kbd>
+      </div>
+    </div>
+  </figure>
+</div>

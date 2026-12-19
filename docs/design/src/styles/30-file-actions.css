@@ -1,0 +1,57 @@
+.fp-tree [data-cut] [data-slot="file-tree-name"] {
+  opacity: 0.55;
+}
+.fa-tree {
+  position: relative;
+  height: 100%;
+}
+.fa-tree-menu {
+  position: absolute;
+  z-index: 4;
+  top: 105px;
+  left: 68px;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.fa-menu {
+  width: 250px;
+  height: 324px;
+}
+.fa-popup {
+  width: 218px;
+  max-height: none;
+  animation: none;
+}
+.fa-popup svg {
+  width: 14px;
+  height: 14px;
+}
+.fa-feedback {
+  width: 320px;
+  display: grid;
+  gap: 6px;
+}
+.fa-feedback p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 10px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fa-feedback svg {
+  flex: none;
+  margin-top: 2px;
+}
+.fa-menu {
+  height: 372px;
+}
+.fa-tree [role="treeitem"]:has([title="file-explorer.md"]) {
+  opacity: 0.56;
+}

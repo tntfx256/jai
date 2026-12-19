@@ -1,0 +1,28 @@
+<!doctype html><title>Print call</title>
+<script>
+  // Calls print() at its very first script, as a page can: the case that froze the renderer (and started the print machinery) when the
+  // replacement came after the page's own scripts. Only run where the replacement has been shown to be in place at that script.
+  window.print();
+  window.__printed = true;
+</script>
+<p>Printed already</p>
+<button
+  id="pb"
+  onclick="
+    window.print();
+    document.getElementById('log').textContent += 'printed again;';
+  "
+>
+  Print from the frame
+</button>
+<p id="log" role="status"></p>
+<script>
+  // ?inner=1 is the frame inside the frame: a third site, which calls print() at its first script as well.
+  if (!location.search.includes("inner")) {
+    const deep = document.createElement("iframe");
+    deep.name = "deep";
+    deep.title = "Deeper";
+    deep.src = "{{cross2}}/print-call.html?inner=1";
+    document.body.append(deep);
+  }
+</script>

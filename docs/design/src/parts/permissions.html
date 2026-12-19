@@ -1,0 +1,242 @@
+<!-- permissions/button-approve-wake-the-mac -->
+<button type="button" data-slot="button" aria-label="Approve Wake the Mac" class="{{look/button-base-13}}">Approve…</button>
+
+<!-- permissions/button-request-full-disk-access -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Request Full Disk Access" class="{{look/button-base-13}}">Request…</button>
+
+<!-- permissions/button-revoke-full-disk-access -->
+<button type="button" data-slot="button" aria-label="Revoke Full Disk Access" class="{{look/button-base-13}}">Revoke…</button>
+
+<!-- permissions/button-revoke-full-disk-access-2 -->
+<button type="button" data-disabled disabled data-slot="button" aria-label="Revoke Full Disk Access" class="{{look/button-base-13}}">Revoke…</button>
+
+<!-- permissions/button-turn-off-wake-the-mac -->
+<button type="button" data-slot="button" aria-label="Turn Off Wake the Mac" class="{{look/button-base-13}}">Turn Off…</button>
+
+<!-- permissions/button-turn-on-open-at-login -->
+<button type="button" data-slot="button" aria-label="Turn On Open at Login" class="{{look/button-base-13}}">Turn On</button>
+
+<!-- permissions/flex-group-device-control-and-data-accessd -->
+<div class="py-2.5" data-permission="Device Control and Data Access">
+  <div class="flex items-center justify-between gap-3">
+    {{permissions/text-sm-group-device-control-and-data-accessd}}
+    <button type="button" data-slot="button" aria-label="Revoke Device Control and Data Access" class="{{look/button-base-13}}">Revoke…</button>
+  </div>
+</div>
+
+<!-- permissions/flex-group-full-disk-accessfull-disk-acces -->
+<div class="py-2.5" data-permission="Full Disk Access">
+  <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="text-sm font-medium">Full Disk Access</h3>
+      <p class="{{look/p-base}}" role="status">
+        <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Full Disk Access, </span><span>Still off</span>
+      </p>
+      <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+    </div>
+    {{common/button-request-full-disk-access}}
+  </div>
+  <div class="br-warn perm-below">
+    {{icon/shield-exclamation-point-2}}
+    <div class="grid flex-1 gap-1">
+      <span>Already on in System Settings? The entry may be from an older build. Remove JAI with −, then add it with +.</span>
+      <span class="flex items-center justify-between gap-3 self-stretch">
+        Just turned it on?<button type="button" data-slot="button" class="{{look/button-base-13}}">Reopen JAI…</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- permissions/flex-group-microphonemicrophone-onlets-ag -->
+<div class="py-2.5" data-permission="Microphone">{{permissions/min-w-0-group-microphonemicrophone-onlets-ag}}</div>
+
+<!-- permissions/flex-group-open-at-loginopen-at-login-ono -->
+<div class="py-2.5" data-permission="Open at Login">
+  <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="text-sm font-medium">Open at Login</h3>
+      <p class="{{look/p-base}}" role="status">
+        <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Open at Login, </span><span>On</span>
+      </p>
+      <p class="mt-1 text-xs text-muted-foreground">Opens JAI in the background when you log in, so schedules run.</p>
+    </div>
+    <button type="button" data-slot="button" aria-label="Turn Off Open at Login" class="{{look/button-base-13}}">Turn Off</button>
+  </div>
+</div>
+
+<!-- permissions/flex-group-screen-recordingscreen-recordin -->
+<div class="py-2.5" data-permission="Screen Recording">
+  <div class="flex items-center justify-between gap-3">
+    {{permissions/text-sm-group-screen-recordingscreen-recordin}}
+    <button type="button" data-slot="button" aria-label="Revoke Screen Recording" class="{{look/button-base-13}}">Revoke…</button>
+  </div>
+</div>
+
+<!-- permissions/flex-group-wake-the-macwake-the-mac-offle -->
+<div class="py-2.5" data-permission="Wake the Mac">{{permissions/min-w-0-group-wake-the-macwake-the-mac-offle}}</div>
+
+<!-- permissions/flex-group-wake-the-macwake-the-mac-on -->
+<div class="py-2.5" data-permission="Wake the Mac">
+  <div class="flex items-center justify-between gap-3">
+    {{permissions/text-sm-group-wake-the-macwake-the-mac-on}}
+    {{permissions/button-turn-off-wake-the-mac}}
+  </div>
+</div>
+
+<!-- permissions/flex-group-wake-the-macwake-the-mac-waiti -->
+<div class="py-2.5" data-permission="Wake the Mac">
+  <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="text-sm font-medium">Wake the Mac</h3>
+      <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Wake the Mac, </span><span>Waiting for you in System Settings</span></p>
+      <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+    </div>
+    <button type="button" data-slot="button" aria-label="Open Again Wake the Mac" class="{{look/button-base-13}}">Open Again</button>
+  </div>
+  <ol class="br-steps perm-below text-xs">
+    <li>Under Allow in the Background, turn on JAI.</li>
+    <li>If macOS asks, enter your Mac password.</li>
+    <li>Come back here.</li>
+  </ol>
+</div>
+
+<!-- permissions/min-w-0-group-full-disk-accessfull-disk-acces -->
+<div class="flex items-center justify-between gap-3">
+  <div class="min-w-0">
+    <h3 class="text-sm font-medium">Full Disk Access</h3>
+    <p class="{{look/p-base}}" role="status">{{icon/loader-circle-4}}<span class="sr-only">Full Disk Access, </span><span>Waiting for you in System Settings</span></p>
+    <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+  </div>
+  <button type="button" data-slot="button" aria-label="Open Again Full Disk Access" class="{{look/button-base-13}}">Open Again</button>
+</div>
+
+<!-- permissions/min-w-0-group-microphonemicrophone-onlets-ag -->
+<div class="flex items-center justify-between gap-3">
+  <div class="min-w-0">
+    <h3 class="text-sm font-medium">Microphone</h3>
+    <p class="{{look/p-base}}" role="status">
+      <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Microphone, </span><span>On</span>
+    </p>
+    <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands record sound.</p>
+  </div>
+  <button type="button" data-slot="button" aria-label="Revoke Microphone" class="{{look/button-base-13}}">Revoke</button>
+</div>
+
+<!-- permissions/min-w-0-group-wake-the-macwake-the-mac-offle -->
+<div class="flex items-center justify-between gap-3">
+  <div class="min-w-0">
+    <h3 class="text-sm font-medium">Wake the Mac</h3>
+    <p class="{{look/p-base}}" role="status">
+      <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>Off</span>
+    </p>
+    <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+  </div>
+  <button type="button" data-slot="button" aria-label="Allow Wake the Mac" class="{{look/button-base-13}}">Allow…</button>
+</div>
+
+<!-- permissions/part-automation-listed-by-app-need -->
+<figure class="part">
+  <figcaption class="board-label">Automation listed by app · needs a native check</figcaption>
+  <div class="part-cell part-perm settings-pane">
+    <div class="py-2.5" data-permission="Automation">
+      {{common/min-w-0-group-automationautomation-set-for-e}}
+      <div class="mt-1 pl-3">
+        <div class="perm-app flex items-center justify-between gap-3 text-xs">
+          <span class="text-sm">Finder</span>
+          <span class="ml-auto flex items-center gap-1.5 text-muted-foreground"><span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>On</span>
+          <span class="perm-app-action"><button type="button" data-slot="button" aria-label="Revoke Finder" class="{{look/button-base-13}}">Revoke…</button></span>
+        </div>
+        <div class="perm-app flex items-center justify-between gap-3 text-xs">
+          <span class="text-sm">Mail</span>
+          <span class="ml-auto flex items-center gap-1.5 text-muted-foreground">
+            <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span>Denied
+          </span>
+          <span class="perm-app-action"><button type="button" data-slot="button" aria-label="Request Mail" class="{{look/button-base-13}}">Request…</button></span>
+        </div>
+        <div class="perm-app flex items-center justify-between gap-3 text-xs">
+          <span class="text-sm">Safari</span>
+          <span class="ml-auto flex items-center gap-1.5 text-muted-foreground">
+            <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span>Not asked
+          </span>
+          <span class="perm-app-action"><button type="button" data-slot="button" aria-label="Request Safari" class="{{look/button-base-13}}">Request</button></span>
+        </div>
+        <div class="perm-app flex items-center justify-between gap-3 text-xs">
+          <span class="text-sm">Notes</span>
+          <span class="ml-auto flex items-center gap-1.5 text-muted-foreground">
+            <span class="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden="true"></span>Not running, can’t check
+          </span>
+          <span class="perm-app-action"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<!-- permissions/part-cell-full-disk-accessfull-disk-acces -->
+<div class="part-cell part-perm settings-pane">
+  <div class="py-2.5" data-permission="Full Disk Access">
+    <div class="flex items-center justify-between gap-3">
+      {{permissions/text-sm-group-full-disk-accessfull-disk-acces}}
+      {{permissions/button-revoke-full-disk-access}}
+    </div>
+  </div>
+</div>
+
+<!-- permissions/part-cell-microphonemicrophone-not-asked -->
+<div class="part-cell part-perm settings-pane">{{common/flex-group-microphonemicrophone-not-asked}}</div>
+
+<!-- permissions/settings-nav-settings-sections -->
+<nav class="settings-nav" aria-label="Settings sections">
+  <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+    {{common/sidebar-menu-item-appearance}}
+    {{common/sidebar-menu-item-providers}}
+    {{common/sidebar-menu-item-automatic}}
+    {{common/sidebar-menu-item-plugins}}
+    {{common/sidebar-menu-item-permissions-2}}
+  </ul>
+</nav>
+
+<!-- permissions/text-sm-group-device-control-and-data-accessd -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Device Control and Data Access</h3>
+  <p class="{{look/p-base}}" role="status">
+    <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Device Control and Data Access, </span><span>On</span>
+  </p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands click, type and read in any app.</p>
+</div>
+
+<!-- permissions/text-sm-group-full-disk-accessfull-disk-acces -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Full Disk Access</h3>
+  <p class="{{look/p-base}}" role="status">
+    <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Full Disk Access, </span><span>On</span>
+  </p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets agents’ commands read Mail, Messages and Safari data.</p>
+</div>
+
+<!-- permissions/text-sm-group-screen-recordingscreen-recordin -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Screen Recording</h3>
+  <p class="{{look/p-base}}" role="status">
+    <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Screen Recording, </span><span>On</span>
+  </p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets JAI and agents’ commands see the screen.</p>
+</div>
+
+<!-- permissions/text-sm-group-screen-recordingscreen-recordin-2 -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Screen Recording</h3>
+  <p class="{{look/p-base}}" role="status">
+    <span class="perm-dot-warn size-1.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="sr-only">Screen Recording, </span><span>Still off</span>
+  </p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets JAI and agents’ commands see the screen.</p>
+</div>
+
+<!-- permissions/text-sm-group-wake-the-macwake-the-mac-on -->
+<div class="min-w-0">
+  <h3 class="text-sm font-medium">Wake the Mac</h3>
+  <p class="{{look/p-base}}" role="status">
+    <span class="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span><span class="sr-only">Wake the Mac, </span><span>On · next wake Wed 08:59</span>
+  </p>
+  <p class="mt-1 text-xs text-muted-foreground">Lets JAI wake this Mac for a schedule that’s set to wake it.</p>
+</div>

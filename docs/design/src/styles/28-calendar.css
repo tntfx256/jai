@@ -1,0 +1,245 @@
+.pl-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  padding: var(--panel-gap);
+  font-size: 13px;
+  color: var(--fg);
+}
+.pl-pane-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px 2px;
+}
+.pl-pane-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+.pl-pane-title {
+  margin: 0;
+  overflow: hidden;
+  font: 600 14px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-pane-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border-radius: calc(var(--panel-radius) - var(--panel-gap));
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pl-pane-agenda {
+  padding: 2px 4px 8px;
+}
+.pl-pane-day h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 6px 2px;
+  font: 500 11px var(--font);
+  color: var(--fg2);
+}
+.pl-pane-day[data-today] h3 {
+  color: var(--t-red);
+}
+.pl-pane-none {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--fg3);
+}
+.pl-pane-new > .pl-pane-agenda,
+.pl-pane-new > .pl-pane-month {
+  flex: 1;
+}
+.pl-pane-new > .pl-reading {
+  pointer-events: none;
+}
+.pl-pane .pl-cell {
+  overflow: auto;
+}
+.pl-pane-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-pane-month {
+  padding: 4px;
+}
+.pl-pane-month [data-slot="calendar"] {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+.pl-pane-month .rdp-month {
+  gap: 0;
+}
+.pl-pane-month .rdp-day,
+.pl-pane-month .rdp-day button {
+  aspect-ratio: auto;
+  height: 34px;
+  min-width: 0;
+}
+.pl-pane-month .pl-has-events button::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.pl-hidden {
+  display: none;
+}
+.pl-pane-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+}
+.pl-pane .sc-notice {
+  flex: none;
+  padding: 6px 6px 6px 10px;
+  font-size: 12px;
+}
+.pl-pane-popover {
+  position: absolute;
+  top: 300px;
+  right: 408px;
+  z-index: 5;
+}
+.part-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pl-pane-sample {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 392px;
+  height: 560px;
+  border-radius: var(--panel-radius);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pl-pane-sample[data-short] {
+  height: 260px;
+}
+.pl-pane-sample[data-wide] {
+  width: 700px;
+}
+.pl-pane-tip {
+  position: absolute;
+  top: auto;
+  right: 12px;
+  bottom: 12px;
+  left: auto;
+}
+.pl-pane .pl-error {
+  margin: 4px 8px;
+}
+.pl-pane .pl-agenda-time,
+.pl-pane-none {
+  color: var(--fg2);
+}
+.pl-pane .pl-agenda-row[data-answer="pending"] {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 14%, var(--card)) 0 6px,
+    color-mix(in srgb, var(--tone) 6%, var(--card)) 6px 12px
+  );
+}
+.pl-pane .pl-agenda-row[data-answer="pending"][data-look="hover"] {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.pl-pane .pl-agenda-row[data-answer="declined"] .pl-agenda-title {
+  color: var(--fg2);
+  text-decoration: line-through;
+}
+.pl-pane .pl-hour-label {
+  color: var(--fg2);
+}
+.br-device-bar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.br-device-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.br-device-size,
+.br-device-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.br-device-end {
+  margin-left: auto;
+}
+.br-device-field {
+  width: 56px;
+  height: 28px;
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.br-device-scale {
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.br-device-error {
+  flex-basis: 100%;
+  color: var(--destructive);
+}
+.br-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+
+  background: color-mix(in srgb, var(--fg) 7%, var(--inset));
+}
+.br-stage-box {
+  position: relative;
+  flex: none;
+  margin-block: auto;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.br-stage-page {
+  position: relative;
+  transform-origin: 0 0;
+}
+.ws-card [data-panel]:has(> div > .ws-inspector-dock[hidden]),
+.ws-inspector-divider[hidden],
+.ws-inspector-sheet[hidden] {
+  display: none !important;
+}
+.ws-card [data-panel]:has(+ .ws-inspector-divider[hidden]) {
+  flex-grow: 1 !important;
+}

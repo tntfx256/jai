@@ -1,0 +1,3 @@
+# Rich text
+[1 textbox "Notes" value="First line"] [2 textbox "Plain notes"]
+Characters: 10

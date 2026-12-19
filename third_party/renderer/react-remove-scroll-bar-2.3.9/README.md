@@ -1,0 +1,1 @@
+The npm package `react-remove-scroll-bar@2.3.9` declares MIT and git commit `40feef13e0eb9df430e0e425c5664de93dc2750b`. The accompanying LICENSE is the [upstream license at that exact commit](https://github.com/theKashey/react-remove-scroll-bar/tree/40feef13e0eb9df430e0e425c5664de93dc2750b).

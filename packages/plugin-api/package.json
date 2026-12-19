@@ -1,0 +1,22 @@
+{
+  "name": "@jai/plugin-api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./sqlite-rows": {
+      "types": "./src/sqlite-rows.d.ts"
+    },
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@tntfx/jai-core-client": "workspace:*",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html><title>Workers</title>
+<h1>Workers</h1>
+<p id="log" role="status">starting</p>
+<script>
+  // A dedicated worker, a shared worker and a service worker: each says "pong" (the service worker answers /sw-ping). Nothing here
+  // prints or opens a native panel.
+  // ?only=dedicated|shared|sw starts just that one.
+  const only = new URLSearchParams(location.search).get("only");
+  const wants = (kind) => !only || only === kind;
+  const state = { dedicated: "", shared: "", sw: "" };
+  const show = () => {
+    document.getElementById("log").textContent =
+      `dedicated=${state.dedicated};shared=${state.shared};sw=${state.sw}`;
+  };
+  if (wants("dedicated")) {
+    const dedicated = new Worker("/worker.js");
+    dedicated.onmessage = (event) => {
+      state.dedicated = event.data;
+      show();
+    };
+    dedicated.postMessage("ping");
+  }
+  if (wants("shared")) {
+    try {
+      const shared = new SharedWorker("/shared.js");
+      shared.port.onmessage = (event) => {
+        state.shared = event.data;
+        show();
+      };
+      shared.port.postMessage("ping");
+    } catch (error) {
+      state.shared = "unsupported";
+    }
+  }
+  async function pingServiceWorker() {
+    return (await fetch("/sw-ping", { cache: "no-store" })).text();
+  }
+  (async () => {
+    if (!wants("sw")) return;
+    try {
+      await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      // Controlled once it has claimed this page.
+      for (let i = 0; i < 50 && !navigator.serviceWorker.controller; i++)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      state.sw =
+        (await pingServiceWorker()).slice(0, 4) +
+        (navigator.serviceWorker.controller ? "" : "-uncontrolled");
+    } catch (error) {
+      state.sw = "error:" + error.message;
+    }
+    show();
+  })();
+</script>

@@ -1,0 +1,27 @@
+{
+  "name": "@jai/providers",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs",
+    "test:electron": "ELECTRON_RUN_AS_NODE=1 electron --test --test-reporter=spec test/*.test.mjs"
+  },
+  "dependencies": {
+    "@jai/engine": "workspace:*",
+    "@jai/logger-plugin": "workspace:*",
+    "@jai/plugin-api": "workspace:*",
+    "@jai/router-plugin": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}

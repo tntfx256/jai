@@ -1,0 +1,106 @@
+<!-- chatfolder/resizable-panel-group-todayturn-the-site-into-a-monor -->
+{{#mac/split-4}}
+  {{#mac/pane-10}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-conversations">
+        <section class="ws-session">
+          <div data-slot="message-scroller" class="{{look/ws-transcript-base}}">
+            <div role="region" aria-label="Conversation messages" data-slot="message-scroller-viewport" class="{{look/ws-messages-base}}">
+              <div role="log" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col gap-8 ws-transcript-content">
+                <div class="ws-day">Today</div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="end" class="{{look/ws-message-user-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      <div data-slot="bubble" data-variant="secondary" data-align="end" class="{{look/ws-user-bubble-secondary}}">
+                        <div data-slot="bubble-content" class="{{look/ws-user-base}}"><div>Turn the site into a monorepo, in a worktree.</div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-slot="message-scroller-item" class="{{look/ws-transcript-item-base}}">
+                  <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
+                    <div data-slot="message-content" class="{{look/message-content-base}}">
+                      {{chatfolder/ws-folder-move-now-working-in-feat-nubex-monor}}
+                      <div class="ws-markdown">
+                        <p>The router uses real paths now. <code>main.tsx</code> and <code>package.json</code> changed; tests are in <code>apps/nubex/tests</code>.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" data-message-scroller-spacer hidden></div>
+              </div>
+            </div>
+            {{common/ws-jump-latest-scroll-to-end}}
+          </div>
+          {{common/ws-composer-automaticlow-2}}
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{|}}
+  {{#mac/pane-11}}
+    <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
+      <div class="ws-inspector-dock">
+        <section class="ws-inspector-body" data-flush="true" role="tabpanel" id="pane-files" aria-labelledby="pane-tab-files" aria-label="Files">
+          <div class="fp-pane">
+            <header class="fp-head">
+              {{icon/folder-open-5}}
+              <h3 title="/Users/example/Projects/worktree/nubex-ai/feat-nubex-monorepo">feat-nubex-monorepo</h3>
+              {{common/button-refresh}}
+              {{common/button-collapse-all-folders}}
+            </header>
+            <div class="fp-scroll">
+              <div role="tree" data-slot="file-tree" class="flex min-w-0 flex-col gap-px fp-tree" aria-label="Files in feat-nubex-monorepo">
+                {{common/file-tree-item-apps-contains-modified-files}}
+                <div role="treeitem" data-slot="file-tree-item" data-kind="folder" aria-level="2" aria-expanded="true" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 12px;">
+                  {{icon/chevron-right-12}}
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/folder-open-5}}</span>
+                  <span class="flex min-w-0 flex-1" title="nubex" data-slot="file-tree-name"><span class="min-w-0 truncate">nubex</span></span>
+                  <span class="sr-only">, contains modified files</span>
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="folder" aria-level="3" aria-expanded="true" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 20px;">
+                  {{icon/chevron-right-12}}
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/folder-open-5}}</span>
+                  {{common/file-tree-name-src}}
+                  <span class="sr-only">, contains modified files</span>
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="4" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 28px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  <span class="flex min-w-0 flex-1" title="main.tsx" data-slot="file-tree-name"><span class="min-w-0 truncate">main</span><span class="shrink-0">.tsx</span></span>
+                  <span class="sr-only">, modified</span>
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="folder" aria-level="3" aria-expanded="false" aria-selected="false" class="{{look/file-tree-item-base-5}}" style="padding-left: 20px;">
+                  {{icon/chevron-right-11}}
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/folder}}</span>
+                  <span class="flex min-w-0 flex-1" title="tests" data-slot="file-tree-name"><span class="min-w-0 truncate">tests</span></span>
+                  <span class="sr-only">, contains added files</span>
+                </div>
+                {{common/file-tree-item-docs}}
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-text-2}}</span>
+                  <span class="flex min-w-0 flex-1" title="AGENTS.md" data-slot="file-tree-name"><span class="min-w-0 truncate">AGENTS</span><span class="shrink-0">.md</span></span>
+                </div>
+                <div role="treeitem" data-slot="file-tree-item" data-kind="file" aria-level="1" aria-selected="false" class="{{look/file-tree-item-base-2}}" style="padding-left: 4px;">
+                  <span aria-hidden="true" class="size-4 shrink-0"></span>
+                  <span aria-hidden="true" class="flex size-4 shrink-0 items-center justify-center">{{icon/file-code}}</span>
+                  {{common/file-tree-name-package-json}}
+                  <span class="sr-only">, modified</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  {{/}}
+{{/}}
+
+<!-- chatfolder/ws-folder-move-now-working-in-feat-nubex-monor -->
+<p class="ws-folder-move">{{icon/folder-open-6}}<span>Now working in <strong>feat-nubex-monorepo</strong> on feat/nubex-monorepo</span></p>
+
+<!-- chatfolder/ws-works-in-working-folder-nubex-ai-change -->
+<button type="button" class="ws-works-in" data-worktree title="/Users/example/Projects/worktree/nubex-ai/feat-nubex-monorepo" aria-label="Working folder nubex-ai. Change…">
+  {{icon/folder-open-3}}<span>nubex-ai</span><span class="ws-works-branch">feat/nubex-monorepo</span>
+</button>

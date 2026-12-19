@@ -1,0 +1,43 @@
+{
+  "name": "jai",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": "26"
+  },
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "build": "pnpm --filter @jai/desktop build",
+    "start": "pnpm --filter @jai/desktop start",
+    "build:design": "node docs/design/build.mjs",
+    "design": "pnpm build:design && open docs/design/index.dc.html",
+    "package:mac": "pnpm --filter @jai/desktop package:mac",
+    "install:mac": "pnpm --filter @jai/desktop install:mac",
+    "test": "pnpm test:design && node --test scripts/test/*.test.mjs && pnpm -r --no-bail test",
+    "test:design": "node --test docs/design/test/*.test.mjs",
+    "test:electron": "node scripts/ensure-electron.mjs && pnpm -r --no-bail test:electron",
+    "typecheck": "pnpm -r typecheck",
+    "check": "pnpm typecheck && node scripts/check-dist.mjs && pnpm test && pnpm test:electron",
+    "usage": "pnpm --filter @jai/desktop usage",
+    "lint": "oxlint .",
+    "format": "oxfmt --write \"**/*.{js,cjs,mjs,ts,cts,mts,jsx,tsx,css}\"",
+    "format:check": "oxfmt --check \"**/*.{js,cjs,mjs,ts,cts,mts,jsx,tsx,css}\"",
+    "hooks:install": "git config --local extensions.worktreeConfig true && git config --worktree core.hooksPath .githooks",
+    "bench": "pnpm --filter @jai/engine bench",
+    "check:release": "pnpm lint && pnpm format:check && pnpm check && pnpm build",
+    "pack:core": "pnpm --filter @tntfx/jai-core build && node scripts/pack-core.mjs",
+    "test:core-contract": "pnpm --filter @tntfx/jai-core test && pnpm --filter @tntfx/jai-core-client test"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "electron": "45.7.0",
+    "eslint-plugin-better-tailwindcss": "4.12.0",
+    "happy-dom": "21.0.4",
+    "lint-staged": "17.7.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "typescript": "7.0.2"
+  }
+}

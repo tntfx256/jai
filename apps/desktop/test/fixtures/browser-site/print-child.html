@@ -1,0 +1,21 @@
+<!doctype html><title>Print child</title>
+<script>
+  // At this document's very first script: is window.print still the browser's (native code) or the replacement? Read, never called.
+  const source = (w) => Function.prototype.toString.call(w.print);
+  window.__first = source(window);
+</script>
+<p>Print child</p>
+<script>
+  // A frame made by script in this document (its first document is about:blank), read from here at once.
+  const made = document.createElement("iframe");
+  made.name = "made";
+  document.body.append(made);
+  window.__madeIn = source(made.contentWindow);
+  // ?nest=1: a frame of a third site inside this one.
+  if (location.search.includes("nest")) {
+    const deep = document.createElement("iframe");
+    deep.name = "deep";
+    deep.src = "{{cross2}}/print-child.html";
+    document.body.append(deep);
+  }
+</script>

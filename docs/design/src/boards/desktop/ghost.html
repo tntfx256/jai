@@ -1,0 +1,450 @@
+<!-- board/ghost-menubar -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode off · the bird in a square, menu open · light bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="light" style="height: 176px;">
+      <div class="gm-bar">
+        <span class="gm-item" data-pressed="true">{{icon/drawing}}</span>
+        <span class="gm-item">{{icon/wifi}}</span>
+        <span class="gm-item">{{icon/battery-full}}</span>
+        <span class="gm-clock">Tue 14:02</span>
+      </div>
+      {{ghost/gm-menu-jai}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode on · the bird alone, menu open · light bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="light" style="height: 176px;">
+      {{common/gm-bar-tue-14-02}}
+      {{ghost/gm-menu-jai-2}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode off · dark bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="dark" style="height: 176px;">
+      <div class="gm-bar">
+        <span class="gm-item" data-pressed="true">{{icon/drawing-3}}</span>
+        <span class="gm-item">{{icon/wifi}}</span>
+        <span class="gm-item">{{icon/battery-full}}</span>
+        <span class="gm-clock">Tue 14:02</span>
+      </div>
+      {{ghost/gm-menu-jai}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode on · dark bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="dark" style="height: 176px;">
+      {{common/gm-bar-tue-14-02}}
+      {{ghost/gm-menu-jai-2}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Window hidden: Open JAI only, no Hide JAI · dark bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="dark" style="height: 176px;">
+      {{common/gm-bar-tue-14-02}}
+      <div class="gm-menu" role="menu" aria-label="JAI">
+        {{common/gm-menu-row-ghost-mode-j-2}}
+        <div class="gm-menu-row" role="menuitem" data-selected="true">
+          <span aria-hidden="true"></span>
+          <span>Open JAI</span>
+        </div>
+        <hr>
+        <div class="gm-menu-row" role="menuitem">
+          <span aria-hidden="true"></span>
+          <span>Settings…</span>
+        </div>
+        <hr>
+        <div class="gm-menu-row" role="menuitem">
+          <span aria-hidden="true"></span>
+          <span>Quit JAI</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Icon at rest, Ghost mode on · light bar</figcaption>
+    <div class="part-cell gm-tone gm-desk" data-tone="light" style="height: 24px;">{{ghost/gm-bar-tue-14-02}}</div>
+  </figure>
+</div>
+
+<!-- board/ghost-parts -->
+<div class="parts-sheet">
+  <p class="parts-note">Settings, Appearance · Ghost mode row and its shortcut (fixed: ⇧⌘J)</p>
+  <figure class="part">
+    <figcaption class="board-label">Off (the default)</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      {{common/min-w-0-group-ghost-modehides-jai-s-window-fr}}
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      {{common/min-w-0-group-ghost-modehides-jai-s-window-fr-2}}
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus, off</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        {{common/span-ghost-modehides-jai-s-window-fr}}
+        <span data-unchecked role="switch" aria-checked="false" data-slot="switch" data-size="sm" aria-label="Ghost mode" class="{{look/switch-sm-2}}">
+          <span data-unchecked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+        </span>
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Focus, on</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        {{common/span-ghost-modehides-jai-s-window-fr}}
+        <span data-checked role="switch" aria-checked="true" data-slot="switch" data-size="sm" aria-label="Ghost mode" class="{{look/switch-sm-2}}">
+          <span data-checked data-slot="switch-thumb" class="{{look/switch-thumb-base}}"></span>
+        </span>
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Another app has ⇧⌘J: works only while JAI is in front</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      {{common/min-w-0-group-ghost-modehides-jai-s-window-fr}}
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{ghost/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Loading: the switch waits</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        <span class="min-w-0"><span class="block text-sm font-medium">Ghost mode</span><span class="block text-xs text-muted-foreground">Checking…</span></span>
+        {{ghost/switch-ghost-mode}}
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t load: the switch stays off</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        <span class="min-w-0">
+          <span class="block text-sm font-medium">Ghost mode</span>{{common/span-hides-jai-s-window-from-most-sc}}<span role="alert" class="block text-xs text-destructive">Couldn’t load this setting. The View menu shows if it’s on.</span>
+        </span>
+        {{ghost/switch-ghost-mode}}
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t save turning it on</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        {{ghost/span-ghost-modehides-jai-s-window-fr}}
+        {{common/switch-ghost-mode}}
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Couldn’t save turning it off</figcaption>
+    <div class="part-cell part-provider settings-pane">
+      <div class="flex items-center justify-between gap-4 py-3">
+        {{ghost/span-ghost-modehides-jai-s-window-fr}}
+        {{common/switch-ghost-mode-2}}
+      </div>
+      {{common/p-not-hidden-open-and-save-dialo}}
+      {{common/flex-group-ghost-mode-shortcut}}
+    </div>
+  </figure>
+  <p class="parts-note">Menu bar icon · JAI’s bird as a template image · the pair: in a square = Ghost mode off, alone = on (checked at 16, 18 and 22 px)</p>
+  <figure class="part">
+    <figcaption class="board-label">Off: in a square, light bar (16, 18, 22 px)</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="light">
+      <div class="gm-chunk gm-chunk-wide">
+        <span class="gm-item">{{icon/drawing-4}}</span>
+        <span class="gm-item">{{icon/drawing-5}}</span>
+        <span class="gm-item">{{icon/drawing-6}}</span>
+      </div>
+      <div class="gm-zoom">{{icon/drawing-7}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On: alone, light bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="light">
+      {{ghost/gm-chunk}}
+      <div class="gm-zoom">{{icon/drawing-10}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Off: in a square, dark bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="dark">
+      <div class="gm-chunk gm-chunk-wide">
+        <span class="gm-item">{{icon/drawing-11}}</span>
+        <span class="gm-item">{{icon/drawing-12}}</span>
+        <span class="gm-item">{{icon/drawing-13}}</span>
+      </div>
+      <div class="gm-zoom">{{icon/drawing-14}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On: alone, dark bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="dark">
+      {{ghost/gm-chunk}}
+      <div class="gm-zoom">{{icon/drawing-10}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Off, pressed, light bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="light">
+      <div class="gm-chunk gm-chunk-wide">
+        <span class="gm-item" data-pressed="true">{{icon/drawing-15}}</span>
+        <span class="gm-item" data-pressed="true">{{icon/drawing-16}}</span>
+        <span class="gm-item" data-pressed="true">{{icon/drawing-17}}</span>
+      </div>
+      <div class="gm-zoom">{{icon/drawing-18}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On, pressed, dark bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="dark">
+      <div class="gm-chunk gm-chunk-wide">
+        <span class="gm-item" data-pressed="true">{{icon/drawing-8}}</span>
+        <span class="gm-item" data-pressed="true">{{icon/drawing-2}}</span>
+        <span class="gm-item" data-pressed="true">{{icon/drawing-9}}</span>
+      </div>
+      <div class="gm-zoom">{{icon/drawing-10}}</div>
+    </div>
+  </figure>
+  <p class="parts-note">Compared and rejected · a broken stroke for Ghost mode: the bird falls apart at menu bar size</p>
+  <figure class="part">
+    <figcaption class="board-label">Broken stroke: light bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="light">
+      {{ghost/gm-chunk-2}}
+      <div class="gm-zoom">{{icon/drawing-22}}</div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Broken stroke: dark bar</figcaption>
+    <div class="part-cell gm-tone flex items-center gap-3" data-tone="dark">
+      {{ghost/gm-chunk-2}}
+      <div class="gm-zoom">{{icon/drawing-22}}</div>
+    </div>
+  </figure>
+  <p class="parts-note">Menus</p>
+  <figure class="part">
+    <figcaption class="board-label">View menu, Ghost Mode off</figcaption>
+    <div class="part-cell part-dialog">
+      <ul role="menu" aria-label="View" class="{{look/ul-base-2}}">
+        {{ghost/li-reload-page-r}}
+        {{ghost/li-stop-loading}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-toggle-browser-l}}
+        {{ghost/li-toggle-files-e}}
+        {{ghost/li-toggle-terminal}}
+        {{ghost/li-notifications-n}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        <li role="menuitemcheckbox" aria-checked="false" class="flex items-center rounded-md py-1 pr-2 pl-1 ">
+          <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true"></span><span class="flex-1">Ghost Mode</span><span class="text-muted-foreground">⇧⌘J</span>
+        </li>
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-actual-size-0}}
+        {{ghost/li-zoom-in}}
+        {{ghost/li-zoom-out}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-enter-full-screen-f}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-toggle-developer-tools-i}}
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">View menu, Ghost Mode on: checked</figcaption>
+    <div class="part-cell part-dialog">
+      <ul role="menu" aria-label="View" class="{{look/ul-base-2}}">
+        {{ghost/li-reload-page-r}}
+        {{ghost/li-stop-loading}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-toggle-browser-l}}
+        {{ghost/li-toggle-files-e}}
+        {{ghost/li-toggle-terminal}}
+        {{ghost/li-notifications-n}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        <li role="menuitemcheckbox" aria-checked="true" class="flex items-center rounded-md py-1 pr-2 pl-1 ">
+          <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">{{icon/check-9}}</span><span class="flex-1">Ghost Mode</span><span class="text-muted-foreground">⇧⌘J</span>
+        </li>
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-actual-size-0}}
+        {{ghost/li-zoom-in}}
+        {{ghost/li-zoom-out}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-enter-full-screen-f}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-toggle-developer-tools-i}}
+      </ul>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">View menu, pointer on it (items around it)</figcaption>
+    <div class="part-cell part-dialog">
+      <ul role="menu" aria-label="View" class="{{look/ul-base-2}}">
+        {{ghost/li-notifications-n}}
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        <li role="menuitemcheckbox" aria-checked="true" class="flex items-center rounded-md py-1 pr-2 pl-1 bg-accent text-accent-foreground ">
+          <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">{{icon/check-9}}</span><span class="flex-1">Ghost Mode</span><span class="text-muted-foreground">⇧⌘J</span>
+        </li>
+        <li class="-mx-1 my-1 h-px bg-border" aria-hidden="true"></li>
+        {{ghost/li-actual-size-0}}
+      </ul>
+    </div>
+  </figure>
+  <p class="parts-note">After the shortcut, with another app in front · a small HUD in JAI’s protected layer, about 1.5 s</p>
+  <figure class="part">
+    <figcaption class="board-label">Turned on, light</figcaption>
+    <div class="part-cell gm-tone gm-hud-wrap" data-tone="light">
+      <div class="gm-hud" role="status">
+        {{icon/drawing-23}}
+        <span>Ghost Mode On</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Turned off, light</figcaption>
+    <div class="part-cell gm-tone gm-hud-wrap" data-tone="light">
+      <div class="gm-hud" role="status">
+        {{icon/drawing-24}}
+        <span>Ghost Mode Off</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Turned on, dark</figcaption>
+    <div class="part-cell gm-tone gm-hud-wrap" data-tone="dark">
+      <div class="gm-hud" role="status">
+        {{icon/drawing-23}}
+        <span>Ghost Mode On</span>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Turned off, dark</figcaption>
+    <div class="part-cell gm-tone gm-hud-wrap" data-tone="dark">
+      <div class="gm-hud" role="status">
+        {{icon/drawing-25}}
+        <span>Ghost Mode Off</span>
+      </div>
+    </div>
+  </figure>
+  <p class="parts-note">Notifications while Ghost mode is on · no macOS banner; what is left is in JAI’s window</p>
+  <figure class="part">
+    <figcaption class="board-label">A question, JAI behind: no banner; the toast waits in the window until you look</figcaption>
+    {{common/part-cell-questionfix-the-sign-in-loopsho}}
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">A reply is ready, JAI behind: no banner; the toast leaves after 6 s, the reply is in the chat</figcaption>
+    {{common/part-cell-reply-readypricing-page-copyi-r}}
+  </figure>
+  <p class="parts-note">Titlebar · JAI’s own bird, top left, is the mark: faded while Ghost mode is on (no second glyph)</p>
+  <figure class="part">
+    <figcaption class="board-label">Off: the bird as it is</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" style="width: 440px;">
+        {{ghost/ws-tip-anchor-jai}}
+        <div class="ws-titles"><h1 class="ws-title">Fix the sign-in loop</h1></div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On: the faded bird</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" data-ghost-mode style="width: 440px;">
+        {{ghost/ws-tip-anchor-jai}}
+        <div class="ws-titles"><h1 class="ws-title">Fix the sign-in loop</h1></div>
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">On, hover: tooltip</figcaption>
+    <div class="part-cell part-toolbar">
+      <div class="ws-toolbar" data-ghost-mode style="width: 440px;">
+        <span class="ws-tip-anchor">{{common/ws-brand-menu-jai-menu}}<span class="ws-toolbar-tip ws-ghost-tip" role="tooltip">JAI, Ghost Mode on</span></span>
+        <div class="ws-titles"><h1 class="ws-title">Fix the sign-in loop</h1></div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/ghost-settings -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Default: Ghost mode off</figcaption>
+    {{common/part-cell-settingsappearanceprovidersauto}}
+  </figure>
+  {{common/part-ghost-mode-onsettingsappearance}}
+  <figure class="part">
+    <figcaption class="board-label">Another app has ⇧⌘J</figcaption>
+    <div class="part-cell part-settings">
+      <div data-slot="dialog-portal">
+        {{common/dialog-overlay}}
+        <div data-open role="dialog" data-slot="dialog-content" class="{{look/settings-window-base}}" style="--nested-dialogs: 0;">
+          {{common/settings-toolbar-settings}}
+          {{#mac/body-90}}
+            {{common/settings-nav-settings-sections-3}}
+          {{/}}
+          {{common/dialog-close-close}}
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/ghost-shared -->
+<div class="parts-sheet">
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode on: the bird alone and the Dock (with JAI’s icon) are in the share; no banner</figcaption>
+    <div class="part-cell gm-tone gm-shared">
+      {{ghost/gm-bar-tue-14-02}}
+      <div class="gm-shared-body">
+        <div class="gm-shared-doc">Another app’s window, the one being presented</div>
+        {{common/gm-dock}}
+      </div>
+    </div>
+  </figure>
+  <figure class="part">
+    <figcaption class="board-label">Ghost mode on, an Open dialog up: the dialog and the bird alone are in the share</figcaption>
+    <div class="part-cell gm-tone gm-shared" data-tone="dark">
+      {{ghost/gm-bar-tue-14-02}}
+      <div class="gm-shared-body">
+        <div class="gm-shared-doc">Another app’s window, the one being presented</div>
+        <div class="gm-dialog" role="img" aria-label="A native Open dialog">
+          <strong>Open</strong>
+          <span class="gm-dialog-list">Documents</span>
+          <span class="gm-dialog-buttons"><span>Cancel</span><span>Open</span></span>
+        </div>
+        {{common/gm-dock}}
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- board/ghost-window -->
+<div data-ghost-mode style="display: contents;">
+  {{#mac/window}}
+    {{#mac/body}}
+      {{#mac/split-5}}
+        {{common/resizable-panel-jainubexjobs}}
+      {{|}}
+        {{common/resizable-panel-nubextodaydesign-the-nubex-pilo}}
+      {{/}}
+    {{/}}
+  {{/}}
+</div>
