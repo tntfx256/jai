@@ -16,7 +16,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: JAI version and macOS version
+      label: JAI version, surface (macOS desktop, mobile dev, or independent Core), and OS version
   - type: markdown
     attributes:
       value: Do not include credentials, private messages, or account identifiers. Report suspected vulnerabilities privately to jai@tntfx.io as described in SECURITY.md.

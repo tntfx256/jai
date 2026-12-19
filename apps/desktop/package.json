@@ -13,10 +13,10 @@
     "package:mac": "rm -rf dist ../../packages/*/dist ../../packages/plugins/*/dist && pnpm build && node scripts/package-mac.mjs",
     "install:mac": "node scripts/install-mac.mjs",
     "usage": "node scripts/usage-report.mjs",
-    "test": "node ../../scripts/ensure-electron.mjs && node --test --test-concurrency=4 test/*.test.mjs",
+    "test": "node ../../scripts/ensure-electron.mjs && node --test --test-concurrency=${JAI_TEST_CONCURRENCY:-4} test/*.test.mjs",
     "capture:ax": "node scripts/capture-ax.mjs",
     "bench:scale": "node scripts/bench-scale.mjs",
-    "test:electron": "ELECTRON_RUN_AS_NODE=1 electron --test --test-concurrency=4 --test-reporter=spec test/*.test.mjs"
+    "test:electron": "ELECTRON_RUN_AS_NODE=1 electron --test --test-concurrency=${JAI_TEST_CONCURRENCY:-4} --test-reporter=spec test/*.test.mjs"
   },
   "dependencies": {
     "@codemirror/lang-css": "6.3.1",

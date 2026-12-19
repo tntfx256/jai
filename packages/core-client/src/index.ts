@@ -210,13 +210,19 @@ export async function connect(transport: CoreTransport): Promise<CoreClient> {
     const state = { dirty: false };
     layoutRefresh = state;
     void (async () => {
-      for (let attempt = 0; attempt < 4 && !closed; attempt++) {
+      let failures = 0;
+      for (let restarts = 0; restarts < 32 && !closed; restarts++) {
         state.dirty = false;
-        const layout = (await valueResult(await request("layout"))) as CoreChangeEvent["layout"];
-        if (state.dirty) continue;
-        layoutRefresh = undefined;
-        emit({ chatId: null, type: "snapshot", layout });
-        return;
+        try {
+          const layout = (await valueResult(await request("layout"))) as CoreChangeEvent["layout"];
+          if (state.dirty) continue;
+          layoutRefresh = undefined;
+          emit({ chatId: null, type: "snapshot", layout });
+          return;
+        } catch (error) {
+          if (!(error instanceof CoreError) || error.code !== "RESYNC_REQUIRED") throw error;
+          if (!state.dirty && ++failures >= 4) throw error;
+        }
       }
       throw new CoreError("RESYNC_REQUIRED", "Layout changed. Refresh it to continue.");
     })().catch(() => {
@@ -234,7 +240,8 @@ export async function connect(transport: CoreTransport): Promise<CoreClient> {
     const state = { dirty: false };
     reads.set(event.chatId, state);
     const run = async () => {
-      for (let attempt = 0; attempt < 4 && !closed; attempt++) {
+      let failures = 0;
+      for (let restarts = 0; restarts < 32 && !closed; restarts++) {
         state.dirty = false;
         try {
           const chat = await readPages(event.chatId);
@@ -244,6 +251,7 @@ export async function connect(transport: CoreTransport): Promise<CoreClient> {
           return;
         } catch (error) {
           if (!(error instanceof CoreError) || error.code !== "RESYNC_REQUIRED") throw error;
+          if (!state.dirty && ++failures >= 4) throw error;
         }
       }
       throw new CoreError("RESYNC_REQUIRED", "Chat changed. Refresh it to continue.");

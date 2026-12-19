@@ -36,7 +36,7 @@ Source runs and default local packages use a checkout-specific data and applicat
 
 ## Release rehearsal
 
-The required pull request check runs `pnpm audit --prod`. The separate **Full dependency audit** workflow checks the entire dependency graph daily and on demand, including development dependencies. The maintainer reviews any failures and resolves applicable findings before release.
+The required pull request check runs `pnpm audit --prod`. The separate **Full dependency audit** workflow checks the entire dependency graph on demand (`workflow_dispatch`), including development dependencies. The maintainer reviews any failures and resolves applicable findings before release.
 
 A release operator runs the full checks on the exact frozen source commit in a fresh clone, even if a focused check passed on an earlier commit:
 
