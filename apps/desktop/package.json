@@ -48,6 +48,7 @@
     "@jai/instructions-plugin": "workspace:*",
     "@jai/logger-plugin": "workspace:*",
     "@jai/memory-plugin": "workspace:*",
+    "@jai/native-shell": "workspace:*",
     "@jai/plugin-api": "workspace:*",
     "@jai/plugin-host": "workspace:*",
     "@jai/plugin-store": "workspace:*",

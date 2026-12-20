@@ -78,7 +78,12 @@ export function assertCleanSlateInventory(inventory) {
     throw new Error(
       `Clean Slate release still bundles plugin implementations: ${forbidden.sort().join(", ")}`,
     );
-  for (const required of ["@jai/core-host", "@jai/plugin-store", "@jai/plugin-host"])
+  for (const required of [
+    "@jai/core-host",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+  ])
     if (!names.has(required)) throw new Error(`Clean Slate release is missing ${required}`);
 }
 

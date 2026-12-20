@@ -17,5 +17,8 @@
     "@jai/engine": "workspace:*",
     "@jai/plugin-api": "workspace:*",
     "@jai/plugin-store": "workspace:*"
+  },
+  "devDependencies": {
+    "@jai/native-shell": "workspace:*"
   }
 }

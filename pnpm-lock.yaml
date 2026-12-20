@@ -280,6 +280,9 @@ importers:
       '@jai/memory-plugin':
         specifier: workspace:*
         version: link:../../packages/plugins/memory
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../../packages/native-shell
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../packages/plugin-api
@@ -673,6 +676,12 @@ importers:
         specifier: 9.1.1
         version: 9.1.1
 
+  packages/native-shell:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
   packages/phone-ui:
     dependencies:
       '@jai/chat-state':
@@ -721,6 +730,10 @@ importers:
       '@jai/plugin-store':
         specifier: workspace:*
         version: link:../plugin-store
+    devDependencies:
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../native-shell
 
   packages/plugin-store:
     dependencies:
@@ -758,12 +771,12 @@ importers:
 
   packages/plugins/bash:
     dependencies:
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../../native-shell
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../plugin-api
-      '@jai/plugin-host':
-        specifier: workspace:*
-        version: link:../../plugin-host
 
   packages/plugins/browser:
     dependencies:

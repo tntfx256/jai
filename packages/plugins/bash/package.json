@@ -13,7 +13,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@jai/plugin-api": "workspace:*",
-    "@jai/plugin-host": "workspace:*"
+    "@jai/native-shell": "workspace:*",
+    "@jai/plugin-api": "workspace:*"
   }
 }

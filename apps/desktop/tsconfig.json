@@ -5,9 +5,7 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../../packages/accounts"
@@ -65,6 +63,9 @@
     },
     {
       "path": "../../packages/plugin-host"
+    },
+    {
+      "path": "../../packages/native-shell"
     },
     {
       "path": "../../packages/plugin-store"

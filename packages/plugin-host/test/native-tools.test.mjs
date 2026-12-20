@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { buildNativeTool } from "../../../plugins/jai/build-native-tool.mjs";
 import { stagePlugin } from "../../plugin-store/src/archive.ts";
-import { createNativeShellRunner } from "../src/native-shell/bash-jobs.ts";
+import { createNativeShellRunner } from "@jai/native-shell/bash-jobs";
 import { toolImage } from "../../plugin-api/src/media.ts";
 import { ToolRegistry } from "../../engine/src/tools/registry.ts";
 import { nodeLauncher } from "../src/node-launcher.ts";

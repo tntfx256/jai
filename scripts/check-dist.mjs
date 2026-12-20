@@ -16,6 +16,7 @@ const packages = [
   "providers",
   "plugin-api",
   "plugin-host",
+  "native-shell",
   "plugin-store",
   "accounts",
   "chat-state",

@@ -73,7 +73,12 @@ test("a completed but rejected notary submission never staples", async (t) => {
 });
 
 test("Clean Slate release inventory refuses compatibility and bundled plugin code", () => {
-  const required = ["@jai/core-host", "@jai/plugin-store", "@jai/plugin-host"].map((name) => ({
+  const required = [
+    "@jai/core-host",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+  ].map((name) => ({
     name,
   }));
   assert.doesNotThrow(() => assertCleanSlateInventory({ packages: required }));

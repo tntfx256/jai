@@ -36,6 +36,7 @@ const workspacePackages = [
   "@jai/chat-state",
   "@jai/plugin-api",
   "@jai/plugin-host",
+  "@jai/native-shell",
   "@jai/plugin-store",
   "@jai/logger-plugin",
   "@jai/context-plugin",
