@@ -15,6 +15,7 @@ const packages = [
   "engine",
   "providers",
   "plugin-api",
+  "plugin-store",
   "accounts",
   "chat-state",
   "core",
