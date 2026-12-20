@@ -1,6 +1,10 @@
 import { randomUUID, type KeyObject } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
-import type { CatalogEntry, PluginPack } from "@jai/plugin-api/marketplace";
+import type {
+  CatalogEntry,
+  OfflineMarketplaceProof,
+  PluginPack,
+} from "@jai/plugin-api/marketplace";
 import type { InstalledLedger } from "@jai/plugin-store/ledger";
 import { type InstallPlan } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
@@ -242,6 +246,40 @@ export class PluginMarketplace {
       generation,
       await prepareInstallation(await this.#context(), [input], undefined, new Set(replacements)),
     );
+  }
+  /** Native offline import supplies explicit package bytes and their detached signed proofs. */
+  async prepareOffline(
+    renderer: string,
+    members: readonly {
+      id: string;
+      version: string;
+      bytes: Uint8Array;
+      proof: OfflineMarketplaceProof;
+      continuity?: Uint8Array;
+    }[],
+    pack?: { bytes: Uint8Array; proof: OfflineMarketplaceProof },
+    replacements: readonly string[] = [],
+  ) {
+    const generation = this.#begin(renderer);
+    if (!members.length || members.length > 128) throw new Error("Invalid offline package batch");
+    const proofs = [...members.map((member) => member.proof), ...(pack ? [pack.proof] : [])];
+    const { ledger, runtime, root } = this.#options;
+    await runtime.underAdmissionBarrier(async () => {
+      for (const proof of proofs) {
+        const now = this.#now();
+        ledger.acceptDelegation(root, proof.delegation, now);
+        ledger.acceptRevocations(root, proof.delegation, proof.revocations, now);
+        await runtime.reconcileTrust();
+        ledger.acceptIndex(root, proof.delegation, proof.index, now);
+      }
+    });
+    const plan = await prepareInstallation(
+      await this.#context(),
+      members.map((member) => ({ source: "marketplace", ...member })),
+      pack,
+      new Set(replacements),
+    );
+    return this.#remember(renderer, generation, plan);
   }
   async prepareLifecycle(
     renderer: string,

@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { generateKeyPairSync } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildPlugin } from "@jai/plugin-store/archive";
+import { InstalledLedger } from "@jai/plugin-store/ledger";
+import { initializeTrust } from "@jai/plugin-store/trust";
+import { ManagedFiles } from "@jai/plugin-store/managed-files";
+import { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
+import { InstallSettings } from "@jai/plugin-host/install-settings";
+import { nodeLauncher } from "@jai/plugin-host/node-launcher";
+import { fixtureFiles, namespace, options } from "../../../packages/plugin-store/test/fixtures.mjs";
+import { PluginMarketplace } from "../src/plugin-marketplace.ts";
+
+test("native local selection needs one exact renderer-bound review, and Off retains the approved package", async (t) => {
+  const profile = await realpath(await mkdtemp(join(tmpdir(), "jai-marketplace-review-")));
+  const { publicKey } = generateKeyPairSync("ed25519");
+  const ledger = new InstalledLedger(profile, initializeTrust(publicKey));
+  const settingsDb = new DatabaseSync(join(profile, "settings.sqlite"));
+  const settings = new InstallSettings(settingsDb);
+  const publications = [];
+  const runtime = new InstalledRuntime({
+    ledger,
+    settings,
+    launcher: nodeLauncher(
+      fileURLToPath(
+        new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
+      ),
+    ),
+    admission: options,
+    policy: { outbound: () => new Map(), services: () => new Map(), onStatus: () => {} },
+    environment: (cwd) => ({ HOME: cwd, TMPDIR: cwd }),
+    holdAdmission: () => {},
+    publish: (_state, _values, ready) => publications.push(ready),
+    withdraw: () => {},
+    authorizeJournal: () => {},
+    onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
+  });
+  const marketplace = new PluginMarketplace({
+    ledger,
+    runtime,
+    root: publicKey,
+    origin: new URL("https://marketplace.example"),
+    admission: options,
+    fetch: async () => assert.fail("local import must stay offline"),
+  });
+  t.after(async () => {
+    marketplace.close();
+    const managed = new ManagedFiles(profile);
+    for (const lineage of ledger.read().lineages)
+      for (const version of [lineage.current, lineage.previous])
+        if (version) await managed.removeVersion(lineage.lineage, version.sha256);
+    await runtime.close();
+    settingsDb.close();
+    await rm(profile, { recursive: true, force: true });
+  });
+  await runtime.initialize();
+  const files = fixtureFiles();
+  files.set(
+    `${namespace}/entry.mjs`,
+    Buffer.from("export function activate() {return {version:1,hostMethods:[],methods:{}}}"),
+  );
+  const archive = join(profile, "example.jaiplugin");
+  await writeFile(archive, await buildPlugin(files, options));
+  const first = await marketplace.prepareLocalSelection("renderer-1", archive, false);
+  const review = await marketplace.prepareLocalSelection("renderer-2", archive, false);
+  await assert.rejects(marketplace.approve("renderer-1", first.token), /expired/);
+  await assert.rejects(marketplace.approve("renderer-1", review.token), /expired/);
+  assert.deepEqual(marketplace.listInstalled().lineages, []);
+  const installed = await marketplace.approve("renderer-2", review.token);
+  const item = installed.lineages[0];
+  assert.equal(item.status, "ready");
+  await assert.rejects(marketplace.approve("renderer-2", review.token), /expired/);
+  const off = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: item.lineage,
+  });
+  const disabled = await marketplace.approve("renderer-2", off.token);
+  assert.equal(disabled.lineages[0].desired, "off");
+  assert.equal(disabled.lineages[0].hash, item.hash);
+  assert.deepEqual(publications.at(-1), []);
+  const on = await marketplace.prepareLifecycle("renderer-2", { kind: "on", target: item.lineage });
+  const enabled = await marketplace.approve("renderer-2", on.token);
+  assert.equal(enabled.lineages[0].status, "ready");
+  assert.equal(enabled.lineages[0].lineage, item.lineage);
+  assert.equal(enabled.lineages[0].hash, item.hash);
+});
