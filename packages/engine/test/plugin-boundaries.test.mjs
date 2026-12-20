@@ -108,3 +108,9 @@ test("the plugin API imports only portable Core DTO types, no plugin or engine r
     }
   }
 });
+
+test("standalone Memory retrieval has no host dependencies", () => {
+  const root = join(packages, "memory-retrieval");
+  assert.deepEqual(listed(root), []);
+  assert.deepEqual(outside(root), { found: [], escapes: [] });
+});

@@ -5,9 +5,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ChatEngine } from "../src/index.ts";
-import { ToolRegistry } from "../src/tools/registry.ts";
+import { registerCoreTools } from "../src/tools/core-tools.ts";
+import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { ToolDiscoveryHost } from "../src/tools/discovery.ts";
 import { TurnTools } from "../src/tools/run.ts";
+import { federatedMemorySearch } from "../../plugins/memory/src/federated-search.ts";
 import { searchEnabled } from "./fixtures/discovery-consumer.ts";
 
 const route = { id: "r", provider: "fake", model: "model" };
@@ -49,7 +51,7 @@ function fakeClock() {
   };
 }
 
-function fixture({ consumer = legacy("consumer"), withProvides = true } = {}) {
+function fixture({ consumer = legacy("consumer"), withProvides = true, memorySlot = false } = {}) {
   const origin = new AsyncLocalStorage();
   const clock = fakeClock();
   const audit = [];
@@ -101,7 +103,7 @@ function fixture({ consumer = legacy("consumer"), withProvides = true } = {}) {
       : {}),
   });
   const registry = new ToolRegistry([
-    contract("consumer"),
+    memorySlot ? toolContracts.find((item) => item.name === "memory_search") : contract("consumer"),
     contract("other"),
     contract("one", ["search"]),
     contract("two", ["search"]),
@@ -109,8 +111,10 @@ function fixture({ consumer = legacy("consumer"), withProvides = true } = {}) {
     contract("restricted", ["search"], { roles: ["agent"] }),
     contract("missing", ["search"], { capability: "planner" }),
     contract("workspace", ["search"], { usesWorkspace: true }),
-  ])
-    .register("consumer", consumer)
+  ]);
+  if (memorySlot) registerCoreTools(registry, (name) => name === "memory_search");
+  registry
+    .register(memorySlot ? "memory_search" : "consumer", consumer)
     .register("other", legacy("other"))
     .register("one", search("one", ["a"], "reader"))
     .register("two", search("two", ["b"]))
@@ -797,4 +801,95 @@ test("ChatEngine honors explicit tool overrides and does not revive a handle aft
   } finally {
     await engine.close();
   }
+});
+
+test("the standalone Memory adapter returns only granted evidence through the real broker", async () => {
+  const f = fixture({ consumer: federatedMemorySearch, memorySlot: true });
+  const baseline = f.registry.snapshot().find((item) => item.definition.name === "memory_search");
+  const snapshot = f.registry.snapshot({ memory_search: "federated-memory-search@1" });
+  const selected = snapshot.find((item) => item.definition.name === "memory_search");
+  assert.equal(baseline.id, "jai-workspace-memory-search");
+  assert.equal(selected.id, "federated-memory-search");
+  assert.deepEqual(selected.definition, baseline.definition);
+  const consumerId = identity(
+    "memory_search",
+    federatedMemorySearch.id,
+    federatedMemorySearch.version,
+  );
+  const enable = (target) =>
+    f.host.grant(
+      { consumer: consumerId, target: identity(target), operation: "search", scope },
+      snapshot,
+    );
+  const history = [];
+  const run = async (discovery) => {
+    const turn = new TurnTools({
+      bindings: snapshot,
+      history: {
+        start: { run() {} },
+        finish: {
+          run(...args) {
+            history.push(args);
+          },
+        },
+      },
+      chatId: "chat",
+      messageId: "message",
+      signal: new AbortController().signal,
+      discovery,
+      capabilities: { memory: () => ({}) },
+    });
+    return turn.withTools(route, (tools) =>
+      tools.call({ id: "root", name: "memory_search", arguments: { query: "release" } }),
+    );
+  };
+  assert.ok((await run()).isError);
+  const noSources = await run(f.host);
+  assert.ok(!noSources.isError);
+  assert.match(noSources.content, /No search sources are available to Memory here/);
+  assert.deepEqual(f.state.accessed, []);
+  ok(await enable("one"));
+  ok(await enable("two"));
+  f.state.results.two = () => {
+    throw Error("private raw provider error");
+  };
+  const result = await run(f.host);
+  const evidence = JSON.parse(result.content.split("\n").at(-1));
+  assert.equal(evidence.status, "partial");
+  assert.deepEqual(evidence.hits, [{ attribution: "one", excerpt: secret }]);
+  assert.deepEqual(
+    f.state.accessed,
+    ["one", "two"].map((name) => ({ name, account: scope.account, folder: scope.workspace })),
+  );
+  assert.match(JSON.stringify(history), /Federated memory search evidence omitted/);
+  assert.doesNotMatch(
+    JSON.stringify([history, f.audit, result]),
+    /private raw provider error|private-query-marker|readerHandle|itemRef/,
+  );
+  assert.doesNotMatch(JSON.stringify([history, f.audit]), /private-evidence-marker/);
+});
+
+test("the standalone Memory adapter stops waiting for discovery on cancellation", async () => {
+  const cancelled = new AbortController();
+  const discovery = Promise.withResolvers();
+  let dispatches = 0;
+  const result = federatedMemorySearch.execute(
+    { query: "release" },
+    {
+      signal: cancelled.signal,
+      tools: {
+        discoverTools: () => discovery.promise,
+        async search() {
+          dispatches++;
+          return { status: "ok", hits: [], truncated: false };
+        },
+      },
+    },
+  );
+  cancelled.abort();
+  const outcome = await Promise.race([result, new Promise((resolve) => setImmediate(resolve))]);
+  assert.equal(JSON.parse(outcome?.content.split("\n").at(-1) ?? "null")?.status, "cancelled");
+  discovery.resolve({ status: "ok", tools: [{ handle: "late" }] });
+  await Promise.resolve();
+  assert.equal(dispatches, 0);
 });
