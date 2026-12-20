@@ -8,9 +8,11 @@ The core ranks by distinct query-word matches (ignoring common English words whe
 
 ## JAI adapter
 
-`federatedMemorySearch` in `packages/plugins/memory/src/federated-search.ts` is an alternate implementation of `memory_search`, not a new model tool. A fixture or equipped host can select it with the existing tool registry. JAI's existing/default Memory implementation stays unchanged. The adapter uses only invocation-scoped host discovery and search, with no direct calls to source systems and no read grants needed. The retrieval deadline stops waiting locally. JAI’s broker enforces its own deadline and cancels managed work when the outer invocation closes; its public API has no per-search cancellation signal.
+The installed desktop uses `federatedSearch` alongside the selected Memory slot's local search. In Settings › Plugins, open Memory and choose its search and read sources. The source list comes from the capabilities of the active installed tools. Every source and operation starts disabled. Search permission allows sending the query to the source. Read permission allows fetching a matching result using a short-lived broker reference. The public Web source requires a configured Tavily key.
 
-No shipped profile, settings, live adapters or source grants are added. The outer tool's arguments and results are subject to the host's existing model, logging and context behavior; the fixed `record` field substitutes a label in tool history but is not a no-retention guarantee. Review live-source egress and retention before enabling this with real data.
+Grants are tied to the exact installed Memory and source artifacts in the local profile. They survive restart and are removed on explicit revocation or withdrawal of an artifact. A source's key change invalidates its existing access revisions. The broker owns all dispatch, access checks and cancellation. The neutral retrieval package never calls a provider directly.
+
+The alternate fixture implementation `federatedMemorySearch` in the Memory plugin package delegates to the same helper and searches without reading results. The installed desktop keeps Memory's local search behavior and supplements its output with enabled sources. Tool history keeps a label in place of the external evidence. The outer tool's arguments and results are still subject to the host's model, logging and context behavior. Enable sources with that data flow in mind.
 
 ## Compare
 
