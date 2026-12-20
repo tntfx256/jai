@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "images",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/images",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Images",
+      "line": "Look at pictures",
+      "publisher": "Nick Babaei",
+      "kinds": [
+        "tool"
+      ],
+      "choices": [
+        {
+          "kind": "tool",
+          "tag": "mac-images@1"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [
+        {
+          "id": "native.image",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

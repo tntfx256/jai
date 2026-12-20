@@ -1,0 +1,68 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "web",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/web",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Tavily",
+      "line": "Search and read web pages",
+      "publisher": "Nick Babaei",
+      "kinds": [
+        "tool"
+      ],
+      "choices": [
+        {
+          "kind": "tool",
+          "tag": "tavily@1"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [
+        "api.tavily.com"
+      ],
+      "programs": [],
+      "operations": [
+        {
+          "id": "native.webKey",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "native.webRequest",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "search",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "read",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        }
+      ],
+      "settings": [
+        {
+          "id": "tavily",
+          "type": "secret",
+          "packSettable": false
+        }
+      ],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

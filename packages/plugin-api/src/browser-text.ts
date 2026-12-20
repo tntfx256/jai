@@ -108,3 +108,46 @@ export function cutChars(text: string, max: number): string {
   const chars = [...text];
   return chars.length > max ? chars.slice(0, max).join("") : text;
 }
+
+/** History retains only the validated action, tab and sanitized destination, never browser page contents. */
+export function browserHistoryRecord(
+  action: string,
+  input: Record<string, unknown>,
+  result: { url?: string; isError?: boolean } | null,
+  tool = "browser",
+): string {
+  let summary = action;
+  switch (action) {
+    case "click":
+    case "type":
+      summary = `${action} ${input.n}`;
+      break;
+    case "fill": {
+      const count = Array.isArray(input.fields) ? input.fields.length : 0;
+      summary = `fill ${count} field${count === 1 ? "" : "s"}`;
+      break;
+    }
+    case "upload": {
+      const files = Array.isArray(input.files) ? input.files : [];
+      const labels = files
+        .filter((file): file is string => typeof file === "string")
+        .map((file) => {
+          const name = file.replace(/\/+$/, "").split("/").at(-1) ?? "";
+          return quoteBrowserText(name.replace(/(?![\u200c\u200d])[\p{Cc}\p{Cf}]/gu, ""), 80);
+        });
+      summary = `upload ${input.n} ${labels.join(", ")}`;
+      break;
+    }
+    case "resize":
+      summary = `resize ${input.size}`;
+      break;
+    case "press":
+      summary = `press ${input.key}${input.n !== undefined ? ` ${input.n}` : ""}`;
+      break;
+  }
+  return [
+    [tool, summary].filter(Boolean).join(" ") + (input.tab !== undefined ? ` in ${input.tab}` : ""),
+    ...(result?.isError || !result ? ["error"] : []),
+    ...(result?.url ? [cleanBrowserUrl(result.url, 300)] : []),
+  ].join(" · ");
+}

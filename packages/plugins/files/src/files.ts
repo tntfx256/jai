@@ -35,7 +35,36 @@ const decode = (data: Buffer): string | undefined => {
   }
 };
 
-async function readText(file: string): Promise<{ text: string; data: Buffer } | ToolResult> {
+/** Installed tools use the approved canonical path and reject a final symlink or a growing file. */
+async function readBounded(file: string, strict: boolean): Promise<Buffer> {
+  if (!strict) return fs.readFile(file);
+  const handle = await fs.open(
+    file,
+    constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+  );
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) throw new Error("File changed before read");
+    const buffer = Buffer.alloc(stat.size + 1);
+    let used = 0;
+    while (used < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, used, buffer.length - used, used);
+      if (!bytesRead) break;
+      used += bytesRead;
+    }
+    const after = await handle.stat();
+    if (used !== stat.size || after.mtimeMs !== stat.mtimeMs || after.ctimeMs !== stat.ctimeMs)
+      throw new Error("File changed while reading");
+    return buffer.subarray(0, used);
+  } finally {
+    await handle.close();
+  }
+}
+
+async function readText(
+  file: string,
+  strict = false,
+): Promise<{ text: string; data: Buffer } | ToolResult> {
   let stat;
   try {
     stat = await fs.stat(file);
@@ -49,7 +78,7 @@ async function readText(file: string): Promise<{ text: string; data: Buffer } | 
     return failed(
       `${file} is ${stat.size} bytes, more than the ${MAX_FILE_BYTES} this tool reads. Read part of it with bash (head, tail, sed -n).`,
     );
-  const data = await fs.readFile(file),
+  const data = await readBounded(file, strict),
     text = decode(data);
   if (text === undefined)
     return failed(`${file} is not UTF-8 text. Read or change it with bash (iconv, xxd).`);
@@ -72,9 +101,13 @@ function inTurn<T>(key: string, work: () => Promise<T>): Promise<T> {
 export function createFileTools({
   workspaceRoot,
   beforeReplace,
+  beforeCreate,
+  authorizePath,
 }: {
   workspaceRoot: string;
   beforeReplace?: (file: string) => Promise<void> | void;
+  beforeCreate?: (file: string) => Promise<void> | void;
+  authorizePath?: (file: string) => Promise<void> | void;
 }): Record<string, ToolImplementation> {
   if (!path.isAbsolute(workspaceRoot || "")) throw new Error("workspaceRoot must be absolute");
   return {
@@ -83,7 +116,8 @@ export function createFileTools({
       version: "1",
       async execute({ path: target, offset = 1, limit = DEFAULT_LINES }, execution) {
         const file = await resolve(workspaceRoot, target, execution);
-        const read = await readText(file);
+        await authorizePath?.(file);
+        const read = await readText(file, Boolean(authorizePath));
         if (!("text" in read)) return read;
         const lines = read.text.split("\n");
         if (lines.at(-1) === "") lines.pop();
@@ -119,6 +153,7 @@ export function createFileTools({
         execution,
       ) {
         const named = await resolve(workspaceRoot, target, execution);
+        await authorizePath?.(named);
         // Written beside the file first, so a reader never sees half a file.
         const beside = async (file: string, content: string, mode: number) => {
           const temporary = path.join(
@@ -137,9 +172,11 @@ export function createFileTools({
             /* new file */
           }
           await fs.mkdir(path.dirname(named), { recursive: true });
+          await authorizePath?.(named);
           const temporary = await beside(named, newText, 0o644);
           // Linked into place, which fails when the name was taken in the meantime: a file that appeared is never replaced.
           try {
+            await beforeCreate?.(named);
             try {
               await fs.link(temporary, named);
             } catch (error) {
@@ -166,7 +203,8 @@ export function createFileTools({
           return failed(`No such file: ${named}`);
         }
         return inTurn(file, async () => {
-          const read = await readText(file);
+          await authorizePath?.(file);
+          const read = await readText(file, Boolean(authorizePath));
           if (!("text" in read)) return read;
           const { text, data } = read;
           const count = text.split(oldText).length - 1;
@@ -187,7 +225,7 @@ export function createFileTools({
           try {
             await beforeReplace?.(file);
             // Something else may have written the file since it was read: its change is kept, and the model reads again.
-            const now = await fs.readFile(file).catch(() => null);
+            const now = await readBounded(file, Boolean(authorizePath)).catch(() => null);
             if (!now || !now.equals(data))
               return failed(
                 `${named} changed while it was being edited. Nothing was written; read it again with read_file.`,
@@ -207,6 +245,7 @@ export function createFileTools({
       version: "1",
       async execute({ pattern, path: target = ".", glob }, execution) {
         const root = await resolve(workspaceRoot, target, execution);
+        await authorizePath?.(root);
         let expression: RegExp;
         try {
           expression = new RegExp(pattern);
@@ -227,6 +266,7 @@ export function createFileTools({
             if (top) throw new Error(`No such file or folder: ${entry}`);
             return;
           }
+          if (authorizePath && (await fs.realpath(entry).catch(() => null)) !== entry) return;
           if (stat.isDirectory()) {
             if (!top && SKIPPED_DIRECTORIES.has(path.basename(entry))) return;
             for (const name of (await fs.readdir(entry)).sort())
@@ -240,7 +280,7 @@ export function createFileTools({
             return;
           }
           // A file that is not UTF-8 text is skipped: its lines would be matched and shown wrongly.
-          const text = decode(await fs.readFile(entry));
+          const text = decode(await readBounded(entry, Boolean(authorizePath)));
           if (text === undefined) return;
           const lines = text.split("\n");
           for (let i = 0; i < lines.length && matches.length < MAX_MATCHES; i++) {

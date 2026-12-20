@@ -19,6 +19,32 @@ const clip = (value: string, length: number) => {
   return result;
 };
 
+/** Normalized public search rows shared by the ordinary tool and structured discovery. */
+export function* publicTavilyHits(
+  data: unknown,
+): Iterable<{ title: string; url: string; content: string }> {
+  if (!data || typeof data !== "object" || !("results" in data) || !Array.isArray(data.results))
+    throw Error("Tavily returned an invalid response.");
+  for (const item of data.results) {
+    if (
+      !item ||
+      typeof item.title !== "string" ||
+      !item.title.trim() ||
+      typeof item.url !== "string" ||
+      typeof item.content !== "string"
+    )
+      continue;
+    let url;
+    try {
+      url = publicUrl(item.url);
+    } catch {
+      continue;
+    }
+    if (url.length > 8192) continue;
+    yield { title: clip(item.title, 500), url, content: item.content };
+  }
+}
+
 export function createWebSearchTool({
   getTavilyKey,
   fetch: request,
@@ -38,27 +64,11 @@ export function createWebSearchTool({
       if (excludeDomains !== undefined) body.exclude_domains = excludeDomains;
       if (timeRange !== undefined) body.time_range = timeRange;
       const data = await tavilyRequest("search", body, getTavilyKey, signal, undefined, request);
-      if (!Array.isArray(data?.results)) throw Error("Tavily returned an invalid response.");
       const hits: { base: string; snippet: string }[] = [];
       let used = prefix.length;
-      for (const item of data.results) {
+      for (const item of publicTavilyHits(data)) {
         if (hits.length === 5) break;
-        if (
-          !item ||
-          typeof item.title !== "string" ||
-          !item.title.trim() ||
-          typeof item.url !== "string" ||
-          typeof item.content !== "string"
-        )
-          continue;
-        let url;
-        try {
-          url = publicUrl(item.url);
-        } catch {
-          continue;
-        }
-        if (url.length > 8192) continue;
-        const title = clip(item.title, 500);
+        const { title, url } = item;
         const base = `${title}\n${url}\n`;
         const separator = hits.length ? 2 : 0;
         if (used + separator + base.length > maxResultChars) continue;
