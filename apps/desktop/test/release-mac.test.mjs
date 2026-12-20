@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertCleanSlateInventory, releaseMac } from "../scripts/release-mac.mjs";
+import {
+  assertCleanSlateInventory,
+  releaseMac,
+  validateReleaseMarketplace,
+} from "../scripts/release-mac.mjs";
 import { nestedCode } from "../scripts/mac-signing.mjs";
 import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
+import { generateKeyPairSync, createHash } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 
 async function setup(t, options = {}) {
   const { app, root } = await appFixture(t);
@@ -89,4 +95,23 @@ test("Clean Slate release inventory refuses compatibility and bundled plugin cod
       /bundles plugin/,
     );
   assert.throws(() => assertCleanSlateInventory({ packages: required.slice(0, 2) }), /missing/);
+});
+
+test("production release refuses fixture origins and unapproved public trust configuration", async (t) => {
+  const { root } = await appFixture(t);
+  const filename = path.join(root, "marketplace.json");
+  const key = generateKeyPairSync("ed25519").publicKey.export({ format: "der", type: "spki" });
+  const pin = createHash("sha256").update(key).digest("hex");
+  const config = {
+    origin: "https://127.0.0.1:9",
+    rootPublicKey: key.toString("base64"),
+    officialPublisher: { id: "jai", lineage: "test", keyIds: [pin] },
+  };
+  await writeFile(filename, JSON.stringify(config));
+  const hash = await validateReleaseMarketplace(filename, true);
+  await assert.rejects(validateReleaseMarketplace(filename, false, hash), /approved/);
+  await writeFile(filename, JSON.stringify({ ...config, origin: "https://jai.tntfx.io" }));
+  await assert.rejects(validateReleaseMarketplace(filename, false, hash), /approved/);
+  const approved = await validateReleaseMarketplace(filename, true);
+  assert.equal(await validateReleaseMarketplace(filename, false, approved), approved);
 });

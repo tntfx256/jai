@@ -68,6 +68,23 @@ export async function sha256(file) {
     .digest("hex");
 }
 
+/** Approval covers the exact public trust configuration as well as the frozen source. */
+export async function validateReleaseMarketplace(file, rehearsal, expectedHash) {
+  const config = readMarketplaceConfig(file, false);
+  const hash = await sha256(file);
+  if (
+    !rehearsal &&
+    (config.origin.origin !== "https://jai.tntfx.io" ||
+      config.officialPublisher.id !== "jai" ||
+      !/^[a-f0-9]{64}$/.test(expectedHash ?? "") ||
+      hash !== expectedHash)
+  )
+    throw new Error(
+      "Release requires the approved JAI Marketplace origin, publisher and exact public configuration SHA-256.",
+    );
+  return hash;
+}
+
 /** A clean-slate desktop release cannot contain the in-process compatibility composition or bundled plugin implementations. */
 export function assertCleanSlateInventory(inventory) {
   const names = new Set(inventory.packages.map(({ name }) => name));
@@ -119,7 +136,11 @@ async function main() {
   const config = process.env.JAI_MARKETPLACE_CONFIG;
   if (!config || !path.isAbsolute(config))
     throw Error("JAI_MARKETPLACE_CONFIG must name an absolute public configuration file.");
-  readMarketplaceConfig(config, false);
+  const configHash = await validateReleaseMarketplace(
+    config,
+    rehearsal,
+    process.env.JAI_MARKETPLACE_CONFIG_SHA256,
+  );
   const archive = path.resolve(arg);
   if (!archive.endsWith(".zip")) throw Error("Expected a ZIP destination.");
   for (const output of [archive, `${archive}.sha256`, `${archive}.json`]) {
@@ -159,7 +180,14 @@ async function main() {
     run("pnpm", ["install", "--frozen-lockfile"], checkout);
     const stagedConfig = path.join(scratch, "marketplace.json");
     await copyFile(config, stagedConfig, constants.COPYFILE_EXCL);
-    readMarketplaceConfig(stagedConfig, false);
+    if (
+      (await validateReleaseMarketplace(
+        stagedConfig,
+        rehearsal,
+        process.env.JAI_MARKETPLACE_CONFIG_SHA256,
+      )) !== configHash
+    )
+      throw new Error("Marketplace configuration changed during the release preparation.");
     run("pnpm", ["package:mac"], checkout, {
       JAI_MARKETPLACE_CONFIG: stagedConfig,
       JAI_UNSIGNED_PACKAGE: "1",
@@ -192,7 +220,7 @@ async function main() {
           source,
           archive: path.basename(archive),
           rehearsal,
-          marketplaceConfigSha256: await sha256(stagedConfig),
+          marketplaceConfigSha256: configHash,
           inventory,
         },
         null,
