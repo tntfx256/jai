@@ -1,0 +1,385 @@
+import type {
+  ProviderPlugin,
+  ProviderAuthority,
+  Route,
+  RunRequest,
+  RouteQuota,
+  WireEvent,
+} from "@jai/plugin-api/contracts";
+import {
+  ContextExhaustedError,
+  OutputLimitError,
+  type ModelSession,
+  type RetryOptions,
+  type RoundOutcome,
+  type RoundResult,
+  type RoundCall,
+  type MaskOptions,
+  type SendOptions,
+} from "@jai/engine/rounds";
+import type { PluginSupervisor, InstalledBinding, Authority } from "./supervisor.ts";
+import type { ClaimRegistry, RouteIntent, ProviderPolicy, AuthorizedRoute } from "./claims.ts";
+import { dto, object, isOpened, isRoute, isProviderError, type ErrorDTO } from "./provider-wire.ts";
+import { type Value, PluginRpcError } from "./wire.ts";
+
+export type ProviderPurpose = "routes" | "open" | "send" | "status" | "saveKey" | "removeKey";
+export interface ProviderProxyOptions {
+  supervisor: PluginSupervisor;
+  binding: InstalledBinding;
+  claims: ClaimRegistry;
+  policy: ProviderPolicy;
+  label: string;
+  /** Host supplies actual chat/turn/owner/grants or its explicit settings capability. Never copy a scope from plugin data. */
+  scope(purpose: ProviderPurpose, request?: RunRequest): Authority;
+  /** Host resolves the advertised account to a previously registered local account identifier. */
+  accountFor(route: Route): string;
+  /** Optional host-only catalog approval hook. It must register only reviewed route identities and account claims, never arbitrary names. */
+  reviewRoutes?(routes: readonly Route[]): void;
+  /** Read current turn intent, pinned model, foreground/background and billing consent at every send. */
+  intent(request: RunRequest): RouteIntent;
+  /** Optional retry plan owned by the host. The remote cannot supply a retry callback or increase host-approved attempts. */
+  retry?: RetryOptions;
+}
+const deny = () => new PluginRpcError("PERMISSION_DENIED");
+function remoteError(error: ErrorDTO, model?: string): Error {
+  if (error.kind === "outputLimit")
+    return new OutputLimitError(
+      "The provider reached its reply length limit.",
+      error.usage,
+      error.continuation,
+    );
+  if (error.kind === "context") {
+    const e = new ContextExhaustedError(error.requestTokens);
+    e.beforeAnyWork = error.beforeAnyWork;
+    return e;
+  }
+  const messages: Record<string, string> = {
+    KEY_REJECTED: "The provider rejected the saved API key.",
+    KEY_CREDITS: "The provider reported insufficient credits or a spending limit.",
+    ACCESS_DENIED: "The provider denied access.",
+    QUOTA_EXHAUSTED: "The provider reached a usage limit.",
+    RATE_LIMITED: "The provider reached a rate limit.",
+    ACCOUNT_REAUTH_REQUIRED: "The provider requires reauthentication.",
+  };
+  return Object.assign(
+    new Error(messages[error.code ?? ""] ?? "The provider could not complete the request."),
+    error.code ? { code: error.code } : {},
+    {
+      transient: error.transient,
+      status: error.status,
+      resetSeconds: error.resetSeconds,
+      retryAt: error.retryAt,
+      scope:
+        error.scope === "account" || error.scope === "route" || error.scope === model
+          ? error.scope
+          : undefined,
+      quotaInfo: error.quotaInfo,
+      emptyReply: error.emptyReply,
+    },
+  );
+}
+const unwrap = (raw: Value, model?: string): Value => {
+  if (!object(raw)) throw new PluginRpcError("INVALID_ARGUMENT");
+  if (raw.ok === true && Object.hasOwn(raw, "value")) return raw.value;
+  if (raw.ok === false && isProviderError(raw.error)) throw remoteError(raw.error, model);
+  throw new PluginRpcError("INVALID_ARGUMENT");
+};
+const event = (request: RunRequest, options?: SendOptions) => (value: Value) => {
+  if (!object(value)) throw new PluginRpcError("INVALID_ARGUMENT");
+  if (value.type === "text" && options) options.onText(String(value.text));
+  else if (value.type === "request" && options)
+    options.onRequest?.(
+      Number(value.chars),
+      typeof value.bytes === "number" ? value.bytes : undefined,
+    );
+  else if (value.type === "quota") request.onQuota?.(value.value as unknown as RouteQuota);
+  else if (value.type === "trace")
+    (options?.trace ?? request.trace)?.(value.value as unknown as WireEvent);
+  else throw new PluginRpcError("INVALID_ARGUMENT");
+};
+
+/** A real ProviderPlugin consumed unchanged by providerPluginEntry and Core's runRounds. */
+export function providerProxy(
+  options: ProviderProxyOptions,
+): ProviderPlugin<ModelSession, RetryOptions> {
+  const { supervisor, binding, claims, policy } = options;
+  const cache = new Map<string, Route>();
+  const authority: ProviderAuthority = {
+    billing: policy.billing,
+    sharesResults: policy.sharesResults,
+    explicitOnly: policy.explicitOnly,
+    quotaScope: policy.quotaScope,
+    managedSession: policy.managedSession,
+  };
+  const acquire = () => supervisor.acquire(binding.id, binding);
+  const scoped = (purpose: ProviderPurpose, request?: RunRequest, route?: AuthorizedRoute) => {
+    const scope = options.scope(purpose, request);
+    if (!route) return scope;
+    if (scope.accountId && scope.accountId !== route.accountId) throw deny();
+    return { ...scope, accountId: route.accountId };
+  };
+  const callOnce = async (
+    purpose: ProviderPurpose,
+    name: string,
+    args: unknown,
+    signal?: AbortSignal,
+  ) => {
+    const lease = acquire();
+    try {
+      return unwrap(await lease.call(name, dto(args), scoped(purpose), { signal }));
+    } finally {
+      lease.release();
+    }
+  };
+  const live = (request: RunRequest) =>
+    claims.authorizeRoute(binding, request.route.id, options.intent(request));
+  const sanitizedRoute = (route: Route, authorized: AuthorizedRoute): Route => {
+    if (route.identity !== authorized.identity) throw deny();
+    // The bridge presently accepts keyed-router wire models. An alternate wire model/effort mapping needs a host-reviewed adapter.
+    if (route.wireModel || route.effortModels || route.tier) throw deny();
+    const {
+      id,
+      model,
+      provider,
+      displayName,
+      description,
+      account,
+      contextWindow,
+      efforts,
+      defaultEffort,
+      pricing,
+      supportsTools,
+      supportsImages,
+      supportedImageFormats,
+      supportsPdf,
+      effortCapabilities,
+      legacyEfforts,
+      exhausted,
+      pickerVisible,
+    } = route;
+    return {
+      id,
+      model,
+      provider,
+      displayName,
+      description,
+      account,
+      contextWindow,
+      efforts,
+      defaultEffort,
+      pricing,
+      supportsTools,
+      supportsImages,
+      supportedImageFormats,
+      supportsPdf,
+      effortCapabilities,
+      legacyEfforts,
+      exhausted,
+      pickerVisible,
+      identity: authorized.identity,
+      ...(route.profileId ? { profileId: authorized.accountId } : {}),
+      free: authorized.free,
+      billing: policy.billing === "api-key" ? "key" : undefined,
+      managedSession: policy.managedSession,
+      userTurnOnly: policy.userTurnOnly,
+      chatPickOnly: policy.explicitOnly,
+      providerLabel: options.label,
+    };
+  };
+  return {
+    id: binding.id,
+    label: options.label,
+    providerIds: [policy.provider],
+    authority,
+    async routes(query = {}) {
+      const raw = await callOnce(
+        "routes",
+        "provider.routes",
+        { pinned: query.pinned, timeoutMs: query.timeoutMs },
+        query.signal,
+      );
+      if (!Array.isArray(raw) || !raw.every(isRoute)) throw deny();
+      const routes: Route[] = raw;
+      for (const route of routes) {
+        if (
+          route.provider !== policy.provider ||
+          (route.billing === "key") !== (policy.billing === "api-key") ||
+          (route.managedSession ?? false) !== policy.managedSession ||
+          (route.userTurnOnly ?? false) !== policy.userTurnOnly ||
+          (route.chatPickOnly === false && policy.explicitOnly) ||
+          route.wireModel ||
+          route.effortModels ||
+          route.tier
+        )
+          throw deny();
+      }
+      options.reviewRoutes?.(routes);
+      const approved = claims.refresh(
+        binding,
+        routes.map((route) => ({
+          ...policy,
+          id: route.id,
+          provider: route.provider,
+          model: route.model,
+          accountId: options.accountFor(route),
+          aliases: Object.keys(route.legacyEfforts ?? {}),
+          free: route.free === true,
+        })),
+      );
+      const safe = routes.map((route, index) => sanitizedRoute(route, approved[index]));
+      cache.clear();
+      for (const route of safe) cache.set(route.id, structuredClone(route));
+      return query.matchesPin ? safe.filter(query.matchesPin) : safe;
+    },
+    async openSession(request) {
+      const approved = live(request);
+      const selected = cache.get(request.route.id);
+      if (
+        !selected ||
+        selected.identity !== approved.identity ||
+        selected.provider !== request.route.provider ||
+        selected.model !== request.route.model ||
+        (request.route.effort && !selected.efforts?.includes(request.route.effort))
+      )
+        throw deny();
+      const route: Route = { ...selected, effort: request.route.effort };
+      const lease = acquire();
+      try {
+        const result = unwrap(
+          await lease.call(
+            "provider.open",
+            dto({
+              route,
+              messages: request.messages,
+              definitions: request.tools?.definitions ?? [],
+              systemChannel: request.systemChannel,
+              userTurn: request.userTurn,
+              chatPick: request.chatPick,
+              cacheKey: request.cacheKey,
+              retryRateLimits: request.retryRateLimits,
+              trace: !!request.trace,
+            }),
+            scoped("open", request, approved),
+            { signal: request.signal, onEvent: event(request) },
+          ),
+        );
+        if (!isOpened(result)) throw new PluginRpcError("INVALID_ARGUMENT");
+        const { id, size, contextWindow, methods, media } = result;
+        let closed = false;
+        let interrupted = false;
+        const invoke = async (
+          name: string,
+          fields: Record<string, unknown> = {},
+          signal = request.signal,
+          callbacks?: SendOptions,
+        ) => {
+          if (closed) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+          try {
+            const route = live(request);
+            if (
+              route.id !== approved.id ||
+              route.accountId !== approved.accountId ||
+              route.identity !== approved.identity
+            )
+              throw deny();
+            return unwrap(
+              await lease.call(name, dto({ id, ...fields }), scoped("send", request, route), {
+                signal,
+                ...(name === "provider.send" ? { onEvent: event(request, callbacks) } : {}),
+              }),
+              route.model,
+            );
+          } catch (error) {
+            interrupted = true;
+            throw error;
+          }
+        };
+        const session: ModelSession = {
+          size,
+          contextWindow,
+          ...(media
+            ? {
+                mediaPolicy: {
+                  route: { provider: selected.provider, model: selected.model },
+                  bytes: media.bytes,
+                  units: media.units,
+                },
+              }
+            : {}),
+          send: async (send) =>
+            (await invoke(
+              "provider.send",
+              { final: send.final, trace: !!send.trace },
+              send.signal ?? request.signal,
+              send,
+            )) as unknown as RoundOutcome,
+          results: async (results: RoundResult[], { checkpoint }) => {
+            await invoke("provider.results", { results, checkpoint });
+          },
+          ...(methods.includes("beforeCall")
+            ? {
+                beforeCall: async (call: RoundCall) => {
+                  await invoke("provider.beforeCall", { call });
+                },
+              }
+            : {}),
+          ...(methods.includes("maskObservations")
+            ? {
+                maskObservations: async (keep: number, options?: MaskOptions) =>
+                  (await invoke("provider.mask", { keep, options })) as unknown as Awaited<
+                    ReturnType<NonNullable<ModelSession["maskObservations"]>>
+                  >,
+              }
+            : {}),
+          ...(methods.includes("maskableChars")
+            ? {
+                maskableChars: async (keep: number, options?: MaskOptions) =>
+                  Number(await invoke("provider.maskable", { keep, options })),
+              }
+            : {}),
+          ...(methods.includes("steer")
+            ? {
+                steer: async (messages: string[]) => {
+                  const value = await invoke("provider.steer", { messages });
+                  return typeof value === "number" ? value : undefined;
+                },
+              }
+            : {}),
+          // A reported output-cap DTO carries its staged continuation ID implicitly in the pinned session. Commit is exactly once there.
+          commitContinuation: async () => {
+            await invoke("provider.commit");
+          },
+          close: async () => {
+            if (closed) return;
+            closed = true;
+            try {
+              unwrap(
+                await lease.call("provider.close", dto({ id }), scoped("send", request, approved)),
+              );
+            } catch (error) {
+              if (!interrupted && !request.signal?.aborted) throw error;
+            } finally {
+              lease.release();
+            }
+          },
+        };
+        return { session, retry: options.retry };
+      } catch (error) {
+        lease.release();
+        throw error;
+      }
+    },
+    status: async () =>
+      (await callOnce("status", "provider.status", null)) as unknown as Awaited<
+        ReturnType<NonNullable<ProviderPlugin["status"]>>
+      >,
+    saveKey: async (key) => {
+      await callOnce("saveKey", "provider.saveKey", { key });
+      cache.clear();
+    },
+    removeKey: async () => {
+      await callOnce("removeKey", "provider.removeKey", null);
+      cache.clear();
+    },
+  };
+}

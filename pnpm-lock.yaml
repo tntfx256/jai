@@ -712,6 +712,9 @@ importers:
 
   packages/plugin-host:
     dependencies:
+      '@jai/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
