@@ -10,6 +10,7 @@ import { keyId, signDocument } from "@jai/plugin-store/trust";
 import { signPublisherArtifact } from "@jai/plugin-store/publisher";
 import { artifactPath, metadataPath, publisherProofPath } from "@jai/plugin-api/marketplace-paths";
 import { buildCatalog } from "../src/catalog.ts";
+import { renderPages } from "../src/pages.ts";
 import { fixtureFiles, options, json } from "../../../packages/plugin-store/test/fixtures.mjs";
 
 async function signedFixture(t) {
@@ -135,6 +136,16 @@ test("the site build verifies each signed artifact and pack member, and serves t
     await readFile(join(fixture.output, metadataPath("index", "json").slice(1))),
     await readFile(join(fixture.input, metadataPath("index", "json").slice(1))),
   );
+  const pages = renderPages(listings, "fixture");
+  const page = pages.get(`/marketplace/packs/${fixture.packEntry.id}/`);
+  assert.ok(page.includes(`href="${artifactPath(fixture.packEntry)}" download`));
+  assert.ok(page.includes(`href="${artifactPath(fixture.entry)}" download`));
+  assert.ok(page.includes(`href="${publisherProofPath(fixture.entry)}" download`));
+  assert.ok(page.includes(`href="${publisherProofPath(fixture.packEntry)}" download`));
+  for (const kind of ["index", "delegation", "revocations"])
+    for (const extension of ["json", "sig"])
+      assert.ok(page.includes(`href="${metadataPath(kind, extension)}" download`));
+  assert.ok(page.includes("Import Plugin"));
 });
 
 test("tampered package or publisher proof fails before the site output is created", async (t) => {

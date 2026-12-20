@@ -788,6 +788,22 @@ async function start() {
         });
         return result.canceled ? null : (result.filePaths[0] ?? null);
       },
+      pickOffline: async () => {
+        if (!window || window.isDestroyed()) return null;
+        const result = await dialog.showOpenDialog(window, {
+          title: "Import Marketplace Plugin or Pack",
+          message:
+            "Select the downloaded archives, signed catalog, delegation, revocations and matching signature files together.",
+          properties: ["openFile", "multiSelections"],
+          filters: [
+            {
+              name: "Marketplace Archives and Proofs",
+              extensions: ["jaiplugin", "jaipack", "json", "sig"],
+            },
+          ],
+        });
+        return result.canceled ? null : result.filePaths;
+      },
     });
     app.on("web-contents-created", (_event, contents) => {
       contents.on("did-start-navigation", (_event, _url, _inPlace, isMainFrame) => {

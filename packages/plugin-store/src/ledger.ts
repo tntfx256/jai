@@ -9,10 +9,12 @@ import type {
   PublisherIdentity,
   SettingValue,
   SignedDocument,
+  OfflineMarketplaceProof,
 } from "@jai/plugin-api/marketplace";
 import type { MigrationBackup, MigrationReceipt, DataInventory } from "./data-backup.ts";
 import type { TrustState } from "./trust.ts";
 import { acceptDelegation, acceptIndex, acceptRevocations, trustRevision } from "./trust.ts";
+import { acceptMarketplaceMetadata } from "./verify.ts";
 
 export interface InstalledVersion {
   version: string;
@@ -273,6 +275,20 @@ export class InstalledLedger {
         throw new Error("Ledger trust revision changed");
       this.db.prepare("UPDATE trust SET value=? WHERE id=1").run(JSON.stringify(next));
     });
+  }
+
+  /** Accept one fully signed offline metadata snapshot atomically against its reviewed high-water mark. */
+  acceptMarketplace(
+    root: KeyObject,
+    proof: Omit<OfflineMarketplaceProof, "publisherProof">,
+    now: number,
+    expected: string,
+  ) {
+    const previous = this.trust();
+    if (trustRevision(previous) !== expected) throw new Error("Ledger trust revision changed");
+    const accepted = acceptMarketplaceMetadata(root, previous, proof, now);
+    this.acceptTrust(expected, accepted.state);
+    return accepted.index;
   }
 
   acceptDelegation(root: KeyObject, document: SignedDocument, now: number) {

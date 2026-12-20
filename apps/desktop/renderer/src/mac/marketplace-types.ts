@@ -79,7 +79,7 @@ export interface MarketplaceAPI {
     entry: Pick<CatalogEntry, "kind" | "id" | "version" | "sha256">,
   ): Promise<MarketplaceReview>;
   local(request: {
-    mode: "archive" | "folder";
+    mode: "archive" | "folder" | "offline";
     linked: boolean;
     reuseLineage?: string;
   }): Promise<MarketplaceReview | null>;

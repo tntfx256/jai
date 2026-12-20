@@ -293,3 +293,25 @@ test("installed Settings exposes protected tool secret and explicit lifecycle re
   assert.ok(Boolean(popup("Turn off plugin")));
   await press("Cancel", popup("Turn off plugin"));
 });
+
+test("Import Plugin selects verified offline files, while Advanced explicitly offers Local import", async (t) => {
+  const f = fixture();
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Import Plugin…");
+  assert.deepEqual(
+    f.calls.find((call) => call[0] === "local"),
+    ["local", { mode: "offline", linked: false }],
+  );
+  await press("Advanced");
+  await press("Import Local Plugin…");
+  assert.deepEqual(f.calls.filter((call) => call[0] === "local").at(-1), [
+    "local",
+    { mode: "archive", linked: false },
+  ]);
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+});

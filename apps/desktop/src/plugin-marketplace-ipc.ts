@@ -31,6 +31,7 @@ export function registerMarketplaceIpc(options: {
   intents: InstallIntents;
   sessionFor(event: IpcMainInvokeEvent): string | undefined;
   pickLocal(mode: "archive" | "folder"): Promise<string | null>;
+  pickOffline?(): Promise<readonly string[] | null>;
   readiness?(): Promise<{
     modelsConnected: boolean;
     contextReady: boolean;
@@ -133,13 +134,20 @@ export function registerMarketplaceIpc(options: {
   bind("jai:marketplace-local", async (session, input) => {
     if (
       !object(input) ||
-      (input.mode !== "archive" && input.mode !== "folder") ||
+      (input.mode !== "archive" && input.mode !== "folder" && input.mode !== "offline") ||
       typeof input.linked !== "boolean" ||
       (input.linked && input.mode !== "folder") ||
-      (input.reuseLineage !== undefined && !uuid(input.reuseLineage))
+      (input.reuseLineage !== undefined && (!uuid(input.reuseLineage) || input.mode === "offline"))
     )
       throw new Error("Invalid local selection");
     const approvedReplacements = replacements(input.replacements);
+    if (input.mode === "offline") {
+      if (!options.pickOffline) throw new Error("Offline Marketplace import is unavailable");
+      const selected = await options.pickOffline();
+      return selected === null
+        ? null
+        : marketplace.prepareOfflineSelection(session, selected, approvedReplacements);
+    }
     const selected = await options.pickLocal(input.mode);
     return selected === null
       ? null

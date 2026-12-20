@@ -181,7 +181,9 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
           <DialogDescription>
             {request?.intent
               ? "Opened from Marketplace. Review the exact package before installation."
-              : "Review the requested changes before continuing."}
+              : request?.offline
+                ? "Choose the downloaded archives and their signed Marketplace files together."
+                : "Review the requested changes before continuing."}
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 space-y-3 overflow-auto">
@@ -199,7 +201,9 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
           )}
           {phase === "error" && (
             <p role="alert" className="text-sm text-destructive">
-              The change couldn’t be completed. Check for updates and review it again.
+              {request?.offline
+                ? "The Marketplace files couldn’t be verified. Select the archives, current signed catalog, delegation, revocations and matching signatures together. For a pack, include every pinned member archive and proof."
+                : "The change couldn’t be completed. Check for updates and review it again."}
             </p>
           )}
           {review && (
@@ -949,7 +953,7 @@ export function MarketplacePanel({
       )}
       <div className="flex flex-wrap items-center gap-2">
         {!setup && (
-          <Action disabled={disabled} onClick={() => market.reviewLocal("archive")}>
+          <Action disabled={disabled} onClick={() => market.reviewLocal("offline")}>
             Import Plugin…
           </Action>
         )}
@@ -964,6 +968,9 @@ export function MarketplacePanel({
       </div>
       {advanced && (
         <div className="flex flex-wrap gap-2">
+          <Action disabled={disabled} onClick={() => market.reviewLocal("archive")}>
+            Import Local Plugin…
+          </Action>
           <Action disabled={disabled} onClick={() => market.reviewLocal("folder")}>
             Import Folder…
           </Action>
@@ -1028,7 +1035,7 @@ export function MarketplaceSetup({ market }: { market: MarketplaceController }) 
         <DialogFooter className="m-3 flex flex-row flex-wrap justify-end gap-2">
           <Action
             disabled={market.phase !== null || Boolean(market.intent)}
-            onClick={() => market.reviewLocal("archive")}
+            onClick={() => market.reviewLocal("offline")}
           >
             Import Plugin…
           </Action>

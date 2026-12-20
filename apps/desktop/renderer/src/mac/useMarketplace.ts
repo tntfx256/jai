@@ -16,6 +16,7 @@ type ReviewRequest = {
   run: (current: () => boolean) => Promise<MarketplaceReview | null>;
   catalogKey?: Pick<CatalogEntry, "kind" | "id">;
   intent?: MarketplaceIntent;
+  offline?: boolean;
 };
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
   const [enabled, setEnabled] = React.useState(false);
@@ -245,9 +246,10 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
           sha256: entry.sha256,
         }),
     });
-  const reviewLocal = (mode: "archive" | "folder", linked = false) =>
+  const reviewLocal = (mode: "archive" | "folder" | "offline", linked = false) =>
     void prepare({
-      title: "Review imported plugin",
+      title: mode === "offline" ? "Review Marketplace import" : "Review imported local plugin",
+      offline: mode === "offline",
       approveLabel: "Install",
       run: () => api!.local({ mode, linked }),
     });

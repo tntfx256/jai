@@ -20,9 +20,18 @@ import {
 } from "@jai/plugin-store/planner";
 import { MarketplaceRefresh } from "@jai/plugin-store/refresh";
 import { downloadCatalogEntry } from "@jai/plugin-store/catalog-download";
-import { verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
+import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
+import { trustRevision } from "@jai/plugin-store/trust";
+import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
 import type { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
+import {
+  readOfflineMarketplaceFiles,
+  MAX_OFFLINE_BYTES,
+  MAX_OFFLINE_MEMBERS,
+  type OfflineBatch,
+  type OfflineMember,
+} from "./offline-marketplace-input.ts";
 
 interface Options {
   ledger: InstalledLedger;
@@ -44,6 +53,8 @@ export class PluginMarketplace {
   readonly #refresh: MarketplaceRefresh;
   readonly #now: () => number;
   #catalog: CatalogEntry[] = [];
+  #catalogMetadata?: Omit<OfflineMarketplaceProof, "publisherProof">;
+  #catalogTrustRevision?: string;
   #generation = 0;
   #preparingRenderer: string | undefined;
   #preparation: AbortController | undefined;
@@ -69,7 +80,31 @@ export class PluginMarketplace {
   }
   async refresh(manual = false) {
     const result = await this.#refresh.refresh(manual);
-    this.#catalog = result.index?.entries ?? [];
+    const metadata = result.index ? this.#refresh.currentProof() : null;
+    const trust = this.#options.ledger.trust();
+    if (metadata && result.index) {
+      // A concurrently imported newer snapshot may have advanced the ledger after network refresh.
+      try {
+        const accepted = acceptMarketplaceMetadata(
+          this.#options.root,
+          trust,
+          metadata,
+          this.#now(),
+        );
+        if (trustRevision(accepted.state) === trustRevision(trust)) {
+          this.#catalog = accepted.index.entries;
+          this.#catalogMetadata = metadata;
+          this.#catalogTrustRevision = trustRevision(trust);
+        }
+      } catch {
+        /* Retain any still-current offline snapshot. */
+      }
+    }
+    if (!this.catalogReady()) {
+      this.#catalog = [];
+      this.#catalogMetadata = undefined;
+      this.#catalogTrustRevision = undefined;
+    }
     const plan = prepareRevocationReconciliation(await this.#context());
     if (plan) await this.#options.runtime.apply(plan, approvalDigest(plan));
     return {
@@ -81,7 +116,8 @@ export class PluginMarketplace {
   catalogReady(): boolean {
     const trust = this.#options.ledger.trust();
     return Boolean(
-      this.#refresh.currentProof() &&
+      this.#catalogMetadata &&
+      this.#catalogTrustRevision === trustRevision(trust) &&
       [trust.delegationExpiresAt, trust.index?.expiresAt, trust.revocations?.expiresAt].every(
         (value) => value && Date.parse(value) > this.#now(),
       ),
@@ -136,7 +172,7 @@ export class PluginMarketplace {
         candidate.version === request.version &&
         candidate.sha256 === request.sha256,
     );
-    const metadata = this.#refresh.currentProof();
+    const metadata = this.catalogReady() ? this.#catalogMetadata : undefined;
     if (!entry || !metadata)
       throw new Error("Verified catalogue entry is unavailable. Check for updates.");
     const use = (candidate: CatalogEntry) =>
@@ -191,7 +227,7 @@ export class PluginMarketplace {
       const pack = parsePack(bytes);
       if (pack.source !== "personal")
         throw new Error("Signed Marketplace packs require verified publisher proof");
-      const metadata = this.#refresh.currentProof();
+      const metadata = this.catalogReady() ? this.#catalogMetadata : undefined;
       if (!metadata) throw new Error("Verified catalogue is unavailable. Check for updates.");
       const members = await this.#downloadMembers(pack, metadata, signal);
       return this.#remember(
@@ -220,38 +256,137 @@ export class PluginMarketplace {
       await prepareInstallation(await this.#context(), [input], undefined, new Set(replacements)),
     );
   }
-  /** Native offline import supplies explicit package bytes and their detached signed proofs. */
-  async prepareOffline(
+  /** Native multi-file dialog only. Neither archive paths nor proof contents originate from the renderer. */
+  async prepareOfflineSelection(
     renderer: string,
-    members: readonly {
-      id: string;
-      version: string;
-      bytes: Uint8Array;
-      proof: OfflineMarketplaceProof;
-      continuity?: Uint8Array;
-    }[],
-    pack?: { bytes: Uint8Array; proof: OfflineMarketplaceProof },
+    files: readonly string[],
     replacements: readonly string[] = [],
   ) {
-    const { generation } = this.#begin(renderer);
-    if (!members.length || members.length > 128) throw new Error("Invalid offline package batch");
+    const { generation, signal } = this.#begin(renderer);
+    const batch = await readOfflineMarketplaceFiles(
+      files,
+      this.#options.root,
+      this.#options.ledger.trust(),
+      this.#now(),
+      signal,
+    );
+    return this.#prepareOfflineBatch(renderer, generation, signal, batch, replacements);
+  }
+
+  /** An offline batch uses the same immutable signed metadata for every archive and proof. */
+  async prepareOffline(
+    renderer: string,
+    members: readonly OfflineMember[],
+    pack?: OfflineBatch["pack"],
+    replacements: readonly string[] = [],
+  ) {
+    const { generation, signal } = this.#begin(renderer);
+    return this.#prepareOfflineBatch(
+      renderer,
+      generation,
+      signal,
+      { members: [...members], pack },
+      replacements,
+    );
+  }
+  async #prepareOfflineBatch(
+    renderer: string,
+    generation: number,
+    signal: AbortSignal,
+    batch: OfflineBatch,
+    replacements: readonly string[],
+  ) {
+    const { members, pack } = batch;
+    if (
+      !members.length ||
+      members.length > MAX_OFFLINE_MEMBERS ||
+      members.some((member) => member.bytes.length < 1 || member.bytes.length > MAX_ARCHIVE) ||
+      (pack && (pack.bytes.length < 1 || pack.bytes.length > MAX_ARCHIVE)) ||
+      members.reduce((size, member) => size + member.bytes.length, pack?.bytes.length ?? 0) >
+        MAX_OFFLINE_BYTES
+    )
+      throw new Error("Invalid offline package batch");
+    const first = members[0].proof;
+    const metadata = {
+      delegation: first.delegation,
+      index: first.index,
+      revocations: first.revocations,
+    };
     const proofs = [...members.map((member) => member.proof), ...(pack ? [pack.proof] : [])];
-    const { ledger, runtime, root } = this.#options;
-    await runtime.underAdmissionBarrier(async () => {
-      for (const proof of proofs) {
-        const now = this.#now();
-        ledger.acceptDelegation(root, proof.delegation, now);
-        ledger.acceptRevocations(root, proof.delegation, proof.revocations, now);
-        await runtime.reconcileTrust();
-        ledger.acceptIndex(root, proof.delegation, proof.index, now);
+    for (const proof of proofs) {
+      for (const kind of ["delegation", "index", "revocations"] as const) {
+        if (proof[kind] === metadata[kind]) continue;
+        if (
+          !Buffer.from(proof[kind].bytes).equals(metadata[kind].bytes) ||
+          !Buffer.from(proof[kind].signature).equals(metadata[kind].signature)
+        )
+          throw new Error("Offline files must share one signed Marketplace metadata snapshot.");
       }
-    });
-    const plan = await prepareInstallation(
-      await this.#context(),
-      members.map((member) => ({ source: "marketplace", ...member })),
+    }
+    const { ledger, runtime, root } = this.#options;
+    const before = await this.#context();
+    const accepted = acceptMarketplaceMetadata(root, before.trust, metadata, before.now);
+    for (const member of members) {
+      const entry = accepted.index.entries.find(
+        (item) =>
+          item.kind === "plugin" && item.id === member.id && item.version === member.version,
+      );
+      if (
+        !entry ||
+        (entry.proof.continuitySha256 &&
+          (!member.continuity || digest(member.continuity) !== entry.proof.continuitySha256))
+      )
+        throw new Error("Matching Marketplace continuity proof is missing.");
+    }
+    const inputs = members.map((member) => ({ source: "marketplace" as const, ...member }));
+    // Verify every archive and publisher proof, exact pack membership, and install constraints before
+    // advancing durable trust. Invalid or incomplete downloads cannot partially accept metadata.
+    let plan = await prepareInstallation(
+      { ...before, trust: accepted.state },
+      inputs,
       pack,
       new Set(replacements),
     );
+    signal.throwIfAborted();
+    const previousTrust = trustRevision(before.trust);
+    const acceptedTrust = trustRevision(accepted.state);
+    if (previousTrust !== acceptedTrust) {
+      await runtime.underAdmissionBarrier(async () => {
+        signal.throwIfAborted();
+        if (
+          ledger.read().revision !== before.installed.revision ||
+          (await runtime.settings()).revision !== before.settings.revision
+        )
+          throw new Error("Installed plugins changed. Review the installation again.");
+        // Check validity again at commit, and compare-and-set against the exact trust state verified above.
+        const current = ledger.trust();
+        if (
+          trustRevision(current) !== previousTrust ||
+          trustRevision(acceptMarketplaceMetadata(root, current, metadata, this.#now()).state) !==
+            acceptedTrust
+        )
+          throw new Error("Marketplace metadata changed. Choose current signed files.");
+        ledger.acceptMarketplace(root, metadata, this.#now(), previousTrust);
+        await runtime.reconcileTrust();
+      });
+    }
+    // A valid new revocation snapshot takes effect independently of the package installation review.
+    const reconciliation = prepareRevocationReconciliation(await this.#context());
+    if (reconciliation) {
+      await runtime.apply(reconciliation, approvalDigest(reconciliation));
+      plan = await prepareInstallation(await this.#context(), inputs, pack, new Set(replacements));
+    }
+    signal.throwIfAborted();
+    const finalTrust = ledger.trust();
+    if (
+      trustRevision(finalTrust) !== acceptedTrust ||
+      trustRevision(acceptMarketplaceMetadata(root, finalTrust, metadata, this.#now()).state) !==
+        acceptedTrust
+    )
+      throw new Error("Marketplace metadata changed. Choose current signed files.");
+    this.#catalog = accepted.index.entries;
+    this.#catalogMetadata = metadata;
+    this.#catalogTrustRevision = acceptedTrust;
     return this.#remember(renderer, generation, plan);
   }
   async changeChoice(request: {
