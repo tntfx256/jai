@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
   ARCHIVE_LIMIT,
@@ -19,6 +19,7 @@ import {
   type StagedVersion,
 } from "./ledger.ts";
 import { ManagedFiles } from "./managed-files.ts";
+import { OwnedDataBackup, type MigrationReceipt } from "./data-backup.ts";
 import { assertKnownArtifact, assertLocalArtifact, trustRevision } from "./trust.ts";
 import { ed25519PublisherVerifier } from "./publisher.ts";
 import { approvalDigest, assertManifestClaims } from "./planner.ts";
@@ -33,6 +34,17 @@ export interface SettingsCommit {
  * The host owns the settings database and admission barrier. Operation IDs must be durable and
  * retries must return the original result. Apply computes deferred effects; it never runs them.
  */
+export interface PluginMigrationRequest {
+  operation: string;
+  lineage: string;
+  id: string;
+  from: string;
+  to: string;
+  sha256: string;
+  entry: string;
+  /** Isolated verified copy of owned data. Never the installed data directory. */
+  workingDirectory: string;
+}
 export interface InstallerHost {
   holdAdmission(): Promise<void>;
   releaseAdmission(): Promise<void>;
@@ -52,6 +64,8 @@ export interface InstallerHost {
   publish(operation: string, installed: InstalledState): Promise<void>;
   /** Close affected turns, processes and registrations before any version switch/removal. */
   deactivate(operation: string, lineages: readonly string[]): Promise<void>;
+  /** Run a declared migration on a verified isolated copy, stopping its writers before returning. */
+  migrateData?(request: PluginMigrationRequest): Promise<void>;
 }
 
 export interface InstallPlan {
@@ -71,6 +85,7 @@ type FaultPoint = (phase: string) => void;
 export class InstallerLifecycle {
   private busy = false;
   private readonly files: ManagedFiles;
+  private readonly backups: OwnedDataBackup;
   private readonly ledger: InstalledLedger;
   private readonly host: InstallerHost;
   private readonly admission: AdmissionOptions;
@@ -93,10 +108,12 @@ export class InstallerLifecycle {
     this.fault = fault;
     this.now = now;
     this.files = new ManagedFiles(ledger.profile);
+    this.backups = new OwnedDataBackup(ledger.profile);
   }
 
   async initialize() {
     await this.files.initialize();
+    await this.backups.initialize();
   }
 
   private async exclusive<T>(operation: () => Promise<T>): Promise<T> {
@@ -230,6 +247,49 @@ export class InstallerLifecycle {
           created,
         });
       }
+      // Receipt metadata is created by this lifecycle, never supplied by an installation plan.
+      if (
+        (plan.next.rollback?.migrations ?? []).some(
+          (receipt) =>
+            !(old.rollback?.migrations ?? []).some(
+              (prior) => JSON.stringify(prior) === JSON.stringify(receipt),
+            ),
+        )
+      )
+        throw new Error("Migration receipt was not produced by this installer");
+      const migrations: NonNullable<InstallJournal["migrations"]> = [];
+      for (const target of plan.next.lineages) {
+        const prior = old.lineages.find((item) => item.lineage === target.lineage)?.current;
+        const next = target.current;
+        if (
+          !prior ||
+          !next ||
+          prior.sha256 === next.sha256 ||
+          !next.manifest.migrations.includes(prior.version)
+        )
+          continue;
+        // Migration is only meaningful for an actual staged update and must have a qualifying rollback lifecycle.
+        if (
+          !this.host.migrateData ||
+          !plan.next.rollback?.waiting.includes(target.lineage) ||
+          !staged.some((item) => item.lineage === target.lineage && item.sha256 === next.sha256)
+        )
+          throw new Error(
+            "Plugin data migration requires an available reversible host implementation",
+          );
+        migrations.push({
+          lineage: target.lineage,
+          fromSha256: prior.sha256,
+          toSha256: next.sha256,
+        });
+      }
+      const restores = (old.rollback?.migrations ?? []).filter(
+        (receipt) =>
+          plan.next.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current
+            ?.sha256 === receipt.fromSha256 &&
+          old.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current?.sha256 ===
+            receipt.toSha256,
+      );
       const journal: InstallJournal = {
         id: randomUUID(),
         phase: "intent",
@@ -240,6 +300,8 @@ export class InstallerLifecycle {
         settings: structuredClone(plan.settings),
         staged,
         retire,
+        ...(migrations.length ? { migrations } : {}),
+        ...(restores.length ? { restoredMigrations: [] } : {}),
       };
       this.ledger.begin(journal);
       try {
@@ -283,6 +345,7 @@ export class InstallerLifecycle {
     await this.checkpoint(journal, "renamed");
     await this.verifyReferences(journal.next);
     await this.host.deactivate(journal.id, this.affected(journal));
+    await this.applyMigrations(journal);
     const commit = await this.host.applySettings(
       journal.id,
       journal.oldSettings.revision,
@@ -301,6 +364,69 @@ export class InstallerLifecycle {
     this.ledger.commit(journal);
     this.fault?.("committed");
     await this.finishCommitted(this.ledger.journal()!);
+  }
+
+  private async applyMigrations(journal: InstallJournal) {
+    for (const migration of journal.migrations ?? []) {
+      const current = journal.old.lineages.find(
+        (item) => item.lineage === migration.lineage,
+      )!.current!;
+      const next = journal.next.lineages.find(
+        (item) => item.lineage === migration.lineage,
+      )!.current!;
+      this.assertTrust(journal);
+      // A crash during capture can discard only this journal-owned partial folder. Live data has not changed.
+      this.fault?.("migration-capture-intent");
+      const backup = await this.backups.capture(journal.id, migration.lineage);
+      migration.backup = backup;
+      this.ledger.writeJournal(journal);
+      this.fault?.("migration-captured");
+      const workingDirectory = await this.backups.prepareWork(backup);
+      await this.host.migrateData!({
+        operation: journal.id,
+        lineage: migration.lineage,
+        id: next.manifest.id,
+        from: current.version,
+        to: next.version,
+        sha256: next.sha256,
+        entry: join(this.files.version(migration.lineage, next.sha256), next.manifest.entry),
+        workingDirectory,
+      });
+      const after = await this.backups.inspectWork(backup);
+      const receipt: MigrationReceipt = {
+        backup,
+        after,
+        fromSha256: migration.fromSha256,
+        toSha256: migration.toSha256,
+      };
+      migration.after = after;
+      // The receipt and future rollback reference must be durable before any live rename.
+      (journal.next.rollback!.migrations ??= []).push(receipt);
+      this.ledger.writeJournal(journal);
+      this.fault?.("migration-receipt");
+      this.assertTrust(journal);
+      await this.backups.promote(receipt, () => this.fault?.("migration-promotion-displaced"));
+      this.fault?.("migration-promoted");
+    }
+    for (const receipt of journal.old.rollback?.migrations ?? []) {
+      if (
+        journal.next.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current
+          ?.sha256 !== receipt.fromSha256 ||
+        journal.old.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current
+          ?.sha256 !== receipt.toSha256
+      )
+        continue;
+      // Only an explicit rollback of this exact migrated version can restore the original backup.
+      // Preflight in restore proves the current inventory before moving it; persist the restore intent first.
+      await this.backups.assertRestorable(receipt);
+      (journal.restoredMigrations ??= []).push(receipt);
+      this.ledger.writeJournal(journal);
+      this.fault?.("migration-restore-intent");
+      await this.backups.restore(receipt.backup, receipt.after, () =>
+        this.fault?.("migration-restore-displaced"),
+      );
+      this.fault?.("migration-restored");
+    }
   }
 
   private affected(journal: InstallJournal): string[] {
@@ -350,6 +476,17 @@ export class InstallerLifecycle {
       if (referencedVersions(journal.next).has(`${retired.lineage}:${retired.sha256}`)) continue;
       await this.files.removeVersion(retired.lineage, retired.sha256);
       this.fault?.("retired");
+    }
+    // A backup remains referenced until the whole qualifying update finishes or is rolled back.
+    for (const receipt of journal.old.rollback?.migrations ?? []) {
+      if (
+        !journal.next.rollback?.migrations?.some(
+          (item) =>
+            item.backup.operation === receipt.backup.operation &&
+            item.backup.lineage === receipt.backup.lineage,
+        )
+      )
+        await this.backups.discard(receipt.backup);
     }
     await this.files.discardOperation(journal.id);
     this.assertTrust(journal);
@@ -465,6 +602,20 @@ export class InstallerLifecycle {
         }
         if (this.ledger.read().revision !== journal.old.revision)
           throw new Error("Cannot prove prior installed state");
+        // Reverse data changes before removing staged versions. Exact receipts fence later external edits.
+        for (const receipt of [...(journal.restoredMigrations ?? [])].reverse())
+          await this.backups.revertRestore(receipt);
+        for (const migration of [...(journal.migrations ?? [])].reverse()) {
+          if (migration.backup && migration.after) {
+            await this.backups.revertPromotion({
+              backup: migration.backup,
+              after: migration.after,
+              fromSha256: migration.fromSha256,
+              toSha256: migration.toSha256,
+            });
+          }
+          await this.backups.discard({ operation: journal.id, lineage: migration.lineage });
+        }
         for (const staged of journal.staged) {
           if (staged.created) await this.files.removeVersion(staged.lineage, staged.sha256);
         }

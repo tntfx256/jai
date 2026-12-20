@@ -239,9 +239,10 @@ async function installMember(
   if (current && current.version === artifact.version && artifact.source === "marketplace")
     throw new Error("Immutable package version changed");
   if (lineage.previous) throw new Error("Complete or roll back the previous update first");
-  if (current && artifact.manifest.migrations.includes(current.version))
-    throw new Error("Plugin data migration requires a verified reversible host backup");
+
   const manuallyOff = owner !== "user" && current && lineage.desired === "off";
+  if (manuallyOff && artifact.manifest.migrations.includes(current.version))
+    throw new Error("Enable the plugin before an update requiring a reversible data migration");
   lineage.previous = current;
   lineage.current = artifact;
   lineage.approvalHash = artifact.sha256;

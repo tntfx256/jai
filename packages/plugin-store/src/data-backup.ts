@@ -21,6 +21,14 @@ export interface MigrationBackup {
   before: DataInventory;
 }
 
+/** A durable receipt binds one completed isolated migration to its exact old/new package hashes. */
+export interface MigrationReceipt {
+  backup: MigrationBackup;
+  after: DataInventory;
+  fromSha256: string;
+  toSha256: string;
+}
+
 function id(value: string): string {
   if (!UUID.test(value)) throw new Error("Invalid opaque backup path");
   return value;
@@ -205,11 +213,126 @@ export class OwnedDataBackup {
     }
   }
 
+  /** Migration code receives a copy, never the live data directory. */
+  async prepareWork(record: MigrationBackup): Promise<string> {
+    const folder = this.folder(record.operation, record.lineage);
+    await privateDirectory(folder);
+    const snapshot = join(folder, "snapshot"),
+      work = join(folder, "migration-work");
+    if (!sameInventory(record.before, await inventory(snapshot)))
+      throw new Error("Migration backup verification failed");
+    if (record.before.exists) {
+      if (!sameInventory(record.before, await inventory(snapshot, work)))
+        throw new Error("Migration work copy changed");
+    } else await mkdir(work, { mode: 0o700 });
+    await sync(folder);
+    return work;
+  }
+  async inspectWork(record: MigrationBackup): Promise<DataInventory> {
+    return inventory(join(this.folder(record.operation, record.lineage), "migration-work"));
+  }
+  /** The after receipt must already be durable. Only checked bytes can replace the stopped writer's live data. */
+  async promote(receipt: MigrationReceipt, displaced?: () => void): Promise<void> {
+    const { backup, after } = receipt;
+    const folder = this.folder(backup.operation, backup.lineage),
+      work = join(folder, "migration-work"),
+      prior = join(folder, "prior-live"),
+      data = join(this.data, id(backup.lineage));
+    if (
+      !sameInventory(backup.before, await inventory(join(folder, "snapshot"))) ||
+      !sameInventory(backup.before, await inventory(data)) ||
+      !sameInventory(after, await inventory(work))
+    )
+      throw new Error("Plugin data changed before migration promotion");
+    if (backup.before.exists) {
+      if (await exists(prior)) throw new Error("Migration promotion destination already exists");
+      await rename(data, prior);
+      await sync(this.data);
+      await sync(folder);
+      displaced?.();
+    }
+    if (after.exists) {
+      await rename(work, data);
+      await sync(this.data);
+      await sync(folder);
+    }
+    if (!sameInventory(after, await inventory(data)))
+      throw new Error("Promoted migration inventory changed");
+  }
+  /** Recover an interrupted uncommitted promotion, including the gap between its two renames. */
+  async revertPromotion(receipt: MigrationReceipt): Promise<void> {
+    const { backup, after } = receipt;
+    const folder = this.folder(backup.operation, backup.lineage),
+      data = join(this.data, id(backup.lineage));
+    const current = await inventory(data);
+    if (sameInventory(current, backup.before)) return;
+    const prior = join(folder, "prior-live");
+    if (
+      !current.exists &&
+      backup.before.exists &&
+      sameInventory(backup.before, await inventory(prior)) &&
+      sameInventory(after, await inventory(join(folder, "migration-work"))) &&
+      !(await exists(join(folder, "displaced")))
+    ) {
+      await rename(prior, data);
+      await sync(this.data);
+      await sync(folder);
+      return;
+    }
+    await this.restore(backup, after);
+  }
+  /** Explicit rollback must prove the live bytes still equal the committed migration receipt. */
+  async assertRestorable(receipt: MigrationReceipt): Promise<void> {
+    const { backup, after } = receipt;
+    if (
+      !sameInventory(
+        backup.before,
+        await inventory(join(this.folder(backup.operation, backup.lineage), "snapshot")),
+      ) ||
+      !sameInventory(after, await this.inspect(backup.lineage))
+    )
+      throw new Error("Plugin data changed since migration; preserve both data versions");
+  }
+  /** A precommit rollback operation itself can fail. Restore its exact displaced migrated bytes. */
+  async revertRestore(receipt: MigrationReceipt): Promise<void> {
+    const { backup, after } = receipt;
+    const folder = this.folder(backup.operation, backup.lineage),
+      data = join(this.data, id(backup.lineage)),
+      displaced = join(folder, "displaced"),
+      undo = join(folder, "undo-stage");
+    const current = await inventory(data);
+    if (sameInventory(current, after)) return;
+    if (current.exists && !sameInventory(current, backup.before))
+      throw new Error("Plugin data changed during rollback; preserve both versions");
+    if (!sameInventory(await inventory(displaced), after))
+      throw new Error("Cannot prove displaced migration data");
+    if (current.exists) {
+      if (await exists(undo)) {
+        if (!sameInventory(await inventory(undo), backup.before))
+          throw new Error("Cannot prove prior rollback recovery stage");
+        await rm(undo, { recursive: true });
+      }
+      await rename(data, undo);
+      await sync(this.data);
+      await sync(folder);
+    }
+    if (after.exists) {
+      await rename(displaced, data);
+      await sync(this.data);
+      await sync(folder);
+    }
+    if (!sameInventory(after, await inventory(data)))
+      throw new Error("Rollback recovery data verification failed");
+  }
   /**
    * Restore only the exact expected migrated inventory. A durable displaced directory remains
    * available for diagnosis until the host explicitly retires this backup operation.
    */
-  async restore(record: MigrationBackup, expectedCurrent: DataInventory): Promise<void> {
+  async restore(
+    record: MigrationBackup,
+    expectedCurrent: DataInventory,
+    onDisplaced?: () => void,
+  ): Promise<void> {
     const folder = this.folder(record.operation, record.lineage);
     await privateDirectory(folder);
     const snapshot = join(folder, "snapshot");
@@ -235,6 +358,7 @@ export class OwnedDataBackup {
         await rename(data, displaced);
         await sync(this.data);
         await sync(folder);
+        onDisplaced?.();
       }
     }
     if (record.before.exists) {
@@ -254,17 +378,34 @@ export class OwnedDataBackup {
   }
 
   /** Call only after a verified successful turn or explicit removal of this backup. */
-  async discard(record: MigrationBackup): Promise<void> {
+  async discard(record: Pick<MigrationBackup, "operation" | "lineage">): Promise<void> {
     const folder = this.folder(record.operation, record.lineage);
-    if (!(await exists(folder))) return;
+    const operation = dirname(folder);
+    if (!(await exists(folder))) {
+      if ((await exists(operation)) && !(await readdir(operation)).length) {
+        await privateDirectory(operation);
+        await rmdir(operation);
+        await sync(this.backups);
+      }
+      return;
+    }
+    await privateDirectory(folder);
     // Validate each bounded tree independently; snapshot plus displaced data can exceed one inventory limit.
     for (const name of await readdir(folder)) {
-      if (!["snapshot", "displaced", "restore-stage"].includes(name))
+      if (
+        ![
+          "snapshot",
+          "displaced",
+          "restore-stage",
+          "migration-work",
+          "prior-live",
+          "undo-stage",
+        ].includes(name)
+      )
         throw new Error("Unexpected migration backup content");
       await inventory(join(folder, name));
     }
     await rm(folder, { recursive: true });
-    const operation = dirname(folder);
     await sync(operation);
     if (!(await readdir(operation)).length) {
       await rmdir(operation);

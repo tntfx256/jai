@@ -10,6 +10,7 @@ import type {
   SettingValue,
   SignedDocument,
 } from "@jai/plugin-api/marketplace";
+import type { MigrationBackup, MigrationReceipt, DataInventory } from "./data-backup.ts";
 import type { TrustState } from "./trust.ts";
 import { acceptDelegation, acceptIndex, acceptRevocations, trustRevision } from "./trust.ts";
 
@@ -56,6 +57,7 @@ export interface InstalledState {
     settings: SettingsChange[];
     waiting: string[];
     expectedRevision: number;
+    migrations?: MigrationReceipt[];
   };
 }
 /** Version files referenced by both the current state and any pending rollback snapshot. */
@@ -115,6 +117,14 @@ export interface InstallJournal {
   committedSettings?: DurableSettings;
   effects?: string[];
   completedEffects?: string[];
+  migrations?: {
+    lineage: string;
+    fromSha256: string;
+    toSha256: string;
+    backup?: MigrationBackup;
+    after?: DataInventory;
+  }[];
+  restoredMigrations?: MigrationReceipt[];
   recoveryError?: string;
   notified?: boolean;
 }
