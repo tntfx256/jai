@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Tavily",
       "line": "Search and read web pages",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "tool"
       ],

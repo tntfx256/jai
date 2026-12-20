@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Files",
       "line": "Read edit and search files",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "tool"
       ],

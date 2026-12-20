@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Router",
       "line": "Automatic model choice",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "router"
       ],

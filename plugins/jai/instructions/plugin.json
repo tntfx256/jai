@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Instructions",
       "line": "Workspace instruction files",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "instructions"
       ],

@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Browser",
       "line": "Use pages in the browser pane",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "tool"
       ],

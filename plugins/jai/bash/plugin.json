@@ -9,7 +9,7 @@
       "apiVersion": "^1.0.0",
       "label": "Bash",
       "line": "Run commands on this Mac",
-      "publisher": "Nick Babaei",
+      "publisher": "JAI",
       "kinds": [
         "tool"
       ],
