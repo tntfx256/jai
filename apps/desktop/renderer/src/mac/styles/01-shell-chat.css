@@ -397,6 +397,11 @@ body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.ws-email-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .ws-queued {
   border: 1px dashed var(--edge);
   background: color-mix(in srgb, var(--inset) 78%, var(--card));

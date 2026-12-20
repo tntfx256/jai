@@ -191,6 +191,7 @@
     ["desktop","files","actions-parts","File actions · parts","files-actions-parts"],
     ["desktop","links","references","Links & references · parts","links-parts"],
     ["desktop","links","card","Hover card · parts","links-card"],
+    ["desktop","links","email-links","Long email links · parts","email-links"],
     ["desktop","agentmsg","window","Agents in a message · window","agentmsg-window"],
     ["desktop","agentmsg","parts","Agent card in a message · parts","agentmsg-parts"],
     ["desktop","multimodal","window","Window","mm-window"],

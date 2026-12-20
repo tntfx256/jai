@@ -195,6 +195,7 @@ const desktopSections = {
   links: [
     ["references", "Links & references · parts", "links-parts"],
     ["card", "Hover card · parts", "links-card"],
+    ["email-links", "Long email links · parts", "email-links"],
   ],
   agentmsg: [
     ["window", "Agents in a message · window", "agentmsg-window"],

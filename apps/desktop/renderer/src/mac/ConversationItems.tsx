@@ -20,6 +20,7 @@ import { SkillSaveCard } from "./SkillSaveCard";
 import type { Ref } from "@jai/plugin-api/refs";
 import { SentRefs } from "./Refs";
 import { LinkRouteContext, PathRouteContext } from "./LinkMenu";
+import { ScheduledEmailText } from "./ScheduledEmailText";
 import { describeRef } from "./useRefDetails";
 
 // The newest message the user sent (sent or queued), so the transcript can follow it.
@@ -132,6 +133,7 @@ export function useToolsByMessage(chatId: string | undefined) {
 type MessageRowProps = {
   chatId: string;
   chatRole: Chat["role"];
+  scheduledFirstMessage: boolean;
   message: Chat["messages"][number];
   isLast: boolean;
   messageTools: readonly ToolActivityEntry[];
@@ -149,6 +151,7 @@ type MessageRowProps = {
 const MessageRow = React.memo(function MessageRow({
   chatId,
   chatRole,
+  scheduledFirstMessage,
   message,
   isLast,
   messageTools,
@@ -264,7 +267,11 @@ const MessageRow = React.memo(function MessageRow({
               {message.content && <div className="ws-user-text">{message.content}</div>}
             </>
           ) : user ? (
-            message.content
+            scheduledFirstMessage && message.content ? (
+              <ScheduledEmailText text={message.content} />
+            ) : (
+              message.content
+            )
           ) : compacted ? (
             <>
               {compacted.said && <ChatMarkdown content={compacted.said} />}
@@ -375,6 +382,7 @@ export const ConversationItems = React.memo(function ConversationItems({
             key={message.id}
             chatId={c.id}
             chatRole={c.role}
+            scheduledFirstMessage={Boolean(c.scheduleId) && first + i === 0}
             message={message}
             isLast={message === lastMessage}
             messageTools={tools.get(message.id) ?? EMPTY_TOOLS}
