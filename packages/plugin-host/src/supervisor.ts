@@ -48,6 +48,8 @@ export interface PluginPolicy {
   outbound(binding: InstalledBinding): ReadonlyMap<string, Method>;
   services(binding: InstalledBinding): ReadonlyMap<string, Service>;
   onStatus(binding: InstalledBinding, status: PluginStatus): void;
+  /** Observe only a validated actual method result. Host lifecycle accounting must not change its outcome. */
+  onUse?(binding: InstalledBinding, authority: Authority, method: string, result: Value): void;
 }
 interface Active {
   binding: InstalledBinding;
@@ -121,23 +123,20 @@ export class PluginSupervisor {
       const generation = (this.#generation.get(binding.id) ?? 0) + 1;
       this.#generation.set(binding.id, generation);
       const identity = { generation, session: randomUUID() };
-      let process: LaunchedPlugin;
+      const scopes = new Map<string, { authority: Authority; controller: AbortController }>();
+      let outbound: Map<string, Method>;
+      let reviewedServices: ReadonlyMap<string, Service>;
       try {
-        process = this.#launcher.launch({
-          ...binding,
-          identity,
-          serviceName: `${binding.id} ${binding.version}`,
-        });
+        outbound = new Map(this.#policy.outbound(binding));
+        reviewedServices = this.#policy.services(binding);
       } catch (error) {
         this.#set(binding, "unavailable");
         throw error;
       }
-      const scopes = new Map<string, { authority: Authority; controller: AbortController }>();
-      const outbound = new Map(this.#policy.outbound(binding));
       outbound.set("runtime.ready", readyMethod);
       let active: Active;
       const services = new Map<string, Handler>();
-      for (const [name, service] of this.#policy.services(binding)) {
+      for (const [name, service] of reviewedServices) {
         services.set(name, {
           ...service,
           run: async (args, invocation) => {
@@ -162,13 +161,33 @@ export class PluginSupervisor {
           },
         });
       }
-      const peer = new RpcPeer({
-        transport: process.transport,
-        identity,
-        outbound,
-        inbound: services,
-        onProtocolFault: () => this.#quarantine(active),
-      });
+      let process: LaunchedPlugin;
+      try {
+        process = this.#launcher.launch({
+          ...binding,
+          identity,
+          serviceName: `${binding.id} ${binding.version}`,
+        });
+      } catch (error) {
+        this.#set(binding, "unavailable");
+        throw error;
+      }
+      let peer: RpcPeer;
+      try {
+        peer = new RpcPeer({
+          transport: process.transport,
+          identity,
+          outbound,
+          inbound: services,
+          onProtocolFault: () => {
+            if (active) this.#quarantine(active);
+          },
+        });
+      } catch (error) {
+        await process.stop();
+        this.#set(binding, "unavailable");
+        throw error;
+      }
       active = {
         binding,
         identity,
@@ -230,7 +249,15 @@ export class PluginSupervisor {
         const abortScope = () => controller.abort();
         signal.addEventListener("abort", abortScope, { once: true });
         try {
-          return await active.peer.call(method, args, { ...options, signal: scopeSignal, handle });
+          const result = await active.peer.call(method, args, {
+            ...options,
+            signal: scopeSignal,
+            handle,
+          });
+          try {
+            this.#policy.onUse?.(active.binding, scope.authority, method, result);
+          } catch {}
+          return result;
         } finally {
           signal.removeEventListener("abort", abortScope);
           controller.abort();

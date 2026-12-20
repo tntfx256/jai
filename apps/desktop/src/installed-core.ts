@@ -3,7 +3,12 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { createEngine } from "@jai/core-host";
-import type { ChatEngine, ChatEngineOptions, PluginInvocationState } from "@jai/engine";
+import type {
+  ChatEngine,
+  ChatEngineOptions,
+  PluginInvocation,
+  PluginInvocationState,
+} from "@jai/engine";
 import { createTransport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
@@ -11,11 +16,12 @@ import { initializeTrust } from "@jai/plugin-store/trust";
 import { CorePluginRegistry, type PluginContribution } from "@jai/plugin-host/core-registry";
 import { InstalledRuntime, type InstalledRuntimeOptions } from "@jai/plugin-host/installed-runtime";
 import { InstallSettings } from "@jai/plugin-host/install-settings";
-import type { InstalledBinding, PluginSupervisor } from "@jai/plugin-host/supervisor";
+import type { Authority, InstalledBinding, PluginSupervisor } from "@jai/plugin-host/supervisor";
 import { prepareDataPaths } from "./data-paths.ts";
 import { ownProfile } from "./profile-ownership.ts";
 import { PluginMarketplace } from "./plugin-marketplace.ts";
 import { InstallIntents } from "./plugin-install-intents.ts";
+import type { Value } from "@jai/plugin-host/wire";
 
 type EngineHostOptions = Omit<
   ChatEngineOptions,
@@ -62,7 +68,11 @@ export interface InstalledCoreOptions extends Pick<
     binding: InstalledBinding,
     manifest: JaiPluginManifest,
   ): Promise<PluginContribution>;
-  policy(engine: ChatEngine): InstalledRuntimeOptions["policy"];
+  policy(
+    engine: ChatEngine,
+    manifestFor: (binding: InstalledBinding) => JaiPluginManifest,
+  ): InstalledRuntimeOptions["policy"];
+  beforeClose?(engine: ChatEngine): void | Promise<void>;
   withdraw(engine: ChatEngine, bindings: readonly InstalledBinding[]): void | Promise<void>;
 }
 
@@ -85,6 +95,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       marketplace?.close();
       try {
         await engine?.shutdown();
+        if (engine) await options.beforeClose?.(engine);
       } finally {
         try {
           if (runtime) await runtime.close();
@@ -116,12 +127,90 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       (binding, manifest) => options.prepare(core, runtime!.supervisor, binding, manifest),
       (binding) => runtime!.markUnavailable(binding),
     );
+    const policy = options.policy(core, (binding) => {
+      const lineage = store.read().lineages.find((item) => item.lineage === binding.principal);
+      if (
+        !lineage?.current ||
+        lineage.id !== binding.id ||
+        lineage.current.version !== binding.version ||
+        lineage.current.sha256 !== binding.sha256 ||
+        lineage.approvalHash !== binding.sha256 ||
+        lineage.desired !== "on"
+      )
+        throw new Error("Plugin binding has no current approved manifest");
+      return lineage.current.manifest;
+    });
+    const uses = new WeakMap<PluginInvocation, Map<string, string>>();
+    const qualifyingMethods = new Set([
+      "provider.send",
+      "provider.managed",
+      "context.prepare",
+      "router.route",
+      "skills.select",
+      "instructions.place",
+      "logger.close",
+      "memory.recallInputs",
+      "memory.recall",
+      "memory.selectLessons",
+      "memory.write",
+      "tool.execute",
+      "planner.calendar",
+      "planner.todos",
+      "planner.mailRead",
+      "planner.mailSearch",
+    ]);
+    const observe = (
+      binding: InstalledBinding,
+      authority: Authority,
+      method: string,
+      result: Value,
+    ) => {
+      const scope = core.currentPluginInvocation();
+      if (
+        !scope ||
+        scope.purpose !== "turn" ||
+        scope.turnId !== authority.turnId ||
+        !qualifyingMethods.has(method)
+      )
+        return;
+      if (
+        result &&
+        typeof result === "object" &&
+        !Array.isArray(result) &&
+        (result.ok === false || result.isError === true)
+      )
+        return;
+      let used = uses.get(scope);
+      if (!used) {
+        const collected = new Map<string, string>();
+        uses.set(scope, collected);
+        used = collected;
+        core.onPluginInvocationEnd(() => {
+          if (core.closed || scope.signal.aborted) return;
+          const reply = core.db
+            .prepare("SELECT status FROM messages WHERE id=? AND chat_id=?")
+            .get(scope.turnId, scope.chatId);
+          if (reply?.status !== "complete") return;
+          for (const [lineage, hash] of collected)
+            void runtime!
+              .confirmSuccessfulTurn(lineage, hash)
+              .catch(() => console.warn("Plugin update cleanup is pending."));
+        });
+      }
+      used.set(binding.principal, binding.sha256);
+    };
     const installed = (runtime = new InstalledRuntime({
       ledger: store,
       settings,
       launcher: options.launcher,
       admission: options.admission,
-      policy: options.policy(core),
+      policy: {
+        ...policy,
+        onUse(binding, authority, method, result) {
+          policy.onUse?.(binding, authority, method, result);
+          observe(binding, authority, method, result);
+        },
+      },
       environment: (cwd) => {
         const temporary = join(cwd, "tmp");
         mkdirSync(temporary, { recursive: true, mode: 0o700 });

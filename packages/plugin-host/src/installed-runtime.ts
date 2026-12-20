@@ -13,7 +13,7 @@ import {
   type InstallPlan,
 } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
-import { approvalDigest } from "@jai/plugin-store/planner";
+import { approvalDigest, prepareSuccessfulTurn } from "@jai/plugin-store/planner";
 import { assertKnownArtifact, assertLocalArtifact } from "@jai/plugin-store/trust";
 import { InstallSettings } from "./install-settings.ts";
 import {
@@ -81,6 +81,29 @@ export class InstalledRuntime implements InstallerHost {
     if (approvalDigest(plan) !== approvedDigest)
       throw new Error("Installation approval no longer matches this plan");
     await this.#serial(() => this.#lifecycle.execute(plan, approvedDigest));
+  }
+  /** Retire predecessor files only after a qualifying completed Core turn used this exact binding. */
+  confirmSuccessfulTurn(lineage: string, hash: string): Promise<void> {
+    return this.#serial(async () => {
+      const installed = this.#options.ledger.read();
+      if (
+        !installed.rollback?.waiting.includes(lineage) ||
+        !installed.lineages.some(
+          (item) => item.lineage === lineage && item.current?.sha256 === hash,
+        )
+      )
+        return;
+      const plan = prepareSuccessfulTurn(
+        {
+          installed,
+          trust: this.#options.ledger.trust(),
+          settings: this.#options.settings.snapshot(),
+        },
+        lineage,
+        hash,
+      );
+      await this.#lifecycle.execute(plan, approvalDigest(plan));
+    });
   }
   async holdAdmission(): Promise<void> {
     this.#held = true;

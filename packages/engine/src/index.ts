@@ -4724,7 +4724,11 @@ export class ChatEngine extends EventEmitter {
       return await this.#pluginInvocation.run(scope, work);
     } finally {
       scope.active = false;
-      for (const release of scope.release) release();
+      for (const release of scope.release) {
+        try {
+          release();
+        } catch {}
+      }
       scope.release.clear();
     }
   }
