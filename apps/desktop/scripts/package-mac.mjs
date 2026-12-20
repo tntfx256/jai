@@ -37,6 +37,7 @@ const workspacePackages = [
   "@jai/logger-plugin",
   "@jai/context-plugin",
   "@jai/memory-plugin",
+  "memory-retrieval",
   "@jai/skills-plugin",
   "@jai/instructions-plugin",
   "@jai/router-plugin",
@@ -46,7 +47,10 @@ const workspacePackages = [
   "@jai/files-plugin",
   "@jai/bash-plugin",
 ];
-const packageDir = (name) => path.dirname(require.resolve(`${name}/package.json`));
+const packageDir = (name) =>
+  name === "memory-retrieval"
+    ? path.join(root, "packages/memory-retrieval")
+    : path.dirname(require.resolve(`${name}/package.json`));
 
 // Files in src/ that are not TypeScript (embedding.swift) are read next to the compiled modules.
 function copyAssets(source, dest) {
@@ -206,6 +210,10 @@ async function packageMac() {
     copyCompiled(path.join(source, "dist"), path.join(dest, "dist"));
     copyAssets(path.join(source, "src"), path.join(dest, "dist"));
     copyDependencies(source, target, copiedDependencies);
+    if (name === "memory-retrieval") {
+      cpSync(path.join(root, "LICENSE"), path.join(dest, "LICENSE"));
+      cpSync(path.join(root, "NOTICE"), path.join(dest, "NOTICE"));
+    }
     writeFileSync(
       path.join(dest, "package.json"),
       JSON.stringify({

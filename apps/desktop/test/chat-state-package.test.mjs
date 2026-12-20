@@ -82,3 +82,41 @@ test("every workspace package the desktop depends on is in the packaged app's li
     ),
   );
 });
+
+test("every transitive workspace dependency of packaged packages is listed in package-mac.mjs and exports package.json", () => {
+  const script = read("apps/desktop/scripts/package-mac.mjs");
+  const block = /const workspacePackages = \[([\s\S]*?)\];/.exec(script);
+  assert.ok(block, "workspacePackages array not found in package-mac.mjs");
+  const listed = new Set([...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+  const manifestByName = new Map();
+  for (const rel of [
+    "packages/engine",
+    "packages/providers",
+    "packages/accounts",
+    "packages/chat-state",
+    "packages/plugin-api",
+    "packages/memory-retrieval",
+    "packages/core",
+    "packages/core-client",
+    "packages/theme",
+    ...readdirSync(join(root, "packages/plugins"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `packages/plugins/${entry.name}`),
+  ]) {
+    const manifest = JSON.parse(read(rel, "package.json"));
+    manifestByName.set(manifest.name, manifest);
+  }
+  for (const name of listed) {
+    const manifest = manifestByName.get(name);
+    assert.ok(manifest, `no workspace manifest found for ${name}`);
+    assert.equal(
+      manifest.exports?.["./package.json"],
+      "./package.json",
+      `${name} must export ./package.json for package-mac.mjs`,
+    );
+    for (const [dep, version] of Object.entries(manifest.dependencies ?? {})) {
+      if (String(version).startsWith("workspace:"))
+        assert.ok(listed.has(dep), `${name} depends on ${dep}, which is not in package-mac.mjs`);
+    }
+  }
+});
