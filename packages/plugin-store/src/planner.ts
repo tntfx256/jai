@@ -637,3 +637,46 @@ export async function prepareLocalFolder(
     ...(reuseLineage ? { reuseLineage } : {}),
   };
 }
+
+/** Off retains installed files and data, but removes that lineage from the coherent selection. On is explicit. */
+export function prepareDesiredState(
+  context: PrepareContext,
+  lineageId: string,
+  desired: "on" | "off",
+): InstallPlan {
+  const plan = basePlan(context);
+  const lineage = plan.next.lineages.find((item) => item.lineage === lineageId && item.current);
+  if (!lineage?.current) throw new Error("Installed lineage not found");
+  if (desired === "on") {
+    if (
+      lineage.approvalHash !== lineage.current.sha256 ||
+      ["revoked", "quarantined", "recovery"].includes(lineage.status)
+    )
+      throw new Error("Plugin needs a valid approval before it can be enabled");
+    if (lineage.current.entry) assertNotRevoked(context.trust, lineage.current.entry);
+    else
+      assertLocalArtifact(
+        context.trust,
+        lineage.id,
+        lineage.current.version,
+        lineage.current.sha256,
+      );
+  }
+  lineage.desired = desired;
+  if (!["revoked", "quarantined", "recovery"].includes(lineage.status)) lineage.status = "inactive";
+  if (desired === "off") {
+    for (const owner of lineage.owners) {
+      const pack = plan.next.packs.find((item) => item.key === owner);
+      if (pack) pack.status = "changed";
+    }
+    for (const [key, value] of Object.entries(context.settings.values)) {
+      if (
+        key.startsWith("choice:") &&
+        typeof value === "string" &&
+        value.startsWith(lineage.lineage + ":")
+      )
+        change(plan, key, fallbackChoice(plan, key));
+    }
+  }
+  return plan;
+}

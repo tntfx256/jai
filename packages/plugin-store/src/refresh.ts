@@ -147,10 +147,19 @@ export class MarketplaceRefresh {
   private running = false;
   private index: MarketplaceIndex | null = null;
   private updates: MarketplaceUpdate[] = [];
+  private proof: {
+    delegation: SignedDocument;
+    index: SignedDocument;
+    revocations: SignedDocument;
+  } | null = null;
 
   constructor(ledger: InstalledLedger, options: RefreshOptions) {
     this.ledger = ledger;
     this.options = options;
+  }
+
+  currentProof() {
+    return this.proof ? structuredClone(this.proof) : null;
   }
 
   async refresh(manual = false): Promise<RefreshResult> {
@@ -166,6 +175,7 @@ export class MarketplaceRefresh {
       if (!revocationDue) {
         if (this.index && Date.parse(this.index.expiresAt) <= now) {
           this.index = null;
+          this.proof = null;
           this.updates = [];
           return { index: null, updates: [] };
         }
@@ -188,10 +198,14 @@ export class MarketplaceRefresh {
       if (indexDue) {
         try {
           const index = await fetchSigned(this.options, "index");
-          this.index = this.ledger.acceptIndex(this.options.root, delegation, index, now);
+          this.index = await this.options.underAdmissionBarrier(async () =>
+            this.ledger.acceptIndex(this.options.root, delegation, index, now),
+          );
+          this.proof = { delegation, index, revocations };
           poll.indexCheckedAt = now;
         } catch (error) {
           this.index = null;
+          this.proof = null;
           this.updates = [];
           return {
             index: null,
@@ -201,6 +215,9 @@ export class MarketplaceRefresh {
         }
       } else if (this.index?.epoch !== this.ledger.trust().epoch) {
         this.index = null;
+        this.proof = null;
+      } else if (this.proof) {
+        this.proof = { ...this.proof, delegation, revocations };
       }
       if (this.index && Date.parse(this.index.expiresAt) > now) {
         const observed = observeUpdates(this.ledger, this.index, poll, now);
@@ -208,6 +225,7 @@ export class MarketplaceRefresh {
         poll.observed = observed.observed;
       } else {
         this.index = null;
+        this.proof = null;
         this.updates = [];
       }
       this.ledger.writePollState(poll);

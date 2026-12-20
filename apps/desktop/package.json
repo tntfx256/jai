@@ -50,6 +50,7 @@
     "@jai/memory-plugin": "workspace:*",
     "@jai/plugin-api": "workspace:*",
     "@jai/plugin-host": "workspace:*",
+    "@jai/plugin-store": "workspace:*",
     "@jai/providers": "workspace:*",
     "@jai/router-plugin": "workspace:*",
     "@jai/skills-plugin": "workspace:*",

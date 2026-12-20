@@ -286,6 +286,9 @@ importers:
       '@jai/plugin-host':
         specifier: workspace:*
         version: link:../../packages/plugin-host
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../../packages/plugin-store
       '@jai/providers':
         specifier: workspace:*
         version: link:../../packages/providers

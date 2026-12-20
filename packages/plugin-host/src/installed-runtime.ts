@@ -52,6 +52,7 @@ export class InstalledRuntime implements InstallerHost {
   readonly supervisor: PluginSupervisor;
   readonly #active = new Map<string, InstalledBinding>();
   #held = true;
+  #tail: Promise<unknown> = Promise.resolve();
 
   constructor(options: InstalledRuntimeOptions) {
     this.#options = options;
@@ -69,14 +70,16 @@ export class InstalledRuntime implements InstallerHost {
       },
     );
   }
-  async initialize(): Promise<void> {
-    await this.#lifecycle.initialize();
-    await this.#lifecycle.recover();
+  initialize(): Promise<void> {
+    return this.#serial(async () => {
+      await this.#lifecycle.initialize();
+      await this.#lifecycle.recover();
+    });
   }
   async apply(plan: InstallPlan, approvedDigest: string): Promise<void> {
     if (approvalDigest(plan) !== approvedDigest)
       throw new Error("Installation approval no longer matches this plan");
-    await this.#lifecycle.execute(plan, approvedDigest);
+    await this.#serial(() => this.#lifecycle.execute(plan, approvedDigest));
   }
   async holdAdmission(): Promise<void> {
     this.#held = true;
@@ -143,21 +146,40 @@ export class InstalledRuntime implements InstallerHost {
     for (const binding of revoked) this.#active.delete(binding.principal);
   }
   /** Manual settings use the same revision and subsequent coherent registry publication as pack settings. */
-  async changeSetting(expectedRevision: string, change: SettingsChange): Promise<DurableSettings> {
-    if (this.#held || this.#options.ledger.journal()) throw new Error("Plugins are updating");
-    this.#validateSetting(change);
-    await this.holdAdmission();
-    try {
-      return this.#options.settings.change(expectedRevision, change);
-    } finally {
-      await this.releaseAdmission();
-    }
+  changeSetting(expectedRevision: string, change: SettingsChange): Promise<DurableSettings> {
+    return this.#serial(async () => {
+      if (this.#held || this.#options.ledger.journal()) throw new Error("Plugins are updating");
+      this.#validateSetting(change);
+      await this.holdAdmission();
+      try {
+        return this.#options.settings.change(expectedRevision, change);
+      } finally {
+        await this.releaseAdmission();
+      }
+    });
   }
-  async close(): Promise<void> {
-    await this.holdAdmission();
-    await this.supervisor.close();
-    this.#active.clear();
-    this.#options.ledger.close();
+  underAdmissionBarrier<T>(operation: () => Promise<T>): Promise<T> {
+    return this.#serial(async () => {
+      await this.holdAdmission();
+      try {
+        return await operation();
+      } finally {
+        if (!this.#options.ledger.journal()) await this.releaseAdmission();
+      }
+    });
+  }
+  close(): Promise<void> {
+    return this.#serial(async () => {
+      await this.holdAdmission();
+      await this.supervisor.close();
+      this.#active.clear();
+      this.#options.ledger.close();
+    });
+  }
+  #serial<T>(operation: () => Promise<T>): Promise<T> {
+    const result = this.#tail.catch(() => {}).then(operation);
+    this.#tail = result;
+    return result;
   }
 
   #validateSetting(change: SettingsChange) {
@@ -227,7 +249,12 @@ export class InstalledRuntime implements InstallerHost {
         continue;
       try {
         const verified = await this.#lifecycle.verifyForActivation(lineage.lineage);
-        const cwd = join(this.#options.ledger.profile, "plugins-data", lineage.lineage);
+        const data = join(this.#options.ledger.profile, "plugins-data");
+        mkdirSync(data, { recursive: true, mode: 0o700 });
+        const parent = lstatSync(data);
+        if (!parent.isDirectory() || parent.isSymbolicLink() || parent.mode & 0o077)
+          throw new Error("Unsafe plugin data root");
+        const cwd = join(data, lineage.lineage);
         mkdirSync(cwd, { recursive: true, mode: 0o700 });
         const state = lstatSync(cwd);
         if (!state.isDirectory() || state.isSymbolicLink() || state.mode & 0o077)
