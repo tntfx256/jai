@@ -3,7 +3,7 @@
 // workspace package must be for the installed app to hold it (tests run from source would not show one missing).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "../scripts/phone-node-surface.mjs";
 
@@ -83,40 +83,46 @@ test("every workspace package the desktop depends on is in the packaged app's li
   );
 });
 
-test("every transitive workspace dependency of packaged packages is listed in package-mac.mjs and exports package.json", () => {
+test("every transitive workspace dependency of packaged packages has metadata and is listed in package-mac.mjs", () => {
   const script = read("apps/desktop/scripts/package-mac.mjs");
   const block = /const workspacePackages = \[([\s\S]*?)\];/.exec(script);
   assert.ok(block, "workspacePackages array not found in package-mac.mjs");
   const listed = new Set([...block[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+  // Both modes obtain workspace metadata directly and publish an explicit package.json export.
+  assert.match(script, /const manifest = path.join\(lookup, name, "package.json"\)/);
+  assert.match(script, /exports: \{[^]*?"\.\/package.json": "\.\/package.json"/);
+  assert.match(script, /const packagedWorkspaces = cleanConfig\s*\? workspacePackages.filter\(/);
+  const clean = new Set(
+    [...listed].filter(
+      (name) =>
+        name !== "@tntfx/jai-core" &&
+        name !== "@jai/providers" &&
+        !/^@jai\/[^/]+-plugin$/.test(name),
+    ),
+  );
   const manifestByName = new Map();
-  for (const rel of [
-    "packages/engine",
-    "packages/providers",
-    "packages/accounts",
-    "packages/chat-state",
-    "packages/plugin-api",
-    "packages/memory-retrieval",
-    "packages/core",
-    "packages/core-client",
-    "packages/theme",
-    ...readdirSync(join(root, "packages/plugins"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => `packages/plugins/${entry.name}`),
-  ]) {
-    const manifest = JSON.parse(read(rel, "package.json"));
-    manifestByName.set(manifest.name, manifest);
+  for (const parent of ["packages", "packages/plugins"]) {
+    for (const entry of readdirSync(join(root, parent), { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const rel = join(parent, entry.name);
+      if (!existsSync(join(root, rel, "package.json"))) continue;
+      const manifest = JSON.parse(read(rel, "package.json"));
+      manifestByName.set(manifest.name, manifest);
+    }
   }
   for (const name of listed) {
     const manifest = manifestByName.get(name);
     assert.ok(manifest, `no workspace manifest found for ${name}`);
-    assert.equal(
-      manifest.exports?.["./package.json"],
-      "./package.json",
-      `${name} must export ./package.json for package-mac.mjs`,
-    );
+    // The packager locates and reads package.json from the resolved directory. An explicit
+    // package.json export is unnecessary for packages with private metadata.
     for (const [dep, version] of Object.entries(manifest.dependencies ?? {})) {
-      if (String(version).startsWith("workspace:"))
-        assert.ok(listed.has(dep), `${name} depends on ${dep}, which is not in package-mac.mjs`);
+      if (!String(version).startsWith("workspace:")) continue;
+      assert.ok(listed.has(dep), `${name} depends on ${dep}, which is not in package-mac.mjs`);
+      if (clean.has(name))
+        assert.ok(
+          clean.has(dep),
+          `Installed desktop package ${name} depends on preview-only ${dep}`,
+        );
     }
   }
 });

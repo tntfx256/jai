@@ -105,15 +105,23 @@ test("one folder is touched, and it is data", () => {
   assert.deepEqual(touched, ["/Users/test/jai/data"]);
 });
 
-test("sign-ins and keys stay where they were: beside data, not in it", () => {
+test("preview sign-ins and keys stay beside data and installed plugins use protected profile storage", () => {
   assert.match(main, /const accountsPath = path\.join\(userDataPath, "accounts"\);/);
   for (const made of ["createRouterKeyStore", "createToolKeyStore"])
     assert.match(main, new RegExp(`${made}\\(\\{ userDataPath, safeStorage, readLegacy \\}[,)]`));
-  assert.match(main, /createAntigravity\(\{\s*workspaceRoot: dataPaths\.workspaces,/);
+  assert.match(main, /createAntigravity!\(\{\s*workspaceRoot: dataPaths\.workspaces,/);
   for (const made of ["createChatGPTAccounts"])
-    assert.match(main, new RegExp(`${made}\\(\\{\\s*home: accountsPath,`));
+    assert.match(main, new RegExp(`${made}!\\(\\{\\s*home: accountsPath,`));
   assert.match(main, /const userDataPath = app\.getPath\("userData"\);/);
   assert.equal(main.match(/userDataPath = /g).length, 1, "and userDataPath is the app's own");
+  assert.match(main, /const importLegacy =\s*!installedPluginConfig/);
+  assert.match(main, /installedHost = await startInstalledDesktop\(\{[^]*?profile: userDataPath,/);
+  const host = readFileSync(new URL("../src/start-installed-desktop.ts", import.meta.url), "utf8");
+  assert.match(host, /pluginSecretStore\(options.profile, options.safeStorage\)/);
+  assert.match(
+    host,
+    /createChatGPTAccountBackend\(\{\s*profile: options.profile,\s*lineage: binding.principal,/,
+  );
 });
 
 test("the app opens its database and its workspaces there, and nowhere else", () => {
@@ -122,16 +130,30 @@ test("the app opens its database and its workspaces there, and nowhere else", ()
   assert.match(main, /workspaceRoot: dataPaths\.workspaces,/);
   assert.doesNotMatch(main, /chats\.sqlite|"workspaces"|"knowledge"|"attachments"|"spills"/);
   // The folder is there before the engine opens the file.
-  const made = main.indexOf("engine = createEngine({");
+  const made = main.indexOf("engine = createEngine!({");
   assert.ok(made > main.indexOf("prepareDataPaths(userDataPath)"));
   assert.match(main, /import\("@tntfx\/jai-core\/host"\)/);
   const coreHost = readFileSync(
     fileURLToPath(new URL("../../../packages/core/src/host.ts", import.meta.url)),
     "utf8",
   );
-  // The shared host forwards the desktop's exact database path without replacing it.
+  const installedHost = readFileSync(new URL("../src/installed-core.ts", import.meta.url), "utf8");
+  assert.match(installedHost, /import \{ createEngine \} from "@jai\/core-host"/);
+  assert.match(
+    installedHost,
+    /createEngine\(\{\s*\.\.\.options.engine,\s*dbPath: prepareDataPaths\(profile\).database,/,
+  );
+  const neutralHost = readFileSync(
+    new URL("../../../packages/core-host/src/index.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    neutralHost,
+    /function createEngine\(options: ChatEngineOptions\): ChatEngine \{\s*return new ChatEngine\(\{[^]*?\.\.\.options,\s*\}\)/,
+  );
+  // The preview host forwards the desktop's exact database path without replacing it.
   assert.match(
     coreHost,
-    /function createEngine\(options: ChatEngineOptions\): ChatEngine \{\s*return new ChatEngine\(\{[^]*?\.\.\.options,\s*\}\)/,
+    /function createEngine\(options: ChatEngineOptions\): ChatEngine \{\s*return createNeutralEngine\(\{ \.\.\.engineDefaults\(options.transport, options\), \.\.\.options \}\)/,
   );
 });

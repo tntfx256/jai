@@ -18,11 +18,25 @@ const sources = async () => {
 };
 
 test("JAI is a regular app: in the Dock and in ⌘Tab, and nothing in its source takes it out", async () => {
-  for (const [name, text] of await sources())
+  // Only the isolated test profile may suppress app activation.
+  assert.match(
+    main,
+    /const hiddenInstalledFixture =\s*Boolean\(installedPluginConfig\) &&\s*\(!installed \|\| app.getName\(\).startsWith\("jai-fork-"\)\) &&\s*app.commandLine.hasSwitch\("jai-hidden-test"\)/,
+  );
+  assert.match(main, /function showWindow\(\) \{\s*if \(hiddenInstalledFixture\) return;/);
+  for (const [name, source] of await sources()) {
+    const text =
+      name === "main.ts"
+        ? source.replace(
+            /if \(hiddenInstalledFixture && process.platform === "darwin"\)\s*app.setActivationPolicy\("prohibited"\);/,
+            "",
+          )
+        : source;
     assert.ok(
       !/setActivationPolicy|dock\??\.hide\(|LSUIElement|setSkipTaskbar\(true/.test(text),
       name,
     );
+  }
 });
 
 test("no window's visibility over full-screen apps switches the process type, which hides the window and Dock", async () => {
@@ -46,7 +60,7 @@ test("closing the window hides it and JAI keeps running; reopening it shows it",
   // Finder, Spotlight and Launchpad reach a running JAI as `activate`; a second launch as `second-instance`: one way to show the window.
   assert.match(
     main,
-    /app\.on\("second-instance", showWindow\);\s*app\.on\("activate", showWindow\);/,
+    /app\.on\("second-instance", \(_event, argv\) => \{[^]*?\bshowWindow\(\);\s*\}\);\s*app\.on\("activate", showWindow\);/,
   );
   const show = /function showWindow\(\) \{([^]*?)\n\}/.exec(main)[1];
   assert.match(show, /isMinimized\(\)\) window\.restore\(\)/);

@@ -156,6 +156,7 @@ async function prepareApp(input, temporary, identity, plugin, profile, result, t
   manifest.main = "dist/hardened-runtime-bootstrap.cjs";
   await writeFile(manifestPath, JSON.stringify(manifest));
   for (const name of [
+    "electron-background.cjs",
     "hardened-runtime-bootstrap.cjs",
     "hardened-runtime-main.cjs",
     "hardened-runtime-worker.cjs",

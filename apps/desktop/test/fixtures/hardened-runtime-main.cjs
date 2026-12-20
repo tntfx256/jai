@@ -7,7 +7,8 @@ const { execFileSync } = require("node:child_process");
 const { readFileSync, writeFileSync, statSync } = require("node:fs");
 const fixture = require("./hardened-runtime-config.json");
 
-app.setActivationPolicy("prohibited");
+const { background } = require("./electron-background.cjs");
+background();
 app.setPath("userData", fixture.profile);
 app.on("browser-window-created", () => app.exit(70));
 
