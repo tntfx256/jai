@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ChatEngine } from "../src/index.ts";
 import { TestContextSlot } from "./fixtures/test-context.mjs";
 import { routers } from "@jai/router-plugin/routers";
@@ -53,6 +54,14 @@ function withContext(t, transport, options = {}) {
     ...options,
   });
 }
+
+test("the engine declares no runtime dependencies on plugin implementations", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.deepEqual(
+    Object.keys(manifest.dependencies ?? {}).filter((name) => /^@jai\/.*-plugin$/.test(name)),
+    [],
+  );
+});
 
 test("a raw engine has empty optional slots and a chat can be created before plugins are installed", (t) => {
   const engine = rawEngine(t);
