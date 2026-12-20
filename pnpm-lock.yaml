@@ -259,6 +259,9 @@ importers:
       '@jai/context-plugin':
         specifier: workspace:*
         version: link:../../packages/plugins/context
+      '@jai/core-host':
+        specifier: workspace:*
+        version: link:../../packages/core-host
       '@jai/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -280,6 +283,9 @@ importers:
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../packages/plugin-api
+      '@jai/plugin-host':
+        specifier: workspace:*
+        version: link:../../packages/plugin-host
       '@jai/providers':
         specifier: workspace:*
         version: link:../../packages/providers
@@ -547,6 +553,9 @@ importers:
       '@jai/context-plugin':
         specifier: workspace:*
         version: link:../plugins/context
+      '@jai/core-host':
+        specifier: workspace:*
+        version: link:../core-host
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
@@ -585,6 +594,18 @@ importers:
         version: link:../core-client
 
   packages/core-client: {}
+
+  packages/core-host:
+    dependencies:
+      '@jai/chat-state':
+        specifier: workspace:*
+        version: link:../chat-state
+      '@jai/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@tntfx/jai-core-client':
+        specifier: workspace:*
+        version: link:../core-client
 
   packages/engine:
     dependencies:

@@ -121,7 +121,11 @@ export class PluginSupervisor {
       const identity = { generation, session: randomUUID() };
       let process: LaunchedPlugin;
       try {
-        process = this.#launcher.launch({ ...binding, identity });
+        process = this.#launcher.launch({
+          ...binding,
+          identity,
+          serviceName: `${binding.id} ${binding.version}`,
+        });
       } catch (error) {
         this.#set(binding, "unavailable");
         throw error;

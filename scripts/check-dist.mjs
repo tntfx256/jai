@@ -20,6 +20,7 @@ const packages = [
   "accounts",
   "chat-state",
   "core",
+  "core-host",
   "core-client",
   "theme",
   "memory-retrieval",

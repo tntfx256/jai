@@ -27,6 +27,7 @@ const require = createRequire(path.join(desktop, "package.json"));
 // so the bundle holds no TypeScript (Node will not strip types under node_modules), no tests and no pnpm symlinks.
 const workspacePackages = [
   "@tntfx/jai-core",
+  "@jai/core-host",
   "@tntfx/jai-core-client",
   "@tntfx/jai-theme",
   "@jai/engine",
@@ -34,6 +35,7 @@ const workspacePackages = [
   "@jai/accounts",
   "@jai/chat-state",
   "@jai/plugin-api",
+  "@jai/plugin-host",
   "@jai/logger-plugin",
   "@jai/context-plugin",
   "@jai/memory-plugin",

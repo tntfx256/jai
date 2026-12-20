@@ -10,6 +10,7 @@ export interface LaunchPlugin {
   entry: string;
   cwd: string;
   identity: Identity;
+  serviceName?: string;
   /** Values chosen by the host. No inherited environment or plugin-supplied variables. */
   environment: Environment;
 }
