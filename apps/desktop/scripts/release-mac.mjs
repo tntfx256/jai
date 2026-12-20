@@ -67,11 +67,28 @@ export async function sha256(file) {
     .digest("hex");
 }
 
+/** A clean-slate desktop release cannot contain the in-process compatibility composition or bundled plugin implementations. */
+export function assertCleanSlateInventory(inventory) {
+  const names = new Set(inventory.packages.map(({ name }) => name));
+  const forbidden = [...names].filter(
+    (name) =>
+      name === "@jai/providers" || name === "@tntfx/jai-core" || /^@jai\/[^/]+-plugin$/.test(name),
+  );
+  if (forbidden.length)
+    throw new Error(
+      `Clean Slate release still bundles plugin implementations: ${forbidden.sort().join(", ")}`,
+    );
+  for (const required of ["@jai/core-host", "@jai/plugin-store", "@jai/plugin-host"])
+    if (!names.has(required)) throw new Error(`Clean Slate release is missing ${required}`);
+}
+
 async function main() {
   const [mode, arg] = process.argv.slice(2);
   if (!arg || process.argv.length !== 4 || (mode !== "--rehearse" && mode !== "--release"))
-    throw Error("Usage: node release-mac.mjs --rehearse APP or --release ARCHIVE.zip");
-  if (mode === "--rehearse") {
+    throw Error(
+      "Usage: node release-mac.mjs --rehearse APP or ARCHIVE.zip, or --release ARCHIVE.zip",
+    );
+  if (mode === "--rehearse" && arg.endsWith(".app")) {
     const app = path.resolve(arg);
     if (!app.endsWith(".app")) throw Error("Expected an app bundle.");
     const code = await nestedCode(app);
@@ -79,12 +96,18 @@ async function main() {
     console.log(JSON.stringify({ app, nestedCode: code }, null, 2));
     return;
   }
+  const rehearsal = mode === "--rehearse";
   const identity = process.env.JAI_RELEASE_SIGN_IDENTITY;
   const notaryProfile = process.env.JAI_NOTARY_PROFILE;
   const source = process.env.JAI_SOURCE_SHA;
-  if (!releaseIdentitySelection(identity) || !notaryProfile || !/^[a-f0-9]{40}$/.test(source ?? ""))
+  if (
+    (!rehearsal && (!releaseIdentitySelection(identity) || !notaryProfile)) ||
+    !/^[a-f0-9]{40}$/.test(source ?? "")
+  )
     throw Error(
-      "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
+      rehearsal
+        ? "Rehearsal requires a ZIP destination and frozen source SHA."
+        : "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
     );
   const archive = path.resolve(arg);
   if (!archive.endsWith(".zip")) throw Error("Expected a ZIP destination.");
@@ -102,6 +125,8 @@ async function main() {
   if (current.stdout.trim() !== source || changes.stdout.trim())
     throw Error("Release requires a clean checkout of the frozen SHA.");
   const root = (await execRunner("git", ["rev-parse", "--show-toplevel"])).stdout.trim();
+  if (archive === root || archive.startsWith(root + path.sep))
+    throw Error("Release output must be outside the source checkout.");
   const scratch = await mkdtemp(path.join(tmpdir(), "jai-release-"));
   const created = [];
   try {
@@ -128,13 +153,16 @@ async function main() {
     });
     const app = path.join(checkout, "release", "JAI.app");
     const stagedArchive = path.join(scratch, "JAI.zip");
+    const unsignedInventory = await artifactInventory(app, { requireRenderer: true });
+    assertCleanSlateInventory(unsignedInventory);
+    if (rehearsal) {
+      await nestedCode(app);
+      await execRunner("/usr/bin/ditto", ["-c", "-k", "--keepParent", app, stagedArchive]);
+    } else {
+      await releaseMac({ app, identity, notaryProfile, archive: stagedArchive });
+    }
     const inventory = await artifactInventory(app, { requireRenderer: true });
-    await releaseMac({
-      app,
-      identity,
-      notaryProfile,
-      archive: stagedArchive,
-    });
+    assertCleanSlateInventory(inventory);
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);
     created.push(archive);
@@ -144,7 +172,8 @@ async function main() {
     created.push(`${archive}.sha256`);
     await writeFile(
       `${archive}.json`,
-      JSON.stringify({ source, archive: path.basename(archive), inventory }, null, 2) + "\n",
+      JSON.stringify({ source, archive: path.basename(archive), rehearsal, inventory }, null, 2) +
+        "\n",
       { flag: "wx" },
     );
     created.push(`${archive}.json`);

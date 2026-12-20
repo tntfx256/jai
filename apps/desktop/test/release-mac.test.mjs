@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { releaseMac } from "../scripts/release-mac.mjs";
+import { assertCleanSlateInventory, releaseMac } from "../scripts/release-mac.mjs";
 import { nestedCode } from "../scripts/mac-signing.mjs";
 import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
@@ -70,4 +70,17 @@ test("a completed but rejected notary submission never staples", async (t) => {
   const options = await setup(t, { notaryStatus: "Invalid" });
   await assert.rejects(releaseMac(options), /did not accept/);
   assert.ok(!options.calls.some((call) => call.includes("staple")));
+});
+
+test("Clean Slate release inventory refuses compatibility and bundled plugin code", () => {
+  const required = ["@jai/core-host", "@jai/plugin-store", "@jai/plugin-host"].map((name) => ({
+    name,
+  }));
+  assert.doesNotThrow(() => assertCleanSlateInventory({ packages: required }));
+  for (const name of ["@jai/providers", "@tntfx/jai-core", "@jai/memory-plugin"])
+    assert.throws(
+      () => assertCleanSlateInventory({ packages: [...required, { name }] }),
+      /bundles plugin/,
+    );
+  assert.throws(() => assertCleanSlateInventory({ packages: required.slice(0, 2) }), /missing/);
 });
