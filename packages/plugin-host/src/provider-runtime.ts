@@ -143,7 +143,7 @@ const failed = (error: unknown, current?: Session) =>
 /** Construct the plugin-side session adapter. No SQL handles, model callback closures or live objects cross the process boundary. */
 export function providerRuntime(
   create: ProviderFactory,
-  hostMethods: readonly string[],
+  hostMethods: PluginRuntime["hostMethods"],
 ): PluginRuntime {
   const sessions = new Map<string, Session>();
   let opening = 0;
@@ -369,6 +369,26 @@ export function providerRuntime(
     if (!plugin.removeKey) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
     await plugin.removeKey();
   });
+  method("provider.listAccounts", async (_args, ctx) => {
+    const plugin = create(ctx);
+    if (!plugin.listAccounts) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    return plugin.listAccounts();
+  });
+  method("provider.useAccount", async (args, ctx) => {
+    const plugin = create(ctx);
+    if (!plugin.useAccount) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    await plugin.useAccount(String(args.accountId));
+  });
+  method("provider.signIn", async (args, ctx) => {
+    const plugin = create(ctx);
+    if (!plugin.signIn) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    await plugin.signIn(typeof args.accountId === "string" ? args.accountId : undefined);
+  });
+  method("provider.signOut", async (args, ctx) => {
+    const plugin = create(ctx);
+    if (!plugin.signOut) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    await plugin.signOut(String(args.accountId));
+  });
   return {
     version: 1,
     hostMethods,
@@ -379,6 +399,8 @@ export function providerRuntime(
           args: spec.args,
           result: spec.result,
           event: spec.event,
+          timeoutMs: spec.timeoutMs,
+          mutates: spec.mutates,
           run: (args: Value, ctx: RuntimeContext) => handlers[name](object(args) ? args : {}, ctx),
         },
       ]),

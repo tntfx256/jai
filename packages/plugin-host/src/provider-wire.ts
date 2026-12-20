@@ -434,6 +434,33 @@ const maskResult = (v: unknown) =>
     integer(v.reclaimed) &&
     optional(v.mediaUnits, integer) &&
     optional(v.mediaBytes, integer));
+const accountSummary = (v: unknown): boolean =>
+  object(v) &&
+  keys(
+    v,
+    ["id"],
+    [
+      "id",
+      "label",
+      "email",
+      "connected",
+      "needsConsent",
+      "canSignOut",
+      "signInAvailable",
+      "subscriptionType",
+      "keepsCliSignIn",
+      "inUse",
+      "detail",
+    ],
+  ) &&
+  nonempty(v.id) &&
+  [v.label, v.subscriptionType, v.detail].every((x) => optional(x, text)) &&
+  (v.email === null || optional(v.email, text)) &&
+  [v.connected, v.needsConsent, v.canSignOut, v.signInAvailable, v.keepsCliSignIn, v.inUse].every(
+    (x) => optional(x, bool),
+  );
+const accountArgs = (v: unknown) =>
+  object(v) && keys(v, ["accountId"], ["accountId"]) && nonempty(v.accountId);
 const nil = (v: unknown) => v === null;
 const method = (
   args: (v: unknown) => boolean,
@@ -524,5 +551,18 @@ export const providerMethods: ReadonlyMap<string, Method> = new Map([
     ),
   ],
   ["provider.removeKey", method(nil, nil, true)],
+  ["provider.listAccounts", method(nil, (v) => list(v, accountSummary, 100))],
+  ["provider.useAccount", method(accountArgs, nil, true, false, 60_000)],
+  [
+    "provider.signIn",
+    method(
+      (v) => object(v) && (Object.keys(v).length === 0 || accountArgs(v)),
+      nil,
+      true,
+      false,
+      10 * 60_000,
+    ),
+  ],
+  ["provider.signOut", method(accountArgs, nil, true, false, 60_000)],
 ]);
 export type ProviderMaskArgs = { id: string; keep: number; options?: MaskOptions };

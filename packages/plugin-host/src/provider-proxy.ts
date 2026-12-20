@@ -22,7 +22,17 @@ import type { ClaimRegistry, RouteIntent, ProviderPolicy, AuthorizedRoute } from
 import { dto, object, isOpened, isRoute, isProviderError, type ErrorDTO } from "./provider-wire.ts";
 import { type Value, PluginRpcError } from "./wire.ts";
 
-export type ProviderPurpose = "routes" | "open" | "send" | "status" | "saveKey" | "removeKey";
+export type ProviderPurpose =
+  | "routes"
+  | "open"
+  | "send"
+  | "status"
+  | "saveKey"
+  | "removeKey"
+  | "listAccounts"
+  | "useAccount"
+  | "signIn"
+  | "signOut";
 export interface ProviderProxyOptions {
   supervisor: PluginSupervisor;
   binding: InstalledBinding;
@@ -30,7 +40,11 @@ export interface ProviderProxyOptions {
   policy: ProviderPolicy;
   label: string;
   /** Host supplies actual chat/turn/owner/grants or its explicit settings capability. Never copy a scope from plugin data. */
-  scope(purpose: ProviderPurpose, request?: RunRequest): Authority;
+  scope(purpose: ProviderPurpose, request?: RunRequest, accountId?: string): Authority;
+  /** Host-reviewed connection behavior, independent of plugin-advertised metadata. */
+  accountManagement?: boolean;
+  reportsQuota?: boolean;
+  singleActiveAccount?: boolean;
   /** Host resolves the advertised account to a previously registered local account identifier. */
   accountFor(route: Route): string;
   /** Optional host-only catalog approval hook. It must register only reviewed route identities and account claims, never arbitrary names. */
@@ -110,10 +124,12 @@ export function providerProxy(
     explicitOnly: policy.explicitOnly,
     quotaScope: policy.quotaScope,
     managedSession: policy.managedSession,
+    reportsQuota: options.reportsQuota,
+    singleActiveAccount: options.singleActiveAccount,
   };
   const acquire = () => supervisor.acquire(binding.id, binding);
   const scoped = (purpose: ProviderPurpose, request?: RunRequest, route?: AuthorizedRoute) => {
-    const scope = options.scope(purpose, request);
+    const scope = options.scope(purpose, request, route?.accountId);
     if (!route) return scope;
     if (scope.accountId && scope.accountId !== route.accountId) throw deny();
     return { ...scope, accountId: route.accountId };
@@ -123,10 +139,13 @@ export function providerProxy(
     name: string,
     args: unknown,
     signal?: AbortSignal,
+    accountId?: string,
   ) => {
     const lease = acquire();
     try {
-      return unwrap(await lease.call(name, dto(args), scoped(purpose), { signal }));
+      return unwrap(
+        await lease.call(name, dto(args), options.scope(purpose, undefined, accountId), { signal }),
+      );
     } finally {
       lease.release();
     }
@@ -134,7 +153,11 @@ export function providerProxy(
   const live = (request: RunRequest) =>
     claims.authorizeRoute(binding, request.route.id, options.intent(request));
   const sanitizedRoute = (route: Route, authorized: AuthorizedRoute): Route => {
-    if (route.identity !== authorized.identity) throw deny();
+    if (
+      route.identity !== authorized.identity ||
+      (route.profileId !== undefined && route.profileId !== authorized.accountId)
+    )
+      throw deny();
     // The bridge presently accepts keyed-router wire models. An alternate wire model/effort mapping needs a host-reviewed adapter.
     if (route.wireModel || route.effortModels || route.tier) throw deny();
     const {
@@ -186,50 +209,62 @@ export function providerProxy(
       providerLabel: options.label,
     };
   };
+  let activeSignIn: { promise: Promise<void>; controller: AbortController } | undefined;
   return {
     id: binding.id,
     label: options.label,
     providerIds: [policy.provider],
     authority,
     async routes(query = {}) {
-      const raw = await callOnce(
-        "routes",
-        "provider.routes",
-        { pinned: query.pinned, timeoutMs: query.timeoutMs },
-        query.signal,
-      );
-      if (!Array.isArray(raw) || !raw.every(isRoute)) throw deny();
-      const routes: Route[] = raw;
-      for (const route of routes) {
-        if (
-          route.provider !== policy.provider ||
-          (route.billing === "key") !== (policy.billing === "api-key") ||
-          (route.managedSession ?? false) !== policy.managedSession ||
-          (route.userTurnOnly ?? false) !== policy.userTurnOnly ||
-          (route.chatPickOnly === false && policy.explicitOnly) ||
-          route.wireModel ||
-          route.effortModels ||
-          route.tier
-        )
-          throw deny();
+      try {
+        const raw = await callOnce(
+          "routes",
+          "provider.routes",
+          { pinned: query.pinned, timeoutMs: query.timeoutMs },
+          query.signal,
+        );
+        if (!Array.isArray(raw) || !raw.every(isRoute)) throw deny();
+        const routes: Route[] = raw;
+        for (const route of routes) {
+          if (
+            route.provider !== policy.provider ||
+            (route.billing === "key") !== (policy.billing === "api-key") ||
+            (route.managedSession ?? false) !== policy.managedSession ||
+            (route.userTurnOnly ?? false) !== policy.userTurnOnly ||
+            (route.chatPickOnly === false && policy.explicitOnly) ||
+            route.wireModel ||
+            route.effortModels ||
+            route.tier
+          )
+            throw deny();
+        }
+        options.reviewRoutes?.(routes);
+        const approved = claims.refresh(
+          binding,
+          routes.map((route) => ({
+            ...policy,
+            id: route.id,
+            provider: route.provider,
+            model: route.model,
+            accountId: options.accountFor(route),
+            aliases: Object.keys(route.legacyEfforts ?? {}),
+            free: route.free === true,
+          })),
+        );
+        const safe = routes.map((route, index) => sanitizedRoute(route, approved[index]));
+        cache.clear();
+        for (const route of safe) cache.set(route.id, structuredClone(route));
+        return query.matchesPin ? safe.filter(query.matchesPin) : safe;
+      } catch (error) {
+        cache.clear();
+        // A failed refresh must not publish an unverified new snapshot (or reuse a stale one).
+        try {
+          claims.refresh(binding, []);
+        } catch {
+          /* Revoked or unavailable binding is already fenced. */
+        }
+        throw error;
       }
-      options.reviewRoutes?.(routes);
-      const approved = claims.refresh(
-        binding,
-        routes.map((route) => ({
-          ...policy,
-          id: route.id,
-          provider: route.provider,
-          model: route.model,
-          accountId: options.accountFor(route),
-          aliases: Object.keys(route.legacyEfforts ?? {}),
-          free: route.free === true,
-        })),
-      );
-      const safe = routes.map((route, index) => sanitizedRoute(route, approved[index]));
-      cache.clear();
-      for (const route of safe) cache.set(route.id, structuredClone(route));
-      return query.matchesPin ? safe.filter(query.matchesPin) : safe;
     },
     async openSession(request) {
       const approved = live(request);
@@ -373,13 +408,82 @@ export function providerProxy(
       (await callOnce("status", "provider.status", null)) as unknown as Awaited<
         ReturnType<NonNullable<ProviderPlugin["status"]>>
       >,
-    saveKey: async (key) => {
-      await callOnce("saveKey", "provider.saveKey", { key });
-      cache.clear();
-    },
-    removeKey: async () => {
-      await callOnce("removeKey", "provider.removeKey", null);
-      cache.clear();
-    },
+    ...(policy.billing === "api-key"
+      ? {
+          saveKey: async (key: string) => {
+            await callOnce("saveKey", "provider.saveKey", { key });
+            cache.clear();
+          },
+          removeKey: async () => {
+            await callOnce("removeKey", "provider.removeKey", null);
+            cache.clear();
+          },
+        }
+      : {}),
+    ...(options.accountManagement
+      ? {
+          listAccounts: async () =>
+            (await callOnce("listAccounts", "provider.listAccounts", null)) as unknown as Awaited<
+              ReturnType<NonNullable<ProviderPlugin["listAccounts"]>>
+            >,
+          useAccount: async (accountId: string) => {
+            await callOnce(
+              "useAccount",
+              "provider.useAccount",
+              { accountId },
+              undefined,
+              accountId,
+            );
+            cache.clear();
+          },
+          signIn: async (accountId?: string) => {
+            if (activeSignIn) throw new PluginRpcError("BUSY");
+            const controller = new AbortController();
+            const promise = callOnce(
+              "signIn",
+              "provider.signIn",
+              { accountId },
+              controller.signal,
+              accountId,
+            ).then(() => {
+              cache.clear();
+            });
+            activeSignIn = { promise, controller };
+            try {
+              await promise;
+            } finally {
+              activeSignIn = undefined;
+            }
+          },
+          cancelSignIn: async () => {
+            if (activeSignIn) {
+              activeSignIn.controller.abort();
+              await activeSignIn.promise.catch(() => {});
+            }
+          },
+          signOut: async (accountId: string) => {
+            await callOnce("signOut", "provider.signOut", { accountId }, undefined, accountId);
+            cache.clear();
+          },
+          settle: async () => {
+            const pending = activeSignIn;
+            if (!pending) return;
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            try {
+              await Promise.race([
+                pending.promise.catch(() => {}),
+                new Promise<void>((resolve) => {
+                  timer = setTimeout(() => {
+                    pending.controller.abort();
+                    resolve();
+                  }, 20_000);
+                }),
+              ]);
+            } finally {
+              if (timer) clearTimeout(timer);
+            }
+          },
+        }
+      : {}),
   };
 }
