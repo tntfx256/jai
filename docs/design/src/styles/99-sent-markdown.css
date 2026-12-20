@@ -1,0 +1,37 @@
+.sent-md-sheet {
+  align-items: start;
+}
+.sent-md-sheet .part {
+  max-width: 100%;
+  min-width: 0;
+}
+.sent-md-chat {
+  width: 420px;
+  max-width: 100%;
+  display: grid;
+  gap: 12px;
+  background: var(--ground);
+}
+.sent-md-chat .ws-user-bubble {
+  max-width: 94%;
+}
+.sent-md-text {
+  white-space: normal;
+}
+.sent-md-text h2 {
+  font-size: 1.12em;
+}
+.sent-md-text code {
+  font-family: var(--mono);
+}
+.sent-md-text :is(pre, th) {
+  background: var(--card);
+}
+.sent-md-text :is(th, td) {
+  min-width: 0;
+}
+.sent-md-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

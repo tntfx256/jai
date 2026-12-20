@@ -87,6 +87,7 @@
     ["desktop","chat","workspace","Chat workspace","workspace"],
     ["desktop","chat","empty","Empty","empty"],
     ["desktop","chat","conversation","Conversation","conversation"],
+    ["desktop","chat","sent-markdown","Sent messages · Markdown","sent-markdown"],
     ["desktop","chat","model-details","Model details","model"],
     ["desktop","chat","thinking","Thinking","loading"],
     ["desktop","chat","offline","Offline","offline"],

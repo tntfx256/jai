@@ -51,6 +51,7 @@ const desktopSections = {
     ["workspace", "Chat workspace", "workspace"],
     ["empty", "Empty", "empty"],
     ["conversation", "Conversation", "conversation"],
+    ["sent-markdown", "Sent messages · Markdown", "sent-markdown"],
     ["model-details", "Model details", "model"],
     ["thinking", "Thinking", "loading"],
     ["offline", "Offline", "offline"],

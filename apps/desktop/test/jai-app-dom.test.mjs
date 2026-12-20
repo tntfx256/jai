@@ -386,6 +386,101 @@ const title = (page) => page.querySelector(".ws-title")?.textContent;
 const sidebarRow = (page, id) => page.querySelector(`[data-chat="${id}"]`);
 const transcript = (page) =>
   onShow(page, '[data-slot="message-scroller-content"]')?.textContent ?? "";
+test("sent Markdown formats pasted text and preserves line breaks, literal code and safe links", async () => {
+  const opened = [];
+  const file = "docs/release-plan.md";
+  const absolute = `/example/${file}`;
+  more = {
+    openLink: async (href) => opened.push(href),
+    pathStatus: async (chatId, paths) => {
+      assert.equal(chatId, "c");
+      return paths.includes(file) ? { [file]: { path: absolute, kind: "file" } } : {};
+    },
+  };
+  extras = {
+    c: {
+      messages: [
+        {
+          ...message(
+            "sent",
+            [
+              "First line\nSecond line",
+              "## Release checklist",
+              "**Current state:** pass on `main`.",
+              "- Review the build.\n- Leave release on hold.",
+              "| Step | Work |\n|---|---|\n| 2 | Verify |",
+              "```md\n## literal\n**example**\n```",
+              "[Release plan](https://example.test/plan) [Not a link](javascript:void%280%29)",
+              `[Local release plan](${file})`,
+              '<img src="https://example.test/pixel">',
+            ].join("\n\n"),
+          ),
+          role: "user",
+        },
+        message("reply", `First reply line\nSecond reply line\n\n[Relative reply link](${file})`),
+      ],
+    },
+  };
+  const page = await start();
+  const sent = page.querySelector('[data-quote-role="user"] .ws-sent-markdown');
+  assert.ok(sent);
+  assert.equal(sent.querySelector("h2").textContent, "Release checklist");
+  assert.equal(sent.querySelector("strong").textContent, "Current state:");
+  assert.equal(sent.querySelector("p code").textContent, "main");
+  assert.equal(sent.querySelectorAll("li").length, 2);
+  assert.equal(sent.querySelector("td:last-child").textContent, "Verify");
+  assert.equal(sent.querySelector("pre").textContent, "## literal\n**example**\n");
+  assert.equal(sent.querySelector("p").querySelectorAll("br").length, 1);
+  assert.equal(sent.querySelectorAll("img").length, 0);
+  assert.match(sent.textContent, /<img src=/);
+  await dom.settle(100);
+  assert.equal(sent.querySelectorAll("a").length, 2);
+  assert.equal(sent.querySelector('a[href^="file:"]').textContent, "Local release plan");
+  assert.equal(page.querySelector('[data-quote-role="assistant"] :is(br, a)'), null);
+  assert.equal(composer(page).value, "");
+  assert.deepEqual(opened, []);
+  await dom.click(sent.querySelector('a[href^="https:"]'));
+  assert.deepEqual(opened, ["https://example.test/plan"]);
+});
+
+test("the first manual message in the schedule's own chat renders Markdown", async () => {
+  const schedule = {
+    id: "s1",
+    name: "Weekly brief",
+    task: "Summarize",
+    trigger: { kind: "time", cron: "0 9 * * 1" },
+    words: "Monday at 09:00",
+    route: "automatic",
+    enabled: true,
+  };
+  extras = {
+    a: {
+      scheduleId: schedule.id,
+      messages: [{ ...message("manual", "**What ran?**"), role: "user" }],
+    },
+  };
+  more = {
+    planner: { open: async () => "planner-chat", card: async () => null, onChange: () => () => {} },
+    schedules: {
+      list: async () => ({ schedules: [schedule], attention: null, notices: {} }),
+      get: async () => ({ schedule, runs: [] }),
+      chat: async () => "a",
+      onChange: () => () => {},
+      seen: async () => {},
+    },
+  };
+  const page = await start();
+  await dom.click(
+    [...page.querySelectorAll(".sc-entry")].find((el) => el.textContent.trim() === "Schedules"),
+  );
+  await dom.settle(50);
+  await dom.click(page.querySelector(".sc-row-main"));
+  await dom.settle(75);
+  await dom.click(onShow(page, '[role="tab"][aria-label="Chat"]'));
+  await dom.settle(120);
+  assert.equal(page.querySelector(".sc-chat .ws-sent-markdown strong")?.textContent, "What ran?");
+});
+
 const composer = (page) => onShow(page, "textarea");
 const typeInto = (textarea, value) =>
   dom.run(async () => {

@@ -346,6 +346,21 @@ test("dotfiles, folders with a trailing slash and a line fragment read as paths"
   assert.equal(pathCandidate(".5"), null);
 });
 
+test("sent Markdown allows intended relative links without interpreting encoded schemes or roots", () => {
+  const { linkPath } = ui;
+  assert.equal(linkPath("docs/a.md", true), "docs/a.md");
+  assert.equal(linkPath("./a.md#L10", true), "./a.md");
+  for (const href of [
+    "//host/a.md",
+    "%2fetc/passwd",
+    "%7e/secret",
+    "javascript%3aalert(1)",
+    "https%3a%2f%2fexample.com/a.md",
+    "%5cserver/a.md",
+  ])
+    assert.equal(linkPath(href, true), null, href);
+});
+
 test("a Markdown link's target reads as a path when it is a local file: address, absolute or from home", () => {
   const { linkPath } = ui;
   assert.equal(linkPath("file:///Users/n/My%20Docs/202611.pdf"), "/Users/n/My Docs/202611.pdf");

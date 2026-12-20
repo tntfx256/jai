@@ -35,7 +35,7 @@ test("the app, section and screen pickers match the pinned inventory and modes",
   );
   assert.deepEqual(
     ["desktop", "mobile", "web"].map((a) => pinned.screens.filter((row) => row[0] === a).length),
-    [206, 33, 27],
+    [207, 33, 27],
   );
   assert.equal(new Set(pinned.sections.map((row) => row[1])).size, pinned.sections.length);
   for (const app of ["desktop", "mobile", "web"]) {
@@ -74,7 +74,7 @@ test("the app, section and screen pickers match the pinned inventory and modes",
       );
     }
   }
-  assert.equal(win.order.length, 266);
+  assert.equal(win.order.length, 267);
   win.close();
 });
 
@@ -285,5 +285,15 @@ test("adjustable inspectors have a narrow sheet, fixed illustrations keep their 
     const fixed = doc.querySelector(".ws-inspector-divider + [data-panel]");
     assert.ok(fixed && !fixed.hasAttribute("data-dock"), route.join("/"));
   }
+  win.close();
+});
+
+test("the sent Markdown board preserves the original Markdown sample's spacing", () => {
+  const win = open("#desktop/chat/sent-markdown");
+  const raw = win.document.querySelector(".sent-md-chat .ws-user").textContent;
+  assert.match(raw, /Tests passed on `main`\./);
+  assert.match(raw, /\n\| Step \| Work \|\n/);
+  assert.match(raw, /Review the release notes/);
+  assert.match(raw, /\[release plan\]\(docs\/release-plan\.md\)/);
   win.close();
 });

@@ -58,11 +58,17 @@ test("the triggering email shows short labels and opens or copies the exact addr
     (href) => opened.push(href),
   );
   t.after(unmount);
-  const links = [...container.querySelectorAll("a")];
+  const first = container.querySelectorAll(".ws-user")[0];
+  const links = [...first.querySelectorAll("a")];
   assert.equal(
     links.length,
     1,
-    "neither the task, a later message, short URLs nor suspicious schemes get linkified",
+    "neither the task, short URLs nor suspicious schemes get compact links",
+  );
+  assert.equal(
+    container.querySelectorAll(".ws-email-link").length,
+    1,
+    "only the triggering email gets compact links",
   );
   const [link] = links;
   assert.equal(link.textContent, "jobs.example.com/alerts?…");
@@ -84,16 +90,12 @@ test("the triggering email shows short labels and opens or copies the exact addr
   assert.deepEqual(copied, [url]);
 });
 
-test("ordinary user messages and non-email schedule tasks stay verbatim", async (t) => {
-  for (const [text, schedule] of [
-    [mail, undefined],
-    [`Check ${url}`, "schedule"],
-  ]) {
-    const { container, unmount } = await mount([message("plain", text)], schedule);
-    t.after(unmount);
-    assert.equal(container.querySelectorAll("a").length, 0);
-    assert.ok(container.textContent.includes(text));
-  }
+test("an automated non-email schedule task stays verbatim", async (t) => {
+  const text = `Check **this** ${url}`;
+  const { container, unmount } = await mount([message("plain", text)], "schedule");
+  t.after(unmount);
+  assert.equal(container.querySelectorAll("a, strong").length, 0);
+  assert.ok(container.textContent.includes(text));
 });
 
 test("an example envelope in the schedule task stays verbatim", async (t) => {

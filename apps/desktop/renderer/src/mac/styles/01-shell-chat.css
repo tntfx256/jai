@@ -402,6 +402,18 @@ body {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.ws-sent-markdown {
+  white-space: normal;
+}
+.ws-sent-markdown h2 {
+  font-size: 1.12em;
+}
+.ws-markdown.ws-sent-markdown :is(pre, th) {
+  background: var(--card);
+}
+.ws-markdown.ws-sent-markdown a {
+  text-decoration: underline;
+}
 .ws-queued {
   border: 1px dashed var(--edge);
   background: color-mix(in srgb, var(--inset) 78%, var(--card));

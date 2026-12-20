@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@jai/ui/components/ui/button";
 import type { ToolActivityEntry } from "@jai/plugin-api/contracts";
-import { ChatMarkdown, ChatTranscriptItem } from "./ChatTranscript";
+import { ChatMarkdown, ChatTranscriptItem, SentMarkdown } from "./ChatTranscript";
 import type { Chat } from "./chatStore";
 import { useChatThumbs } from "./thumbStore";
 import { useSessionShell } from "./SessionShell";
@@ -261,17 +261,16 @@ const MessageRow = React.memo(function MessageRow({
               <JobRefStrip entries={messageTools as ToolActivityEntry[]} />
             </>
           )}
-          {user && message.refs?.length ? (
+          {user ? (
             <>
               {renderSentRefs(message.refs, chatId)}
-              {message.content && <div className="ws-user-text">{message.content}</div>}
+              {message.content &&
+                (scheduledFirstMessage ? (
+                  <ScheduledEmailText text={message.content} />
+                ) : (
+                  <SentMarkdown content={message.content} />
+                ))}
             </>
-          ) : user ? (
-            scheduledFirstMessage && message.content ? (
-              <ScheduledEmailText text={message.content} />
-            ) : (
-              message.content
-            )
           ) : compacted ? (
             <>
               {compacted.said && <ChatMarkdown content={compacted.said} />}
@@ -304,8 +303,10 @@ export const ConversationItems = React.memo(function ConversationItems({
   chat: c,
   tools,
   first = 0,
+  scheduleDiscussion = false,
 }: {
   chat: Chat;
+  scheduleDiscussion?: boolean;
   tools: Map<string, ToolActivityEntry[]>;
   /** The index of the first message to draw: the ones before it are not on screen (TranscriptWindow.tsx). */
   first?: number;
@@ -382,7 +383,7 @@ export const ConversationItems = React.memo(function ConversationItems({
             key={message.id}
             chatId={c.id}
             chatRole={c.role}
-            scheduledFirstMessage={Boolean(c.scheduleId) && first + i === 0}
+            scheduledFirstMessage={!scheduleDiscussion && Boolean(c.scheduleId) && first + i === 0}
             message={message}
             isLast={message === lastMessage}
             messageTools={tools.get(message.id) ?? EMPTY_TOOLS}

@@ -13,6 +13,7 @@ import {
 } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components, type Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import { safeHref } from "./links";
 import { GitHubRefLink } from "./GitHubRefLink";
 import {
@@ -216,6 +217,7 @@ export function ChatTranscriptItem({
 /** The repository (owner/name) that bare references such as #233 belong to in the chat being shown. */
 export const GitHubRepoContext = createContext<string | null>(null);
 const Streaming = createContext(false);
+const SentMessage = createContext(false);
 
 /** True inside a link: a path in a link's text stays plain code, since a link cannot hold a link. */
 const InLink = createContext(false);
@@ -392,6 +394,7 @@ function MarkdownLink({
 }: ComponentProps<"a"> & { node?: unknown }) {
   const safe = safeHref(href);
   const streaming = useContext(Streaming);
+  const sent = useContext(SentMessage);
   const openChat = useContext(OpenChatContext);
   // A click goes where the app routes web links: the Browser pane when it can show the page, else the system browser.
   const { open: OpenLink } = useContext(LinkRouteContext);
@@ -413,7 +416,7 @@ function MarkdownLink({
       </InLink.Provider>
     );
   if (!safe) {
-    const path = linkPath(href);
+    const path = linkPath(href, sent);
     // Words of a link that goes nowhere: an address in code among them does not become a link of its own.
     if (!path) return <InDeadLink.Provider value={true}>{children}</InDeadLink.Provider>;
     return (
@@ -425,7 +428,7 @@ function MarkdownLink({
     );
   }
   const bare = (props as Record<string, unknown>)["data-gh-bare"] === "true";
-  if (bare || parseGitHubUrl(safe))
+  if (!sent && (bare || parseGitHubUrl(safe)))
     return (
       <InLink.Provider value={true}>
         <GitHubRefLink href={safe} open={OpenLink} bare={bare} active={!streaming}>
@@ -498,6 +501,26 @@ const components: Components = {
 const urlTransform: NonNullable<Options["urlTransform"]> = (url) =>
   /^file:/i.test(url) || /^jai:chat\/[0-9a-f-]{36}$/.test(url) ? url : defaultUrlTransform(url);
 const plain = [remarkGfm];
+const sentPlugins = [remarkGfm, remarkBreaks];
+
+/** Sent text is formatted for reading only. HTML is shown as text, and links
+ * don't look up GitHub data just because the user pasted an address. */
+export const SentMarkdown = memo(function SentMarkdown({ content }: { content: string }) {
+  return (
+    <div className="ws-markdown ws-sent-markdown">
+      <SentMessage.Provider value={true}>
+        <ReactMarkdown
+          remarkPlugins={sentPlugins}
+          components={components}
+          urlTransform={urlTransform}
+        >
+          {content}
+        </ReactMarkdown>
+      </SentMessage.Provider>
+    </div>
+  );
+});
+
 type Plugins = NonNullable<Options["remarkPlugins"]>;
 const refPlugins = new Map<string, Plugins>();
 const pluginsFor = (repo: string | null, streaming: boolean): Plugins => {
