@@ -10981,7 +10981,7 @@ export class ChatEngine extends EventEmitter {
         applied = false,
         dropped = 0;
       let asyncApply: ReturnType<MemorySlot["applyReflection"]> | undefined;
-      this.transaction(() => {
+      const apply = () => {
         // Read again: applied exactly once (a row another run applied first is left alone), and with an outcome a check may have replaced while the request ran.
         const current = this.db.prepare("SELECT * FROM reflections WHERE turn_id=?").get(turnId);
         if (current?.state !== "pending") return;
@@ -10991,9 +10991,13 @@ export class ChatEngine extends EventEmitter {
           promptedOutcome: row.outcome,
           proposalIds,
           ...(existingPlaybook.length ? { editableLessons: existingPlaybook } : {}),
-          onDrop: () => {
-            dropped++;
-          },
+          ...(!memory.operationStatus
+            ? {
+                onDrop: () => {
+                  dropped++;
+                },
+              }
+            : {}),
         });
         if (applyOut instanceof Promise) {
           asyncApply = applyOut;
@@ -11011,7 +11015,10 @@ export class ChatEngine extends EventEmitter {
           )
           .run(new Date().toISOString(), turnId);
         applied = true;
-      });
+      };
+      if (memory.operationStatus) apply();
+      else this.transaction(apply);
+
       if (asyncApply) {
         const resolvedApply = await asyncApply;
         if (this.closed) return;
@@ -11084,6 +11091,44 @@ export class ChatEngine extends EventEmitter {
       .get(turnId)?.memory;
     if (owner && owner !== this.memoryTag)
       throw new Error(`That turn's reflection belongs to ${owner}, not ${this.memoryTag}.`);
+    if (memory.operationStatus) {
+      // The checked outcome belongs to Core, even if the reflection has not yet reached the plugin.
+      this.db.exec(
+        "CREATE TABLE IF NOT EXISTS memory_verification_intents (turn_id TEXT PRIMARY KEY, operation TEXT NOT NULL, outcome TEXT NOT NULL, source TEXT NOT NULL, applied INTEGER NOT NULL)",
+      );
+      let operation = "";
+      this.transaction(() => {
+        const previous = this.db
+          .prepare(
+            "SELECT operation,outcome,source,applied FROM memory_verification_intents WHERE turn_id=?",
+          )
+          .get(turnId);
+        operation =
+          previous?.outcome === outcome && previous?.source === source && previous?.applied === 0
+            ? String(previous.operation)
+            : `verify:${turnId}:${randomUUID()}`;
+        this.db
+          .prepare(
+            "INSERT INTO memory_verification_intents VALUES(?,?,?,?,0) ON CONFLICT(turn_id) DO UPDATE SET operation=excluded.operation,outcome=excluded.outcome,source=excluded.source,applied=0",
+          )
+          .run(turnId, operation, outcome, source);
+        this.db
+          .prepare("UPDATE reflections SET outcome=?,outcome_source=? WHERE turn_id=?")
+          .run(outcome, source, turnId);
+      });
+      return Promise.resolve(memory.verify(turnId, outcome, source, operation)).then(
+        async (res) => {
+          if (!this.closed)
+            this.db
+              .prepare(
+                "UPDATE memory_verification_intents SET applied=1 WHERE turn_id=? AND operation=?",
+              )
+              .run(turnId, operation);
+          if (res.changed && res.storeId) await memory.renderLessons(res.storeId);
+          return res;
+        },
+      );
+    }
     this.transaction(() => {
       const raw = memory.verify(turnId, outcome, source);
       if (raw instanceof Promise) pending = raw;
@@ -12375,7 +12420,7 @@ export class ChatEngine extends EventEmitter {
           return finalize();
         };
         let raw!: ReturnType<MemorySlot["write"]>;
-        this.transaction(() => {
+        const write = () => {
           raw = memory.write(
             { op, name, text, reason, confirm_distinct_from: confirm },
             {
@@ -12383,14 +12428,17 @@ export class ChatEngine extends EventEmitter {
               storeId: PERSONAL_STORE,
               turnId,
               handWritten,
-              receipt,
+              ...(!memory.operationStatus ? { receipt } : {}),
             },
           );
           if (!(raw instanceof Promise) && !raw.isError && deferredReceipt !== null) {
             receiptWritten = true;
             writeReceipt(deferredReceipt);
           }
-        });
+        };
+        if (memory.operationStatus) write();
+        else this.transaction(write);
+
         if (raw instanceof Promise) return raw.then((resolved) => finish(resolved, true));
         return finish(raw, false);
       },

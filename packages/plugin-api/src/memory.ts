@@ -256,6 +256,7 @@ export interface MemorySlot {
     turnId: string,
     outcome: string,
     source: "verified" | "user",
+    operationId?: string,
   ):
     | { storeId: string | null; changed: boolean }
     | Promise<{ storeId: string | null; changed: boolean }>;

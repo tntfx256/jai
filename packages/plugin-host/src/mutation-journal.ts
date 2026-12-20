@@ -114,6 +114,7 @@ export class RemoteMutationJournal {
     lookup: () => Promise<MutationStatus>,
   ): Promise<Value> {
     operationId(id);
+    if (this.#db.isTransaction) return Promise.reject(new PluginRpcError("OUTCOME_UNKNOWN"));
     const hash = requestHash(request);
     const running = this.#running.get(id);
     if (running) {
@@ -149,7 +150,7 @@ export class RemoteMutationJournal {
         throw new PluginRpcError("OUTCOME_UNKNOWN");
       }
     })();
-    this.#running.set(id, { hash, ...binding, result });
+    this.#running.set(id, { hash, principal: binding.principal, sha256: binding.sha256, result });
     void result.finally(() => this.#running.delete(id)).catch(() => {});
     return result;
   }
