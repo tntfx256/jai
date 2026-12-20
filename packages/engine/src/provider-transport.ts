@@ -599,6 +599,8 @@ export function createTransport({
   ): RunRequest => ({
     route: request.route,
     messages: request.messages,
+    ...(request.purpose ? { purpose: request.purpose } : {}),
+    ...(request.compactionFor ? { compactionFor: request.compactionFor } : {}),
     signal: request.signal,
     ...(request.cancelProviderDiscovery ? { cancelProviderDiscovery: true } : {}),
     onDelta: request.onDelta ?? (() => {}),

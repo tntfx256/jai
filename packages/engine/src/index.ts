@@ -9348,6 +9348,8 @@ export class ChatEngine extends EventEmitter {
                                 const res = await this.transport.run({
                                   route: targetRoute,
                                   messages,
+                                  purpose: "compaction",
+                                  compactionFor: route.id,
                                   signal: pluginSignal
                                     ? AbortSignal.any([signal, pluginSignal])
                                     : signal,

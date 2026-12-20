@@ -245,6 +245,9 @@ export type RunResult =
 /** One request to a model. onDelta receives streamed text; tools is set when the turn offers tools. */
 export interface RunRequest {
   route: Route;
+  /** Host-selected purpose and exact primary route for a scoped compaction request. */
+  purpose?: "compaction" | "reflection" | "curation" | "work-check" | "loop-check";
+  compactionFor?: string;
   messages: ChatMessage[];
   /** Disable initial-round rate-limit retries when another route is available. */
   retryRateLimits?: boolean;
