@@ -142,6 +142,8 @@ export interface MemoryApplyReflectionResult {
 }
 
 export interface MemoryWriteContext {
+  /** Stable Core-generated operation ID for an out-of-process mutation. */
+  operationId?: string;
   storeId: string;
   turnId: string | null;
   /** Hand-written memories in scope: they own their names, and count in the near-match check. */
@@ -174,6 +176,11 @@ export interface MemoryStoredEntry {
 }
 
 /** Scoped host services provided to an out-of-process memory plugin (decoupled from Core's `jai.sqlite`). */
+export type MemoryMutationStatus =
+  | { state: "absent" | "unknown" }
+  | { state: "committed"; value: unknown };
+export const memoryReflectionOperationId = (turnId: string) => `reflection:${turnId}`;
+
 export interface MemoryHostServices {
   /** Plugin-owned data directory under `<userData>/plugins-data/<id>/`. */
   pluginDataRoot: string;
@@ -199,6 +206,8 @@ export interface MemorySlot {
   readonly includeTimestamps?: boolean;
   readonly stableMemoryTools?: boolean;
   readonly stableMemoryPrefix?: boolean;
+  /** Resolve a previous remote operation without replaying its mutation. */
+  operationStatus?(operationId: string): Promise<MemoryMutationStatus>;
   repair(storeId?: string): void | Promise<void>;
   recallInputs(storeId: string): LearnedMemoryInput[] | Promise<LearnedMemoryInput[]>;
   recall: RecallScorer;

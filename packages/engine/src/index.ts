@@ -68,6 +68,7 @@ import {
   type MemoryFactory,
   type MemorySlot,
   type MemoryWriteRequest,
+  memoryReflectionOperationId,
 } from "@jai/plugin-api/memory";
 import { NONE_SKILLS, skillsTag, type SkillSystem } from "@jai/plugin-api/skills";
 import {
@@ -10771,18 +10772,20 @@ export class ChatEngine extends EventEmitter {
   resumeReflections() {
     if (this.#pluginAdmissionHeld) return;
     if (this.closed || this.shuttingDown) return;
-    this.db
-      .prepare(
-        "UPDATE reflections SET state='failed', error=coalesce(error,'Out of attempts') WHERE state='pending' AND attempts>=?",
-      )
-      .run(REFLECTION_ATTEMPTS);
+    const remote = Boolean(this.memory.operationStatus);
+    if (!remote)
+      this.db
+        .prepare(
+          "UPDATE reflections SET state='failed', error=coalesce(error,'Out of attempts') WHERE state='pending' AND attempts>=? AND memory=?",
+        )
+        .run(REFLECTION_ATTEMPTS, this.memoryTag);
     if (!this.getSettings().learnFromWork) return;
     // Only the active memory's own: another implementation's pending work waits for it.
     for (const { turn_id } of this.db
       .prepare(
-        "SELECT turn_id FROM reflections WHERE state='pending' AND attempts<? AND memory=? ORDER BY created_at",
+        "SELECT turn_id FROM reflections WHERE state='pending' AND (attempts<? OR ?=1) AND memory=? ORDER BY created_at",
       )
-      .all(REFLECTION_ATTEMPTS, this.memoryTag))
+      .all(REFLECTION_ATTEMPTS, Number(remote), this.memoryTag))
       this.scheduleReflection(turn_id);
   }
   /**
@@ -10798,11 +10801,42 @@ export class ChatEngine extends EventEmitter {
     if (
       !row ||
       row.state !== "pending" ||
-      row.attempts >= REFLECTION_ATTEMPTS ||
+      (!memory.operationStatus && row.attempts >= REFLECTION_ATTEMPTS) ||
       !this.getSettings().learnFromWork ||
       row.memory !== memoryTag
     )
       return;
+    if (memory.operationStatus) {
+      const status = await memory
+        .operationStatus(memoryReflectionOperationId(turnId))
+        .catch(() => ({ state: "unknown" as const }));
+      if (this.closed || signal.aborted) return;
+      if (status.state === "committed") {
+        const value = status.value;
+        const changed =
+          typeof value === "boolean"
+            ? value
+            : Boolean(value && typeof value === "object" && "changed" in value && value.changed);
+        this.db
+          .prepare(
+            "UPDATE reflections SET state='applied',applied_at=?,error=NULL WHERE turn_id=? AND state='pending'",
+          )
+          .run(new Date().toISOString(), turnId);
+        if (changed) await memory.renderLessons(row.store_id);
+        return;
+      }
+      if (status.state === "unknown" || row.attempts >= REFLECTION_ATTEMPTS) {
+        this.db
+          .prepare(
+            "UPDATE reflections SET state='failed',error=? WHERE turn_id=? AND state='pending'",
+          )
+          .run(
+            status.state === "unknown" ? "Memory operation outcome is unknown" : "Out of attempts",
+            turnId,
+          );
+        return;
+      }
+    }
     if (this.pendingReflectGate.has(turnId)) {
       const gate = this.pendingReflectGate.get(turnId)!;
       this.pendingReflectGate.delete(turnId);
@@ -12344,7 +12378,13 @@ export class ChatEngine extends EventEmitter {
         this.transaction(() => {
           raw = memory.write(
             { op, name, text, reason, confirm_distinct_from: confirm },
-            { storeId: PERSONAL_STORE, turnId, handWritten, receipt },
+            {
+              operationId: `tool:${toolCallId ? createHash("sha256").update(toolCallId).digest("hex") : randomUUID()}`,
+              storeId: PERSONAL_STORE,
+              turnId,
+              handWritten,
+              receipt,
+            },
           );
           if (!(raw instanceof Promise) && !raw.isError && deferredReceipt !== null) {
             receiptWritten = true;
