@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { matchesModelKey, pickerModelLabel } from "@jai/plugin-api/models";
 import type { InstalledBinding } from "./supervisor.ts";
 import { PluginRpcError } from "./wire.ts";
 
@@ -8,6 +9,8 @@ export interface ProviderPolicy {
   provider: string;
   billing: "subscription" | "api-key";
   explicitOnly: boolean;
+  /** Reviewed official keyed adapters may offer only recognized free models to Automatic. */
+  automaticFreeKey?: boolean;
   sharesResults: boolean;
   background: "never" | "consent";
   quotaScope: "account" | "route";
@@ -24,6 +27,8 @@ export interface ApprovedRoute {
   aliases: string[];
   /** Security-sensitive route classifications come from the reviewed policy, not the discovery result. */
   free: boolean;
+  /** Host-derived eligibility; never copied from a plugin advertisement. */
+  automaticFree?: boolean;
 }
 export interface RouteAdvertisement {
   id: string;
@@ -32,6 +37,7 @@ export interface RouteAdvertisement {
   accountId: string;
   billing: ProviderPolicy["billing"];
   explicitOnly: boolean;
+  automaticFreeKey?: boolean;
   sharesResults: boolean;
   background: ProviderPolicy["background"];
   quotaScope: ProviderPolicy["quotaScope"];
@@ -87,7 +93,14 @@ function validPolicy(policy: ProviderPolicy): boolean {
     [policy.explicitOnly, policy.sharesResults, policy.managedSession, policy.userTurnOnly].every(
       (v) => typeof v === "boolean",
     ) &&
-    (!policy.userTurnOnly || (policy.explicitOnly && policy.background === "never"))
+    (!policy.userTurnOnly || (policy.explicitOnly && policy.background === "never")) &&
+    (policy.automaticFreeKey === undefined ||
+      policy.automaticFreeKey === false ||
+      (policy.automaticFreeKey === true &&
+        policy.billing === "api-key" &&
+        policy.explicitOnly &&
+        policy.background === "never" &&
+        ["openrouter", "orcarouter"].includes(policy.provider)))
   );
 }
 
@@ -109,7 +122,16 @@ export function pickOnlyPolicy(
   };
 }
 
-/** Only the host can register claims, policies, accounts and route identities. Plugin discoveries are checked against them. */
+/** The exact host-approved catalog entry must also match Core’s reviewed free-model allowlist. */
+export function isAutomaticFreeRoute(route: AuthorizedRoute): boolean {
+  return (
+    route.policy.automaticFreeKey === true &&
+    route.automaticFree === true &&
+    Boolean(pickerModelLabel(route))
+  );
+}
+
+/** Only the host registers claims, policies, accounts and route identities. Plugin discoveries are checked against them. */
 export class ClaimRegistry {
   readonly #db: DatabaseSync;
   readonly #current: (binding: ClaimBinding) => boolean;
@@ -214,7 +236,12 @@ export class ClaimRegistry {
     if (
       declared.size !== claims.declaredProviders.length ||
       offered.size !== claims.providers.length ||
-      claims.providers.some((p) => !validPolicy(p) || !declared.has(p.provider)) ||
+      claims.providers.some(
+        (p) =>
+          !validPolicy(p) ||
+          !declared.has(p.provider) ||
+          (p.automaticFreeKey && binding.id !== `jai/${p.provider}`),
+      ) ||
       offered.size !== declared.size
     )
       throw invalid();
@@ -237,6 +264,7 @@ export class ClaimRegistry {
           provider,
           billing,
           explicitOnly,
+          automaticFreeKey,
           sharesResults,
           background,
           quotaScope,
@@ -253,6 +281,7 @@ export class ClaimRegistry {
             provider,
             billing,
             explicitOnly,
+            automaticFreeKey,
             sharesResults,
             background,
             quotaScope,
@@ -326,6 +355,7 @@ export class ClaimRegistry {
       !validId(route.model) ||
       !validId(route.accountId) ||
       typeof route.free !== "boolean" ||
+      (route.automaticFree !== undefined && typeof route.automaticFree !== "boolean") ||
       !route.id.startsWith(`${route.provider}:`) ||
       new Set(route.aliases).size !== route.aliases.length ||
       route.aliases.some((s) => !validId(s) || !s.startsWith(`${route.provider}:`))
@@ -333,7 +363,9 @@ export class ClaimRegistry {
       throw invalid();
     this.#transaction(() => {
       this.#check(binding);
-      this.#policy(binding, route.provider);
+      const policy = this.#policy(binding, route.provider);
+      if (route.automaticFree && (!policy.automaticFreeKey || !pickerModelLabel(route)))
+        throw invalid();
       this.#account(binding, route.provider, route.accountId);
       const target = JSON.stringify([route.provider, route.model]);
       const exactTarget = JSON.stringify([route.provider, route.model, route.accountId]);
@@ -346,7 +378,7 @@ export class ClaimRegistry {
         if (alias !== canonical && alias !== route.id)
           this.#reserve("pin", alias, binding, exactTarget);
       }
-      const { id, provider, model, accountId, aliases, free } = route;
+      const { id, provider, model, accountId, aliases, free, automaticFree } = route;
       this.#db
         .prepare(
           "INSERT INTO plugin_claim_routes VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT(plugin, principal, hash, id) DO UPDATE SET route=excluded.route, advertised=0",
@@ -356,7 +388,7 @@ export class ClaimRegistry {
           binding.principal,
           binding.sha256,
           id,
-          JSON.stringify({ id, provider, model, accountId, aliases, free }),
+          JSON.stringify({ id, provider, model, accountId, aliases, free, automaticFree }),
         );
     });
   }
@@ -385,6 +417,7 @@ export class ClaimRegistry {
           !approved.aliases.every((alias) => candidate.aliases.includes(alias)) ||
           candidate.billing !== policy.billing ||
           candidate.explicitOnly !== policy.explicitOnly ||
+          Boolean(candidate.automaticFreeKey) !== Boolean(policy.automaticFreeKey) ||
           candidate.sharesResults !== policy.sharesResults ||
           candidate.background !== policy.background ||
           candidate.quotaScope !== policy.quotaScope ||
@@ -434,6 +467,7 @@ export class ClaimRegistry {
   authorizeRoute(binding: ClaimBinding, routeId: string, intent: RouteIntent): AuthorizedRoute {
     const route = this.#liveRoute(binding, routeId);
     const { policy } = route;
+    const free = isAutomaticFreeRoute(route);
     if (
       !["picked", "automatic", "failover"].includes(intent.selection) ||
       [
@@ -450,11 +484,14 @@ export class ClaimRegistry {
         ![route.id, `${route.provider}:${route.model}`, ...route.aliases].includes(
           intent.preferred,
         )) ||
-      ((policy.explicitOnly || policy.userTurnOnly) && intent.selection !== "picked") ||
+      ((policy.explicitOnly || policy.userTurnOnly) &&
+        intent.selection !== "picked" &&
+        !(free && intent.selection === "automatic" && intent.userTurn && !intent.background)) ||
       (policy.userTurnOnly && (!intent.userTurn || intent.background)) ||
       (intent.background && (policy.background === "never" || !intent.backgroundConsent)) ||
       (intent.incomingEmail && (!intent.background || route.provider === "codex")) ||
       (policy.billing === "api-key" &&
+        !free &&
         (!intent.billingConsent ||
           (intent.selection !== "picked" && !intent.automaticKeyBilling))) ||
       (intent.selection === "failover" &&
@@ -462,6 +499,33 @@ export class ClaimRegistry {
     )
       throw deny();
     return route;
+  }
+  /** The Core may select its configured cheaper model, only on the very same live provider account. */
+  compactionIntent(
+    binding: ClaimBinding,
+    primaryId: string,
+    targetId: string,
+    configuredModel: string | null,
+    intent: RouteIntent,
+  ): RouteIntent {
+    const primary = this.authorizeRoute(binding, primaryId, intent);
+    if (primaryId === targetId) return intent;
+    const target = this.#liveRoute(binding, targetId);
+    if (
+      !configuredModel ||
+      !matchesModelKey(target, configuredModel) ||
+      primary.provider !== target.provider ||
+      primary.accountId !== target.accountId ||
+      primary.identity !== target.identity ||
+      target.policy.managedSession ||
+      target.policy.userTurnOnly
+    )
+      throw deny();
+    // The setting is a separate explicit choice only for a picked turn. Automatic still applies
+    // its own eligibility and billing gate, including a paid-model denial without automatic consent.
+    const adjusted = intent.selection === "picked" ? { ...intent, preferred: target.id } : intent;
+    this.authorizeRoute(binding, target.id, adjusted);
+    return adjusted;
   }
   canShareResults(
     from: ClaimBinding,

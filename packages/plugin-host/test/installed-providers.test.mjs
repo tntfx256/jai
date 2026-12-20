@@ -12,6 +12,7 @@ import { ChatEngine } from "@jai/engine";
 import { createTransport } from "@jai/engine/provider-transport";
 import { buildPlugin, inspectPlugin } from "@jai/plugin-store/archive";
 import { TestContextSlot } from "../../engine/test/fixtures/test-context.mjs";
+import { routers } from "../../plugins/router/src/routers.ts";
 import { ClaimRegistry } from "../src/claims.ts";
 import { InstalledProviders } from "../src/installed-providers.ts";
 import { nodeLauncher } from "../src/node-launcher.ts";
@@ -79,6 +80,24 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
     const provider = isChatGPT ? "codex" : name;
     const model = isChatGPT ? planModel.slug : keyedModel.id;
     const preferred = `${provider}:${model}`;
+    const cheaperModel = isChatGPT
+      ? "gpt-fixture-cheap"
+      : name === "openrouter"
+        ? "nvidia/nemotron-3.5-super-vl:free"
+        : "deepseek/deepseek-v4.1-flash-free";
+    const hiddenFree = "fixture/unreviewed:free";
+    const catalog = isChatGPT
+      ? { models: [planModel, { ...planModel, slug: cheaperModel }] }
+      : {
+          data: [
+            keyedModel,
+            ...[cheaperModel, hiddenFree].map((id) => ({
+              ...keyedModel,
+              id,
+              pricing: { prompt: "0", completion: "0", request: "0" },
+            })),
+          ],
+        };
     const posts = [];
     let holdResponse;
     const server = createServer(async (req, res) => {
@@ -87,7 +106,7 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
         if (req.url.endsWith("/key")) {
           res.end(JSON.stringify({ data: { is_management_key: false } }));
         } else if (req.url.endsWith("/models") || req.url.endsWith("/models/user")) {
-          res.end(JSON.stringify(isChatGPT ? { models: [planModel] } : { data: [keyedModel] }));
+          res.end(JSON.stringify(catalog));
         } else {
           assert.ok(req.url.endsWith(isChatGPT ? "/responses" : "/chat/completions"));
           let body = "";
@@ -130,10 +149,27 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
       dir,
     );
     const transport = createTransport();
-    let wrongAccount = false;
+    let wrongAccount = false,
+      compactNext = false;
     const engine = new ChatEngine({
       dbPath: ":memory:",
-      contextSlots: { "test-context@1": TestContextSlot },
+      routers,
+      contextSlots: {
+        "test-context@1": {
+          ...TestContextSlot,
+          async prepare(chatId, request, host) {
+            if (compactNext) {
+              compactNext = false;
+              const summary = await host.modelCall({
+                purpose: "compaction",
+                messages: [{ role: "user", content: "Summarize fixture" }],
+              });
+              assert.equal(summary, "fixture answer");
+            }
+            return TestContextSlot.prepare(chatId, request);
+          },
+        },
+      },
       pluginInvocationStorage: new AsyncLocalStorage(),
       transport: {
         ...transport,
@@ -152,6 +188,7 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
           ),
       },
     });
+    engine.setSetting("router", "none@1");
     const scopes = [];
     let current = true,
       grant = true,
@@ -302,8 +339,16 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
       binding,
       isChatGPT ? { kind: "signIn" } : { kind: "saveKey", key: secret },
     );
-    const [route] = await providers[0].routes({ pinned: provider });
+    const all = await providers[0].routes({ pinned: provider });
+    const route = all.find((route) => route.model === model);
+    const cheap = all.find((route) => route.model === cheaperModel);
+    assert.ok(route && cheap);
     assert.equal(route.model, model);
+    if (!isChatGPT) {
+      assert.equal(route.chatPickOnly, true);
+      assert.equal(cheap.chatPickOnly, false);
+      assert.equal(all.find((route) => route.model === hiddenFree).chatPickOnly, true);
+    }
     transport.invalidateRoutes();
     const chat = engine.createChat("Fixture");
     assert.equal(
@@ -317,13 +362,39 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
       ),
     );
     assert.equal(engine.currentPluginInvocation(), undefined);
+    if (!isChatGPT) {
+      // Core without an installed Router picks the sole eligible reviewed free model even without paid consent.
+      billingConsent = false;
+      transport.invalidateRoutes();
+      const automatic = await engine.send(engine.createChat("Automatic free").id, "test");
+      assert.equal(automatic.messages.at(-1).content, "fixture answer");
+      assert.equal(posts.at(-1).model, cheaperModel);
+      // The actual Router's key fallback uses exactly the same reviewed free-route authority.
+      engine.setSetting("router", "cards@1");
+      transport.invalidateRoutes();
+      const fallback = await engine.send(engine.createChat("Router free fallback").id, "test");
+      assert.equal(fallback.messages.at(-1).content, "fixture answer");
+      assert.equal(posts.at(-1).model, cheaperModel);
+      engine.setSetting("router", "none@1");
+      billingConsent = true;
+    }
+    engine.setSetting("compactionModel", `${provider}:${cheaperModel}`);
+    compactNext = true;
+    const before = posts.length;
+    const compacted = await engine.send(engine.createChat("Compaction").id, "test", preferred);
+    assert.equal(compacted.messages.at(-1).content, "fixture answer");
+    assert.deepEqual(
+      posts.slice(before).map((post) => post.model),
+      [cheaperModel, model],
+    );
+    const baseline = posts.length;
 
     // No model call can take place without an actual Core invocation.
     await assert.rejects(
       providers[0].run({ route, messages: [{ role: "user", content: "out of scope" }] }),
       { code: "PERMISSION_DENIED" },
     );
-    const scoped = (userTurn, work) =>
+    const scoped = (userTurn, work, selection = preferred) =>
       engine.withPluginInvocation(
         {
           chatId: chat.id,
@@ -332,11 +403,37 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
           signal: new AbortController().signal,
           purpose: "turn",
           userTurn,
-          preferred,
+          preferred: selection,
         },
         work,
       );
     const request = { route, messages: [{ role: "user", content: "fixture" }] };
+    await assert.rejects(
+      scoped(true, () => providers[0].run({ ...request, route: cheap })),
+      { code: "PERMISSION_DENIED" },
+    );
+    await assert.rejects(
+      scoped(true, () =>
+        providers[0].run({
+          ...request,
+          route: cheap,
+          purpose: "compaction",
+          compactionFor: "wrong-route",
+        }),
+      ),
+      { code: "PERMISSION_DENIED" },
+    );
+    if (!isChatGPT) {
+      const arbitrary = all.find((route) => route.model === hiddenFree);
+      await assert.rejects(
+        scoped(true, () => providers[0].run({ ...request, route: arbitrary }), "automatic"),
+        { code: "PERMISSION_DENIED" },
+      );
+      await assert.rejects(
+        scoped(true, () => providers[0].run(request), "automatic"),
+        { code: "PERMISSION_DENIED" },
+      );
+    }
     await assert.rejects(
       scoped(false, () => providers[0].run(request)),
       { code: "PERMISSION_DENIED" },
@@ -349,7 +446,7 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
     );
     wrongAccount = true;
     await engine.send(engine.createChat("Wrong account").id, "test", preferred).catch(() => {});
-    assert.equal(posts.length, 1);
+    assert.equal(posts.length, baseline);
     wrongAccount = false;
     if (!isChatGPT) {
       billingConsent = false;
@@ -358,19 +455,21 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
         { code: "PERMISSION_DENIED" },
       );
       await engine.send(engine.createChat("No spend").id, "test", preferred).catch(() => {});
-      assert.equal(posts.length, 1);
+      assert.equal(posts.length, baseline);
       billingConsent = true;
     }
     // A wake is a real non-user Core invocation, despite a user-selected model pin.
     await engine.runTurn(chat.id, { text: null, preferred }).catch(() => {});
-    assert.equal(posts.length, 1);
+    assert.equal(posts.length, baseline);
     grant = false;
     await engine.send(engine.createChat("No grant").id, "test", preferred).catch(() => {});
-    assert.equal(posts.length, 1);
+    assert.equal(posts.length, baseline);
     grant = true;
 
     // Revoking the credential while a live model response is stalled aborts that actual Core turn.
-    const [fresh] = await providers[0].routes({ pinned: provider });
+    const fresh = (await providers[0].routes({ pinned: provider })).find(
+      (route) => route.model === model,
+    );
     assert.ok(fresh);
     const entered = new Promise((resolve) => (holdResponse = resolve));
     const inFlight = scoped(true, () => providers[0].run({ ...request, route: fresh })).then(
@@ -409,7 +508,7 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
     } finally {
       clearTimeout(timer);
     }
-    assert.equal(posts.length, 2);
+    assert.equal(posts.length, baseline + 1);
     assert.deepEqual(await providers[0].routes({ pinned: provider }), []);
     await composition.withdraw([binding]);
     current = false;

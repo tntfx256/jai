@@ -18,7 +18,13 @@ import {
   type SendOptions,
 } from "@jai/engine/rounds";
 import type { PluginSupervisor, InstalledBinding, Authority } from "./supervisor.ts";
-import type { ClaimRegistry, RouteIntent, ProviderPolicy, AuthorizedRoute } from "./claims.ts";
+import {
+  isAutomaticFreeRoute,
+  type ClaimRegistry,
+  type RouteIntent,
+  type ProviderPolicy,
+  type AuthorizedRoute,
+} from "./claims.ts";
 import { dto, object, isOpened, isRoute, isProviderError, type ErrorDTO } from "./provider-wire.ts";
 import { type Value, PluginRpcError } from "./wire.ts";
 
@@ -122,7 +128,7 @@ export function providerProxy(
   const authority: ProviderAuthority = {
     billing: policy.billing,
     sharesResults: policy.sharesResults,
-    explicitOnly: policy.explicitOnly,
+    explicitOnly: policy.explicitOnly && !policy.automaticFreeKey,
     quotaScope: policy.quotaScope,
     managedSession: policy.managedSession,
     reportsQuota: options.reportsQuota,
@@ -213,7 +219,7 @@ export function providerProxy(
       billing: policy.billing === "api-key" ? "key" : undefined,
       managedSession: policy.managedSession,
       userTurnOnly: policy.userTurnOnly,
-      chatPickOnly: policy.explicitOnly,
+      chatPickOnly: policy.explicitOnly && !isAutomaticFreeRoute(authorized),
       providerLabel: options.label,
     };
   };
@@ -262,7 +268,9 @@ export function providerProxy(
         const safe = routes.map((route, index) => sanitizedRoute(route, approved[index]));
         cache.clear();
         for (const route of safe) cache.set(route.id, structuredClone(route));
-        return query.matchesPin ? safe.filter(query.matchesPin) : safe;
+        // Core caches this provider's catalog across pins and selects the pinned model itself.
+        // It also needs the other reviewed same-account models for the configured compaction choice.
+        return safe;
       } catch (error) {
         cache.clear();
         // A failed refresh must not publish an unverified new snapshot (or reuse a stale one).

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import type { ChatEngine, PluginInvocation } from "@jai/engine";
+import { pickerModelLabel } from "@jai/plugin-api/models";
 import { providerPluginEntry, type ProviderEntry } from "@jai/engine/provider-transport";
 import type { ProviderPlugin, Route, RunRequest } from "@jai/plugin-api/contracts";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
@@ -43,7 +44,7 @@ export type ProviderSetting =
   | { kind: "signIn"; accountId?: string };
 
 export interface InstalledProvidersOptions {
-  engine: Pick<ChatEngine, "currentPluginInvocation" | "onPluginInvocationEnd">;
+  engine: Pick<ChatEngine, "currentPluginInvocation" | "onPluginInvocationEnd" | "getSettings">;
   supervisor(): PluginSupervisor;
   claims: ClaimRegistry;
   storage: PluginStorage;
@@ -103,8 +104,12 @@ const nativeMethods = [
 ];
 
 function policyFor(review: ReviewedProvider): ProviderPolicy {
-  if (review.kind === "generic") return review.policy;
-  if (review.kind === "keyed") return pickOnlyPolicy(review.provider, "api-key");
+  if (review.kind === "generic") {
+    if (review.policy.automaticFreeKey) throw denied();
+    return review.policy;
+  }
+  if (review.kind === "keyed")
+    return { ...pickOnlyPolicy(review.provider, "api-key"), automaticFreeKey: true };
   if (review.kind === "chatgpt")
     return {
       ...pickOnlyPolicy("codex", "subscription"),
@@ -301,7 +306,7 @@ export class InstalledProviders {
     const consent = this.#options.consent(prepared.binding, invocation, request);
     if (!consent.allowed) throw denied();
     const picked = invocation.preferred !== "automatic";
-    return {
+    const intent: RouteIntent = {
       selection: picked ? "picked" : "automatic",
       preferred: invocation.preferred,
       background: !invocation.userTurn,
@@ -311,6 +316,17 @@ export class InstalledProviders {
       billingConsent: consent.billingConsent,
       automaticKeyBilling: consent.automaticKeyBilling,
     };
+    if (request.purpose === "compaction") {
+      if (!request.compactionFor) throw denied();
+      return this.#options.claims.compactionIntent(
+        prepared.binding,
+        request.compactionFor,
+        request.route.id,
+        this.#options.engine.getSettings().compactionModel,
+        intent,
+      );
+    }
+    return intent;
   }
   #makeScope(
     prepared: Prepared,
@@ -497,6 +513,7 @@ export class InstalledProviders {
       if (Object.keys(route.legacyEfforts ?? {}).length) throw denied();
       let id: string;
       let free = false;
+      let automaticFree: boolean | undefined;
       if (review.kind === "keyed") {
         id = `${review.provider}:default:${account.identity}:${route.model}`;
         free =
@@ -505,6 +522,11 @@ export class InstalledProviders {
           (route.pricing?.prompt === 0 &&
             route.pricing?.completion === 0 &&
             (route.pricing?.request ?? 0) === 0);
+        // Recognized free models are Core's exact reviewed picker allowlist, with no contradictory positive price.
+        // Arbitrary zero-price advertisements and ':free' suffixes alone never give Automatic eligibility.
+        automaticFree =
+          Boolean(pickerModelLabel(route)) &&
+          Object.values(route.pricing ?? {}).every((price) => price === 0);
       } else if (review.kind === "chatgpt") {
         id = `codex:plan:${account.identity}:${route.model}`;
         if (route.profileId !== account.id) throw denied();
@@ -531,6 +553,7 @@ export class InstalledProviders {
         accountId: account.id,
         aliases: [],
         free,
+        automaticFree,
       };
     });
     for (const route of reviewed) this.#options.claims.approveRoute(prepared.binding, route);
