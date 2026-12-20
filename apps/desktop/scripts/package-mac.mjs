@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import { artifactInventory } from "./artifact-inventory.mjs";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
 import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
+import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
 // Run by `pnpm package:mac` after `pnpm build`, which compiles the TypeScript to dist/ and builds the renderer there.
 const desktop = path.resolve(import.meta.dirname, "..");
@@ -72,11 +73,12 @@ function copyAssets(source, dest) {
   }
 }
 
-function copyCompiled(source, dest) {
+function copyCompiled(source, dest, excluded = () => false) {
   cpSync(source, dest, {
     recursive: true,
     // Build hashes and the deferred wake programs are excluded from the public package.
     filter: (file) =>
+      !excluded(file) &&
       !/(\.d\.[cm]?ts|\.tsbuildinfo|\.sha256)$/.test(file) &&
       !/(^|\/)(jai-wake|jai-wake-helper)$/.test(file),
   });
@@ -171,6 +173,20 @@ export function setUsageDescriptions(plist, run = execFileSync) {
 
 async function packageMac() {
   const appIdentity = packageIdentity();
+  const cleanConfig = process.env.JAI_MARKETPLACE_CONFIG
+    ? path.resolve(process.env.JAI_MARKETPLACE_CONFIG)
+    : undefined;
+  if (appIdentity.official && !cleanConfig)
+    throw new Error("Official packages require JAI_MARKETPLACE_CONFIG");
+  if (cleanConfig) readMarketplaceConfig(cleanConfig, false);
+  const packagedWorkspaces = cleanConfig
+    ? workspacePackages.filter(
+        (name) =>
+          name !== "@tntfx/jai-core" &&
+          name !== "@jai/providers" &&
+          !/^@jai\/[^/]+-plugin$/.test(name),
+      )
+    : workspacePackages;
   const destination = path.join(root, "release", `${appIdentity.display}.app`);
   const rehearsal = process.env.JAI_UNSIGNED_PACKAGE === "1";
   for (const required of [
@@ -210,11 +226,35 @@ async function packageMac() {
   const target = path.join(destination, "Contents/Resources/app");
   const copiedDependencies = new Set();
   copyCompiled(path.join(desktop, "dist"), path.join(target, "dist"));
-  for (const name of workspacePackages) {
+  if (cleanConfig) {
+    const entry = path.join(target, "dist", "main.js");
+    const compiled = await require("esbuild").transform(readFileSync(entry, "utf8"), {
+      loader: "js",
+      format: "esm",
+      target: "node26",
+      define: { __JAI_CLEAN_SLATE_PACKAGE__: "true" },
+      minifySyntax: true,
+    });
+    if (
+      /import\(["'](?:@tntfx\/jai-core(?:\/|["'])|@jai\/providers(?:\/|["'])|@jai\/[^/]+-plugin)/.test(
+        compiled.code,
+      )
+    )
+      throw new Error("Clean Slate entry still imports compatibility packages");
+    writeFileSync(entry, compiled.code);
+    cpSync(cleanConfig, path.join(target, "marketplace.json"));
+  }
+  for (const name of packagedWorkspaces) {
     const source = packageDir(name),
       dest = path.join(target, "node_modules", name);
     const workspaceManifest = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8"));
-    copyCompiled(path.join(source, "dist"), path.join(dest, "dist"));
+    copyCompiled(path.join(source, "dist"), path.join(dest, "dist"), (file) =>
+      Boolean(
+        cleanConfig &&
+        name === "@jai/accounts" &&
+        /\/(planner|planner-cache)\.[cm]?js(?:\.map)?$/.test(file),
+      ),
+    );
     copyAssets(path.join(source, "src"), path.join(dest, "dist"));
     copyDependencies(source, target, copiedDependencies);
     if (name === "memory-retrieval") {
@@ -287,6 +327,19 @@ async function packageMac() {
   }
   cpSync(path.join(root, "LICENSE"), path.join(destination, "Contents/Resources/LICENSE.jai"));
   cpSync(path.join(root, "NOTICE"), path.join(destination, "Contents/Resources/NOTICE.jai"));
+  if (cleanConfig && appIdentity.official) {
+    const urls = JSON.stringify([
+      { CFBundleURLName: appIdentity.bundle, CFBundleURLSchemes: ["jai"] },
+    ]);
+    try {
+      execFileSync("/usr/bin/plutil", ["-extract", "CFBundleURLTypes", "json", "-o", "-", plist], {
+        stdio: "ignore",
+      });
+      execFileSync("/usr/bin/plutil", ["-replace", "CFBundleURLTypes", "-json", urls, plist]);
+    } catch {
+      execFileSync("/usr/bin/plutil", ["-insert", "CFBundleURLTypes", "-json", urls, plist]);
+    }
+  }
   // Before the signature: the signature covers Info.plist.
   setUsageDescriptions(plist);
   if (process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {

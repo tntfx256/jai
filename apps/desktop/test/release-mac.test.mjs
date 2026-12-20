@@ -78,6 +78,7 @@ test("Clean Slate release inventory refuses compatibility and bundled plugin cod
     "@jai/plugin-store",
     "@jai/plugin-host",
     "@jai/native-shell",
+    "@jai/account-auth",
   ].map((name) => ({
     name,
   }));

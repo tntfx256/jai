@@ -8,6 +8,7 @@ import path from "node:path";
 import { execRunner, findReleaseIdentity, nestedCode, signApp } from "./mac-signing.mjs";
 import { packageIdentity } from "./app-identity.mjs";
 import { artifactInventory } from "./artifact-inventory.mjs";
+import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
 const XCRUN = "/usr/bin/xcrun";
 const SPCTL = "/usr/sbin/spctl";
@@ -80,6 +81,7 @@ export function assertCleanSlateInventory(inventory) {
     );
   for (const required of [
     "@jai/core-host",
+    "@jai/account-auth",
     "@jai/plugin-store",
     "@jai/plugin-host",
     "@jai/native-shell",
@@ -114,6 +116,10 @@ async function main() {
         ? "Rehearsal requires a ZIP destination and frozen source SHA."
         : "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
     );
+  const config = process.env.JAI_MARKETPLACE_CONFIG;
+  if (!config || !path.isAbsolute(config))
+    throw Error("JAI_MARKETPLACE_CONFIG must name an absolute public configuration file.");
+  readMarketplaceConfig(config, false);
   const archive = path.resolve(arg);
   if (!archive.endsWith(".zip")) throw Error("Expected a ZIP destination.");
   for (const output of [archive, `${archive}.sha256`, `${archive}.json`]) {
@@ -151,7 +157,11 @@ async function main() {
     run("git", ["clone", "--no-local", "--no-tags", "--no-checkout", root, checkout], scratch);
     run("git", ["checkout", "--detach", source], checkout);
     run("pnpm", ["install", "--frozen-lockfile"], checkout);
+    const stagedConfig = path.join(scratch, "marketplace.json");
+    await copyFile(config, stagedConfig, constants.COPYFILE_EXCL);
+    readMarketplaceConfig(stagedConfig, false);
     run("pnpm", ["package:mac"], checkout, {
+      JAI_MARKETPLACE_CONFIG: stagedConfig,
       JAI_UNSIGNED_PACKAGE: "1",
       JAI_VERIFY_ARTIFACT_LICENSES: "1",
       JAI_OFFICIAL_PACKAGE: "1",
@@ -177,8 +187,17 @@ async function main() {
     created.push(`${archive}.sha256`);
     await writeFile(
       `${archive}.json`,
-      JSON.stringify({ source, archive: path.basename(archive), rehearsal, inventory }, null, 2) +
-        "\n",
+      JSON.stringify(
+        {
+          source,
+          archive: path.basename(archive),
+          rehearsal,
+          marketplaceConfigSha256: await sha256(stagedConfig),
+          inventory,
+        },
+        null,
+        2,
+      ) + "\n",
       { flag: "wx" },
     );
     created.push(`${archive}.json`);
