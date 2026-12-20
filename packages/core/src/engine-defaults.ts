@@ -8,19 +8,22 @@ import { APP_INSTRUCTIONS, instructionSets } from "@jai/instructions-plugin/inst
 import { APP_ROUTER, routers } from "@jai/router-plugin/routers";
 
 /** The bundled plugins and selections shared by the official hosts. */
-export function engineDefaults(transport: ChatEngineOptions["transport"]) {
+export function engineDefaults(
+  transport: ChatEngineOptions["transport"],
+  options: Partial<ChatEngineOptions> = {},
+) {
   return {
     routers,
-    routerChoice: APP_ROUTER,
+    routerChoice: options.routers === undefined ? APP_ROUTER : undefined,
     contextSlots: contextSystems,
     compactor: new ModelCompactor(transport),
     memorySlots: memoryByTag,
-    memory: memorySystems["learned-v4"],
+    memory: options.memorySlots === undefined ? memorySystems["learned-v4"] : undefined,
     skillSlots: skillSystems,
-    skills: skillSystems[APP_SKILLS],
+    skills: options.skillSlots === undefined ? skillSystems[APP_SKILLS] : undefined,
     loggerSlots: loggers,
-    logger: APP_LOGGER,
+    logger: options.loggerSlots === undefined ? APP_LOGGER : undefined,
     instructionSlots: instructionSets,
-    instructions: APP_INSTRUCTIONS,
+    instructions: options.instructionSlots === undefined ? APP_INSTRUCTIONS : undefined,
   };
 }

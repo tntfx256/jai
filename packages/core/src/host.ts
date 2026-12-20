@@ -11,7 +11,6 @@ import type { Chat } from "@tntfx/jai-core-client/types";
 
 /** Domain defaults shared by the desktop, phone and independent host. Device-specific dependencies remain in the launcher. */
 export function createEngine(options: ChatEngineOptions): ChatEngine {
-  const defaults = engineDefaults(options.transport);
   return new ChatEngine({
     autoContinue: true,
     restrictBackgroundPlanUsage: true,
@@ -19,16 +18,8 @@ export function createEngine(options: ChatEngineOptions): ChatEngine {
     resumeAfterLimit: true,
     retryAfterFailure: true,
     toolTrace: "kept",
-    ...defaults,
+    ...engineDefaults(options.transport, options),
     ...options,
-    routerChoice:
-      options.routerChoice ?? (options.routers === undefined ? defaults.routerChoice : undefined),
-    memory: options.memory ?? (options.memorySlots === undefined ? defaults.memory : undefined),
-    skills: options.skills ?? (options.skillSlots === undefined ? defaults.skills : undefined),
-    logger: options.logger ?? (options.loggerSlots === undefined ? defaults.logger : undefined),
-    instructions:
-      options.instructions ??
-      (options.instructionSlots === undefined ? defaults.instructions : undefined),
   });
 }
 
