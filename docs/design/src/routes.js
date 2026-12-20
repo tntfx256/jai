@@ -428,6 +428,7 @@ const apps = {
 };
 const appIds = Object.keys(apps);
 /** The label of a section in the picker. */
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 const sectionLabel = (section) =>
   sectionLabels[section] ?? section[0].toUpperCase() + section.slice(1);
 /** Every screen of an app in the order the previous and next buttons walk. */
@@ -440,6 +441,7 @@ const orderOf = (app) =>
  * is missing or unknown falls back to the first one there is: an unknown app or section to the first screen of Desktop. `all` is every
  * screen of a section.
  */
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 function resolveRoute(hash) {
   const parts = hash.replace(/^#/, "").split("/");
   const app = Object.hasOwn(apps, parts[0])
@@ -453,4 +455,5 @@ function resolveRoute(hash) {
   const screen = known && (screens.some(([id]) => id === parts[1]) || parts[1] === "all");
   return [app, section, screen ? parts[1] : screens[0][0]];
 }
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 const routeHash = ([app, section, screen]) => `#${app}/${section}/${screen}`;

@@ -31,6 +31,7 @@ export function createPluginLog(
   return (event, fields) => {
     try {
       const safeEvent = String(redact(String(event ?? "")))
+        // eslint-disable-next-line no-control-regex -- Strip control characters from untrusted log labels.
         .replace(/[\r\n\u0000-\u001f\u007f]+/g, " ")
         .trim()
         .slice(0, 200);

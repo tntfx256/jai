@@ -821,7 +821,8 @@ test("ToolDiscoveryHost enforces mid-await revocation, close, timeout, capacity,
     },
     advance(ms) {
       now += ms;
-      for (const [id, t] of [...timers]) {
+      // Callbacks may enqueue timers, which belong to the next advance.
+      for (const [id, t] of Array.from(timers)) {
         if (t.at <= now && timers.delete(id)) t.cb();
       }
     },

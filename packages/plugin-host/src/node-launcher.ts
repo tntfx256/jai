@@ -27,6 +27,7 @@ export function pluginEnvironment(input: Environment): NodeJS.ProcessEnv {
   for (const name of ENVIRONMENT) {
     const value = input[name];
     if (value === undefined) continue;
+    // eslint-disable-next-line no-control-regex -- Reject control characters in host environment values.
     if (!value || value.length > 16384 || /[\u0000-\u001f\u007f]/.test(value))
       throw new Error("Invalid plugin environment");
     if ((name === "HOME" || name === "TMPDIR") && !isAbsolute(value))
@@ -102,7 +103,7 @@ function superviseChild(child: ChildProcess, terminateMs: number): LaunchedPlugi
       cleanupError = error;
     }
     resolveExit();
-    for (const listener of [...closeListeners]) listener();
+    for (const listener of Array.from(closeListeners)) listener();
   };
   child.once("exit", finish);
   child.once("error", finish);

@@ -349,7 +349,7 @@ test("a loader's files replace JAI's guides in a plain chat, as one trusted user
   assert.equal(codex.metrics.instructionsFallback, undefined);
   // Everything else in the request is as none@1 sends it.
   const none = recorded["shared and project guides"].messages.filter(
-    (m) => !/^Workspace instructions/.test(m.content),
+    (m) => !String(m.content).startsWith("Workspace instructions"),
   );
   assert.deepEqual(
     codex.messages.filter((m) => m !== codex.messages.at(-2) && !m.userInstructions),

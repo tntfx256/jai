@@ -42,7 +42,8 @@ export function utilityPluginLauncher(bootstrap: string, terminateMs = 2000): Pl
       child.once("exit", () => {
         ended = true;
         resolveExit();
-        for (const listener of [...listeners]) listener();
+        // Notify the listeners registered at exit, even if a callback unsubscribes.
+        for (const listener of Array.from(listeners)) listener();
       });
       const stop = () => {
         stopping ??= (async () => {

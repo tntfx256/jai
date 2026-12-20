@@ -275,7 +275,8 @@ export class PluginSupervisor {
         released = true;
         lease.abort();
         active.leases.delete(lease);
-        if (!active.leases.size) for (const listener of [...active.idleListeners]) listener();
+        if (!active.leases.size)
+          for (const listener of Array.from(active.idleListeners)) listener();
       },
     };
   }
@@ -372,7 +373,7 @@ export class PluginSupervisor {
     active.leases.clear();
     for (const { controller } of active.scopes.values()) controller.abort();
     active.scopes.clear();
-    for (const listener of [...active.idleListeners]) listener();
+    for (const listener of Array.from(active.idleListeners)) listener();
   }
   #quarantine(active: Active): void {
     if (

@@ -49,7 +49,7 @@ const include = (name) =>
   /^\.github\/(workflows|ISSUE_TEMPLATE)\//.test(name) ||
   name === ".github/pull_request_template.md" ||
   name === ".githooks/pre-commit" ||
-  /^docs\/public\//.test(name) ||
+  name.startsWith("docs/public/") ||
   /^docs\/design\/(src|test)\//.test(name) ||
   ["docs/design/build.mjs", "docs/design/index.dc.html", "docs/phone-node-surface.json"].includes(
     name,

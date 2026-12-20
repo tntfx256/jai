@@ -27,7 +27,7 @@ export function bufferBootstrap(transport: Transport): Transport {
     offMessage();
     offClose();
     transport.close();
-    for (const listener of [...closeListeners]) listener();
+    for (const listener of Array.from(closeListeners)) listener();
   }
   return {
     send: (frame: Frame) => transport.send(frame),

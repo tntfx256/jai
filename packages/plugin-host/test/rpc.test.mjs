@@ -69,6 +69,7 @@ test("wire checks exact envelopes, limits, functions, prototypes, sparse data an
     { ...frame, args: Buffer.from("secret") },
     { ...frame, args: () => {} },
     { ...frame, args: new Map() },
+    // eslint-disable-next-line no-sparse-arrays -- Exercise rejection of an actual array hole.
     { ...frame, args: [, 1] },
     {
       ...frame,
