@@ -14,6 +14,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@jai/account-auth": "workspace:*",
     "@jai/engine": "workspace:*",
     "@jai/plugin-api": "workspace:*",
     "@jai/plugin-store": "workspace:*"

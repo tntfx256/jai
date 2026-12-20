@@ -19,6 +19,7 @@ const packages = [
   "native-shell",
   "plugin-store",
   "accounts",
+  "account-auth",
   "chat-state",
   "core",
   "core-host",

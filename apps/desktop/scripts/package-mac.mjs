@@ -33,6 +33,7 @@ const workspacePackages = [
   "@jai/engine",
   "@jai/providers",
   "@jai/accounts",
+  "@jai/account-auth",
   "@jai/chat-state",
   "@jai/plugin-api",
   "@jai/plugin-host",
@@ -54,7 +55,9 @@ const workspacePackages = [
 const packageDir = (name) =>
   name === "memory-retrieval"
     ? path.join(root, "packages/memory-retrieval")
-    : path.dirname(require.resolve(`${name}/package.json`));
+    : name === "@jai/account-auth"
+      ? path.join(root, "packages/account-auth")
+      : path.dirname(require.resolve(`${name}/package.json`));
 
 // Files in src/ that are not TypeScript (embedding.swift) are read next to the compiled modules.
 function copyAssets(source, dest) {

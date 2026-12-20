@@ -5,6 +5,18 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": ["src"],
-  "references": [{ "path": "../engine" }, { "path": "../plugin-api" }, { "path": "../providers" }]
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../account-auth"
+    },
+    {
+      "path": "../engine"
+    },
+    {
+      "path": "../plugin-api"
+    }
+  ]
 }

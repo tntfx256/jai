@@ -523,17 +523,23 @@ importers:
         specifier: workspace:*
         version: link:../../packages/plugin-store
 
+  packages/account-auth:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
   packages/accounts:
     dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
-      '@jai/providers':
-        specifier: workspace:*
-        version: link:../providers
 
   packages/chat-state:
     dependencies:
@@ -721,6 +727,9 @@ importers:
 
   packages/plugin-host:
     dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
@@ -853,6 +862,9 @@ importers:
 
   packages/providers:
     dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
