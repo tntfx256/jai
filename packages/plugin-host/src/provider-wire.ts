@@ -461,6 +461,22 @@ const accountSummary = (v: unknown): boolean =>
   );
 const accountArgs = (v: unknown) =>
   object(v) && keys(v, ["accountId"], ["accountId"]) && nonempty(v.accountId);
+const managedArgs = (v: unknown): boolean =>
+  object(v) &&
+  keys(
+    v,
+    ["route", "messages", "agentSession"],
+    ["route", "messages", "agentSession", "systemChannel", "userTurn", "chatPick", "trace"],
+  ) &&
+  isRoute(v.route) &&
+  list(v.messages, message) &&
+  object(v.agentSession) &&
+  keys(v.agentSession, ["chatId", "interactive"], ["chatId", "interactive"]) &&
+  text(v.agentSession.chatId) &&
+  bool(v.agentSession.interactive) &&
+  [v.systemChannel, v.userTurn, v.chatPick, v.trace].every((x) => optional(x, bool));
+const managedResult = (v: unknown): boolean =>
+  object(v) && keys(v, ["content"], ["content"]) && text(v.content);
 const nil = (v: unknown) => v === null;
 const method = (
   args: (v: unknown) => boolean,
@@ -551,6 +567,7 @@ export const providerMethods: ReadonlyMap<string, Method> = new Map([
     ),
   ],
   ["provider.removeKey", method(nil, nil, true)],
+  ["provider.managed", method(managedArgs, managedResult, true, true, 20 * 60_000)],
   ["provider.listAccounts", method(nil, (v) => list(v, accountSummary, 100))],
   ["provider.useAccount", method(accountArgs, nil, true, false, 60_000)],
   [

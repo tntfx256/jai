@@ -1,0 +1,72 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "antigravity",
+  "version": "1.0.0",
+  "description": "Use an explicitly selected local Antigravity CLI connection. Vendor CLI is installed separately.",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/antigravity",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Antigravity",
+      "line": "Use the installed CLI",
+      "publisher": "JAI",
+      "kinds": ["provider"],
+      "choices": [],
+      "routes": ["antigravity"],
+      "accountPrefix": "antigravity",
+      "things": [],
+      "hosts": ["antigravity.google", "generativelanguage.googleapis.com"],
+      "programs": ["agy"],
+      "operations": [
+        {
+          "id": "provider.send",
+          "effect": "reaches-others",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.describe",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.start",
+          "effect": "reaches-others",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.read",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.write",
+          "effect": "change",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.close",
+          "effect": "change",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "nativeModel.permission",
+          "effect": "change",
+          "default": "ask",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

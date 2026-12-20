@@ -369,6 +369,39 @@ export function providerRuntime(
     if (!plugin.removeKey) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
     await plugin.removeKey();
   });
+  handlers["provider.managed"] = async (args, ctx) => {
+    const controller = new AbortController();
+    const unlink = alive(ctx.signal, controller);
+    const events = new OrderedEvents(ctx, controller);
+    try {
+      const plugin = create(ctx);
+      if (!plugin.runManagedSession) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+      const selection = args.agentSession as { chatId: string; interactive: boolean };
+      const request: RunRequest = {
+        route: args.route as unknown as RunRequest["route"],
+        messages: args.messages as unknown as RunRequest["messages"],
+        agentSession: { ...selection, cwd: null },
+        signal: controller.signal,
+        userTurn: args.userTurn === true,
+        chatPick: args.chatPick === true,
+        systemChannel: args.systemChannel === true,
+        onDelta: (text) => events.push({ type: "text", text }),
+        onQuota: (value) => events.push({ type: "quota", value }),
+        ...(args.trace === true
+          ? { trace: (value: WireEvent) => events.push({ type: "trace", value }) }
+          : {}),
+      };
+      const result = await plugin.runManagedSession(request);
+      await events.flush();
+      controller.signal.throwIfAborted();
+      return okay(result);
+    } catch (error) {
+      await events.flush();
+      return failed(error);
+    } finally {
+      unlink();
+    }
+  };
   method("provider.listAccounts", async (_args, ctx) => {
     const plugin = create(ctx);
     if (!plugin.listAccounts) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
