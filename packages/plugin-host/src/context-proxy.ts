@@ -26,7 +26,6 @@ import {
   texts,
   toolMetadataResponse,
   toWire,
-  type ContextWireTag,
   type WireRecord,
 } from "@jai/plugin-api/context-wire";
 import type {
@@ -329,7 +328,7 @@ export class ContextHostServices {
 export async function contextProxy(options: {
   supervisor: PluginSupervisor;
   binding: InstalledBinding;
-  tag: ContextWireTag;
+  tag: string;
   services: ContextHostServices;
   hostAuthority: Authority;
   authorityFor(chatId: string): ContextAuthority;

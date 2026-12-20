@@ -44,13 +44,13 @@ test("a fresh neutral Core becomes usable through installed processes and return
   const services = new ContextHostServices();
   const text = (value) => typeof value === "string";
   const authorityFor = (id) => {
-    const run = engine.runs.get(id);
-    assert.ok(run?.replyId, "context receives an actual Core turn");
+    const scope = engine.currentPluginInvocation();
+    assert.equal(scope?.chatId, id, "context receives an actual Core turn");
     return {
       authority: {
         chatId: id,
         ownerChatId: id,
-        turnId: run.replyId,
+        turnId: scope.turnId,
         permissions: new Set([
           "context.modelCall",
           "context.retrieve",
@@ -58,9 +58,10 @@ test("a fresh neutral Core becomes usable through installed processes and return
           "context.loadAttachmentText",
         ]),
       },
-      signal: run.signal,
+      signal: scope.signal,
     };
   };
+  const providerScopes = [];
   let runtime;
   const registry = new CorePluginRegistry(engine, transport, async (binding, manifest) => {
     if (manifest.kinds.includes("context")) {
@@ -82,12 +83,20 @@ test("a fresh neutral Core becomes usable through installed processes and return
           ids: ["fixture"],
           routes: async () => [route],
           run: async (request) => {
+            const scope = engine.currentPluginInvocation();
+            assert.ok(scope?.userTurn);
+            providerScopes.push(scope);
             const lease = runtime.supervisor.acquire(binding.id, binding);
             try {
               return await lease.call(
                 "provider.reply",
                 request.messages.findLast((item) => item.role === "user").content,
-                host,
+                {
+                  chatId: scope.chatId,
+                  ownerChatId: scope.chatId,
+                  turnId: scope.turnId,
+                  permissions: new Set(),
+                },
                 { signal: request.signal },
               );
             } finally {
@@ -164,8 +173,19 @@ test("a fresh neutral Core becomes usable through installed processes and return
   ]);
   await runtime.apply(plan, approvalDigest(plan));
   assert.equal(engine.contextStatus().value, "jai@1");
-  const result = await engine.send(chat.id, "hello");
+  const other = engine.createChat();
+  const [result, second] = await Promise.all([
+    engine.send(chat.id, "hello"),
+    engine.send(other.id, "second"),
+  ]);
   assert.equal(result.messages.at(-1).content, "Native fixture: hello");
+  assert.equal(second.messages.at(-1).content, "Native fixture: second");
+  assert.deepEqual(
+    new Set(providerScopes.map((scope) => scope.chatId)),
+    new Set([chat.id, other.id]),
+  );
+  assert.equal(new Set(providerScopes.map((scope) => scope.turnId)).size, 2);
+  assert.equal(engine.currentPluginInvocation(), undefined);
   const providerId = ledger
     .read()
     .lineages.find((lineage) => lineage.id === "example/provider").lineage;

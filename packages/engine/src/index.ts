@@ -2,6 +2,7 @@ import { realpath, stat } from "node:fs/promises";
 import type {} from "@jai/plugin-api/sqlite-rows";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { EventEmitter, once } from "node:events";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
@@ -303,6 +304,27 @@ export type EngineLimits = typeof EVENT_LIMITS &
   typeof DELEGATION_LIMITS &
   typeof STREAM_LIMITS & { busyTimeoutMs?: number; [key: string]: unknown };
 /** A reply that is running: its reply id, and whether it has used the browser (a call of the tool was made in it). */
+/** Host-only invocation identity. It is never accepted from a plugin or renderer. */
+export interface PluginInvocation {
+  chatId: string;
+  workspaceChatId: string;
+  turnId: string;
+  signal: AbortSignal;
+  purpose: "turn" | "reflection" | "work-check" | "loop-check";
+  userTurn: boolean;
+  preferred: string;
+}
+
+interface RunTurnInput {
+  refs?: readonly Ref[];
+  text: string | null;
+  preferred?: string;
+  toolSelection?: unknown;
+  userResume?: boolean;
+  attachmentIds?: readonly string[];
+  onBegin?: () => void;
+}
+
 export type Run = AbortController & { replyId?: string; browsed?: boolean };
 
 type SendAnswer = {
@@ -4666,6 +4688,26 @@ export class ChatEngine extends EventEmitter {
     this.emit("settings", settings);
     return settings;
   }
+  readonly #pluginInvocation = new AsyncLocalStorage<{
+    value: PluginInvocation;
+    active: boolean;
+  }>();
+  /** Host adapters can obtain the real current invocation even across concurrent asynchronous turns. */
+  currentPluginInvocation(): PluginInvocation | undefined {
+    const scope = this.#pluginInvocation.getStore();
+    return scope?.active && !scope.value.signal.aborted ? scope.value : undefined;
+  }
+  private async withPluginInvocation<T>(
+    value: PluginInvocation,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    const scope = { value: Object.freeze(value), active: true };
+    try {
+      return await this.#pluginInvocation.run(scope, work);
+    } finally {
+      scope.active = false;
+    }
+  }
   #pluginAdmissionHeld = false;
   #managedPluginSlots = false;
   /** The installed-plugin host holds admission while it recovers or publishes a coherent registry. */
@@ -5824,11 +5866,25 @@ export class ChatEngine extends EventEmitter {
    * next wake; a failure, a missing route or a doubtful answer lets it go on. The verdict is kept for this run and this many wakes.
    */
   async checkLoop(id: string) {
+    const abort = new AbortController();
+    return this.withPluginInvocation(
+      {
+        chatId: id,
+        workspaceChatId: id,
+        turnId: randomUUID(),
+        signal: abort.signal,
+        purpose: "loop-check",
+        userTurn: false,
+        preferred: "automatic",
+      },
+      () => this.checkLoopScoped(id, abort),
+    );
+  }
+  private async checkLoopScoped(id: string, abort: AbortController) {
     const { since, wakes } = this.loopRun(id);
     const verdict = { since, wakes, loop: false, confidence: 0, why: "" };
     const openedDayLog = this.openLogAsync(id, `loop-check-${wakes}`);
     const dayLog = openedDayLog instanceof Promise ? await openedDayLog : openedDayLog;
-    const abort = new AbortController();
     this.loopAborts.add(abort);
     try {
       const last = this.db
@@ -6020,9 +6076,28 @@ export class ChatEngine extends EventEmitter {
    * Returns whether it did. A failure decides nothing.
    */
   async checkWork(id: string, replyId: string, since: string): Promise<boolean> {
+    const abort = new AbortController();
+    return this.withPluginInvocation(
+      {
+        chatId: id,
+        workspaceChatId: id,
+        turnId: replyId,
+        signal: abort.signal,
+        purpose: "work-check",
+        userTurn: false,
+        preferred: "automatic",
+      },
+      () => this.checkWorkScoped(id, replyId, since, abort),
+    );
+  }
+  private async checkWorkScoped(
+    id: string,
+    replyId: string,
+    since: string,
+    abort: AbortController,
+  ): Promise<boolean> {
     const openedDayLog = this.openLogAsync(id, `work-check-${replyId.slice(0, 8)}`);
     const dayLog = openedDayLog instanceof Promise ? await openedDayLog : openedDayLog;
-    const abort = new AbortController();
     this.workAborts.add(abort);
     this.workChecking.add(replyId);
     let failed = false;
@@ -6669,7 +6744,32 @@ export class ChatEngine extends EventEmitter {
     return { ...parse(event.payload), eventKind: event.kind };
   }
   /** One turn runner for typed sends and wakes. text is null for a wake. */
-  async runTurn(
+  async runTurn(id: string, input: RunTurnInput) {
+    this.assertTurnPlugins();
+    const chat = this.agentIdentity(id);
+    if (!chat) throw new Error("Chat not found");
+    const controller = new AbortController();
+    const responseId = randomUUID();
+    const deadline =
+      chat.role === "agent" ? AbortSignal.timeout(this.limits.agentDeadlineMs) : null;
+    const signal = deadline ? AbortSignal.any([controller.signal, deadline]) : controller.signal;
+    return this.withPluginInvocation(
+      {
+        chatId: id,
+        workspaceChatId: chat.role === "agent" && chat.parent ? chat.parent : id,
+        turnId: responseId,
+        signal,
+        purpose: "turn",
+        userTurn:
+          chat.role !== "agent" &&
+          (input.text !== null || input.userResume === true) &&
+          !this.isScheduleRunContext(id),
+        preferred: input.preferred ?? "automatic",
+      },
+      () => this.runTurnScoped(id, input, controller, responseId, signal),
+    );
+  }
+  private async runTurnScoped(
     id: string,
     {
       text,
@@ -6679,15 +6779,10 @@ export class ChatEngine extends EventEmitter {
       attachmentIds = [],
       refs = [],
       onBegin,
-    }: {
-      refs?: readonly Ref[];
-      text: string | null;
-      preferred?: string;
-      toolSelection?: unknown;
-      userResume?: boolean;
-      attachmentIds?: readonly string[];
-      onBegin?: () => void;
-    },
+    }: RunTurnInput,
+    controller: AbortController,
+    responseId: string,
+    signal: AbortSignal,
   ) {
     this.assertTurnPlugins();
     const { preferredEffort, role, parentChatId, originMessageId } = this.getChat(id);
@@ -6743,8 +6838,6 @@ export class ChatEngine extends EventEmitter {
           ]) ?? [],
         )
       : undefined;
-    const controller = new AbortController();
-    const responseId = randomUUID();
     // How a chat's turn ended, said once it is known whether another one follows (see the `turn` event at the end).
     let turnEnd: { outcome: "complete" | "failed" | "stopped"; why?: "limit" | "signin" } | null =
       null;
@@ -6755,8 +6848,6 @@ export class ChatEngine extends EventEmitter {
     this.heldTools.set(id, this.toolRegistry?.providersOf?.(bindings ?? []) ?? []);
     onBegin?.();
     // An agent turn also ends at its deadline. A user's stop aborts with 'cancelled' and a shutdown with 'shutdown', so the reason says which.
-    const deadline = agentRole ? AbortSignal.timeout(this.limits.agentDeadlineMs) : null;
-    const signal = deadline ? AbortSignal.any([controller.signal, deadline]) : controller.signal;
     const started = Date.now();
     // The turn's log (logging.ts), with the logger chosen now: a change in Settings applies from the next turn. Logging never fails a turn.
     const turnLogger = this.loggerSelection().logger;
@@ -10872,6 +10963,24 @@ export class ChatEngine extends EventEmitter {
    * before the request goes out. It is logged as its own call ('reflection' event).
    */
   async reflect(turnId: string, signal: AbortSignal) {
+    const row = this.db.prepare("SELECT chat_id FROM reflections WHERE turn_id=?").get(turnId);
+    if (!row) return;
+    const id = String(row.chat_id);
+    const parent = this.agentIdentity(id)?.parent;
+    return this.withPluginInvocation(
+      {
+        chatId: id,
+        workspaceChatId: parent ?? id,
+        turnId,
+        signal,
+        purpose: "reflection",
+        userTurn: false,
+        preferred: "automatic",
+      },
+      () => this.reflectScoped(turnId, signal),
+    );
+  }
+  private async reflectScoped(turnId: string, signal: AbortSignal) {
     // The memory active now does all of this reflection, even if the choice changes while its request runs.
     const memory = this.memory;
     const memoryTag = memoryTagOf(memory);

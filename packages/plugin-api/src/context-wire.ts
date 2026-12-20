@@ -8,8 +8,10 @@ export type { WireRecord } from "./wire-dto.ts";
 
 export const contextTags = ["jai@1", "claude-code@1", "codex@1"] as const;
 export type ContextWireTag = (typeof contextTags)[number];
-export const contextTagValid = (value: unknown): value is ContextWireTag =>
-  contextTags.includes(value as ContextWireTag);
+export const contextTagValid = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length <= 128 &&
+  /^[a-z0-9][a-z0-9.-]*@[1-9][0-9]*$/.test(value);
 export const contextChoice = (value: unknown) =>
   exact(value, ["tag"]) && contextTagValid(value.tag);
 export const contextRoute = (value: unknown): value is ContextRoute =>
