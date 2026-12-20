@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { buildPlugin, stagePlugin, inspectPlugin } from "../../plugin-store/src/archive.ts";
-import { createTransport, providerPluginEntry } from "../../providers/src/index.ts";
+import { createTransport, providerPluginEntry } from "../../engine/src/provider-transport.ts";
 import { ClaimRegistry, pickOnlyPolicy } from "../src/claims.ts";
 import { PluginStorage } from "../src/storage.ts";
 import { PluginSupervisor } from "../src/supervisor.ts";
