@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
 // Folders: where a folder's chats work, and a removed folder put back.
@@ -22,7 +22,7 @@ function setup(t, run = async () => "ok") {
   places.inside = join(places.nubex, "inside");
   mkdirSync(places.inside);
   const toolRegistry = createMacTools({ workspaceRoot: join(dir, "private") });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

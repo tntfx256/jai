@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { build, stop as stopEsbuild } from "esbuild";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
 import { runRounds } from "@jai/engine/rounds";
 import { ToolRegistry, toolContracts } from "@jai/engine/tools/registry";
 import { ACTION_CHARS, actionText, cleanAction, isDispatched } from "../src/browser.ts";
@@ -974,7 +974,7 @@ function engineWithManager(t, env, { script, onTool }) {
   });
   const sends = [];
   const route = { id: "r", provider: "test", account: "a", model: "m", contextWindow: 100_000 };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,

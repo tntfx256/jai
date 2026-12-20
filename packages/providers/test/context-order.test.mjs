@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory, TAIL_CLOSING_LINE } from "@jai/engine";
+import { modelHistory, TAIL_CLOSING_LINE } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { createChatGPT } from "../src/chatgpt.ts";
 import { createKeyedRouters } from "../src/keyed-routers.ts";
 import { instructionSets, placeFor } from "../../plugins/instructions/src/instructions.ts";
@@ -423,7 +425,7 @@ test("ChatEngine compaction fallback through OpenRouter adapter fits runRounds a
     },
   });
   const [route] = await routers.routes({ provider: "openrouter" });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

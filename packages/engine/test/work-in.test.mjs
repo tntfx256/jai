@@ -12,8 +12,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 import { moveTarget } from "../src/worktrees.ts";
 
@@ -40,7 +40,7 @@ function setup(t) {
   const tools = createMacTools({ workspaceRoot: join(dir, "scratch") });
   const steps = [];
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
-import { createMacTools } from "@jai/engine/tools/index";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createTransport } from "../src/index.ts";
 import { routers } from "@jai/router-plugin/routers";
 
@@ -49,7 +49,7 @@ async function fixture(t, routes, run, options = {}) {
     },
   });
   const replies = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(directory, "chat.sqlite"),
     transport,
     routers,

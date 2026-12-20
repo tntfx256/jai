@@ -10,7 +10,7 @@ import {
   sniffMagicMime,
   TOOL_IMAGE_LIMITS,
 } from "../../plugin-api/src/media.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { TurnTools } from "../src/tools/run.ts";
 import { noise, png } from "./fixtures/pictures.mjs";
 

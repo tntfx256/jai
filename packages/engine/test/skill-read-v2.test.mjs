@@ -5,10 +5,11 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { ToolRegistry, roles, toolContracts } from "../src/tools/registry.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
+import { workspaceSkills } from "../../plugins/skills/src/skills.ts";
 
 const LIMIT = 128 * 1024;
 const sha = (text) => createHash("sha256").update(text).digest("hex");
@@ -73,7 +74,10 @@ const tokens = (home, value) => JSON.parse(JSON.stringify(value).replaceAll(home
 // The first reader, v1, is held to its recorded output: this block must pass unchanged before and after v2 is added.
 test("v1 reads, errors and activates exactly as before", async (t) => {
   const w = await world(t);
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   const read = (input) => snap.readSkill(input);
   const source = (name) => path.join(w.skills, name, "SKILL.md");
   const demoText = skillText("demo", "sample procedure", "Do the demo steps.\n");
@@ -247,7 +251,7 @@ const route = { id: "one", provider: "test", account: "A", model: "model" };
 async function engineTurn(t, w, { selection = {}, run, setup }) {
   const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "jai-skill-engine-")));
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch"), selection });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "db"),
     routes: [route],
     toolRegistry: registry,
@@ -539,7 +543,8 @@ test("the version 2 contract adds only a cursor, and refuses what version 1 refu
 // ---- Version 2: resources ----
 
 const readerFor = (snap) => (input) => snap.readSkillPage(input);
-const paged = (knowledge, w) => knowledge.snapshot({ folder: w.folder, pagedSkills: true });
+const paged = (knowledge, w) =>
+  knowledge.snapshot({ selectSkills: workspaceSkills.select, folder: w.folder, pagedSkills: true });
 const parsePage = (result) => {
   assert.ok(!result.isError, result.content.slice(0, 300));
   return JSON.parse(result.content);
@@ -579,7 +584,10 @@ const assertTiled = (pages, text) => {
 
 test("resource pages reassemble exactly, within 16,000 characters, whatever the text", async (t) => {
   const w = await world(t);
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   const read = readerFor(snap);
   for (const [file, text] of Object.entries(variants)) {
     const pages = await readPages(read, { name: "demo", path: file });
@@ -659,7 +667,10 @@ test("the largest allowed resource is paged to the end, and one byte more is ref
   const w = await world(t);
   const exact = "é".repeat(LIMIT / 2);
   await put(path.join(w.demo, "exact.md"), exact);
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   assertTiled(await readPages(readerFor(snap), { name: "demo", path: "exact.md" }), exact);
   assert.deepEqual(
     error(await snap.readSkillPage({ name: "demo", path: "huge.md" })).code,
@@ -670,8 +681,11 @@ test("the largest allowed resource is paged to the end, and one byte more is ref
 test("cursors belong to one snapshot, skill, path and revision, and anything else is stale", async (t) => {
   const w = await world(t);
   const knowledge = createWorkspaceKnowledge({ home: w.home });
-  const snap = await knowledge.snapshot({ folder: w.folder });
-  const other = await knowledge.snapshot({ folder: w.folder });
+  const snap = await knowledge.snapshot({ selectSkills: workspaceSkills.select, folder: w.folder });
+  const other = await knowledge.snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   const first = parsePage(await snap.readSkillPage({ name: "demo", path: "ascii.md" }));
   const cursor = first.next_cursor;
   assert.match(cursor, /^[0-9a-z]+\.[A-Za-z0-9_-]{43}$/);
@@ -718,7 +732,10 @@ test("a cursor does not outlive its selector: a dropped source or a different co
     skillText("dup", "project copy", "project body\n"),
   );
   await put(path.join(w.skills, "dup/notes.md"), lines(900, "Project"));
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   const projectCopy = path.join(w.skills, "dup/SKILL.md"),
     sharedCopy = path.join(shared, "SKILL.md");
   // Precedence is the catalogue's: the project's copy is the default, and the shared copy is read by its exact source.
@@ -823,7 +840,10 @@ test("a cursor is bound to its source even when two copies hold the same text", 
 
 test("every error is {error:{code,message}} with the error flag, and the codes name the cause", async (t) => {
   const w = await world(t);
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   const code = async (input) => {
     const body = error(await snap.readSkillPage(input));
     assert.equal(typeof body.message, "string");
@@ -883,7 +903,10 @@ test("every error is {error:{code,message}} with the error flag, and the codes n
 
 test("a symlink inside the skill is read, and one pointing out is invalid_path without naming its target", async (t) => {
   const w = await world(t);
-  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({ folder: w.folder });
+  const snap = await createWorkspaceKnowledge({ home: w.home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: w.folder,
+  });
   assert.equal(
     parsePage(await snap.readSkillPage({ name: "demo", path: "inner-link.md" })).text,
     "reference text\n",
@@ -918,7 +941,10 @@ test("a skill in a linked worktree falls back to the primary checkout, and pages
     skillText("fb", "kept in the primary checkout", "fallback body\n"),
   );
   await put(path.join(primary, ".agents/skills/fb/notes.md"), lines(800));
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ folder: linked });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: linked,
+  });
   const source = path.join(primary, ".agents/skills/fb/SKILL.md");
   assert.deepEqual(
     snap.catalog.map((c) => [c.name, c.source]),
@@ -1091,7 +1117,7 @@ test("the paged flag changes how an oversized procedure is listed and nothing el
   const w = await world(t);
   await addProcedures(w);
   const knowledge = createWorkspaceKnowledge({ home: w.home });
-  const off = await knowledge.snapshot({ folder: w.folder }),
+  const off = await knowledge.snapshot({ selectSkills: workspaceSkills.select, folder: w.folder }),
     on = await paged(knowledge, w);
   const oversized = new Set(["long", "edge", "chain", ...Object.keys(variants).map(procedureOf)]);
   assert.deepEqual(
@@ -1129,7 +1155,13 @@ test("the paged flag changes how an oversized procedure is listed and nothing el
     assert.deepEqual(on[key], off[key], key);
   // The flag is off by default, and the readers are the same functions on both: only version 2 is told it is paged.
   assert.deepEqual(
-    (await knowledge.snapshot({ folder: w.folder, pagedSkills: false })).catalog,
+    (
+      await knowledge.snapshot({
+        selectSkills: workspaceSkills.select,
+        folder: w.folder,
+        pagedSkills: false,
+      })
+    ).catalog,
     off.catalog,
   );
   // Version 1, on either snapshot, still refuses what it cannot return, in its own words.
@@ -1285,8 +1317,16 @@ test("a procedure in a linked worktree falls back to the primary checkout and is
   const knowledge = createWorkspaceKnowledge({ home });
   const source = path.join(primary, ".agents/skills/fb/SKILL.md");
   // Listed unavailable for version 1, available for version 2, which reads it in pages from the primary checkout.
-  assert.equal((await knowledge.snapshot({ folder: linked })).catalog[0].error, tooLong);
-  const snap = await knowledge.snapshot({ folder: linked, pagedSkills: true });
+  assert.equal(
+    (await knowledge.snapshot({ selectSkills: workspaceSkills.select, folder: linked })).catalog[0]
+      .error,
+    tooLong,
+  );
+  const snap = await knowledge.snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: linked,
+    pagedSkills: true,
+  });
   assert.deepEqual(
     snap.catalog.map((c) => [c.name, c.source, c.error]),
     [["fb", source, undefined]],
@@ -1471,7 +1511,7 @@ test("every turn of a delegated chain runs on the arm the registry selected", as
       return "Outcome: completed\nEvidence: done";
     };
     const knowledge = createWorkspaceKnowledge({ home: w.home });
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: path.join(dir, "db"),
       routes: [route],
       toolRegistry: registry,

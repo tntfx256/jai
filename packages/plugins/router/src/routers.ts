@@ -7,32 +7,12 @@
  * pick (`route`) is `selectRoute` (select.ts) in both: it branches on the plan it is given, and places a pinned model's account.
  */
 import { availableEfforts, resolveEffort } from "@jai/plugin-api/effort";
-import { matchesModelSelection } from "@jai/plugin-api/models";
-import type { Route } from "@jai/plugin-api/contracts";
-import type { RoutePlan, RouterSlot, TurnMessage } from "@jai/plugin-api/router";
+import type { RouterSlot } from "@jai/plugin-api/router";
 import { automaticRouteAdmission, classifyTask, planEffort, planTurn } from "./model-catalog.ts";
 import { selectRoute } from "./select.ts";
 
-/**
- * A checkpoint continuation keeps the plan of the turn it continues (cards@1): the turn's newest input is JAI's note, which says
- * nothing about the work, and the reply before it ran at a checkpoint with its plan recorded.
- */
-export function continuedPlan(messages: readonly TurnMessage[]): RoutePlan | null {
-  const lastInput = messages.findLast((m) => m.role === "user");
-  const previous = messages.findLast((m) => m.role === "assistant");
-  if (lastInput?.sender !== "engine" || !previous?.metrics?.checkpoint) return null;
-  const plan = previous.metrics.routePlan;
-  if (!plan?.tier || !plan?.effort) return null;
-  return {
-    profile: plan.profile!,
-    tier: plan.tier,
-    effort: plan.effort,
-    why: String(previous.metrics.routeWhy ?? `${plan.profile}: continues a checkpoint`).slice(
-      0,
-      120,
-    ),
-  };
-}
+export { continuedPlan, routerTag } from "@jai/plugin-api/router";
+import { continuedPlan } from "@jai/plugin-api/router";
 
 type Questions = Omit<RouterSlot, "id" | "version" | "plan" | "route">;
 
@@ -85,22 +65,5 @@ export const routers: Readonly<Record<"keywords@1" | "cards@1", RouterSlot>> = O
 export type RouterTag = keyof typeof routers;
 /** The engine's default, and the app's. */
 export const APP_ROUTER: RouterTag = "cards@1";
-/**
- * What a turn runs under when the engine was given no routers: `keywords@1`'s id, version, plan (none) and questions, so its metrics
- * read `keywords@1`, and the engine's own fallback for a pick: Automatic takes the first eligible route, a pinned model the first
- * route that matches it. It places no account and plans nothing. A route it cannot give (no routes, no match) is left undefined, and
- * the engine refuses the choice as it does any other.
- */
-export const UNROUTED: RouterSlot = Object.freeze({
-  ...routers["keywords@1"],
-  route: ({ routes, preferred }) =>
-    !preferred || preferred === "automatic"
-      ? { route: routes[0], reason: "First eligible route" }
-      : {
-          route: routes.find((route) => matchesModelSelection(route, preferred)) as Route,
-          reason: "User selected route",
-        },
-});
-export const routerTag = (slot: RouterSlot) => `${slot.id}@${slot.version}`;
 export const isRouterTag = (value: unknown): value is RouterTag =>
   typeof value === "string" && Object.hasOwn(routers, value);

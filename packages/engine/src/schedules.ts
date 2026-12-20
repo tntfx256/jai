@@ -1162,7 +1162,9 @@ export class Schedules {
       return;
     }
     const run = this.db
-      .prepare("SELECT state FROM schedule_runs WHERE chat_id=? AND state IN ('working','waiting')")
+      .prepare(
+        "SELECT state,schedule_id AS scheduleId FROM schedule_runs WHERE chat_id=? AND state IN ('working','waiting')",
+      )
       .get(chatId) as Row | undefined;
     if (!run) return;
     this.starting.delete(chatId);
@@ -1179,7 +1181,7 @@ export class Schedules {
     else {
       const reply = this.db
         .prepare(
-          "SELECT error,json_extract(metrics,'$.resume.at') AS resumeAt FROM messages WHERE id=?",
+          "SELECT error,json_extract(metrics,'$.resume.at') AS resumeAt,json_extract(metrics,'$.endCause') AS endCause FROM messages WHERE id=?",
         )
         .get(messageId) as Row | undefined;
       // JAI resumes the run's turn by itself (a limit or a temporary failure): the run is still running, and says what it waits for.
@@ -1200,6 +1202,13 @@ export class Schedules {
           "runs",
         );
         return;
+      }
+      if (reply?.endCause === "model_selection") {
+        const schedule = this.db
+          .prepare("SELECT route,enabled FROM schedules WHERE id=?")
+          .get(run.scheduleId) as Row | undefined;
+        if (schedule?.enabled && schedule.route === "automatic")
+          this.setEnabled(String(run.scheduleId), false);
       }
       this.end(chatId, "failed", reply?.error ? String(reply.error) : "The reply failed.");
     }

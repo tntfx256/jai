@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { JOB_WAKE_NOTE } from "../src/tools/registry.ts";
 
 // A background job that ends by itself wakes the chat, or the agent, that started it (bash-jobs.ts `wakeOnEnd`, index.ts
@@ -33,7 +33,7 @@ function fixture(t, run, { wakeOnEnd = true, limits } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-job-wake-"));
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {}, wakeOnEnd });
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,

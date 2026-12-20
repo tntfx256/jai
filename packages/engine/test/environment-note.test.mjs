@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { environmentValues } from "../src/environment.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ContextManager } from "../../plugins/context/src/context.ts";
 
 const route = { id: "r", provider: "test", model: "m", identity: "acct-a", contextWindow: 100_000 };
@@ -185,7 +186,7 @@ function world(t, script, routes = [routeOf("codex"), routeOf("openrouter")]) {
   const dir = mkdtempSync(join(tmpdir(), "jai-env-"));
   const clock = { now: new Date("2026-12-14T10:00:00Z") };
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes,
     retriever: null,

@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createTransport } from "../../providers/src/index.ts";
 
 // Schedules (src/schedules.ts, docs/schedules-plan.md): stored, run as hidden chats, missed and late runs, the run's outcome from its
@@ -24,7 +24,7 @@ function setup(t, run = async () => "Done.", { clock, engineOptions = {} } = {})
   const dir = mkdtempSync(join(tmpdir(), "jai-schedules-"));
   const toolRegistry = createMacTools({ workspaceRoot: dir });
   let now = clock ?? new Date(2026, 11, 8, 8, 0);
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,
@@ -164,6 +164,32 @@ test("a fire while a run works is missed, Run Now refuses, and a failed turn fai
   assert.equal(engine.schedules.attention(), null);
 });
 
+test("an Automatic schedule without a Router pauses on multiple models until the user pins one", async (t) => {
+  const calls = [];
+  const alternate = { ...route, id: "test:alternate", model: "alternate" };
+  const { engine, set } = setup(
+    t,
+    async ({ route }) => {
+      calls.push(route.id);
+      return "Done.";
+    },
+    { engineOptions: { routers: {}, routes: [route, alternate] } },
+  );
+  const schedule = engine.schedules.create(weekdays);
+  engine.schedules.runNow(schedule.id);
+  await until(() => runsOf(engine, schedule.id)[0]?.state === "failed");
+  assert.equal(engine.schedules.get(schedule.id).schedule.enabled, false);
+  assert.match(runsOf(engine, schedule.id)[0].reason, /Choose a model or install a Router plugin/);
+  assert.deepEqual(calls, []);
+  set(new Date(2026, 11, 8, 10, 0));
+  engine.schedules.check();
+  assert.equal(runsOf(engine, schedule.id).length, 1);
+  engine.schedules.update(schedule.id, { route: alternate.id, enabled: true });
+  engine.schedules.runNow(schedule.id);
+  await until(() => runsOf(engine, schedule.id)[0]?.state === "done");
+  assert.deepEqual(calls, [alternate.id]);
+});
+
 test("a stopped run is stopped; a run cut by a quit is failed at the next launch", async (t) => {
   const { engine, dir } = setup(t, async ({ signal }) => {
     await new Promise((_, reject) =>
@@ -179,7 +205,7 @@ test("a stopped run is stopped; a run cut by a quit is failed at the next launch
   engine.db
     .prepare("UPDATE schedule_runs SET state='working',ended_at=NULL WHERE id=?")
     .run(run.id);
-  const again = new ChatEngine({
+  const again = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,
@@ -753,7 +779,7 @@ test("on start, chats of a schedule that is gone are deleted; a schedule's and i
   engine.db.prepare("DELETE FROM schedules WHERE id=?").run(gone.id);
   // The next launch: another engine on the same database.
   const tools = createMacTools({ workspaceRoot: dir });
-  const again = new ChatEngine({
+  const again = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,
@@ -1077,7 +1103,7 @@ test("the legacy account is kept across a restart of the database", async (t) =>
   const dir = mkdtempSync(join(tmpdir(), "jai-legacy-account-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const open = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: join(dir, "db.sqlite"),
       routes: [route],
       retriever: null,

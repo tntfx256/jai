@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, TAIL_CLOSING_LINE } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { TAIL_CLOSING_LINE } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const route = { id: "r", provider: "fake", model: "m", contextWindow: 100_000 };
 async function world(t, script, options = {}) {
@@ -12,7 +13,7 @@ async function world(t, script, options = {}) {
   const registry = createMacTools({ workspaceRoot: join(dir, "w") });
   const requests = [];
   let turn = 0;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

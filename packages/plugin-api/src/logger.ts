@@ -203,3 +203,15 @@ export interface Logger {
   /** Records a non-chat plugin lifecycle event (already redacted by the host). */
   writePluginEvent?(event: PluginLifecycleEvent, env: LogEnv): void | Promise<void>;
 }
+
+/** The engine's logger when none is given: records nothing. */
+export const DEFAULT_LOGGER = "none@1";
+
+export const loggerTag = (l: Pick<Logger, "id" | "version">) => `${l.id}@${l.version}`;
+
+/** Core built-in no-op Logger used when no Logger plugin is installed (ADR 0001 D23). */
+export const NONE_LOGGER: Logger = Object.freeze({
+  id: "none",
+  version: 1,
+  open: () => null,
+});

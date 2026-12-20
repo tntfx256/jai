@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { calendarCreate, emailDraft, plannerOp, todoCreate } from "../src/tools/planner.ts";
 import { describeChange } from "../src/planner-changes.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import {
   RECORD_MAX,
   fitChange,
@@ -86,7 +86,7 @@ function setup(t, { host = fakeHost(), path } = {}) {
   const script = [];
   const seen = [];
   const dbPath = path ?? join(dir, "chats.sqlite");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     routes: [route],
     retriever: null,

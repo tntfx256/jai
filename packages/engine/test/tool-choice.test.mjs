@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { ToolRegistry } from "../src/tools/registry.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // The tool provider chosen per family (`tool.<family>`, Settings > Plugins): when it applies, and that a switch leaves nothing of the
 // old provider running. Bash jobs here are real processes; the models and the other providers are fakes.
@@ -38,7 +38,7 @@ function fixture(t, registry, run = async () => "ok") {
     toolRegistry: tools,
     transport: { run: (request) => (request.purpose ? "{}" : run(request)) },
   };
-  let engine = new ChatEngine(options);
+  let engine = new FixtureChatEngine(options);
   t.after(async () => {
     engine.interruptRuns();
     await engine.whenIdle();
@@ -51,7 +51,7 @@ function fixture(t, registry, run = async () => "ok") {
     tools,
     reopen() {
       engine.close();
-      return (engine = new ChatEngine(options));
+      return (engine = new FixtureChatEngine(options));
     },
   };
 }

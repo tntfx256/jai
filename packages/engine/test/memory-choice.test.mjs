@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture, runAgent, call } from "./memory-fixture.mjs";
 import { createLearnedMemoryV4 } from "../../plugins/memory/src/memory.ts";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 // Settings > Plugins > Memory: the saved `memory` choice applies from the next turn, a turn keeps the memory it started with, and
 // the launch switch wins over the saved choice.
@@ -114,7 +114,7 @@ test("the launch switch wins over the saved choice, which then can't be changed;
   assert.equal(f.engine.memoryStatus().unknownSaved, "learned@9");
   assert.throws(
     () =>
-      new ChatEngine({
+      new FixtureChatEngine({
         dbPath: ":memory:",
         routes: [],
         transport: { run: async () => "" },

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, modelHistory } from "../src/index.ts";
+import { modelHistory } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import {
   baseName,
   parseRefs,
@@ -71,7 +72,7 @@ function setup(t) {
       return runRounds(session, { ...request, retry: { attempts: 0 } });
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,

@@ -5,11 +5,7 @@ import {
   flushAround,
   type ChangeEvent,
 } from "@jai/chat-state/delta-coalescer";
-import { routers } from "@jai/router-plugin/routers";
-import { memorySystems } from "@jai/memory-plugin/memory";
-import { APP_LOGGER } from "@jai/logger-plugin/logging";
-import { APP_SKILLS, skillSystems } from "@jai/skills-plugin/skills";
-import { APP_INSTRUCTIONS } from "@jai/instructions-plugin/instructions";
+import { engineDefaults } from "./engine-defaults.ts";
 import type { OfficialChatSnapshot } from "@jai/chat-state/ordered-session";
 import type { Chat } from "@tntfx/jai-core-client/types";
 
@@ -22,11 +18,7 @@ export function createEngine(options: ChatEngineOptions): ChatEngine {
     resumeAfterLimit: true,
     retryAfterFailure: true,
     toolTrace: "kept",
-    routers,
-    memory: memorySystems["learned-v4"],
-    logger: APP_LOGGER,
-    skills: skillSystems[APP_SKILLS],
-    instructions: APP_INSTRUCTIONS,
+    ...engineDefaults(options.transport, options),
     ...options,
   });
 }

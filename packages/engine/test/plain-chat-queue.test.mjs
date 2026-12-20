@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { runRounds } from "../src/rounds.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 
@@ -54,7 +54,7 @@ function setup(t, options = {}) {
       return runRounds(session, { ...request, retry: { attempts: 0 } });
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -383,7 +383,7 @@ test("waiting messages are kept across a restart, paused; Resume sends them, onc
   engine.close();
   const seen = [];
   const open = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,
@@ -417,7 +417,7 @@ async function relaunch(dir, times) {
   const runs = [];
   for (let launch = 0; launch < times; launch++) {
     const seen = [];
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,
@@ -658,7 +658,7 @@ test("a Send Now no step took when JAI quit waits, paused, after the restart", a
   await engine.whenIdle();
   engine.close();
   const seen = [];
-  const second = new ChatEngine({
+  const second = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

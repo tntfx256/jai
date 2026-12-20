@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createAntigravity } from "../src/antigravity.ts";
 import { createTransport } from "../src/index.ts";
 import { routers } from "@jai/router-plugin/routers";
@@ -121,7 +121,7 @@ test("JAI chats resume after reopen, rehydrate after switching, and never retry 
     providers: [{ ids: ["test"], routes: async () => [other], run: async () => "other answer" }],
   });
   const open = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: join(folder, "chat.sqlite"),
       retriever: null,
       transport,
@@ -216,7 +216,7 @@ test("Google's access-disabled notice becomes a provider error and removes the r
   const { provider, log, folder } = await setup(t);
   const transport = createTransport({ antigravity: provider });
   const [route] = await transport.routes();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(folder, "chat.sqlite"),
     retriever: null,
     transport,
@@ -269,7 +269,7 @@ test("a saved agent pin or a background wake cannot start Antigravity", async (t
   const { provider, log, folder } = await setup(t);
   const transport = createTransport({ antigravity: provider });
   const [route] = await transport.routes();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(folder, "chat.sqlite"),
     retriever: null,
     transport,
@@ -550,7 +550,7 @@ async function twoGoogleAccounts(t, { now } = {}) {
   await fixture.provider.signIn(undefined, never());
   const [added] = (await fixture.provider.listAccounts()).filter((a) => a.id !== "terminal");
   const transport = createTransport({ antigravity: fixture.provider, ...(now ? { now } : {}) });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(fixture.folder, "chat.sqlite"),
     retriever: null,
     transport,

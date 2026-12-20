@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, modelHistory } from "../src/index.ts";
+import { modelHistory } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { OutputLimitError, runRounds } from "../src/rounds.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { agentTools } from "../src/tools/agents.ts";
@@ -53,7 +54,7 @@ function setup(t, { transport, routes = [route] }) {
       execute: async ({ query }) => ({ content: `found: ${query}`, isError: false }),
     });
   for (const [slot, tool] of Object.entries(agentTools)) registry.register(slot, tool);
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes,
     toolRegistry: registry,
@@ -285,7 +286,7 @@ test(`shutdown/restart after mid-turn steer does not send it again, without dupl
   const toolRelease = Promise.withResolvers();
   const enteredRound1 = Promise.withResolvers();
   const round1Hang = Promise.withResolvers();
-  let engine = new ChatEngine({
+  let engine = new FixtureChatEngine({
     dbPath,
     routes: [route],
     toolRegistry: registry,
@@ -352,7 +353,7 @@ test(`shutdown/restart after mid-turn steer does not send it again, without dupl
   await engine.close();
 
   const recoveredRequests = [];
-  engine = new ChatEngine({
+  engine = new FixtureChatEngine({
     dbPath,
     routes: [route],
     toolRegistry: registry,

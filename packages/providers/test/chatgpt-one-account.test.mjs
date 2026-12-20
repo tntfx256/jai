@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createChatGPT } from "../src/chatgpt.ts";
 import { createChatGPTAccounts } from "../src/chatgpt-accounts.ts";
 import { createTransport } from "../src/index.ts";
@@ -83,7 +83,7 @@ async function setup(t, { failing = {}, resumeAfterLimit = false, patch = {} } =
     },
   });
   const transport = createTransport({ chatgpt });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(home, "test.sqlite"),
     transport,
     retriever: {},

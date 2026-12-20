@@ -1,10 +1,16 @@
 # Architecture
 
-`apps/desktop` hosts the Electron application and React renderer. `packages/engine` coordinates chats, routes, tools and persisted state. `packages/providers` connects model services. `packages/plugins` contains built-in implementations and `packages/plugin-api` contains contracts shared with those implementations. `packages/chat-state` shares chat state between interfaces. `packages/accounts` handles connected account operations.
+`apps/desktop` hosts the Electron application and React renderer. `packages/engine` coordinates chats, routes, tools and persisted state. `packages/providers` connects model services. `packages/plugins` contains the implementations bundled by the preview hosts. `packages/plugin-api` contains the contracts shared with those implementations. `packages/chat-state` shares chat state between interfaces. `packages/accounts` handles connected account operations.
 
 `apps/mobile` contains an in-development phone host. Its Worker bridge uses shared engine and state packages with platform-specific adapters. External plugin installation and marketplace functionality are planned.
 
-Tool capability discovery exposes versioned search and read contracts through the execution context in the fixture host. Live provider adapters and user settings for discovery remain future work. The tests in `packages/engine/test/tool-discovery.test.mjs` exercise the current contract.
+Tool capability discovery exposes versioned search and read contracts through the execution context. Grants scope the caller, provider and permitted resources. The tests in `packages/engine/test/tool-discovery.test.mjs` exercise the contract, including grant revocation. Standalone memory retrieval can use opted-in discovery adapters.
+
+## Compose an engine
+
+The engine imports the slot contracts from `@jai/plugin-api`. A host supplies model transport, Context, Router, Memory, Skills, Logger, Instructions and its tool registry. The preview's [engine defaults](../../packages/core/src/engine-defaults.ts) assemble those choices. Mac and phone tool composition live in `packages/core/src/mac-tools.ts` and `packages/core/src/phone-tools.ts`.
+
+A raw `ChatEngine` can open a database with empty slots. Sending requires an installed Models provider and a Context slot. Optional slots have empty implementations. With no Router, Automatic uses a single eligible model, and asks for a model choice when more than one is eligible. Existing background consent and billing restrictions apply. The [empty-engine tests](../../packages/engine/test/empty-engine.test.mjs) demonstrate this without a live provider.
 
 ## Trace a conversation
 

@@ -451,6 +451,8 @@ export interface Transport {
   ): Promise<{ session: unknown; retry?: unknown; finalize?: (error?: unknown) => void } | null>;
   /** ADR 0001 D15 core routing-authority metadata for a provider ID. */
   authorityFor?(provider: string | undefined): ProviderAuthority | undefined;
+  /** False when no Models provider plugin is registered. */
+  hasProviders?(): boolean;
   routes?(options?: {
     preferred?: string;
     includeKeys?: boolean;

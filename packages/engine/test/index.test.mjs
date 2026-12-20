@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, LocalRetriever } from "../src/index.ts";
+import { LocalRetriever } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { availableEfforts, matchesRoute, resolveEffort } from "../../plugin-api/src/effort.ts";
 import {
   isPickedModel,
@@ -35,7 +37,7 @@ test("persists isolated chats, drafts, route metadata, stream and restart", asyn
       return { content: "hello world" };
     },
   };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   engine.on("change", (event) => events.push(event));
   const a = engine.createChat("A"),
     b = engine.createChat("B");
@@ -48,7 +50,7 @@ test("persists isolated chats, drafts, route metadata, stream and restart", asyn
   assert(events.some((e) => e.chatId === a.id && e.type === "delta"));
   engine.saveDraft(a.id, "saved");
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getChat(a.id).draft, "saved");
   assert.equal(engine.getChat(a.id).messages.length, 2);
   engine.close();
@@ -58,7 +60,7 @@ test("persists isolated chats, drafts, route metadata, stream and restart", asyn
 test("preserves an explicit chat name and sorts chats by user activity across restarts", async (t) => {
   const { dir, dbPath } = make();
   const transport = { routes: async () => [route], run: async () => "ok" };
-  let engine = new ChatEngine({ dbPath, transport, retriever: {} });
+  let engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
   t.after(() => {
     engine.close();
     rmSync(dir, { recursive: true, force: true });
@@ -82,14 +84,18 @@ test("preserves an explicit chat name and sorts chats by user activity across re
   assert.equal(engine.getChat(named.id).lastUsedAt, lastUsedAt);
 
   engine.close();
-  engine = new ChatEngine({ dbPath, transport, retriever: {} });
+  engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
   assert.equal(engine.listChats()[0].lastUsedAt, lastUsedAt);
   assert.equal(engine.listChats()[0].id, named.id);
 });
 
 test("creates chats and optional folders atomically with normalized names", (t) => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({ dbPath, transport: { run: async () => "" }, retriever: null });
+  const engine = new FixtureChatEngine({
+    dbPath,
+    transport: { run: async () => "" },
+    retriever: null,
+  });
   t.after(() => {
     engine.close();
     rmSync(dir, { recursive: true, force: true });
@@ -130,7 +136,7 @@ test("queues an overlapping message and records errors while permitting retry", 
       return "ok";
     },
   };
-  const engine = new ChatEngine({ dbPath, transport });
+  const engine = new FixtureChatEngine({ dbPath, transport });
   const chat = engine.createChat();
   const running = engine.send(chat.id, "first");
   await new Promise((r) => setImmediate(r));
@@ -182,7 +188,7 @@ test("compacts whole older turns with same selected route and retains focus", as
 test("restores streaming rows as interrupted on restart", () => {
   const { dir, dbPath } = make();
   const transport = { run: async () => "", routes: async () => [route] };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   const chat = engine.createChat();
   engine.db.prepare("UPDATE chats SET status='running' WHERE id=?").run(chat.id);
   engine.db
@@ -191,7 +197,7 @@ test("restores streaming rows as interrupted on restart", () => {
     )
     .run(chat.id);
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getChat(chat.id).status, "interrupted");
   assert.equal(engine.getChat(chat.id).messages[0].content, "partial");
   assert.equal(engine.getChat(chat.id).messages[0].status, "interrupted");
@@ -201,7 +207,7 @@ test("restores streaming rows as interrupted on restart", () => {
     [[chat.id, "m", "interrupted", true]],
   );
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.deepEqual(engine.recoveredReplies, []);
   engine.close();
   rmSync(dir, { recursive: true, force: true });
@@ -210,7 +216,7 @@ test("restores streaming rows as interrupted on restart", () => {
 test("focus retrieval selects older relevant turns, excludes tools and other chats", async () => {
   const { dir, dbPath } = make();
   const { LocalRetriever } = await import("../src/retrieval.ts");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: { routes: async () => [route], run: async () => "" },
   });
@@ -340,7 +346,7 @@ test("automatic retries quota once before output; pins and partial output never 
       return "success";
     },
   };
-  const engine = new ChatEngine({ dbPath, transport, retriever: { index: async () => {} } });
+  const engine = new FixtureChatEngine({ dbPath, transport, retriever: { index: async () => {} } });
   const chat = engine.createChat();
   const result = await engine.send(chat.id, "hello");
   assert.equal(calls, 2);
@@ -385,7 +391,7 @@ test("oversized older turn is chunked and checkpointed only as a whole", async (
 });
 
 test("compactor uses historical data as system source and ends with explicit summary request", async () => {
-  const { ModelCompactor } = await import("../src/index.ts");
+  const { ModelCompactor } = await import("../../plugins/context/src/context.ts");
   let input;
   const compactor = new ModelCompactor({
     run: async (x) => {
@@ -468,7 +474,7 @@ test("interruption aborts active compactor transport", async () => {
       );
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     retriever: { index: async () => {}, retrieve: async () => ({ messages: [] }) },
@@ -491,7 +497,7 @@ test("interruption aborts active compactor transport", async () => {
 test("a chat keeps its selected route and lightweight draft across reopen", async () => {
   const { dir, dbPath } = make();
   const transport = { run: async () => "", routes: async () => [route] };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   const { id } = engine.createChat("Kept");
   assert.equal(engine.getChat(id).preferredRoute, "automatic");
   const changes = [];
@@ -504,7 +510,7 @@ test("a chat keeps its selected route and lightweight draft across reopen", asyn
   );
   assert(changes.every((e) => !("chat" in e)));
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getChat(id).preferredRoute, "pinned-id");
   assert.equal(engine.listChats()[0].preferredRoute, "pinned-id");
   assert.equal(engine.getChat(id).draft, "draft");
@@ -553,7 +559,7 @@ test("a pin by a model's older id preserves its effort and new pins default high
       return "response";
     },
   };
-  let engine = new ChatEngine({ dbPath, transport, retriever: {} });
+  let engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
   try {
     const old = engine.createChat("Old").id;
     engine.db.prepare("UPDATE chats SET preferred_route=? WHERE id=?").run(legacy, old);
@@ -581,7 +587,7 @@ test("a pin by a model's older id preserves its effort and new pins default high
     ]);
 
     engine.close();
-    engine = new ChatEngine({ dbPath, transport, retriever: {} });
+    engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
     assert.equal(engine.getChat(old).preferredRoute, legacy);
     assert.equal(engine.getChat(old).preferredEffort, "high");
     assert.equal(engine.listChats().find((chat) => chat.id === newChat.id).preferredEffort, null);
@@ -609,7 +615,7 @@ test("running turn snapshots its effort through compaction and provider call", a
     },
   };
   const routerEfforts = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     retriever: { retrieve: async () => ({ messages: [] }) },
@@ -651,7 +657,7 @@ test("normalizes effort fallback consistently when providers omit Medium and Hig
     routes: async () => [model],
     run: async ({ route }) => route.effort,
   };
-  const engine = new ChatEngine({ dbPath, transport, retriever: {} });
+  const engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
   try {
     const chat = engine.createChat();
     const pinned = await engine.send(chat.id, "Pinned", model.id);
@@ -800,7 +806,7 @@ test("Automatic picks a latest model while an older saved pin still runs its exa
     model: "gpt-6.2-astra",
     efforts: ["low"],
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: { routes: async () => [older, current], run: async ({ route }) => route.model },
     retriever: {},
@@ -834,7 +840,7 @@ test("Automatic skips API-key routes and explicit pins can use them", async () =
     billing: "key",
   };
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async (options) => {
@@ -876,7 +882,7 @@ test("once every subscription is limited, Automatic tries the API-key routers; w
   const requests = [];
   const ran = [];
   let keysWork = true;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async (options) => {
@@ -933,7 +939,7 @@ test("with every subscription already cooling down, Automatic goes to the API-ke
     billing: "key",
   };
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async (options) => {
@@ -980,7 +986,7 @@ test("with no subscription route at all, Automatic uses a free API-key model and
     billing: "key",
   };
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) => {
@@ -1012,7 +1018,7 @@ test("with no subscription route at all, Automatic uses a free API-key model and
 
 test("with no subscription route and no key route, the turn says which provider did not answer", async () => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async () => ({ routes: [], problems: [chatgptDown] }),
@@ -1029,7 +1035,7 @@ test("with no subscription route and no key route, the turn says which provider 
     );
     assert.notEqual(engine.getChat(chat.id).queuePaused, "limited", "nothing to wait for");
     // Nothing failed to answer: the plain message, as before.
-    const quiet = new ChatEngine({
+    const quiet = new FixtureChatEngine({
       dbPath: make().dbPath,
       transport: { routes: async () => [], run: async () => "" },
       retriever: {},
@@ -1058,7 +1064,7 @@ test("with no subscription route, a key route that fails ends the turn with what
     account: "OpenRouter",
     billing: "key",
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) =>
@@ -1100,7 +1106,7 @@ test("the key pass for no subscription route ends when the next discovery lists 
   };
   const requests = [];
   const ran = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) => {
@@ -1147,7 +1153,7 @@ test("after the key pass for no subscription route is given up, the recovered ac
   const ran = [];
   // As the transport's cache does: a read made afresh replaces what was cached.
   let recovered = false;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) => {
@@ -1188,7 +1194,7 @@ test("a subscription sign-in the service refused is not answered by a free model
     account: "OrcaRouter",
     billing: "key",
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) => ({
@@ -1234,7 +1240,7 @@ test("a pinned model that is not offered says which provider did not answer, and
   };
   const requests = [];
   const other = { ...chatgptDown, providers: ["claude"], message: "Claude could not be reached." };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routesDetailed: async (options) => {
@@ -1282,7 +1288,7 @@ test("in the key pass, a key route out of credits or failing on its own is that 
           code: "KEY_CREDITS",
         })
       : new Error("OrcaRouter could not complete this request.");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async (options) => (options.includeKeys ? [route, ...keyed] : [route]),
@@ -1322,7 +1328,7 @@ test("a rate limit on the last subscription try starts the key pass too", async 
     account: "OpenRouter",
     billing: "key",
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async (options) => (options.includeKeys ? [route, keyed] : [route]),
@@ -1478,7 +1484,7 @@ test("a large window compacts at 65 percent of it, less the turn's room, with no
 test("retrieval defaults to local and explicit null disables it", async () => {
   const { dir, dbPath } = make();
   const transport = { routes: async () => [route], run: async () => "ok" };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   try {
     assert.ok(engine.retriever instanceof LocalRetriever);
     assert.equal(
@@ -1490,7 +1496,7 @@ test("retrieval defaults to local and explicit null disables it", async () => {
       2,
     );
     engine.close();
-    engine = new ChatEngine({ dbPath, transport, retriever: null });
+    engine = new FixtureChatEngine({ dbPath, transport, retriever: null });
     assert.equal(engine.retriever, null);
     const chat = engine.createChat();
     await engine.send(chat.id, "hello");
@@ -1510,7 +1516,7 @@ test("each reply records timings, sizes and context sources, and reports them wi
       return "answer";
     },
   };
-  const engine = new ChatEngine({ dbPath, transport });
+  const engine = new FixtureChatEngine({ dbPath, transport });
   const replies = [];
   engine.on("reply", (record) => {
     replies.push(record);
@@ -1546,7 +1552,7 @@ test("each reply records timings, sizes and context sources, and reports them wi
 
 test("retrieval index failure does not fail or alter the committed reply", async () => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: { routes: async () => [route], run: async () => "ok" },
     retriever: {
@@ -1582,7 +1588,7 @@ test("settings persist, validate and reach the router with account quota", async
     run: async () => "ok",
     quotaFor: (r) => ({ usedPercent: r.id === "one" ? 5 : 0 }),
   };
-  let engine = new ChatEngine({
+  let engine = new FixtureChatEngine({
     dbPath,
     transport,
     routers: pickWith((input) => {
@@ -1631,7 +1637,7 @@ test("settings persist, validate and reach the router with account quota", async
     assert.throws(() => engine.setSetting("automaticQuick", "no model key"), /Invalid setting/);
     engine.setSetting("automaticReasoning", "claude:opus");
     engine.close();
-    engine = new ChatEngine({
+    engine = new FixtureChatEngine({
       dbPath,
       transport,
       routers: pickWith((input) => {
@@ -1793,7 +1799,7 @@ test("a failed reply reports quota, attempts and compaction across the fallback"
       throw new Error("second account broke");
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     compactor: { compact: async () => "summary" },
@@ -1823,7 +1829,7 @@ test("agent transcripts reject chat mutations and ignore late stream chunks", as
   const dir = mkdtempSync(join(tmpdir(), "jai-agent-readonly-"));
   const route = { id: "one", provider: "test", model: "model", account: "a" };
   let agentDelta;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     transport: {
@@ -1878,7 +1884,7 @@ test("model-scoped quota retries another model on the same account, but account 
       return "success";
     },
   };
-  const engine = new ChatEngine({ dbPath, transport, retriever: { index: async () => {} } });
+  const engine = new FixtureChatEngine({ dbPath, transport, retriever: { index: async () => {} } });
   try {
     const chat = engine.createChat();
     const result = await engine.send(chat.id, "hello");
@@ -1909,7 +1915,7 @@ test("the database runs in WAL mode, and a locked database in the error path kee
       throw new Error("provider said no");
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     retriever: null,
@@ -1936,7 +1942,7 @@ test("the database runs in WAL mode, and a locked database in the error path kee
 test("renames persist and deletion removes only the selected chat and its hidden descendants", async (t) => {
   const { dir, dbPath } = make();
   const transport = { routes: async () => [route], run: async () => "ok" };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   t.after(() => {
     engine.close();
     rmSync(dir, { recursive: true, force: true });
@@ -1948,7 +1954,7 @@ test("renames persist and deletion removes only the selected chat and its hidden
   await engine.send(a.id, "first");
   await engine.send(b.id, "keep");
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getChat(a.id).title, "Named");
   const now = new Date().toISOString();
   engine.db
@@ -1966,7 +1972,7 @@ test("renames persist and deletion removes only the selected chat and its hidden
   assert.equal(engine.getChat(b.id).messages[0].content, "keep");
   assert(changes.some((e) => e.type === "deleted" && e.chatId === a.id && !("chat" in e)));
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getChat(b.id).title, "Survivor");
 });
 
@@ -1976,7 +1982,7 @@ test("deleting a running chat blocks sends and cancels queued replies from it", 
   const ready = new Promise((resolve) => {
     started = resolve;
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     retriever: null,
     transport: {
@@ -2024,7 +2030,7 @@ test("deleting a chat while an embedding is in flight leaves no vectors", async 
   const { dir, dbPath } = make();
   const started = Promise.withResolvers(),
     release = Promise.withResolvers();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: { routes: async () => [route], run: async () => "reply" },
   });
@@ -2109,7 +2115,7 @@ test("automatic rate limits rotate native accounts and then one Google model", a
       return "ok";
     },
   };
-  const engine = new ChatEngine({ dbPath, transport, retriever: {} });
+  const engine = new FixtureChatEngine({ dbPath, transport, retriever: {} });
   t.after(() => {
     engine.close();
     rmSync(dir, { recursive: true, force: true });
@@ -2142,7 +2148,7 @@ test("automatic rate limit preserves its error when Google is absent or ineligib
   ];
   let routes = native;
   const calls = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async () => routes,
@@ -2187,7 +2193,7 @@ test("automatic skips a known exhausted route and preserves a transient error af
     { id: "o", provider: "codex", model: "gpt", account: "a" },
     { id: "c", provider: "claude", model: "claude", account: "a" },
   ];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async () => routes,
@@ -2218,7 +2224,7 @@ test("reply diagnostics retain safe limit details on success and terminal failur
   let failAll = false;
   const requests = [],
     replies = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: {
       routes: async () => routes,
@@ -2282,7 +2288,7 @@ test("automatic compaction limit records the cheaper route once and switches acc
   ];
   const calls = [],
     replies = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     routes,
     retriever: {},
@@ -2336,7 +2342,7 @@ test("cheaper compactor quota switches accounts only for account-scoped limits",
   let scope;
   const calls = [],
     replies = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     routes,
     retriever: {},
@@ -2379,7 +2385,7 @@ test("cheaper compactor quota switches accounts only for account-scoped limits",
 test("the Planner's calendars menu is kept as one setting: bounded ids and the six colours, nothing else", async () => {
   const { dir, dbPath } = make();
   const transport = { routes: async () => [route], run: async () => ({ content: "" }) };
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   try {
     assert.equal(engine.getSettings().planner, null);
     const prefs = {
@@ -2401,7 +2407,7 @@ test("the Planner's calendars menu is kept as one setting: bounded ids and the s
     ])
       assert.throws(() => engine.setSetting("planner", bad), /Invalid setting/);
     engine.close();
-    engine = new ChatEngine({ dbPath, transport });
+    engine = new FixtureChatEngine({ dbPath, transport });
     assert.deepEqual(engine.getSettings().planner, prefs);
     // The window writes it whole, maybe without a colour given since it last read: that colour is kept.
     engine.setSetting("planner", { ...prefs, accountTones: { "new@b.c": "green" } });

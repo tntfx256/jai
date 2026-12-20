@@ -6,8 +6,8 @@ import { once } from "node:events";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createManagedBashTool } from "@jai/bash-plugin/bash-jobs";
 
 const route = { id: "one", provider: "test", account: "a", model: "model" };
@@ -39,7 +39,7 @@ function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), "jai-jobs-"));
   const registry = createMacTools({ workspaceRoot: join(dir, "workspaces") });
   let next, response;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -246,11 +246,11 @@ test(
     const dir = mkdtempSync(join(tmpdir(), "jai-owner-"));
     let job, childPid;
     const script = `
-    import { ChatEngine } from ${JSON.stringify(new URL("../src/index.ts", import.meta.url).href)};
-    import { createMacTools } from ${JSON.stringify(new URL("../src/tools/index.ts", import.meta.url).href)};
+    import { FixtureChatEngine } from ${JSON.stringify(new URL("./fixtures/engine.mjs", import.meta.url).href)};
+    import { createMacTools } from ${JSON.stringify(new URL("../../core/src/mac-tools.ts", import.meta.url).href)};
     const root = process.argv[1]; let args, response;
     const registry = createMacTools({workspaceRoot: root + '/work'});
-    const engine = new ChatEngine({dbPath: root + '/db', routes: [{id:'one',provider:'test',account:'a',model:'model'}], toolRegistry: registry,
+    const engine = new FixtureChatEngine({dbPath: root + '/db', routes: [{id:'one',provider:'test',account:'a',model:'model'}], toolRegistry: registry,
       transport: {async run({tools}) { response = await tools.call({id:'one',name:'bash',arguments:args}); return 'done'; }} });
     const chat = engine.createChat();
     args = {action:'start',command:${JSON.stringify(serverCommand)}}; await engine.send(chat.id, 'start');

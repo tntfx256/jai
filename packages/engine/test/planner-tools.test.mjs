@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { TurnTools } from "../src/tools/run.ts";
 import { maxResultChars } from "@jai/plugin-api/spill";

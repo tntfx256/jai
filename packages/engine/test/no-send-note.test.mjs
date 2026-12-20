@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ToolRegistry, NO_SEND_NOTE } from "../src/tools/registry.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // The no-send rule is built as a note in the description of every tool that can run a program (Nick decided a system-prompt rule on 2026-12-12; see docs/planner-plan.md). Bash is the only such tool,
 // and `register()` picks one of three contracts for it. Each must carry the note once, for every role and with the wake note on or off.

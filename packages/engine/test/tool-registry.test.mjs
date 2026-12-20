@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { ToolRegistry } from "../src/tools/registry.ts";
-import { createMacTools, loadToolProfile } from "../src/tools/index.ts";
+import { createMacTools, loadToolProfile } from "../../core/src/mac-tools.ts";
 import { createBashTool } from "@jai/bash-plugin/bash";
 import { TurnTools } from "../src/tools/run.ts";
 import { TURN_TOOL_CALLS } from "../src/tools/limits.ts";
@@ -20,7 +20,7 @@ const plugin = (version, execute = async () => ({ content: `result-${version}` }
 function fixture(t, options) {
   const dir = mkdtempSync(join(tmpdir(), "jai-tool-"));
   const dbPath = join(dir, "chats.sqlite");
-  let engine = new ChatEngine({ dbPath, routes: [route], ...options });
+  let engine = new FixtureChatEngine({ dbPath, routes: [route], ...options });
   t.after(() => {
     engine.close();
     rmSync(dir, { recursive: true, force: true });
@@ -30,7 +30,7 @@ function fixture(t, options) {
     dir,
     reopen() {
       engine.close();
-      engine = new ChatEngine({ dbPath, routes: [route], ...options });
+      engine = new FixtureChatEngine({ dbPath, routes: [route], ...options });
       return engine;
     },
   };
@@ -222,7 +222,7 @@ test("retrieval and compaction exclude tool records while preserving visible par
   let turn = 0;
   const f = fixture(t, {
     toolRegistry: registry,
-    contextManager: new (await import("../src/index.ts")).ContextManager({
+    contextManager: new (await import("../../plugins/context/src/context.ts")).ContextManager({
       contextWindow: 600,
       recentTurns: 1,
     }),
@@ -750,7 +750,7 @@ test("read-only slots are marked parallel by their contract, and parallel calls 
         return { content: key };
       },
     });
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       transport: { run: async () => "ok" },
       routes: [{ id: "r", provider: "p", model: "m" }],

@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createFakeBrowser } from "./fixtures/fake-browser.mjs";
 
 // `stopTurn(chatId)` is the Browser strip's Stop: it stops what a chat is doing, whatever the chat is. An agent is stopped as `stopAgent`
@@ -58,7 +58,7 @@ function setup(t, { dir: given, ...options } = {}) {
     },
     selection: { bash: "fixture-bash@1" },
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry,

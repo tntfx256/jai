@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
 import { schemaVersion } from "@jai/engine/schema";
 import { ownProfile } from "../src/profile-ownership.ts";
 import { seedOldProfile } from "./fixtures/old-profile.mjs";
@@ -14,7 +14,7 @@ test("a sanitized older profile retains chat, draft, attachment, queue, decision
   const { dbPath, content, accounts } = await seedOldProfile(profile);
   for (let attempt = 0; attempt < 2; attempt++) {
     const release = ownProfile(profile);
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       transport: { run: async () => "ok" },
       retriever: null,

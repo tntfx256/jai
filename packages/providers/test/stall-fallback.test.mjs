@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createTransport } from "../src/index.ts";
 import { routers } from "@jai/router-plugin/routers";
 // This file tests keywords@1, the router before cards@1 (now the default): saved defaults, word classes and its fallbacks.
@@ -50,7 +50,7 @@ async function fixture(t, routes, run, routerChoice = "keywords@1") {
       },
     },
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     routerChoice,
     dbPath: join(directory, "chat.sqlite"),
     transport,

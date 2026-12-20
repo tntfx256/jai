@@ -10,6 +10,8 @@ export interface RoutePlan {
   why: string;
 }
 
+import { availableEfforts, resolveEffort } from "./effort.ts";
+import { matchesModelSelection, modelKey } from "./models.ts";
 import type { Route, RouteQuota } from "./contracts.ts";
 
 /** What the engine passes to a router slot's `route` (selectRoute in @jai/router-plugin/select) to choose a route for a turn. */
@@ -146,3 +148,80 @@ export interface RouterSlot {
     | null
     | Promise<{ plan: Pick<RoutePlan, "profile" | "tier" | "effort">; why: string } | null>;
 }
+
+export const routerTag = (slot: Pick<RouterSlot, "id" | "version">) => `${slot.id}@${slot.version}`;
+
+/**
+ * A checkpoint continuation keeps the plan of the turn it continues: the turn's newest input is JAI's note, which says
+ * nothing about the work, and the reply before it ran at a checkpoint with its plan recorded.
+ */
+export function continuedPlan(messages: readonly TurnMessage[]): RoutePlan | null {
+  let lastInput: TurnMessage | undefined;
+  let previous: TurnMessage | undefined;
+  for (let index = messages.length - 1; index >= 0 && (!lastInput || !previous); index--) {
+    const message = messages[index];
+    if (message.role === "user") lastInput ??= message;
+    if (message.role === "assistant") previous ??= message;
+  }
+  if (lastInput?.sender !== "engine" || !previous?.metrics?.checkpoint) return null;
+  const plan = previous.metrics.routePlan;
+  if (!plan?.tier || !plan?.effort) return null;
+  return {
+    profile: plan.profile!,
+    tier: plan.tier,
+    effort: plan.effort,
+    why: String(previous.metrics.routeWhy ?? `${plan.profile}: continues a checkpoint`).slice(
+      0,
+      120,
+    ),
+  };
+}
+
+/**
+ * Core built-in fallback router when no Router plugin is installed (ADR 0001 D23).
+ * Handles pinned model selections and single-model Automatic fallback; never chooses between multiple models on its own.
+ */
+export const NONE_ROUTER: RouterSlot = Object.freeze<RouterSlot>({
+  id: "none",
+  version: 1,
+  plan: () => null,
+  admit: (_plan, current, _saved, { requested, keys }) => {
+    const billed = (route: Route) => (keys ? route.billing === "key" : route.billing !== "key");
+    const eligible = current.filter(
+      (route) =>
+        !route.exhausted &&
+        billed(route) &&
+        !route.managedSession &&
+        !route.userTurnOnly &&
+        !route.chatPickOnly,
+    );
+    const effort = resolveEffort(availableEfforts(eligible), requested);
+    const matching =
+      effort === undefined ? eligible : eligible.filter((route) => route.efforts?.includes(effort));
+    return {
+      current: matching.length ? matching : eligible,
+      saved: [],
+      effort,
+    };
+  },
+  effortFor: (route, _plan, requested) =>
+    resolveEffort(availableEfforts([route]), requested, route.defaultEffort),
+  keepsModel: (route, _plan, admitted) =>
+    admitted === undefined || Boolean(route.efforts?.includes(admitted)),
+  turnEffort: (_plan, requested) => requested,
+  route: ({ routes, preferred }) => {
+    if (!preferred || preferred === "automatic") {
+      if (new Set(routes.map(modelKey)).size > 1)
+        throw Object.assign(
+          new Error("Choose a model or install a Router plugin to use Automatic."),
+          { code: "MODEL_SELECTION_REQUIRED" },
+        );
+      if (!routes[0]) throw new Error("No connected model is available.");
+      return { route: routes[0], reason: "Only eligible model" };
+    }
+    const route = routes.find((route) => matchesModelSelection(route, preferred));
+    if (!route) throw new Error("Selected model is unavailable.");
+    return { route, reason: "User selected model" };
+  },
+  record: () => null,
+});

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 const transport = { routes: async () => [], run: async () => "ok" };
 const make = () => {
@@ -15,7 +15,7 @@ const byName = (layout, name) => layout.folders.find((g) => g.name === name).id;
 
 test("creates, renames and reorders folders with unique names", async () => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({ dbPath, transport });
+  const engine = new FixtureChatEngine({ dbPath, transport });
   const changes = [];
   engine.on("change", (event) => {
     if (event.type === "folders") changes.push(event);
@@ -43,7 +43,7 @@ test("creates, renames and reorders folders with unique names", async () => {
 
 test("moves and reorders chats, and removing a folder keeps its chats in order", async () => {
   const { dir, dbPath } = make();
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   const [a, b, c] = ["A", "B", "C"].map((t) => engine.createChat(t).id);
   let layout = engine.getLayout();
   assert.deepEqual(layout.items[""], [a, b, c]);
@@ -60,7 +60,7 @@ test("moves and reorders chats, and removing a folder keeps its chats in order",
   const d = engine.createChat("D").id;
   assert.deepEqual(engine.getLayout().items[""], [b, d]);
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.deepEqual(engine.getLayout().items[work], [c, a]);
   layout = engine.removeFolder(work);
   assert.deepEqual(layout.folders, []);
@@ -71,7 +71,7 @@ test("moves and reorders chats, and removing a folder keeps its chats in order",
 
 test("folder names clash regardless of case, including accented letters", async () => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({ dbPath, transport });
+  const engine = new FixtureChatEngine({ dbPath, transport });
   const layout = await engine.createFolder("Équipe");
   await assert.rejects(engine.createFolder("équipe"), /already exists/);
   await assert.rejects(engine.createFolder("E\u0301QUIPE"), /already exists/);
@@ -87,7 +87,7 @@ test("folder names clash regardless of case, including accented letters", async 
 
 test("hidden agent chats stay out of the layout and cannot be moved", () => {
   const { dir, dbPath } = make();
-  const engine = new ChatEngine({ dbPath, transport });
+  const engine = new FixtureChatEngine({ dbPath, transport });
   const parent = engine.createChat("Parent").id;
   const now = new Date().toISOString();
   engine.db
@@ -111,7 +111,7 @@ test("hidden agent chats stay out of the layout and cannot be moved", () => {
 
 test("nested folders reparent safely and removal promotes direct children and chats", async () => {
   const { dir, dbPath } = make();
-  let engine = new ChatEngine({ dbPath, transport });
+  let engine = new FixtureChatEngine({ dbPath, transport });
   let layout = await engine.createFolder("Parent");
   const parent = byName(layout, "Parent");
   layout = await engine.createFolder("Child", parent);
@@ -125,7 +125,7 @@ test("nested folders reparent safely and removal promotes direct children and ch
   await assert.rejects(engine.createFolder("Invalid", "nobody"), /Folder not found/);
   const chat = engine.createChat("In child", { folderId: child }).id;
   engine.close();
-  engine = new ChatEngine({ dbPath, transport });
+  engine = new FixtureChatEngine({ dbPath, transport });
   assert.equal(engine.getLayout().folders.find((g) => g.id === child).parentId, parent);
   layout = engine.removeFolder(child);
   assert.equal(layout.folders.find((g) => g.id === grandchild).parentId, parent);
@@ -139,7 +139,7 @@ test("nested folders reparent safely and removal promotes direct children and ch
 test("a folder is not made in one that was removed, or under a name taken, while its place was checked", async (t) => {
   const { dir, dbPath } = make();
   const gate = Promise.withResolvers();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     workspaceKnowledge: {

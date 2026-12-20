@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine/index";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { routers } from "@jai/router-plugin/routers";
-import { createMacTools } from "@jai/engine/tools/index";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 /** The router plugin's slots with their pick replaced: the plan, admission and efforts stay the real ones. */
 const pickWith = (route) =>
@@ -51,7 +51,7 @@ function fixture(t, options = {}) {
     selection: { bash: "fixture-bash@1", web_search: "fixture-web@1" },
   });
   const open = (extra = {}) => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       routes: [A, B, C],
       toolRegistry: tools,

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const route = {
   id: "one",
@@ -23,7 +23,7 @@ const checkpoint = (text) => ({ content: text, checkpoint: true });
 function fixture(t, transportRun, extra = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-checkpoint-"));
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,

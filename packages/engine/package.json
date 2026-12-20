@@ -16,10 +16,11 @@
     "test:electron": "ELECTRON_RUN_AS_NODE=1 electron --test --test-concurrency=4 --test-reporter=spec test/*.test.mjs",
     "bench": "node bench/run.mjs"
   },
-  "devDependencies": {
-    "electron": "45.7.0"
-  },
   "dependencies": {
+    "@jai/plugin-api": "workspace:*",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
     "@jai/bash-plugin": "workspace:*",
     "@jai/browser-plugin": "workspace:*",
     "@jai/context-plugin": "workspace:*",
@@ -28,10 +29,9 @@
     "@jai/instructions-plugin": "workspace:*",
     "@jai/logger-plugin": "workspace:*",
     "@jai/memory-plugin": "workspace:*",
-    "@jai/plugin-api": "workspace:*",
     "@jai/router-plugin": "workspace:*",
     "@jai/skills-plugin": "workspace:*",
     "@jai/web-plugin": "workspace:*",
-    "yaml": "2.9.1"
+    "electron": "45.7.0"
   }
 }

@@ -4,9 +4,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { migrate, migrations } from "../src/schema.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // The Planner's chat (migration v10, docs/planner-plan.md part 2): one chat, left out of the chat list, of other chats' search and reads
 // and of the work check, and kept to the summary rules of a chat that reads other people's text.
@@ -20,7 +20,7 @@ const route = {
   contextWindow: 4000,
 };
 const open = (path, options = {}) =>
-  new ChatEngine({
+  new FixtureChatEngine({
     dbPath: path,
     routes: [route],
     retriever: null,

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 // The `turn` event: a chat's reply is over, how, and whether another turn follows by itself. Notifications are made from it.
 
@@ -11,7 +11,7 @@ const route = { id: "test:fixture", provider: "test", model: "fixture" };
 
 async function run(t, reply) {
   const dir = mkdtempSync(join(tmpdir(), "jai-turn-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

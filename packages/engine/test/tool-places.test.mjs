@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { toolContracts, toolFamilies } from "../src/tools/registry.ts";
 import { corePlaces, placeOfPlugin } from "../src/tools/tool-places.ts";
-import { createPhoneTools } from "../src/tools/phone-tools.ts";
+import { createPhoneTools } from "../../core/src/phone-tools.ts";
 import { macBashPlugin } from "@jai/bash-plugin/plugin";
 import { macFilesPlugin } from "@jai/files-plugin/plugin";
 import { macImagesPlugin } from "@jai/images-plugin/plugin";
@@ -136,7 +136,8 @@ test("the phone assembly's web tools use the fetch it is given", async () => {
 });
 
 test("the phone assembly imports none of the Mac-only providers, followed through the engine's tool files", () => {
-  const root = new URL("../src/tools/", import.meta.url).pathname;
+  const engineRoot = new URL("../src/", import.meta.url).pathname;
+  const assembly = new URL("../../core/src/phone-tools.ts", import.meta.url).pathname;
   const seen = new Set();
   const found = [];
   const walk = (file) => {
@@ -148,9 +149,11 @@ test("the phone assembly imports none of the Mac-only providers, followed throug
       if (/^@jai\/(bash|files|images|browser)-plugin\b/.test(target))
         found.push(`${file}: ${target}`);
       if (/^\.\.?\//.test(target) && target.endsWith(".ts")) walk(resolve(dirname(file), target));
+      else if (target.startsWith("@jai/engine/"))
+        walk(join(engineRoot, `${target.slice("@jai/engine/".length)}.ts`));
     }
   };
-  walk(join(root, "phone-tools.ts"));
+  walk(assembly);
   assert.deepEqual(found, []);
   assert.ok(seen.size > 3, "the walk followed the imports");
 });

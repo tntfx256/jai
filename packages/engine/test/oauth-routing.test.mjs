@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, SUMMARY_SECTIONS } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager, SUMMARY_SECTIONS } from "../../plugins/context/src/context.ts";
 import { PdfExtractor } from "../src/pdf.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { routers } from "../../plugins/router/src/routers.ts";
@@ -57,7 +58,7 @@ function harness(t, { routes, run, ids = [], ...options }) {
   const dir = mkdtempSync(join(tmpdir(), "jai-oauth-routing-")),
     replies = [],
     calls = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "test.sqlite"),
     routes,
     retriever: {},

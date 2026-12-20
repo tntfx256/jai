@@ -2,7 +2,7 @@
 // Between compactions a reply's record never changes, so a request begins with the one before it and the provider's cache serves it.
 import type { ProviderAuthority, ToolExchange } from "@jai/plugin-api/contracts";
 import type { ContextSlot } from "@jai/plugin-api/context";
-import { APP_CONTEXT, contextSystems } from "@jai/context-plugin/slots";
+
 import { exchangeChars } from "@jai/plugin-api/exchange";
 
 const NO_RESULT =
@@ -105,7 +105,7 @@ export function exchangeOf(
   calls: readonly StoredCall[],
   window: number | undefined,
   held: (callId: string) => string | undefined = () => undefined,
-  context: ContextSlot = contextSystems[APP_CONTEXT],
+  context: ContextSlot,
 ): ToolExchange[] {
   const { share, keepLabels } = context.records;
   const room = Number.isFinite(share)
@@ -146,7 +146,7 @@ export async function exchangeOfAsync(
   calls: readonly StoredCall[],
   window: number | undefined,
   held: (callId: string) => string | undefined = () => undefined,
-  context: ContextSlot = contextSystems[APP_CONTEXT],
+  context: ContextSlot,
 ): Promise<ToolExchange[]> {
   if (!context.shapeResults) return exchangeOf(calls, window, held, context);
   const { share, keepLabels } = context.records;

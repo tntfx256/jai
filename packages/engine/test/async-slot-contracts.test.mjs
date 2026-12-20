@@ -6,6 +6,7 @@ import path from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import { ChatEngine } from "../dist/index.js";
+import { fixtureEngineOptions } from "./fixtures/engine.mjs";
 import { createWorkspaceKnowledge } from "../dist/workspace-knowledge.js";
 import { runRounds } from "../dist/rounds.js";
 import { exchangeOfAsync } from "../dist/tool-exchange.js";
@@ -439,22 +440,24 @@ test("ChatEngine runs end-to-end with async cross-process-shaped Router, Context
     homeDir: await fs.realpath(os.tmpdir()),
     sharedRoot: path.join(dir, "empty-shared"),
   });
-  const engine = new ChatEngine({
-    dbPath,
-    transport,
-    routes: [baseRoute],
-    routers: { "remote-router@1": asyncRouter },
-    routerChoice: "remote-router@1",
-    contextSlots: { "remote-ctx@1": asyncContext },
-    contextOverride: "remote-ctx@1",
-    instructions: asyncInstructions,
-    logger: asyncLogger,
-    memory: asyncMemory,
-    toolRegistry: registry,
-    workspaceKnowledge: wk,
-    reflectChats: true,
-    undoDeleteMs: 0,
-  });
+  const engine = new ChatEngine(
+    fixtureEngineOptions({
+      dbPath,
+      transport,
+      routes: [baseRoute],
+      routers: { "remote-router@1": asyncRouter },
+      routerChoice: "remote-router@1",
+      contextSlots: { "remote-ctx@1": asyncContext },
+      contextOverride: "remote-ctx@1",
+      instructions: asyncInstructions,
+      logger: asyncLogger,
+      memory: asyncMemory,
+      toolRegistry: registry,
+      workspaceKnowledge: wk,
+      reflectChats: true,
+      undoDeleteMs: 0,
+    }),
+  );
 
   try {
     engine.setSetting("learnFromWork", true);

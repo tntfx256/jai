@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { modelHistory } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import {
-  ChatEngine,
   ContextManager,
   ModelCompactor,
   SUMMARY_SECTIONS,
   boundStructuredSummary,
   extractArtifactDigest,
-  modelHistory,
   parseStructuredSummary,
-} from "../src/index.ts";
+} from "../../plugins/context/src/context.ts";
 import { runRounds } from "../src/rounds.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
 const route = { id: "r", provider: "test", model: "m", contextWindow: 32_000 };
@@ -495,7 +495,7 @@ test("ChatEngine end-to-end preserves touched file paths across compaction via l
   const prompts = [];
   let turn = 0;
   let readOutcome;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ id: "r", provider: "fake", model: "m", contextWindow: 800 }],
     retriever: null,
@@ -554,7 +554,7 @@ test("ChatEngine end-to-end preserves touched file paths across compaction via l
   const quietRegistry = createMacTools({ workspaceRoot: quietWs, fileTools: true });
   const quietPrompts = [];
   let quietTurn = 0;
-  const quietEngine = new ChatEngine({
+  const quietEngine = new FixtureChatEngine({
     dbPath: join(quietDir, "chats.sqlite"),
     routes: [{ id: "r", provider: "fake", model: "m", contextWindow: 800 }],
     retriever: null,
@@ -924,7 +924,7 @@ test("compaction circuit breaker trims to runRounds-safe target, cools down per 
   // Case 7: ChatEngine with partial 2-section compactor output rejects partial schema, keeps prior summary/boundary, and runs fallback + recovery.
   const dir = mkdtempSync(join(tmpdir(), "jai-breaker-"));
   let mode = "partial";
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ id: "r", provider: "fake", model: "m", contextWindow: 800 }],
     retriever: null,

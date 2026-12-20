@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 
 const route = { id: "r", provider: "test", model: "m", identity: "acct-a", contextWindow: 100_000 };
 let n = 0;
@@ -178,7 +180,7 @@ test("ChatEngine.runTurn passes an account-scoped SHA-256 cacheKey per chat (nev
   };
   const seen = [];
   let failOnce = false;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [routeA, routeB],
     transport: {

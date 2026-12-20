@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 const dbPath = () => join(mkdtempSync(join(tmpdir(), "jai-compaction-")), "chats.sqlite");
 const big = {
@@ -42,7 +42,7 @@ async function fill(engine, chat, turns = 5) {
 test("a summary is saved as soon as it is written, so a turn that then fails does not pay for it twice", async () => {
   let failNext = false;
   const compactions = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: dbPath(),
     routes: [big],
     retriever: null,
@@ -92,7 +92,7 @@ test("a summary is saved as soon as it is written, so a turn that then fails doe
 
 test("compactionModel names a cheaper model of the same account, at its lowest effort; the turn stays on its own model", async () => {
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: dbPath(),
     routes: [big, small, other],
     retriever: null,
@@ -131,7 +131,7 @@ test("without the setting, with a model the account does not offer, or when the 
     ["fake:small", [big, small], true],
   ]) {
     const seen = [];
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: dbPath(),
       routes,
       retriever: null,
@@ -167,7 +167,7 @@ test("routes that do not say whose account they are never share a compaction mod
   ];
   for (const routes of [[anonBig, anonSmall], labelled]) {
     const seen = [];
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: dbPath(),
       routes,
       retriever: null,

@@ -16,7 +16,7 @@ import {
   replyBudget,
 } from "../../plugins/context/src/context-systems.ts";
 import { APP_CONTEXT, contextSystems } from "../../plugins/context/src/slots.ts";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { createContextBudget } from "../src/rounds.ts";
 import { exchangeOf } from "../src/tool-exchange.ts";
 
@@ -132,7 +132,7 @@ test("a rebuilt record keeps every call and cuts as the choice did on arrival", 
     spill: null,
   }));
   // JAI: 15% of a 100,000 window at three characters a token: two of six.
-  assert.equal(exchangeOf(calls, 100_000).length, 2);
+  assert.equal(exchangeOf(calls, 100_000, undefined, contextSystems["jai@1"]).length, 2);
   assert.equal(exchangeOf(calls, 100_000, undefined, contextSystems["codex@1"]).length, 6);
   const big = [
     { ...calls[0], result: "q".repeat(70_000), spill: JSON.stringify({ path: "/s/q" }) },
@@ -493,7 +493,7 @@ test("the engine: the context setting, its launch switch, the status and the rep
     },
   };
   const routes = [{ id: "r", provider: "test", model: "m", contextWindow: 200_000 }];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "a.sqlite"),
     routes,
     transport,
@@ -527,7 +527,7 @@ test("the engine: the context setting, its launch switch, the status and the rep
     { value: "jai@1", unknownSaved: "old@9" },
   );
   // The launch switch wins and refuses a change; an unknown one refuses to open.
-  const fixed = new ChatEngine({
+  const fixed = new FixtureChatEngine({
     dbPath: join(dir, "b.sqlite"),
     routes,
     transport,
@@ -540,7 +540,7 @@ test("the engine: the context setting, its launch switch, the status and the rep
   assert.throws(() => fixed.setSetting("context", "jai@1"), /fixed for this launch/);
   assert.throws(
     () =>
-      new ChatEngine({
+      new FixtureChatEngine({
         dbPath: join(dir, "c.sqlite"),
         routes,
         transport,
@@ -605,7 +605,7 @@ test("a reply under Codex's choice runs to its own line before it ends in a chec
         return out;
       },
     };
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, `${choice}.sqlite`),
       routes: [{ id: "r", provider: "test", model: "m", contextWindow: 32_000 }],
       transport,
@@ -887,7 +887,10 @@ test("workspace text a read returned goes into a replica's summary as its label,
     exchangeOf(calls, 100_000, () => secret, contextSystems["codex@1"])[0].label,
     "Workspace skill read",
   );
-  assert.equal(exchangeOf(calls, 100_000, () => secret)[0].label, undefined);
+  assert.equal(
+    exchangeOf(calls, 100_000, () => secret, contextSystems["jai@1"])[0].label,
+    undefined,
+  );
 });
 
 // The second review of 13 December 2026: each of these failed before its fix.
@@ -1031,7 +1034,7 @@ for (const kind of ["claude-code", "codex"]) {
     const line = replyBudget(kind, { contextWindow: 200_000 }).soft;
     const log = [];
     const engineWith = (hidden) =>
-      new ChatEngine({
+      new FixtureChatEngine({
         dbPath: join(dir, `${kind}-${hidden}.sqlite`),
         routes: [
           { id: "a", provider: "test", model: "ma", contextWindow: 200_000 },
@@ -1267,7 +1270,7 @@ for (const kind of ["claude-code", "codex"]) {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const events = [];
     let replies = 0;
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [{ id: "r", provider: "test", model: "m", contextWindow: 32_000 }],
       retriever: null,
@@ -1393,7 +1396,7 @@ function engineWithSummaries(t, options = {}) {
       return "ok";
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [
       { id: "small", provider: "fake", model: "small", contextWindow: 4000 },

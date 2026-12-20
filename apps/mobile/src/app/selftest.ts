@@ -2,7 +2,8 @@
 // (scripts/selftest-server.mjs). Launch the app with `-selftest 1` (iPhone) or `--es selftest 1` (Android) for a first run, and with 2
 // for a second launch that expects what the first one kept. It reads no account, sends nothing, and uses names of its own.
 import { createServer } from "node:http";
-import { ChatEngine, createPhoneTools } from "../entry.ts";
+import { createEngine, createPhoneTools } from "../entry.ts";
+import { phoneContext } from "../host/context.ts";
 import {
   configureMedia,
   convertGifToPng,
@@ -308,7 +309,13 @@ export async function selfTest(mode: string, native: PhoneNative, log: (text: st
       ) && !["bash", "read_file", "browser", "skill_read"].some((name) => names.includes(name)),
       `the phone's tools: ${names.length}, with the web and calendar tools and without the shell, files and browser`,
     );
-    const engine = new ChatEngine({
+    const transport = {
+      async run(request: any) {
+        if (request.purpose) return "{}";
+        return `echo: ${request.messages.findLast((m: any) => m.role === "user")?.content ?? ""}`;
+      },
+    };
+    const engine = createEngine({
       dbPath: "/selftest-engine.sqlite",
       routes: [route],
       toolRegistry: tools,
@@ -316,12 +323,8 @@ export async function selfTest(mode: string, native: PhoneNative, log: (text: st
       spillRoot: null,
       attachmentRoot: null,
       logsRoot: null,
-      transport: {
-        async run(request: any) {
-          if (request.purpose) return "{}";
-          return `echo: ${request.messages.findLast((m: any) => m.role === "user")?.content ?? ""}`;
-        },
-      },
+      transport,
+      ...phoneContext(transport),
     } as any);
     const before = engine.listChatSummaries().length;
     const chat = engine.createChat(undefined);

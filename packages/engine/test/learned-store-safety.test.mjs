@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
 
 // Deletion, folder ownership, link boundary and numbering: each reproduces a way repair could change data it does not own.
@@ -23,7 +23,12 @@ function fixture(t) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-learned-safety-")));
   const engines = [];
   const open = (options = {}, db = "chats.sqlite") => {
-    const e = new ChatEngine({ dbPath: join(dir, db), transport, retriever: null, ...options });
+    const e = new FixtureChatEngine({
+      dbPath: join(dir, db),
+      transport,
+      retriever: null,
+      ...options,
+    });
     engines.push(e);
     return e;
   };

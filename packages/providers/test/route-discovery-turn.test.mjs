@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createChatGPT } from "../src/chatgpt.ts";
 import { createChatGPTAccounts } from "../src/chatgpt-accounts.ts";
 import { createTransport } from "../src/index.ts";
@@ -56,7 +56,11 @@ async function setup(t, { keys = false } = {}) {
       ? { keyedRouters: { routes: async () => [keyed], run: async ({ route }) => route.id } }
       : {}),
   });
-  const engine = new ChatEngine({ dbPath: join(home, "test.sqlite"), transport, retriever: {} });
+  const engine = new FixtureChatEngine({
+    dbPath: join(home, "test.sqlite"),
+    transport,
+    retriever: {},
+  });
   t.after(() => engine.close());
   return { engine, chat: engine.createChat() };
 }

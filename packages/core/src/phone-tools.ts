@@ -1,7 +1,7 @@
 import { tavilyPlugin } from "@jai/web-plugin/plugin";
-import { ToolRegistry } from "./registry.ts";
-import { registerCoreTools } from "./core-tools.ts";
-import { corePlaces, placeOfPlugin } from "./tool-places.ts";
+import { ToolRegistry } from "@jai/engine/tools/registry";
+import { registerCoreTools } from "@jai/engine/tools/core-tools";
+import { corePlaces, placeOfPlugin } from "@jai/engine/tools/tool-places";
 import type { TavilyKeyReader } from "@jai/web-plugin/tavily";
 
 export interface PhoneToolsOptions {
@@ -14,7 +14,7 @@ export interface PhoneToolsOptions {
 }
 
 /**
- * The tools a phone has: the engine's own tools whose place is `both` (tool-places.ts) and the providers of plugin families whose
+ * The tools a phone has: the engine's own tools whose place is `both` (engine/tools/tool-places.ts) and the providers of plugin families whose
  * `where` is `both`, in the Mac's order. It imports none of the Mac-only providers, so no shell, file, image or browser code, and
  * none of what those use, is in a phone's bundle. A chat on a phone is offered these; the Mac's tools are offered over the link
  * (docs/adr/0002-mobile-app.md, step 4).

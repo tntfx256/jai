@@ -6,14 +6,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ChatEngine, STREAM_LIMITS } from "../src/index.ts";
+import { STREAM_LIMITS } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 const route = { id: "one", provider: "test", model: "model", account: "account" };
 
 function open(t, { limits, transport, undoDeleteMs } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "scale-perf-"));
   const dbPath = join(dir, "test.sqlite");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport: transport ?? { routes: async () => [route], run: async () => "ok" },
     limits,
@@ -755,7 +756,7 @@ test("a turn that fails while another connection holds the write lock keeps the 
   second.engine.close();
   assert.equal(second.engine.deltaWrites.size, 0);
   assert.equal(timers.live(), 0);
-  const again = new ChatEngine({ dbPath: second.dbPath, transport });
+  const again = new FixtureChatEngine({ dbPath: second.dbPath, transport });
   t.after(() => again.close());
   const reread = again.getChat(second.chat.id).messages.at(-1);
   assert.deepEqual([reread.content, reread.status], [textOf(20), "interrupted"]);

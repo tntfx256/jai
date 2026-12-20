@@ -4,15 +4,11 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import {
-  ChatEngine,
-  ContextManager,
-  LocalRetriever,
-  encodeVector,
-  decodeVector,
-} from "../src/index.ts";
+import { LocalRetriever, encodeVector, decodeVector } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { createLearnedMemoryV3, memorySystems } from "../../plugins/memory/src/memory.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 import { bm25Recall, bm25SearchMemory, createHybridRecall } from "../../plugin-api/src/recall.ts";
 import { formatMaskedToolResult, runRounds } from "../src/rounds.ts";
@@ -340,7 +336,7 @@ test("C2: mid-session memory_write freezes stable prefix across turns and delive
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const requests = [];
   let turn = 0;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -541,7 +537,7 @@ test("M1 & M4: learned@3 suppresses unrelated/chronically-unused lessons, gates 
   const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "jai-m1-m4-")));
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const reflectionRequests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -684,7 +680,7 @@ test("M2 & M3: bm25Recall/search, hybrid multilingual embedder, timestamps, and 
   await fs.mkdir(path.join(home, ".agents", "memories"), { recursive: true });
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   let historyResult, seenRequest;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -868,7 +864,7 @@ test("PR #921 review regressions: excerpts, stopwords, sender attribution, compa
   await fs.mkdir(path.join(home, ".agents", "memories"), { recursive: true });
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const sent = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

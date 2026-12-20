@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ContextManager, ModelCompactor, modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { ContextManager, ModelCompactor } from "../../plugins/context/src/context.ts";
 
 const route = { contextWindow: 32000 };
 let n = 0;

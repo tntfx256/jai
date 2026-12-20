@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
 // Shared by the memory_write tests: a real engine, tool registry and workspace knowledge, with a hand-written memory.
@@ -54,7 +54,7 @@ export async function fixture(t, options = {}) {
     requests = [],
     engines = [];
   const open = () => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: path.join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,

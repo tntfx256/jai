@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { chmod, copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createClaude } from "../src/claude.ts";
 import { createTransport } from "../src/index.ts";
 import { routers } from "@jai/router-plugin/routers";
 import { selectRoute } from "@jai/router-plugin/select";
 import { createTextReader } from "../src/structured-text.ts";
-import { createMacTools } from "@jai/engine/tools/index";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const signedIn = {
   loggedIn: true,
@@ -131,7 +131,7 @@ test("a turn without tools uses the official CLI protocol with JAI history and s
 
 test("old saved model IDs work through ChatEngine and never launch Claude for an Automatic request", async (t) => {
   const { dir, transport, log } = await setup(t);
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "store.sqlite"),
     transport,
     routers,
@@ -656,7 +656,7 @@ test("a chat on Claude uses JAI's tools; its agent runs on the chat's Claude pic
       return "There are 5.\nOutcome: completed";
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "agents.sqlite"),
     transport,
     routers,
@@ -741,7 +741,7 @@ test("a Claude chat's compaction runs on its own pick, and no other request gets
     chatPickOnly: true,
   };
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "store.sqlite"),
     routes: [route],
     routers,

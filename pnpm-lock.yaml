@@ -401,6 +401,9 @@ importers:
       '@jai/chat-state':
         specifier: workspace:*
         version: link:../../packages/chat-state
+      '@jai/context-plugin':
+        specifier: workspace:*
+        version: link:../../packages/plugins/context
       '@jai/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -532,12 +535,27 @@ importers:
       '@jai/accounts':
         specifier: workspace:*
         version: link:../accounts
+      '@jai/bash-plugin':
+        specifier: workspace:*
+        version: link:../plugins/bash
+      '@jai/browser-plugin':
+        specifier: workspace:*
+        version: link:../plugins/browser
       '@jai/chat-state':
         specifier: workspace:*
         version: link:../chat-state
+      '@jai/context-plugin':
+        specifier: workspace:*
+        version: link:../plugins/context
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
+      '@jai/files-plugin':
+        specifier: workspace:*
+        version: link:../plugins/files
+      '@jai/images-plugin':
+        specifier: workspace:*
+        version: link:../plugins/images
       '@jai/instructions-plugin':
         specifier: workspace:*
         version: link:../plugins/instructions
@@ -559,6 +577,9 @@ importers:
       '@jai/skills-plugin':
         specifier: workspace:*
         version: link:../plugins/skills
+      '@jai/web-plugin':
+        specifier: workspace:*
+        version: link:../plugins/web
       '@tntfx/jai-core-client':
         specifier: workspace:*
         version: link:../core-client
@@ -567,6 +588,13 @@ importers:
 
   packages/engine:
     dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+    devDependencies:
       '@jai/bash-plugin':
         specifier: workspace:*
         version: link:../plugins/bash
@@ -591,9 +619,6 @@ importers:
       '@jai/memory-plugin':
         specifier: workspace:*
         version: link:../plugins/memory
-      '@jai/plugin-api':
-        specifier: workspace:*
-        version: link:../plugin-api
       '@jai/router-plugin':
         specifier: workspace:*
         version: link:../plugins/router
@@ -603,10 +628,6 @@ importers:
       '@jai/web-plugin':
         specifier: workspace:*
         version: link:../plugins/web
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
-    devDependencies:
       electron:
         specifier: 45.7.0
         version: 45.7.0(supports-color@7.2.0)

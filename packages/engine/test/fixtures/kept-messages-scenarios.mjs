@@ -4,14 +4,25 @@
 // option existed (fixtures/kept-messages-off.json, with the commit of each scenario) by recordOff(), and the test replays them against
 // the current code and says which turn and which message of a scenario differs. How to record one again: record-kept-messages-off.mjs.
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory, SUMMARY_SECTIONS } from "../../src/index.ts";
+import { modelHistory } from "../../src/index.ts";
+import { ContextManager, SUMMARY_SECTIONS } from "../../../plugins/context/src/context.ts";
 import * as context from "../../../plugins/context/src/context.ts";
 import { runRounds } from "../../src/rounds.ts";
 import { ToolRegistry, toolContracts } from "../../src/tools/registry.ts";
-import { createMacTools } from "../../src/tools/index.ts";
+
+// The recorder also copies this scenario into reference commits predating host composition.
+const hasHostComposition = existsSync(
+  new URL("../../../core/src/engine-defaults.ts", import.meta.url),
+);
+const { ChatEngine } = hasHostComposition
+  ? { ChatEngine: (await import("./engine.mjs")).FixtureChatEngine }
+  : await import("../../src/index.ts");
+const { createMacTools } = hasHostComposition
+  ? await import("../../../core/src/mac-tools.ts")
+  : await import("../../src/tools/index.ts");
 
 // The sentence exists where the option does: the recorder runs these scenarios on the commit before it, which has no such export (a named
 // import of it would not link there). Only the scenarios that count the block's tokens use it, and they run with the option on.

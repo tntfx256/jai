@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // notify_user: an `announcement` event while the turn goes on, at most three a turn.
 
@@ -14,7 +14,7 @@ test("a chat announces, the fourth in a turn is refused, and arguments are check
   const dir = mkdtempSync(join(tmpdir(), "jai-notify-"));
   const toolRegistry = createMacTools({ workspaceRoot: dir });
   const results = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

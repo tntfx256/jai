@@ -36,7 +36,7 @@ test("the Worker holds the engine, the providers, the accounts and the phone's t
   const has = (part) => inputs.some((file) => file.includes(part));
   for (const part of [
     "packages/engine/src/index.ts",
-    "packages/engine/src/tools/phone-tools.ts",
+    "packages/core/src/phone-tools.ts",
     "packages/providers/src/chatgpt.ts",
     "packages/accounts/src/planner.ts",
     "packages/plugins/web/src/tavily.ts",
@@ -45,6 +45,7 @@ test("the Worker holds the engine, the providers, the accounts and the phone's t
     assert.ok(has(part), `${part} is not in the bundle`);
   for (const part of [
     "apps/desktop/",
+    "packages/core/src/mac-tools.ts",
     "packages/plugins/bash/",
     "packages/plugins/browser/",
     "packages/plugins/files/",

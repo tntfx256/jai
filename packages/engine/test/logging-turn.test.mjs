@@ -13,8 +13,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { dayOf } from "../../plugins/logger/src/logging.ts";
 import { routers } from "../../plugins/router/src/routers.ts";
 /** The router plugin's slots with their pick replaced: the plan, admission and efforts stay the real ones. */
@@ -43,7 +43,7 @@ function harness(t, { run, logger = "file@1", ...options } = {}) {
   const logsRoot = join(dir, "logs");
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   writeFileSync(join(dir, "notes.txt"), "the notes");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [a, b],
     retriever: {},
@@ -260,7 +260,11 @@ test("Settings: the saved logger applies from the next turn; caps take only pres
   fixed.engine.setSetting("logKeepDays", 7);
   assert.throws(
     () =>
-      new ChatEngine({ dbPath: ":memory:", transport: { run: async () => "" }, logger: "wire@1" }),
+      new FixtureChatEngine({
+        dbPath: ":memory:",
+        transport: { run: async () => "" },
+        logger: "wire@1",
+      }),
     /Unknown logger wire@1/,
   );
 });

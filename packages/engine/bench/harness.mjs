@@ -4,7 +4,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "../test/fixtures/engine.mjs";
 import { estimateMediaTokens } from "@jai/plugin-api/media";
 import { formatMaskedToolResult, runRounds } from "../src/rounds.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
@@ -260,7 +260,7 @@ export function createWorld({
     execute: (input, { knowledge }) => knowledge.readSkillPage(input),
   });
   if (toolSelection.skill_read) registry.select({ skill_read: toolSelection.skill_read });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     transport,
     routes: [

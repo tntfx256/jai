@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { routers } from "../../plugins/router/src/routers.ts";
 /** The router plugin's slots with their pick replaced: the plan, admission and efforts stay the real ones. */
 const pickWith = (route) =>
@@ -56,7 +56,7 @@ function harness(t, { routes, run, ids = [], ...options }) {
     replies = [],
     calls = [],
     requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "test.sqlite"),
     routes,
     retriever: {},
@@ -430,7 +430,7 @@ test("a pinned agent's failure reaches its parent's model and the agent list wit
   const dir = mkdtempSync(join(tmpdir(), "jai-account-failover-agents-"));
   const tools = createMacTools({ workspaceRoot: dir });
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "test.sqlite"),
     routes: [a, b],
     retriever: {},

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "@jai/engine";
-import { createMacTools } from "@jai/engine/tools/index";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "@jai/engine/workspace-knowledge";
 import { createChatGPT } from "../src/chatgpt.ts";
 
@@ -114,7 +114,7 @@ async function turnOf(t, { skillLines, window, model, cpt = 0 }) {
   });
   const [gptRoute] = await gpt.routes();
   const route = { id: "one", provider: "test", account: "A", model: "model" };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "db"),
     routes: [route],
     toolRegistry: registry,

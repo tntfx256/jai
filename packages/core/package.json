@@ -7,7 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./host": "./src/host.ts",
+    "./mac-tools": "./src/mac-tools.ts",
     "./package.json": "./package.json",
+    "./phone-tools": "./src/phone-tools.ts",
     "./services": "./src/services.ts"
   },
   "scripts": {
@@ -17,15 +19,21 @@
   },
   "dependencies": {
     "@jai/accounts": "workspace:*",
+    "@jai/bash-plugin": "workspace:*",
+    "@jai/browser-plugin": "workspace:*",
     "@jai/chat-state": "workspace:*",
-    "@tntfx/jai-core-client": "workspace:*",
+    "@jai/context-plugin": "workspace:*",
     "@jai/engine": "workspace:*",
+    "@jai/files-plugin": "workspace:*",
+    "@jai/images-plugin": "workspace:*",
     "@jai/instructions-plugin": "workspace:*",
     "@jai/logger-plugin": "workspace:*",
     "@jai/memory-plugin": "workspace:*",
     "@jai/plugin-api": "workspace:*",
     "@jai/providers": "workspace:*",
     "@jai/router-plugin": "workspace:*",
-    "@jai/skills-plugin": "workspace:*"
+    "@jai/skills-plugin": "workspace:*",
+    "@jai/web-plugin": "workspace:*",
+    "@tntfx/jai-core-client": "workspace:*"
   }
 }

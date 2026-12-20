@@ -9,8 +9,8 @@ import { setTimeout as delay } from "node:timers/promises";
 // so it keeps its wall time across both zones' daylight saving changes. The Mac is in New York, which changes its clocks on dates other
 // than London's and Istanbul's (Istanbul doesn't change them at all).
 process.env.TZ = "America/New_York";
-const { ChatEngine } = await import("../src/index.ts");
-const { createMacTools } = await import("../src/tools/index.ts");
+const { FixtureChatEngine } = await import("./fixtures/engine.mjs");
+const { createMacTools } = await import("../../core/src/mac-tools.ts");
 const { nextTimes, dueTimes, localStamp, wallInstant, wallParts, zoneName } =
   await import("../src/schedule-cron.ts");
 const { cleanScheduleInput, triggerWords } = await import("../src/schedules.ts");
@@ -30,7 +30,7 @@ function setup(t, run = async () => "Done.") {
   const toolRegistry = createMacTools({ workspaceRoot: dir });
   let now = new Date("2026-12-08T13:00:00Z");
   let turn = 0;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

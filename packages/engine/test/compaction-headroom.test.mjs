@@ -5,10 +5,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { measurementFor } from "../../plugins/context/src/context.ts";
-import { ChatEngine, ContextManager, SUMMARY_SECTIONS } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager, SUMMARY_SECTIONS } from "../../plugins/context/src/context.ts";
 import { runRounds } from "../src/rounds.ts";
 import { softBudgetTokens } from "../../plugin-api/src/budget.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { png } from "./fixtures/pictures.mjs";
 
 // A compaction line that sits right on a turn's own budget leaves the turn no room: it starts a hair under the line, never compacts, and
@@ -82,7 +83,7 @@ function setup(
       return runRounds(session, { ...request, retry: { attempts: 0 } });
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ ...routeFor(window), ...(images ? { supportsImages: true } : {}) }],
     retriever: null,

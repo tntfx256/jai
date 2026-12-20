@@ -5,16 +5,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import {
-  ChatEngine,
-  ContextManager,
-  LocalRetriever,
-  encodeVector,
-  decodeVector,
-} from "../src/index.ts";
+import { LocalRetriever, encodeVector, decodeVector } from "../src/index.ts";
+import { FixtureChatEngine } from "../test/fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { PERSONAL_STORE } from "@jai/memory-plugin/learned-store";
 import { memorySystems } from "@jai/memory-plugin/memory";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { runRecallBaseline } from "./recall-baseline.mjs";
 
 const route = {
@@ -31,7 +27,7 @@ async function benchLessonsOverTriggering() {
   for (const name of ["learned", "learned-v2", "learned-v3"]) {
     const dir = mkdtempSync(join(tmpdir(), `jai-ab-lessons-${name}-`));
     try {
-      const engine = new ChatEngine({
+      const engine = new FixtureChatEngine({
         dbPath: join(dir, "chats.sqlite"),
         routes: [route],
         retriever: null,
@@ -123,7 +119,7 @@ async function benchReflectionGating() {
     try {
       let reflectionCalls = 0;
       const registry = createMacTools({ workspaceRoot: join(dir, "scratch") });
-      const engine = new ChatEngine({
+      const engine = new FixtureChatEngine({
         dbPath: join(dir, "chats.sqlite"),
         routes: [route],
         retriever: null,

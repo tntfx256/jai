@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 // `onChatsStopped(ids, reason)` is how a host (the desktop's browser manager) learns that chats stopped, so it can release what it holds
 // for them. Each path the engine stops chats by reports its own reason, with the chat and the agents below it.
@@ -15,7 +15,7 @@ const idle = { routes: async () => [route], run: async () => "ok" };
 function setup(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-chats-stopped-"));
   const calls = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     transport: idle,
     onChatsStopped: (ids, reason) => {

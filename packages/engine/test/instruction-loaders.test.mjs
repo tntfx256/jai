@@ -7,6 +7,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
+import { workspaceSkills } from "../../plugins/skills/src/skills.ts";
 import { instructionsByTag, placeFor } from "../../plugins/instructions/src/instructions.ts";
 import { codexConfig } from "../../plugins/instructions/src/loaders/codex.ts";
 import {
@@ -35,6 +36,7 @@ async function home(t, files, { git = [] } = {}) {
 async function load(tag, homeDir, folder, scope = "global") {
   const instructions = instructionsByTag(tag);
   const snapshot = await createWorkspaceKnowledge({ home: homeDir }).snapshot({
+    selectSkills: workspaceSkills.select,
     ...(folder ? { folder } : {}),
     scope,
     instructions,
@@ -379,6 +381,7 @@ test("subfolder guides keep the order they always had, by whole path, for none@1
     git: ["repo"],
   });
   const snapshot = await createWorkspaceKnowledge({ home: h }).snapshot({
+    selectSkills: workspaceSkills.select,
     folder: path.join(h, "repo"),
     scope: "local",
   });

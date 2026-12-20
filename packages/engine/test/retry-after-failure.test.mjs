@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // retryAfterFailure: a turn that a temporary failure ended (a model service still failing, a dropped connection, a route that stopped
 // responding) is tried again by itself, twice at most, with a note that asks the model to check state before repeating a change. Other
@@ -55,7 +55,7 @@ function fixture(
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   const requests = [],
     agentRequests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: () => (free() ? [route] : [{ ...route, exhausted: true }]),
     toolRegistry: tools,
@@ -433,7 +433,7 @@ test("after a restart a scheduled run waiting to resume stays running and finish
   let now = new Date(2026, 11, 8, 8, 0);
   let n = 0;
   const open = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: join(dir, "db.sqlite"),
       routes: [route],
       retriever: null,

@@ -7,9 +7,9 @@ import {
   isRouterTag,
   routers,
   routerTag,
-  UNROUTED,
 } from "@jai/router-plugin/routers";
 import { selectRoute } from "@jai/router-plugin/select";
+import { UNROUTED } from "../../engine/test/fixtures/legacy-router.mjs";
 
 // The two router choices as the engine uses them (RouterSlot in @jai/plugin-api/router), each question on its own, with fakes.
 
@@ -48,7 +48,7 @@ test("the choices, their tags and the default", () => {
   assert.ok(isRouterTag("cards@1") && !isRouterTag("magic@9") && !isRouterTag("toString"));
 });
 
-test("both choices take their pick from the plugin's select.ts, and UNROUTED reports as keywords@1, plans nothing and answers its questions", () => {
+test("both choices take their pick from the plugin's select.ts, and the legacy fixture reports as keywords@1, plans nothing and answers its questions", () => {
   assert.equal(keywords.route, selectRoute);
   assert.equal(cards.route, selectRoute);
   assert.equal(routerTag(UNROUTED), "keywords@1");
@@ -58,7 +58,7 @@ test("both choices take their pick from the plugin's select.ts, and UNROUTED rep
   assert.notEqual(UNROUTED.route, selectRoute);
 });
 
-test("UNROUTED.route: Automatic takes the first route, a pin the first that matches it, and a pin that matches nothing gives none", () => {
+test("Legacy fixture route: Automatic takes the first route, a pin the first that matches it, and a pin that matches nothing gives none", () => {
   const luna = route("gpt-6-luna");
   const sol = route("gpt-6.2-sol", "A");
   const solB = route("gpt-6.2-sol", "B");
