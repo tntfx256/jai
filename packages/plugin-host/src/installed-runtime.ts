@@ -11,11 +11,13 @@ import {
   InstallerLifecycle,
   type InstallerHost,
   type InstallPlan,
+  type PluginMigrationRequest,
 } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
 import { approvalDigest, prepareSuccessfulTurn } from "@jai/plugin-store/planner";
 import { assertKnownArtifact, assertLocalArtifact } from "@jai/plugin-store/trust";
 import { InstallSettings } from "./install-settings.ts";
+import { runPluginMigration } from "./migration.ts";
 import {
   type InstalledBinding,
   type PluginPolicy,
@@ -136,6 +138,9 @@ export class InstalledRuntime implements InstallerHost {
     if (lineage.desired === "off") return "off";
     if (this.#unavailable.has(lineage.lineage)) return "unavailable";
     return this.supervisor.status(lineage.id);
+  }
+  async migrateData(request: PluginMigrationRequest): Promise<void> {
+    await runPluginMigration(this.#options.launcher, request);
   }
   async settings() {
     return this.#options.settings.snapshot();
