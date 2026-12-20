@@ -761,6 +761,9 @@ importers:
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../plugin-api
+      '@jai/plugin-host':
+        specifier: workspace:*
+        version: link:../../plugin-host
 
   packages/plugins/browser:
     dependencies:
