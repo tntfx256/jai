@@ -4,7 +4,10 @@ export function archivePath(path: string): string {
     !path ||
     path.length > 512 ||
     path.normalize("NFC") !== path ||
-    /[\\\x00-\x1f\x7f:*?"<>|]/u.test(path) ||
+    /[\\:*?"<>|]/u.test(path) ||
+    [...path].some(
+      (character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127,
+    ) ||
     path
       .split("/")
       .some(

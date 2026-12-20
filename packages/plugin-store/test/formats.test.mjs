@@ -90,7 +90,7 @@ test("ZIP rejects symlink, executable, case and parent collision and expansion b
       ["file", "x"],
       ["file/child", "y"],
     ],
-    [["huge.txt", Buffer.alloc(3 * 1024 * 1024)]],
+    [["huge.txt", Buffer.alloc(17 * 1024 * 1024)]],
     [
       ["café.txt", "x"],
       ["cafe\u0301.txt", "y"],

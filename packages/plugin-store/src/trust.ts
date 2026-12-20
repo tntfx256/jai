@@ -258,6 +258,7 @@ interface SeenVersion {
   sha256: string;
   manifestSha256: string;
   identitySha256: string;
+  identity: CatalogEntry["identity"];
 }
 /** Persist separately from any installer journal. Only an explicitly initialized profile may start empty. */
 export interface TrustState {
@@ -265,6 +266,7 @@ export interface TrustState {
   epoch: number;
   delegationSha256: string | null;
   delegationKeyId: string | null;
+  delegationExpiresAt: string | null;
   revokedKeyIds: string[];
   index: Mark | null;
   revocations: Mark | null;
@@ -278,6 +280,7 @@ export function initializeTrust(root: KeyObject): TrustState {
     epoch: 0,
     delegationSha256: null,
     delegationKeyId: null,
+    delegationExpiresAt: null,
     revokedKeyIds: [],
     index: null,
     revocations: null,
@@ -326,6 +329,7 @@ export function acceptDelegation(
     epoch: delegation.epoch,
     delegationSha256: sha256,
     delegationKeyId: delegation.keyId,
+    delegationExpiresAt: delegation.expiresAt,
     revokedKeyIds,
     index: rotated ? null : state.index,
     revocations: rotated ? null : state.revocations,
@@ -406,12 +410,16 @@ export function acceptIndex(
       sha256: entry.sha256,
       manifestSha256: entry.manifestSha256,
       identitySha256,
+      identity: entry.identity,
     };
   }
   return { state: { ...state, index: mark, versions }, index };
 }
 
-export function assertNotRevoked(state: TrustState, entry: CatalogEntry) {
+export function assertNotRevoked(
+  state: TrustState,
+  entry: Pick<CatalogEntry, "identity" | "id" | "version" | "sha256">,
+) {
   if (state.revokedKeyIds.includes(entry.identity.keyId)) throw new Error("Publisher key revoked");
   const targets: RevocationTarget[] = [
     { kind: "key", keyId: entry.identity.keyId },
@@ -427,4 +435,32 @@ export function assertNotRevoked(state: TrustState, entry: CatalogEntry) {
 /** CAS token for the durable trust state used by an installation preparation. */
 export function trustRevision(state: TrustState): string {
   return digest(Buffer.from(JSON.stringify(state)));
+}
+
+export function assertKnownArtifact(state: TrustState, entry: CatalogEntry, now?: number) {
+  const remembered = state.versions[versionKey(entry)];
+  if (
+    !remembered ||
+    remembered.sha256 !== entry.sha256 ||
+    remembered.manifestSha256 !== entry.manifestSha256 ||
+    remembered.identitySha256 !== digest(Buffer.from(JSON.stringify(entry.identity)))
+  )
+    throw new Error("Artifact identity or immutable catalog hash is not remembered");
+  if (
+    now !== undefined &&
+    (!state.delegationExpiresAt ||
+      !state.index ||
+      !state.revocations ||
+      Date.parse(state.delegationExpiresAt) <= now ||
+      Date.parse(state.index.expiresAt) <= now ||
+      Date.parse(state.revocations.expiresAt) <= now)
+  )
+    throw new Error("Marketplace authorization metadata expired");
+  assertNotRevoked(state, entry);
+}
+
+export function assertLocalArtifact(state: TrustState, id: string, version: string, hash: string) {
+  const known = state.versions[versionKey({ id, version })];
+  if (known?.sha256 === hash)
+    assertNotRevoked(state, { id, version, sha256: hash, identity: known.identity });
 }

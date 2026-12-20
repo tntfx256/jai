@@ -83,7 +83,7 @@ async function fixtureProof() {
     identity,
   };
   function signedBytes(entry) {
-    const { proof, ...rest } = entry;
+    const { proof: _proof, ...rest } = entry;
     // Test-only policy; production verification remains disabled.
     return json(rest);
   }
