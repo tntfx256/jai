@@ -67,7 +67,10 @@ export interface SlotInvocation {
   lease: PluginLease;
   authority: Authority;
   signal?: AbortSignal;
+  /** The router, skills and instruction calls may share a turn-owned lease. */
+  releaseAfterCall?: boolean;
 }
+export type SlotInvocationSource = SlotInvocation | ((method: string) => SlotInvocation);
 
 /** The host pins each slot invocation to the verified principal/hash and owns releasing its lease. */
 export function acquireSlotInvocation(
@@ -79,13 +82,21 @@ export function acquireSlotInvocation(
   return { lease: supervisor.acquire(binding.id, binding), authority, signal };
 }
 
-function call(
-  invocation: SlotInvocation,
+async function call(
+  source: SlotInvocationSource,
   method: string,
   args: Value,
-  authority = invocation.authority,
+  authority?: Authority,
 ) {
-  return invocation.lease.call(method, args, authority, { signal: invocation.signal });
+  const invocation = typeof source === "function" ? source(method) : source;
+  try {
+    return await invocation.lease.call(method, args, authority ?? invocation.authority, {
+      signal: invocation.signal,
+    });
+  } finally {
+    if (typeof source === "function" && invocation.releaseAfterCall !== false)
+      invocation.lease.release();
+  }
 }
 
 function routesById(routes: readonly Route[]): ReadonlyMap<string, Route> {
@@ -103,7 +114,7 @@ function selectedRoutes(ids: readonly string[], routes: ReadonlyMap<string, Rout
 }
 
 /** The remote slot returns identities only. The host always returns the exact original Route objects. */
-export function createRouterProxy(selected: string, invocation: SlotInvocation): RouterSlot {
+export function createRouterProxy(selected: string, invocation: SlotInvocationSource): RouterSlot {
   const tag = routerTag(selected);
   const id = tag.split("@")[0];
   return {
@@ -257,7 +268,7 @@ export function createRouterProxy(selected: string, invocation: SlotInvocation):
 /** The plugin cannot invent or alter a skill. Its source keys select the host's own discovery entries. */
 export async function createSkillsProxy(
   selected: string,
-  invocation: SlotInvocation,
+  invocation: SlotInvocationSource,
   capabilities: { search: boolean; write: boolean },
 ): Promise<SkillSystem> {
   const tag = skillTag(selected);
@@ -295,7 +306,7 @@ function placementSources(input: PlaceInput) {
 
 export function createInstructionsProxy(
   selected: string,
-  invocation: SlotInvocation,
+  invocation: SlotInvocationSource,
   scopes: DiscoveryScopes,
 ): Instructions {
   const tag = instructionTag(selected);
@@ -317,11 +328,14 @@ export function createInstructionsProxy(
       ? {}
       : {
           discover: async (io) => {
-            const scope = scopes.open(tag, io, invocation.authority);
+            const active =
+              typeof invocation === "function" ? invocation("instructions.discover") : invocation;
+            let scope: ReturnType<DiscoveryScopes["open"]> | undefined;
             try {
+              scope = scopes.open(tag, io, active.authority);
               const result = discovered(
                 await call(
-                  invocation,
+                  active,
                   "instructions.discover",
                   {
                     tag,
@@ -337,7 +351,9 @@ export function createInstructionsProxy(
               scope.checkResult(result);
               return result;
             } finally {
-              scope.close();
+              scope?.close();
+              if (typeof invocation === "function" && active.releaseAfterCall !== false)
+                active.lease.release();
             }
           },
         }),

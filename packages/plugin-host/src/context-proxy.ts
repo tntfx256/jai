@@ -332,6 +332,7 @@ export async function contextProxy(options: {
   services: ContextHostServices;
   hostAuthority: Authority;
   authorityFor(chatId: string): ContextAuthority;
+  authorityForDeletion?(chatId: string): ContextAuthority;
 }): Promise<ContextSlot> {
   const { supervisor, binding, tag, services, hostAuthority } = options;
   const call = async (
@@ -439,7 +440,7 @@ export async function contextProxy(options: {
       }
     },
     async dropChat(chatId) {
-      const { authority, signal } = options.authorityFor(chatId);
+      const { authority, signal } = (options.authorityForDeletion ?? options.authorityFor)(chatId);
       await call("context.dropChat", { tag, chatId }, authority, signal);
     },
   };

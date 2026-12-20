@@ -4691,21 +4691,31 @@ export class ChatEngine extends EventEmitter {
   readonly #pluginInvocation = new AsyncLocalStorage<{
     value: PluginInvocation;
     active: boolean;
+    release: Set<() => void>;
   }>();
   /** Host adapters can obtain the real current invocation even across concurrent asynchronous turns. */
   currentPluginInvocation(): PluginInvocation | undefined {
     const scope = this.#pluginInvocation.getStore();
     return scope?.active && !scope.value.signal.aborted ? scope.value : undefined;
   }
+  /** A host-held generation lease ends with this invocation, including cancellation. */
+  onPluginInvocationEnd(release: () => void): void {
+    const scope = this.#pluginInvocation.getStore();
+    if (!scope?.active || scope.value.signal.aborted)
+      throw new Error("No active plugin invocation");
+    scope.release.add(release);
+  }
   private async withPluginInvocation<T>(
     value: PluginInvocation,
     work: () => Promise<T>,
   ): Promise<T> {
-    const scope = { value: Object.freeze(value), active: true };
+    const scope = { value: Object.freeze(value), active: true, release: new Set<() => void>() };
     try {
       return await this.#pluginInvocation.run(scope, work);
     } finally {
       scope.active = false;
+      for (const release of scope.release) release();
+      scope.release.clear();
     }
   }
   #pluginAdmissionHeld = false;
