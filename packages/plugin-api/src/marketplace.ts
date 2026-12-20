@@ -76,6 +76,7 @@ export interface PublisherIdentity {
   lineageId: string;
   policy: string;
   keyId: string;
+  publicKey?: string; // Ed25519 requires canonical DER SPKI base64.
 }
 export interface PackagePin {
   id: string;
@@ -107,6 +108,7 @@ export interface PluginPack {
 export interface PublisherProof {
   policy: string;
   sha256: string;
+  continuitySha256?: string;
 }
 
 export interface CatalogEntry extends PackagePin {

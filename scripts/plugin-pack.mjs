@@ -8,9 +8,17 @@ import {
   inspectPlugin,
   readPluginFolder,
 } from "../packages/plugin-store/src/archive.ts";
-import { digest } from "../packages/plugin-store/src/json.ts";
-import { parsePack } from "../packages/plugin-store/src/pack.ts";
-import { signDocument, validateMetadata } from "../packages/plugin-store/src/trust.ts";
+import { digest, fields, parseJson } from "../packages/plugin-store/src/json.ts";
+import { parsePack, publisherIdentity } from "../packages/plugin-store/src/pack.ts";
+import {
+  catalogEntry,
+  signDocument,
+  validateMetadata,
+} from "../packages/plugin-store/src/trust.ts";
+import {
+  signPublisherArtifact,
+  signPublisherContinuity,
+} from "../packages/plugin-store/src/publisher.ts";
 
 async function readBounded(path, max) {
   const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -31,9 +39,9 @@ async function write(path, bytes) {
 }
 
 async function main([command, input, output, extra, ...rest]) {
-  if (rest.length || !input || !output)
+  if (rest.length > (command === "continuity" ? 1 : 0) || !input || !output)
     throw new Error(
-      "Usage: plugin-pack <plugin|pack|delegation|index|revocations> <input> <new output directory> [API version or signing key]",
+      "Usage: plugin-pack <plugin|pack|publisher|continuity|delegation|index|revocations> <input> <new output directory> [API version or signing key]",
     );
   let files;
   if (command === "plugin") {
@@ -65,6 +73,45 @@ async function main([command, input, output, extra, ...rest]) {
     files = [
       [pack.id.replace("/", "-") + "-" + pack.version + ".jaipack", bytes],
       ["inventory.json", JSON.stringify({ sha256: digest(bytes), size: bytes.length }) + "\n"],
+    ];
+  } else if (command === "publisher") {
+    if (!extra) throw new Error("Publisher signing requires a private key file");
+    const inputEntry = parseJson(await readBounded(input, 256 * 1024));
+    const data = fields(inputEntry, [
+      "kind",
+      "id",
+      "version",
+      "sha256",
+      "size",
+      "manifestSha256",
+      "publisher",
+      "identity",
+    ]);
+    const entry = catalogEntry({ ...data, proof: { policy: "ed25519", sha256: "0".repeat(64) } });
+    const proof = signPublisherArtifact(
+      entry,
+      createPrivateKey(await readBounded(extra, 16 * 1024)),
+    );
+    entry.proof.sha256 = digest(proof);
+    files = [
+      ["publisher.sig", proof],
+      ["entry.json", JSON.stringify(entry, null, 2) + "\n"],
+    ];
+  } else if (command === "continuity") {
+    if (!extra || rest.length !== 1)
+      throw new Error("Continuity requires previous and next private key files");
+    const data = fields(parseJson(await readBounded(input, 256 * 1024)), ["previous", "entry"]);
+    const entry = catalogEntry(data.entry);
+    const proof = signPublisherContinuity(
+      publisherIdentity(data.previous),
+      entry,
+      createPrivateKey(await readBounded(extra, 16 * 1024)),
+      createPrivateKey(await readBounded(rest[0], 16 * 1024)),
+    );
+    entry.proof.continuitySha256 = digest(proof);
+    files = [
+      ["continuity.sig", proof],
+      ["entry.json", JSON.stringify(entry, null, 2) + "\n"],
     ];
   } else if (["delegation", "index", "revocations"].includes(command)) {
     if (!extra) throw new Error("Signing requires an explicit private key file");

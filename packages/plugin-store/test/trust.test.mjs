@@ -322,3 +322,54 @@ test("newer revocations persist through omissions, restart and key rotation, exp
   ).state;
   assert.throws(() => assertNotRevoked(state, entry), /Key leaked/);
 });
+
+test("selected Ed25519 policy verifies complete offline signed artifact", async () => {
+  const { signPublisherArtifact } = await import("../src/publisher.ts");
+  const root = keys();
+  const delegate = keys();
+  const publisher = keys();
+  const artifact = await buildPlugin(fixtureFiles(), options);
+  const inspected = await inspectPlugin(artifact, options);
+  const entry = {
+    kind: "plugin",
+    id: "example/context",
+    version: "1.0.0",
+    sha256: digest(artifact),
+    size: artifact.length,
+    manifestSha256: inspected.manifestSha256,
+    publisher: "Example",
+    identity: {
+      publisherId: "example",
+      lineageId: "example",
+      policy: "ed25519",
+      keyId: keyId(publisher.publicKey),
+      publicKey: publisher.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    },
+    proof: { policy: "ed25519", sha256: "0".repeat(64) },
+  };
+  const publisherProof = signPublisherArtifact(entry, publisher.privateKey);
+  entry.proof.sha256 = digest(publisherProof);
+  const revoked = revocations(root, delegate, 1);
+  const proof = {
+    delegation: delegation(root, delegate),
+    revocations: revoked,
+    index: index(root, delegate, 1, revoked, [entry]),
+    publisherProof,
+  };
+  const { state } = acceptMarketplaceMetadata(
+    root.publicKey,
+    initializeTrust(root.publicKey),
+    proof,
+    now,
+  );
+  const result = await verifyMarketplaceArtifact(
+    root.publicKey,
+    state,
+    proof,
+    { id: entry.id, version: entry.version, kind: entry.kind },
+    artifact,
+    now,
+    options,
+  );
+  assert.equal(result.entry.identity.keyId, entry.identity.keyId);
+});

@@ -119,7 +119,7 @@ function parseDelegation(raw: unknown, now: number): Delegation {
   };
 }
 
-function catalogEntry(raw: unknown): CatalogEntry {
+export function catalogEntry(raw: unknown): CatalogEntry {
   const data = fields(raw, [
     "kind",
     "id",
@@ -132,7 +132,7 @@ function catalogEntry(raw: unknown): CatalogEntry {
     "proof",
   ]);
   const identity = publisherIdentity(data.identity);
-  const proof = fields(data.proof, ["policy", "sha256"]);
+  const proof = fields(data.proof, ["policy", "sha256"], ["continuitySha256"]);
   if (proof.policy !== identity.policy) throw new Error("Publisher policy mismatch");
   const id = pluginId(data.id);
   if (id.split("/")[0] !== identity.publisherId) throw new Error("Publisher ID mismatch");
@@ -145,7 +145,13 @@ function catalogEntry(raw: unknown): CatalogEntry {
     size: integer(data.size, 1, 25 * 1024 * 1024),
     manifestSha256: sha256(data.manifestSha256),
     publisher: string(data.publisher, 128),
-    proof: { policy: identifier(proof.policy), sha256: sha256(proof.sha256) },
+    proof: {
+      policy: identifier(proof.policy),
+      sha256: sha256(proof.sha256),
+      ...(proof.continuitySha256 !== undefined
+        ? { continuitySha256: sha256(proof.continuitySha256) }
+        : {}),
+    },
   };
 }
 

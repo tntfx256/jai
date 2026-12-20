@@ -9,6 +9,7 @@ import { inspectPlugin } from "./archive.ts";
 import { digest } from "./json.ts";
 import type { AdmissionOptions } from "./manifest.ts";
 import { parsePack } from "./pack.ts";
+import { ed25519PublisherVerifier } from "./publisher.ts";
 import {
   acceptDelegation,
   acceptIndex,
@@ -59,7 +60,7 @@ export async function verifyMarketplaceArtifact(
   payload: Uint8Array,
   now: number,
   admission: AdmissionOptions,
-  verifier?: PublisherVerifier,
+  verifier: PublisherVerifier = ed25519PublisherVerifier,
 ) {
   if (payload.length > 25 * 1024 * 1024) throw new Error("Artifact exceeds size limit");
   payload = Buffer.from(payload);

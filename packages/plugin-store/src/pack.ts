@@ -5,16 +5,28 @@ import type {
   PluginPack,
   PublisherIdentity,
 } from "@jai/plugin-api/marketplace";
-import { fields, list, oneOf, parseJson, sha256, string, unique } from "./json.ts";
+import { digest, fields, list, oneOf, parseJson, sha256, string, unique } from "./json.ts";
 import { identifier, label, pluginId, tag, version } from "./manifest.ts";
 
 export function publisherIdentity(value: unknown): PublisherIdentity {
-  const identity = fields(value, ["publisherId", "lineageId", "policy", "keyId"]);
+  const identity = fields(value, ["publisherId", "lineageId", "policy", "keyId"], ["publicKey"]);
+  const policy = identifier(identity.policy);
+  const keyId = sha256(identity.keyId);
+  let publicKey: string | undefined;
+  if (policy === "ed25519") {
+    publicKey = string(identity.publicKey, 128);
+    const der = Buffer.from(publicKey, "base64");
+    if (der.toString("base64") !== publicKey || digest(der) !== keyId)
+      throw new Error("Publisher key identity mismatch");
+  } else if (identity.publicKey !== undefined) {
+    throw new Error("Unexpected key format for publisher policy");
+  }
   return {
     publisherId: identifier(identity.publisherId),
     lineageId: identifier(identity.lineageId),
-    policy: identifier(identity.policy),
-    keyId: sha256(identity.keyId),
+    policy,
+    keyId,
+    ...(publicKey ? { publicKey } : {}),
   };
 }
 
@@ -23,7 +35,8 @@ export function sameIdentity(first: PublisherIdentity, second: PublisherIdentity
     first.publisherId === second.publisherId &&
     first.lineageId === second.lineageId &&
     first.policy === second.policy &&
-    first.keyId === second.keyId
+    first.keyId === second.keyId &&
+    first.publicKey === second.publicKey
   );
 }
 

@@ -62,6 +62,45 @@ test("production CLI builds reproducible archives and detached delegation signat
         .keyId,
       keyId(delegate.publicKey),
     );
+    const inspected = await inspectPlugin(bytes, options);
+    const publisher = generateKeyPairSync("ed25519");
+    const publisherKey = join(root, "publisher.pem");
+    await writeFile(publisherKey, publisher.privateKey.export({ format: "pem", type: "pkcs8" }), {
+      mode: 0o600,
+    });
+    const publisherInput = join(root, "publisher-input.json");
+    await writeFile(
+      publisherInput,
+      json({
+        kind: "plugin",
+        id: inspected.manifest.id,
+        version: inspected.manifest.version,
+        sha256: inspected.sha256,
+        size: bytes.length,
+        manifestSha256: inspected.manifestSha256,
+        publisher: "Example",
+        identity: {
+          publisherId: "example",
+          lineageId: "example",
+          policy: "ed25519",
+          keyId: keyId(publisher.publicKey),
+          publicKey: publisher.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+        },
+      }),
+    );
+    for (const out of ["publisher-first", "publisher-second"])
+      execFileSync(process.execPath, [
+        cli,
+        "publisher",
+        publisherInput,
+        join(root, out),
+        publisherKey,
+      ]);
+    const signature = await readFile(join(root, "publisher-first", "publisher.sig"));
+    assert.deepEqual(signature, await readFile(join(root, "publisher-second", "publisher.sig")));
+    const { ed25519PublisherVerifier } = await import("../src/publisher.ts");
+    const entry = JSON.parse(await readFile(join(root, "publisher-first", "entry.json"), "utf8"));
+    await ed25519PublisherVerifier.verify(entry, signature);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
