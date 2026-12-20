@@ -234,3 +234,61 @@ test("verified Logger writes ordered redacted events in its own data directory a
   await logger.removeChat("/outside", "chat-1");
   assert.equal(await logger.chatFolder("/outside", "chat-1"), null);
 });
+
+test("revoking an installed Context aborts the host-owned compaction request", async (t) => {
+  const { binding, supervisor, services } = await setup(t, "context");
+  const proxy = await contextProxy({
+    binding,
+    supervisor,
+    services,
+    tag: "jai@1",
+    hostAuthority,
+    authorityFor: () => ({ authority }),
+  });
+  let entered, stopped;
+  const started = new Promise((resolve) => {
+    entered = resolve;
+  });
+  const aborted = new Promise((resolve) => {
+    stopped = resolve;
+  });
+  const pending = proxy.prepare(
+    authority.chatId,
+    {
+      chatId: authority.chatId,
+      messages: history(19, 5000),
+      route,
+      summary: null,
+      compactedThrough: null,
+    },
+    {
+      modelCall: async (_input, signal) => {
+        assert.ok(signal);
+        entered();
+        return new Promise((_, reject) => {
+          signal.addEventListener(
+            "abort",
+            () => {
+              stopped();
+              reject(signal.reason);
+            },
+            { once: true },
+          );
+        });
+      },
+      loadToolCalls: async () => [],
+      loadAttachmentText: async () => ({}),
+    },
+  );
+  const refusal = assert.rejects(pending);
+  await started;
+  await supervisor.revoke(binding.id);
+  await Promise.race([
+    aborted,
+    new Promise((_, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Compaction was not aborted")), 1000);
+      timeout.unref();
+    }),
+  ]);
+  await refusal;
+});

@@ -49,3 +49,62 @@ test("clean desktop Core owns a separate empty profile and preserves data on reo
     await reopened.close();
   }
 });
+
+test("a verified plugin with an invalid host contribution stays unavailable and cannot brick profile reopen", async (t) => {
+  const { buildPlugin } = await import("@jai/plugin-store/archive");
+  const { fixtureFiles, namespace } =
+    await import("../../../packages/plugin-store/test/fixtures.mjs");
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-unavailable-core-")));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const reports = [];
+  const options = {
+    profile: join(dir, "profile"),
+    root: generateKeyPairSync("ed25519").publicKey,
+    marketplaceOrigin: new URL("https://marketplace.example"),
+    fetch: async () => assert.fail("offline fixture"),
+    launcher: nodeLauncher(
+      fileURLToPath(
+        new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
+      ),
+    ),
+    admission: { apiVersion: "1.0.0" },
+    prepare: async () => {
+      throw new Error("invalid Context declaration");
+    },
+    policy: () => ({ outbound: () => new Map(), services: () => new Map(), onStatus() {} }),
+    withdraw() {},
+    authorizeJournal() {},
+    onUnavailable: (...args) => reports.push(args),
+  };
+  const files = fixtureFiles();
+  files.set(
+    `${namespace}/entry.mjs`,
+    Buffer.from("export function activate() { return { version:1, hostMethods:[], methods:{} }; }"),
+  );
+  const file = join(dir, "example.jaiplugin");
+  await writeFile(file, await buildPlugin(files, options.admission));
+  const host = await startInstalledCore(options);
+  try {
+    const review = await host.marketplace.prepareLocalSelection("renderer", file, false);
+    const installed = await host.marketplace.approve("renderer", review.token);
+    assert.equal(installed.lineages[0].status, "unavailable");
+    assert.equal(host.engine.contextStatus().system, undefined);
+    assert.equal(host.ledger.journal(), null);
+    assert.deepEqual(reports, [["example/context", "unavailable"]]);
+  } finally {
+    await host.close();
+  }
+  const reopened = await startInstalledCore(options);
+  try {
+    const item = reopened.marketplace.listInstalled().lineages[0];
+    assert.equal(item.status, "unavailable");
+    const review = await reopened.marketplace.prepareLifecycle("renderer", {
+      kind: "remove",
+      target: item.lineage,
+    });
+    await reopened.marketplace.approve("renderer", review.token);
+    assert.deepEqual(reopened.marketplace.listInstalled().lineages, []);
+  } finally {
+    await reopened.close();
+  }
+});

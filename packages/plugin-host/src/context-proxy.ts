@@ -194,6 +194,7 @@ export class ContextHostServices {
                 status: "ok",
                 text: await scope.host.modelCall(
                   value as unknown as Parameters<NonNullable<ContextPrepareHost["modelCall"]>>[0],
+                  invocation.signal,
                 ),
               };
             } catch (error) {

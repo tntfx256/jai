@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -39,7 +40,11 @@ test("a fresh neutral Core becomes usable through installed processes and return
   const { publicKey } = generateKeyPairSync("ed25519");
   const ledger = new InstalledLedger(profile, initializeTrust(publicKey));
   const transport = createTransport();
-  const engine = new ChatEngine({ dbPath: join(profile, "core.sqlite"), transport });
+  const engine = new ChatEngine({
+    dbPath: join(profile, "core.sqlite"),
+    transport,
+    pluginInvocationStorage: new AsyncLocalStorage(),
+  });
   const settings = new InstallSettings(engine.db);
   const services = new ContextHostServices();
   const text = (value) => typeof value === "string";

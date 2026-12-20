@@ -51,6 +51,7 @@ export class InstalledRuntime implements InstallerHost {
   readonly #lifecycle: InstallerLifecycle;
   readonly supervisor: PluginSupervisor;
   readonly #active = new Map<string, InstalledBinding>();
+  readonly #unavailable = new Set<string>();
   #held = true;
   #tail: Promise<unknown> = Promise.resolve();
 
@@ -97,6 +98,21 @@ export class InstalledRuntime implements InstallerHost {
     );
     this.#held = false;
     this.#options.holdAdmission(false);
+  }
+  /** An adapter admission failure retires only that verified process, while the coherent registry stays usable. */
+  async markUnavailable(binding: InstalledBinding): Promise<void> {
+    if (!this.#held || this.#active.get(binding.principal) !== binding)
+      throw new Error("Unavailable binding does not match held admission");
+    await this.#options.withdraw([binding]);
+    await this.supervisor.stop(binding.id, 0);
+    this.#active.delete(binding.principal);
+    this.#unavailable.add(binding.principal);
+    this.#options.onUnavailable(binding.id, "unavailable");
+  }
+  status(lineage: { lineage: string; id: string; desired: "on" | "off" }): PluginStatus {
+    if (lineage.desired === "off") return "off";
+    if (this.#unavailable.has(lineage.lineage)) return "unavailable";
+    return this.supervisor.status(lineage.id);
   }
   async settings() {
     return this.#options.settings.snapshot();
@@ -248,6 +264,7 @@ export class InstalledRuntime implements InstallerHost {
       )
         continue;
       try {
+        this.#unavailable.delete(lineage.lineage);
         const verified = await this.#lifecycle.verifyForActivation(lineage.lineage);
         const data = join(this.#options.ledger.profile, "plugins-data");
         mkdirSync(data, { recursive: true, mode: 0o700 });
@@ -272,6 +289,7 @@ export class InstalledRuntime implements InstallerHost {
         this.#active.set(lineage.lineage, binding);
       } catch {
         const status = this.supervisor.status(lineage.id);
+        if (status !== "quarantined") this.#unavailable.add(lineage.lineage);
         this.#options.onUnavailable(lineage.id, status === "quarantined" ? status : "unavailable");
       }
     }

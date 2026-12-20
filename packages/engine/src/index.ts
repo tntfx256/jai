@@ -2,7 +2,6 @@ import { realpath, stat } from "node:fs/promises";
 import type {} from "@jai/plugin-api/sqlite-rows";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { EventEmitter, once } from "node:events";
-import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
@@ -315,6 +314,17 @@ export interface PluginInvocation {
   preferred: string;
 }
 
+export interface PluginInvocationState {
+  value: PluginInvocation;
+  active: boolean;
+  release: Set<() => void>;
+}
+/** Async context belongs to the platform host. Portable Core can run with no platform-specific storage. */
+export interface PluginInvocationStorage {
+  getStore(): PluginInvocationState | undefined;
+  run<T>(scope: PluginInvocationState, work: () => Promise<T>): Promise<T>;
+}
+
 interface RunTurnInput {
   refs?: readonly Ref[];
   text: string | null;
@@ -394,6 +404,7 @@ export type ToolTrace = "none" | "cut-off" | "last-turn" | "kept";
 export interface ChatEngineOptions {
   dbPath: string;
   transport: Transport;
+  pluginInvocationStorage?: PluginInvocationStorage;
   /** Disable automatic ChatGPT plan use until provider-specific consent is implemented. */
   restrictBackgroundPlanUsage?: boolean;
   routes?: ChatEngine["routes"];
@@ -1757,6 +1768,7 @@ export class ChatEngine extends EventEmitter {
     {
       dbPath,
       transport,
+      pluginInvocationStorage,
       routes,
       contextManager,
       compactor,
@@ -1844,6 +1856,7 @@ export class ChatEngine extends EventEmitter {
     this.active = new Set();
     if (!dbPath || !transport?.run) throw new Error("dbPath and transport.run are required");
     this.transport = transport;
+    this.#pluginInvocation = pluginInvocationStorage;
     this.routes = routes;
     this.routers = routerSlots;
     this.contextSlots = contextSlots ?? {};
@@ -4688,19 +4701,15 @@ export class ChatEngine extends EventEmitter {
     this.emit("settings", settings);
     return settings;
   }
-  readonly #pluginInvocation = new AsyncLocalStorage<{
-    value: PluginInvocation;
-    active: boolean;
-    release: Set<() => void>;
-  }>();
+  readonly #pluginInvocation?: PluginInvocationStorage;
   /** Host adapters can obtain the real current invocation even across concurrent asynchronous turns. */
   currentPluginInvocation(): PluginInvocation | undefined {
-    const scope = this.#pluginInvocation.getStore();
+    const scope = this.#pluginInvocation?.getStore();
     return scope?.active && !scope.value.signal.aborted ? scope.value : undefined;
   }
   /** A host-held generation lease ends with this invocation, including cancellation. */
   onPluginInvocationEnd(release: () => void): void {
-    const scope = this.#pluginInvocation.getStore();
+    const scope = this.#pluginInvocation?.getStore();
     if (!scope?.active || scope.value.signal.aborted)
       throw new Error("No active plugin invocation");
     scope.release.add(release);
@@ -4709,6 +4718,7 @@ export class ChatEngine extends EventEmitter {
     value: PluginInvocation,
     work: () => Promise<T>,
   ): Promise<T> {
+    if (!this.#pluginInvocation) return work();
     const scope = { value: Object.freeze(value), active: true, release: new Set<() => void>() };
     try {
       return await this.#pluginInvocation.run(scope, work);
@@ -9327,12 +9337,14 @@ export class ChatEngine extends EventEmitter {
                       ...(route.userTurnOnly
                         ? {}
                         : {
-                            modelCall: async ({ messages }) =>
+                            modelCall: async ({ messages }, pluginSignal) =>
                               invokeCompactionRoute(route, async (targetRoute, runOpts) => {
                                 const res = await this.transport.run({
                                   route: targetRoute,
                                   messages,
-                                  signal,
+                                  signal: pluginSignal
+                                    ? AbortSignal.any([signal, pluginSignal])
+                                    : signal,
                                   systemChannel: true,
                                   ...runOpts,
                                 });

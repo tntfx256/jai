@@ -35,6 +35,8 @@ interface Options {
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
+const MAX_BATCH_BYTES = 256 * 1024 * 1024;
+const PREPARE_MS = 60_000;
 
 /** Trusted main-process controller. Renderer requests identify catalog entries, never download URLs or executable paths. */
 export class PluginMarketplace {
@@ -44,6 +46,7 @@ export class PluginMarketplace {
   #catalog: CatalogEntry[] = [];
   #generation = 0;
   #preparingRenderer: string | undefined;
+  #preparation: AbortController | undefined;
   #pending?: {
     renderer: string;
     token: string;
@@ -80,6 +83,13 @@ export class PluginMarketplace {
   }
   listInstalled() {
     const state = this.#options.ledger.read();
+    const trust = this.#options.ledger.trust();
+    const expiry = [
+      trust.delegationExpiresAt,
+      trust.index?.expiresAt,
+      trust.revocations?.expiresAt,
+    ];
+    const stale = expiry.some((value) => !value || Date.parse(value) <= this.#now());
     return {
       revision: state.revision,
       lineages: state.lineages
@@ -88,14 +98,12 @@ export class PluginMarketplace {
           lineage: item.lineage,
           id: item.id,
           desired: item.desired,
-          status:
-            item.status === "revoked"
-              ? "revoked"
-              : this.#options.runtime.supervisor.status(item.id),
+          status: item.status === "revoked" ? "revoked" : this.#options.runtime.status(item),
           owners: [...item.owners],
           version: item.current!.version,
           manifest: structuredClone(item.current!.manifest),
           source: item.current!.source,
+          metadataStale: item.current!.source === "marketplace" && stale,
           hash: item.current!.sha256,
         })),
       packs: state.packs.map(({ key, pack, status }) => ({ key, pack, status })),
@@ -111,7 +119,7 @@ export class PluginMarketplace {
       replacements?: readonly string[];
     },
   ) {
-    const generation = this.#begin(renderer);
+    const { generation, signal } = this.#begin(renderer);
     const entry = this.#catalog.find(
       (candidate) =>
         candidate.kind === request.kind &&
@@ -123,13 +131,7 @@ export class PluginMarketplace {
     if (!entry || !metadata)
       throw new Error("Verified catalogue entry is unavailable. Check for updates.");
     const use = (candidate: CatalogEntry) =>
-      downloadCatalogEntry(
-        this.#options.origin,
-        candidate,
-        metadata,
-        this.#options.fetch,
-        AbortSignal.timeout(60_000),
-      );
+      downloadCatalogEntry(this.#options.origin, candidate, metadata, this.#options.fetch, signal);
     const downloaded = await use(entry);
     const replacements = new Set(request.replacements ?? []);
     if (entry.kind === "plugin") {
@@ -152,23 +154,7 @@ export class PluginMarketplace {
     );
     if (verified.kind !== "pack") throw new Error("Expected a verified pack");
     const pack: PluginPack = verified.pack;
-    const members: Parameters<typeof prepareInstallation>[1][number][] = [];
-    for (const pin of pack.members) {
-      const member = this.#catalog.find(
-        (candidate) =>
-          candidate.kind === "plugin" &&
-          candidate.id === pin.id &&
-          candidate.version === pin.version &&
-          candidate.sha256 === pin.sha256,
-      );
-      if (!member) throw new Error("A signed pack member is unavailable");
-      members.push({
-        source: "marketplace" as const,
-        id: member.id,
-        version: member.version,
-        ...(await use(member)),
-      });
-    }
+    const members = await this.#downloadMembers(pack, metadata, signal);
     const plan = await prepareInstallation(
       await this.#context(),
       members,
@@ -185,42 +171,20 @@ export class PluginMarketplace {
     reuseLineage?: string,
     replacements: readonly string[] = [],
   ) {
-    const generation = this.#begin(renderer);
+    const { generation, signal } = this.#begin(renderer);
     const info = await lstat(selected);
     if (info.isSymbolicLink()) throw new Error("Choose a real plugin archive or folder");
     if (linked && !info.isDirectory()) throw new Error("Only a folder may be linked");
     if (info.isFile() && selected.endsWith(".jaipack")) {
       if (info.size < 1 || info.size > MAX_ARCHIVE) throw new Error("Pack exceeds size limit");
-      const bytes = await readFile(selected);
+      const bytes = await readFile(selected, { signal });
       if (bytes.length !== info.size) throw new Error("Pack changed during import");
       const pack = parsePack(bytes);
       if (pack.source !== "personal")
         throw new Error("Signed Marketplace packs require verified publisher proof");
       const metadata = this.#refresh.currentProof();
       if (!metadata) throw new Error("Verified catalogue is unavailable. Check for updates.");
-      const members: Parameters<typeof prepareInstallation>[1][number][] = [];
-      for (const pin of pack.members) {
-        const member = this.#catalog.find(
-          (candidate) =>
-            candidate.kind === "plugin" &&
-            candidate.id === pin.id &&
-            candidate.version === pin.version &&
-            candidate.sha256 === pin.sha256,
-        );
-        if (!member) throw new Error("A personal pack member is unavailable");
-        members.push({
-          source: "marketplace",
-          id: member.id,
-          version: member.version,
-          ...(await downloadCatalogEntry(
-            this.#options.origin,
-            member,
-            metadata,
-            this.#options.fetch,
-            AbortSignal.timeout(60_000),
-          )),
-        });
-      }
+      const members = await this.#downloadMembers(pack, metadata, signal);
       return this.#remember(
         renderer,
         generation,
@@ -237,7 +201,7 @@ export class PluginMarketplace {
             !selected.endsWith(".jaiplugin")
           )
             throw new Error("Choose a supported plugin archive");
-          const bytes = await readFile(selected);
+          const bytes = await readFile(selected, { signal });
           if (bytes.length !== info.size) throw new Error("Plugin archive changed during import");
           return { source: "local-copy" as const, bytes, reuseLineage };
         })();
@@ -260,7 +224,7 @@ export class PluginMarketplace {
     pack?: { bytes: Uint8Array; proof: OfflineMarketplaceProof },
     replacements: readonly string[] = [],
   ) {
-    const generation = this.#begin(renderer);
+    const { generation } = this.#begin(renderer);
     if (!members.length || members.length > 128) throw new Error("Invalid offline package batch");
     const proofs = [...members.map((member) => member.proof), ...(pack ? [pack.proof] : [])];
     const { ledger, runtime, root } = this.#options;
@@ -287,7 +251,7 @@ export class PluginMarketplace {
       | { kind: "off" | "on" | "remove" | "remove-pack"; target: string }
       | { kind: "rollback" },
   ) {
-    const generation = this.#begin(renderer);
+    const { generation } = this.#begin(renderer);
     const context = await this.#context();
     let plan: InstallPlan;
     switch (operation.kind) {
@@ -330,12 +294,16 @@ export class PluginMarketplace {
     ) {
       this.#generation++;
       this.#clear();
+      this.#preparation?.abort();
+      this.#preparation = undefined;
       this.#preparingRenderer = undefined;
     }
   }
   close() {
     this.#generation++;
     this.#clear();
+    this.#preparation?.abort();
+    this.#preparation = undefined;
     this.#preparingRenderer = undefined;
   }
   #clear() {
@@ -352,16 +320,61 @@ export class PluginMarketplace {
       admission: this.#options.admission,
     };
   }
+  async #downloadMembers(
+    pack: PluginPack,
+    metadata: Omit<OfflineMarketplaceProof, "publisherProof">,
+    signal: AbortSignal,
+  ) {
+    const entries = pack.members.map((pin) => {
+      const member = this.#catalog.find(
+        (candidate) =>
+          candidate.kind === "plugin" &&
+          candidate.id === pin.id &&
+          candidate.version === pin.version &&
+          candidate.sha256 === pin.sha256,
+      );
+      if (!member) throw new Error("A pack member is unavailable");
+      return member;
+    });
+    if (
+      entries.length > 128 ||
+      entries.reduce((total, entry) => total + entry.size, 0) > MAX_BATCH_BYTES
+    )
+      throw new Error("Pack exceeds download limits");
+    const members: Parameters<typeof prepareInstallation>[1][number][] = [];
+    for (const member of entries) {
+      signal.throwIfAborted();
+      members.push({
+        source: "marketplace",
+        id: member.id,
+        version: member.version,
+        ...(await downloadCatalogEntry(
+          this.#options.origin,
+          member,
+          metadata,
+          this.#options.fetch,
+          signal,
+        )),
+      });
+    }
+    return members;
+  }
   #begin(renderer: string) {
     if (!renderer || renderer.length > 128) throw new Error("Invalid renderer session");
     this.#clear();
+    this.#preparation?.abort();
+    this.#preparation = new AbortController();
     this.#preparingRenderer = renderer;
-    return ++this.#generation;
+    return {
+      generation: ++this.#generation,
+      signal: AbortSignal.any([this.#preparation.signal, AbortSignal.timeout(PREPARE_MS)]),
+    };
   }
   #remember(renderer: string, generation: number, plan: InstallPlan) {
     if (generation !== this.#generation || this.#preparingRenderer !== renderer)
       throw new Error("Installation review was replaced or cancelled");
     this.#preparingRenderer = undefined;
+    this.#preparation = undefined;
     this.#clear();
     const before = this.#options.ledger.read();
     if (before.revision !== plan.oldRevision)
@@ -379,6 +392,8 @@ export class PluginMarketplace {
       if (
         prior?.current?.sha256 === lineage.current?.sha256 &&
         prior?.desired === lineage.desired &&
+        prior?.approvalHash === lineage.approvalHash &&
+        prior?.status === lineage.status &&
         JSON.stringify(prior?.owners) === JSON.stringify(lineage.owners)
       )
         return [];

@@ -1,8 +1,9 @@
 import type { KeyObject } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { createEngine } from "@jai/core-host";
-import type { ChatEngine, ChatEngineOptions } from "@jai/engine";
+import type { ChatEngine, ChatEngineOptions, PluginInvocationState } from "@jai/engine";
 import { createTransport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
@@ -20,6 +21,7 @@ type EngineHostOptions = Omit<
   ChatEngineOptions,
   | "dbPath"
   | "transport"
+  | "pluginInvocationStorage"
   | "routes"
   | "contextManager"
   | "contextSlots"
@@ -101,13 +103,18 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
     const core = (engine = createEngine({
       ...options.engine,
       dbPath: prepareDataPaths(profile).database,
+      logsRoot: join(profile, "logs"),
       transport,
+      pluginInvocationStorage: new AsyncLocalStorage<PluginInvocationState>(),
     }));
     core.holdPluginAdmission(true);
     const store = (ledger = new InstalledLedger(profile, initializeTrust(options.root)));
     const settings = new InstallSettings(core.db);
-    const registry = new CorePluginRegistry(core, transport, (binding, manifest) =>
-      options.prepare(core, runtime!.supervisor, binding, manifest),
+    const registry = new CorePluginRegistry(
+      core,
+      transport,
+      (binding, manifest) => options.prepare(core, runtime!.supervisor, binding, manifest),
+      (binding) => runtime!.markUnavailable(binding),
     );
     const installed = (runtime = new InstalledRuntime({
       ledger: store,
