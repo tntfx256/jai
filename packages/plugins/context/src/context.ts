@@ -2,13 +2,7 @@
  * What a model is sent for a turn: stored messages prepared as history, the context policy that orders and folds them, and the
  * compactor that writes the summary of what was folded.
  */
-import type {
-  ChatMessage,
-  MessagePart,
-  Route,
-  RunRequest,
-  Transport,
-} from "@jai/plugin-api/contracts";
+import type { ChatMessage, MessagePart, Route, Transport } from "@jai/plugin-api/contracts";
 import {
   attachmentAnchor,
   estimateMediaTokens,
@@ -46,13 +40,7 @@ import {
 import { withoutRefContent, buildAttachmentUserText } from "@jai/plugin-api/history";
 import type { UserMessageRecord, HistoryMessage } from "@jai/plugin-api/history";
 
-import type {
-  Compactor,
-  CompactRequest,
-  CompactionToolCall,
-  Retriever,
-  Retrieval,
-} from "@jai/plugin-api/context";
+import type { CompactRequest, CompactionToolCall, Retrieval } from "@jai/plugin-api/context";
 export type {
   Compactor,
   CompactRequest,

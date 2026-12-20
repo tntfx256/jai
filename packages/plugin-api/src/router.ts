@@ -156,8 +156,13 @@ export const routerTag = (slot: Pick<RouterSlot, "id" | "version">) => `${slot.i
  * nothing about the work, and the reply before it ran at a checkpoint with its plan recorded.
  */
 export function continuedPlan(messages: readonly TurnMessage[]): RoutePlan | null {
-  const lastInput = messages.findLast((m) => m.role === "user");
-  const previous = messages.findLast((m) => m.role === "assistant");
+  let lastInput: TurnMessage | undefined;
+  let previous: TurnMessage | undefined;
+  for (let index = messages.length - 1; index >= 0 && (!lastInput || !previous); index--) {
+    const message = messages[index];
+    if (message.role === "user") lastInput ??= message;
+    if (message.role === "assistant") previous ??= message;
+  }
   if (lastInput?.sender !== "engine" || !previous?.metrics?.checkpoint) return null;
   const plan = previous.metrics.routePlan;
   if (!plan?.tier || !plan?.effort) return null;
@@ -176,7 +181,7 @@ export function continuedPlan(messages: readonly TurnMessage[]): RoutePlan | nul
  * Core built-in fallback router when no Router plugin is installed (ADR 0001 D23).
  * Handles pinned model selections and single-model Automatic fallback; never chooses between multiple models on its own.
  */
-export const NONE_ROUTER: RouterSlot = Object.freeze({
+export const NONE_ROUTER: RouterSlot = Object.freeze<RouterSlot>({
   id: "none",
   version: 1,
   plan: () => null,

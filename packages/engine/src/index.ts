@@ -9165,7 +9165,7 @@ export class ChatEngine extends EventEmitter {
                         }
                       : {}),
                     routeCapabilities: { canConvertGif: true },
-                    loadAttachmentText: (ids) => this.loadAttachmentText(ids),
+                    loadAttachmentText: (ids: readonly string[]) => this.loadAttachmentText(ids),
                     canPaginatePdf: canPaginatePdfForRoute(route),
                   }),
                 );
