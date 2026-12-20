@@ -35,7 +35,7 @@ test("the app, section and screen pickers match the pinned inventory and modes",
   );
   assert.deepEqual(
     ["desktop", "mobile", "web"].map((a) => pinned.screens.filter((row) => row[0] === a).length),
-    [207, 33, 27],
+    [224, 34, 29],
   );
   assert.equal(new Set(pinned.sections.map((row) => row[1])).size, pinned.sections.length);
   for (const app of ["desktop", "mobile", "web"]) {
@@ -74,7 +74,7 @@ test("the app, section and screen pickers match the pinned inventory and modes",
       );
     }
   }
-  assert.equal(win.order.length, 267);
+  assert.equal(win.order.length, 287);
   win.close();
 });
 

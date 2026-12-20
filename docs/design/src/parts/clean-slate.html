@@ -1,0 +1,573 @@
+<!-- sl/row -->
+<div class="sl-row">
+<div class="sl-row-copy">
+<strong>
+{{slot}}
+</strong>
+<p>
+{{slot}}
+</p>
+</div>
+<div class="sl-row-actions">
+{{slot}}
+</div>
+</div>
+
+<!-- sl/card -->
+<section data-slot="card" class="sl-card {{look/card-default-5}}">
+<h3>
+{{slot}}
+</h3>
+<div class="sl-card-content">
+{{slot}}
+</div>
+</section>
+
+<!-- sl/sheet -->
+<div role="dialog" class="sl-sheet" data-slot="dialog-content">
+<h2>
+{{slot}}
+</h2>
+<div class="sl-sheet-body">
+{{slot}}
+</div>
+<footer>
+{{slot}}
+</footer>
+</div>
+
+<!-- sl/settings -->
+<div class="sz-window sl-settings">
+<div class="ws-traffic sz-traffic" aria-hidden="true">
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+</div>
+<div class="sl-settings-window">
+<header class="sl-window-title">Settings</header>
+<div class="settings-layout">
+<nav class="settings-nav" aria-label="Settings sections">
+{{slot}}
+</nav>
+<section class="settings-surface">
+<div class="settings-pane sl-scroll">
+{{slot}}
+</div>
+</section>
+</div>
+</div>
+</div>
+
+<!-- sl/setup -->
+<div class="sz-window sl-setup">
+<div class="ws-traffic sz-traffic" aria-hidden="true">
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+</div>
+<div class="sl-window-title">Set up JAI</div>
+<ol class="sl-steps">
+{{slot}}
+</ol>
+<main class="settings-surface sl-setup-body">
+{{slot}}
+</main>
+<footer class="sl-window-footer">
+{{slot}}
+</footer>
+</div>
+
+<!-- sl/unverified -->
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified publisher</span> <a href="#" class="sl-link">What this means</a>
+
+<!-- sl/access -->
+<div class="sl-access">
+<strong>Runs with your access</strong>
+<p>Plugin code can read or change files and use the network with your Mac account. JAI does not sandbox plugins. The declarations below describe access through JAI.</p>
+</div>
+
+<!-- sl/model-actions -->
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install from a File…</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Add a Local Plugin…</button>
+</div>
+
+<!-- sl/model-list -->
+{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · Nick Babaei · Unverified publisher{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{#sl/row}}OpenRouter{{|}}Many models with one key · Nick Babaei · Unverified publisher{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · Nick Babaei · Unverified publisher{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+
+<!-- sl/pack-list -->
+{{#sl/row}}Starter Pack{{|}}7 plugins · for everyday chats · <span data-slot="badge" class="{{look/badge-outline-2}}">Start here</span>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Review Pack</button>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins · lets JAI work on your Mac{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review Pack</button>
+{{/}}
+{{#sl/row}}Other packs{{|}}Browse compatible packs containing Context{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse Packs</button>
+{{/}}
+{{#sl/row}}Choose parts yourself{{|}}Install Context, then choose the optional plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose Parts</button>
+{{/}}
+
+<!-- sl/desktop-head -->
+<header class="sl-heading">
+<h2>Plugins</h2>
+<p>Manage what JAI can do.</p>
+</header>
+<nav class="sl-tabs" aria-label="Plugins view">
+<button aria-current="page">Installed</button>
+<button>Marketplace</button>
+<button>Activity</button>
+</nav>
+
+<!-- sl/browse-head -->
+<header class="sl-heading">
+<h2>Plugins</h2>
+</header>
+<nav class="sl-tabs" aria-label="Plugins view">
+<button>Installed</button>
+<button aria-current="page">Marketplace</button>
+<button>Activity</button>
+</nav>
+
+<!-- sl/activity-head -->
+<header class="sl-heading">
+<h2>Plugins</h2>
+</header>
+<nav class="sl-tabs" aria-label="Plugins view">
+<button>Installed</button>
+<button>Marketplace</button>
+<button aria-current="page">Activity</button>
+</nav>
+
+<!-- sl/plugin-identity -->
+<div class="sl-identity">
+{{icon/package}}
+<div>
+<strong>Web</strong>
+<p>Nick Babaei · jai/web · 1.0.0</p>
+{{sl/unverified}}
+</div>
+</div>
+
+<!-- sl/web-declarations -->
+{{#sl/card}}Declared access{{|}}
+{{#sl/row}}Operations{{|}}Search and read web pages{{|}}
+{{/}}
+{{#sl/row}}Network{{|}}Search service and page URLs{{|}}
+{{/}}
+{{#sl/row}}Programs{{|}}None{{|}}
+{{/}}
+{{#sl/row}}Settings{{|}}Optional search API key; no key added{{|}}
+{{/}}
+{{/}}
+
+<!-- sl/starter-members -->
+{{#sl/row}}Context{{|}}jai/context · 1.0.0 · Nick Babaei · Marketplace<br>Shape conversation context{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · Nick Babaei · Marketplace<br>Read workspace rules{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · Nick Babaei · Marketplace<br>Write reply logs{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · Nick Babaei · Marketplace<br>Read and write memory{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Web{{|}}jai/web · 1.0.0 · Nick Babaei · Marketplace<br>Search and read web pages{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · Nick Babaei · Marketplace<br>Read mail and calendar; propose changes{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · Nick Babaei · Marketplace<br>Read skill files{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+
+<!-- sl/pro-members -->
+{{#sl/row}}Context{{|}}jai/context · 1.0.0 · Nick Babaei · Marketplace<br>Shape conversation context{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · Nick Babaei · Marketplace<br>Read workspace rules{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · Nick Babaei · Marketplace<br>Write reply logs{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · Nick Babaei · Marketplace<br>Read and write memory{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Web{{|}}jai/web · 1.0.0 · Nick Babaei · Marketplace<br>Search and read web pages{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · Nick Babaei · Marketplace<br>Read mail and calendar; propose changes{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · Nick Babaei · Marketplace<br>Read skill files{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Files{{|}}jai/files · 1.0.0 · Nick Babaei · Marketplace<br>Read and change files{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Images{{|}}jai/images · 1.0.0 · Nick Babaei · Marketplace<br>Read images{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Browser{{|}}jai/browser · 1.0.0 · Nick Babaei · Marketplace<br>Use the browser{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Shell{{|}}jai/bash · 1.0.0 · Nick Babaei · Marketplace<br>Run shell commands{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+{{#sl/row}}Automatic{{|}}jai/router · 1.0.0 · Nick Babaei · Marketplace<br>Select model{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
+{{/}}
+
+<!-- sl/chat-base -->
+<div class="sl-chat">
+<div class="sl-chat-sidebar">
+<strong>JAI</strong>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >New Chat</button>
+<div class="sl-chat-nav">Chats</div>
+<div class="sl-chat-item">Sample chat</div>
+</div>
+<div class="sl-chat-main">
+<header class="ws-toolbar">
+<div class="ws-titles">
+<h1 class="ws-title">Sample chat</h1>
+</div>
+</header>
+<div class="sl-chat-body">
+<p class="sl-chat-user">Help me plan this week.</p>
+<p>Here is a first draft of your plan.</p>
+{{slot}}
+</div>
+<div class="sl-composer">
+<textarea aria-label="Message" placeholder="Message JAI" disabled>
+</textarea>
+<div class="sl-actions">
+{{slot}}
+<span class="sl-spacer">
+</span>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Send</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- sl/phone -->
+<div class="sl-phone" data-testid="phone-marketplace">
+<header>
+<button aria-label="Back">
+{{icon/arrow-left}}
+</button>
+<h2>Marketplace</h2>
+</header>
+<main>
+{{slot}}
+</main>
+<footer>
+{{sl/phone-nav}}
+</footer>
+</div>
+
+<!-- sl/site-nav -->
+<nav class="sl-site-nav" aria-label="Website">
+<strong>JAI</strong>
+<a href="#">{{icon/globe}} Home</a>
+<a href="#" aria-current="page">
+{{icon/package}} Marketplace</a>
+<a href="#">{{icon/download}} Download</a>
+<a href="#">{{icon/book-open}} Docs</a>
+<a href="#">{{icon/file-text}} Terms</a>
+<a href="#">{{icon/shield-check-2}} Privacy</a>
+</nav>
+
+<!-- sl/site-frame -->
+{{#web/browser}}
+<div class="sl-site-url" data-testid="browser-url">
+{{slot}}
+</div>
+{{|}}
+<div data-testid="wallpaper" class="{{look/wallpaper-base}} sl-web-wallpaper" style="--page-h: 820px">
+{{#mac/window}}
+<div class="sl-website">
+{{sl/site-nav}}
+<main class="sl-site-content">
+{{slot}}
+</main>
+</div>
+{{/}}
+</div>
+{{/}}
+
+<!-- sl/site-frame-mid -->
+{{#web/browser-2}}
+<div class="sl-site-url" data-testid="browser-url">
+{{slot}}
+</div>
+{{|}}
+<div data-testid="wallpaper" class="{{look/wallpaper-base}} sl-web-wallpaper" style="--page-h: 820px">
+{{#mac/window}}
+<div class="sl-website">
+{{sl/site-nav}}
+<main class="sl-site-content">
+{{slot}}
+</main>
+</div>
+{{/}}
+</div>
+{{/}}
+
+<!-- sl/site-phone -->
+<div data-testid="phone-site" class="{{look/phone-site-base}}">
+<div class="sl-site-mobile">
+<header>
+<strong>JAI</strong>
+<a href="#" class="sl-link">Marketplace</a>
+</header>
+<main>
+{{slot}}
+</main>
+<footer>
+{{sl/site-mobile-nav}}
+</footer>
+</div>
+</div>
+
+<!-- sl/site-models -->
+{{#sl/card}}Models{{|}}
+{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}OpenRouter{{|}}Many models with one key · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{/}}
+
+<!-- sl/site-home -->
+<header class="sl-heading">
+<h2>Marketplace</h2>
+<p>Find plugins and packs for JAI.</p>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Packs{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · <span data-slot="badge" class="{{look/badge-outline-2}}">Start here</span> · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View Pack</a>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View Pack</a>
+{{/}}
+{{/}}
+{{#sl/card}}Browse{{|}}
+{{#sl/row}}Models{{|}}The services JAI talks to{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Context{{|}}What JAI sends each turn{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Memory{{|}}What JAI remembers between chats{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Planner{{|}}Mail, calendar, to-dos and reminders{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Tools{{|}}Web, files, images, browser and shell{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Instructions{{|}}Rules and guides{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Logs{{|}}A record of each reply{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Skills{{|}}How-to files{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{#sl/row}}Router{{|}}Automatic model selection{{|}}
+<a href="#" class="sl-link">Browse</a>
+{{/}}
+{{/}}
+
+<!-- sl/site-plugin -->
+<a href="#" class="sl-link">Marketplace › Tools</a>
+{{sl/plugin-identity}}
+<p class="sl-description">Searches and reads the web.</p>
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
+</div>
+{{sl/access}}
+{{sl/web-declarations}}
+{{#sl/card}}Package{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · requires JAI 0.1 or later{{|}}
+{{/}}
+{{#sl/row}}Publisher{{|}}Nick Babaei · {{sl/unverified}}
+{{|}}
+{{/}}
+{{#sl/row}}Source{{|}}Marketplace · Mac{{|}}
+{{/}}
+{{#sl/row}}License{{|}}Apache-2.0{{|}}
+{{/}}
+<label class="sl-field">SHA-256<input readonly value="6f16c79e47bfc8a1cc0db3a6549073a4a7d12d02d7a77f3ace29bb69f59f5f91" aria-label="SHA-256">
+</label>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Copy SHA-256</button>
+{{/}}
+<a href="#" class="sl-link">Contact the Marketplace</a>
+
+<!-- sl/site-plugin-phone -->
+<a href="#" class="sl-link">Marketplace › Tools</a>
+{{sl/plugin-identity}}
+<p class="sl-description">Searches and reads the web.</p>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Install from JAI on your Mac</strong>
+<p>Open the package in JAI on the Mac.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Install in JAI</button>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
+{{sl/access}}
+{{sl/web-declarations}}
+{{#sl/card}}Version{{|}}1.0.0 · Mac · requires JAI 0.1 or later{{/}}
+
+<!-- sl/phone-nav -->
+<nav aria-label="Sections" class="sl-bottom-nav">
+<button>
+{{icon/messages-square}}
+<span>Chats</span>
+</button>
+<button>
+{{icon/calendar-days-7}}
+<span>Planner</span>
+</button>
+<button aria-current="page">
+{{icon/package}}
+<span>Marketplace</span>
+</button>
+<button>
+{{icon/settings-2}}
+<span>Settings</span>
+</button>
+</nav>
+
+<!-- sl/site-mobile-nav -->
+<nav aria-label="Site" class="sl-bottom-nav">
+<a href="#">Home</a>
+<a href="#" aria-current="page">Marketplace</a>
+<a href="#">Download</a>
+<a href="#">Terms</a>
+<a href="#">Privacy</a>
+</nav>
+<!-- sl/site-nav-terms -->
+<nav class="sl-site-nav" aria-label="Website">
+<strong>JAI</strong>
+<a href="#">{{icon/globe}} Home</a>
+<a href="#">
+{{icon/package}} Marketplace</a>
+<a href="#">{{icon/download}} Download</a>
+<a href="#">{{icon/book-open}} Docs</a>
+<a href="#" aria-current="page">{{icon/file-text}} Terms</a>
+<a href="#">{{icon/shield-check-2}} Privacy</a>
+</nav>
+
+<!-- sl/site-frame-terms -->
+{{#web/browser}}
+<div class="sl-site-url" data-testid="browser-url">
+{{slot}}
+</div>
+{{|}}
+<div data-testid="wallpaper" class="{{look/wallpaper-base}} sl-web-wallpaper" style="--page-h: 820px">
+{{#mac/window}}
+<div class="sl-website">
+{{sl/site-nav-terms}}
+<main class="sl-site-content">
+{{slot}}
+</main>
+</div>
+{{/}}
+</div>
+{{/}}
+
+<!-- sl/chat-empty -->
+<div class="sl-chat">
+<div class="sl-chat-sidebar">
+<strong>JAI</strong>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >New Chat</button>
+<div class="sl-chat-nav">Chats</div>
+<div class="sl-chat-nav">No chats yet</div>
+</div>
+<div class="sl-chat-main">
+<header class="ws-toolbar">
+<div class="ws-titles">
+<h1 class="ws-title">New Chat</h1>
+</div>
+</header>
+<div class="sl-chat-body">
+{{slot}}
+</div>
+<div class="sl-composer">
+<textarea aria-label="Message" placeholder="Message JAI" disabled>
+</textarea>
+<div class="sl-actions">
+{{slot}}
+<span class="sl-spacer">
+</span>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Send</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- sl/chat-ready -->
+<div class="sl-chat">
+<div class="sl-chat-sidebar">
+<strong>JAI</strong>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >New Chat</button>
+<div class="sl-chat-nav">Chats</div>
+<div class="sl-chat-item">Sample chat</div>
+</div>
+<div class="sl-chat-main">
+<header class="ws-toolbar">
+<div class="ws-titles">
+<h1 class="ws-title">Sample chat</h1>
+</div>
+</header>
+<div class="sl-chat-body">
+<p class="sl-chat-user">Help me plan this week.</p>
+<p>Here is a first draft of your plan.</p>
+{{slot}}
+</div>
+<div class="sl-composer">
+<textarea aria-label="Message" placeholder="Message JAI">Plan a follow-up.</textarea>
+<div class="sl-actions">
+{{slot}}
+<span class="sl-spacer">
+</span>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Send</button>
+</div>
+</div>
+</div>
+</div>
+

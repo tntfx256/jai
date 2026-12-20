@@ -1,489 +1,416 @@
-<!-- board/web-browse-parts -->
-<div class="parts-sheet">
-  <figure class="part m-0">
-    <figcaption class="board-label">Search: empty</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
-        {{common/input-group-addon}}
-        {{marketplace/input-group-control-search-the-marketplace}}
-      </div>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Search: typed</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
-        {{common/input-group-addon}}
-        {{marketplace/input-group-control-search-the-marketplace-2}}
-      </div>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Group card</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">{{marketplace/item-models6-pluginsthe-ai-models-ja}}</div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Group card: the longest line</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">{{marketplace/item-memory3-pluginswhat-a-chat-reme}}</div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Pack: Starter Pack, start here</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">{{marketplace/item-starter-packstart-herewhat-a-no}}</div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Pack: Pro Pack</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">{{marketplace/item-pro-packlets-jai-work-on-your-m}}</div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Plugin row</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <a href="#" data-slot="item" data-variant="default" data-size="sm" class="{{look/item-sm-15}}">
-        {{marketplace/item-media-s}}{{marketplace/item-content-shellruns-commands-on-your-mac}}{{marketplace/span-jaiunverified-publisher}}
-      </a>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Before installs exist (until D24)</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 720px;">
-      <div data-slot="alert" role="alert" class="{{look/alert-base-7}}">
-        {{icon/triangle-exclamation-point-7}}
-        <div data-slot="alert-title" class="{{look/alert-title-base-2}}">Plugins can’t be installed from here yet</div>
-        <div data-slot="alert-description" class="{{look/alert-description-base}}">You can look around now. Installing from the Marketplace comes in a later version of JAI.</div>
-      </div>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Loading</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
-        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-          {{marketplace/animate-pulse-group}}
-          {{marketplace/animate-pulse-group}}
-          {{marketplace/animate-pulse-group}}
-        </div>
-      </div>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">Can’t load</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
-        <div data-slot="card-header" class="{{look/card-header-base}}">
-          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Can’t load the Marketplace</div>
-          <div data-slot="card-description" class="text-sm text-muted-foreground">The list didn’t arrive. Your connection or the Marketplace may be down.</div>
-        </div>
-        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-          <button type="button" data-slot="button" class="{{look/button-base-59}}">Try Again</button>
-        </div>
-      </div>
-    </div>
-  </figure>
-  <figure class="part m-0">
-    <figcaption class="board-label">A group with nothing yet</figcaption>
-    <div class="{{look/part-cell-base-3}}" style="width: 520px;">
-      <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
-        <div data-slot="card-header" class="{{look/card-header-base}}">
-          <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Nothing here yet</div>
-          <div data-slot="card-description" class="text-sm text-muted-foreground">No plugin in this group has been published.</div>
-        </div>
-        <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3"><a href="#" class="{{look/a-base-3}}">How to publish a plugin</a></div>
-      </div>
-    </div>
-  </figure>
+<!-- board/web-plugin -->
+{{#sl/site-frame}}jai.tntfx.io/marketplace/jai/web/{{|}}
+{{sl/site-plugin}}
+{{/}}
+
+<!-- board/web-plugin-mid -->
+{{#sl/site-frame-mid}}jai.tntfx.io/marketplace/jai/web/{{|}}
+{{sl/site-plugin}}
+{{/}}
+
+<!-- board/web-plugin-narrow -->
+{{#sl/site-phone}}
+{{sl/site-plugin-phone}}
+{{/}}
+
+<!-- board/web-plugin-parts -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Unverified publisher</figcaption>
+{{#sl/sheet}}What this means{{|}}
+<p>The package is signed and its bytes are checked. The publisher’s real-world identity and code have not been verified.</p>
+{{sl/access}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Withdrawn</figcaption>
+{{#sl/sheet}}Web{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Withdrawn by the Marketplace</strong>
+<p>Compromised signing key. This package cannot be installed.</p>
+</div>
+</div>
+<a href="#" class="sl-link">Contact the Marketplace</a>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Install in JAI</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Compatible version and digest</figcaption>
+{{#sl/sheet}}Download Web{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · Mac · requires JAI 0.1 or later{{|}}
+{{/}}
+<label class="sl-field">SHA-256<input readonly value="6f16c79e47bfc8a1cc0db3a6549073a4a7d12d02d7a77f3ace29bb69f59f5f91" aria-label="SHA-256">
+</label>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Download Plugin</button>
+{{/}}
+</figure>
 </div>
 
 <!-- board/web-install-parts -->
-<div class="parts-sheet">
-  <figure class="part m-0">
-    <figcaption class="board-label">Install in JAI, clicked: JAI opens, or it isn’t there</figcaption>
-    <div class="part-cell part-dialog w-[440px]">
-      <div data-slot="dialog-portal">
-        {{common/dialog-overlay}}
-        <div data-open role="dialog" data-slot="dialog-content" class="{{look/dialog-content-base}}" style="--nested-dialogs: 0;">
-          <div data-slot="dialog-header" class="flex flex-col gap-1.5">
-            <h2 data-slot="dialog-title" class="text-base leading-none font-medium flex items-center gap-2">{{icon/loader-circle-10}}Opening JAI</h2>
-            <p data-slot="dialog-description" class="{{look/dialog-description-base}}">JAI opens on ChatGPT’s page. You see what it uses there and choose Install.</p>
-          </div>
-          <p class="m-0 text-sm text-muted-foreground">Didn’t open? You may not have JAI on this Mac yet.</p>
-          <label class="flex items-center gap-2 text-sm">
-            <span data-unchecked role="checkbox" aria-checked="false" data-slot="checkbox" class="{{look/checkbox-base}}"></span><input aria-hidden="true" type="checkbox" style="{{layout/input}}" value="on">Don’t show this again
-          </label>
-          <div data-slot="dialog-footer" class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" data-slot="button" class="{{look/button-base-9}}">Download JAI</button>
-            <button type="button" data-slot="button" class="{{look/button-base-10}}">Try Again</button>
-          </div>
-          {{common/dialog-close-close}}
-        </div>
-      </div>
-    </div>
-  </figure>
-  {{marketplace/part-how-this-was-measured-every-va}}
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">JAI installed on a Mac</figcaption>
+{{#sl/sheet}}Web{{|}}
+{{#sl/row}}Install in JAI{{|}}Opens the confirmation in JAI{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Install in JAI</button>
+{{/}}
+{{#sl/row}}Offline installation{{|}}Save a versioned plugin package{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">No JAI on this Mac</figcaption>
+{{#sl/sheet}}Open in JAI{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>JAI is needed to install this plugin</strong>
+<p>Download JAI or save the plugin to install later.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Get JAI</button>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Phone visitor</figcaption>
+{{#sl/site-phone}}
+{{sl/site-plugin-phone}}
+{{/}}
+</figure>
 </div>
 
 <!-- board/web-market-home -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser}}
-    {{marketplace/flex-group-jai-tntfx-io-marketplace}}
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1240px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva}}
-            {{|}}
-              {{#mac/pane-46}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                  {{#mac/title-and-content}}
-                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Marketplace</h1></div></header>
-                  {{|}}
-                    <div class="ws-card">
-                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
-                        {{#mac/pane-7}}
-                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                            <div class="ws-conversations">
-                              <section class="ws-session">
-                                <div data-testid="page-container" class="h-full overflow-hidden">
-                                  <div class="{{look/flex-group-base-6}}">
-                                    {{marketplace/m-0-group-marketplaceplugins-add-what-jai}}
-                                    <div class="flex items-baseline gap-3 px-4 pt-4 pb-1"><h2 class="m-0 text-base font-semibold">Groups</h2></div>
-                                    <div class="grid gap-1 grid-cols-3">
-                                      {{marketplace/item-models6-pluginsthe-ai-models-ja}}
-                                      {{marketplace/item-planner1-pluginyour-mail-calen}}
-                                      {{marketplace/item-tools5-pluginswhat-the-agent-ca}}
-                                      {{marketplace/item-memory3-pluginswhat-a-chat-reme}}
-                                      {{marketplace/item-instructions2-pluginsthe-rules}}
-                                      {{marketplace/item-logs1-plugina-record-of-what-ea}}
-                                    </div>
-                                    {{marketplace/m-0-group-packsa-pack-installs-several-pl}}
-                                    {{marketplace/group-item-group-starter-packstart-herewhat-a-no}}
-                                    {{marketplace/m-0-group-new-and-updated}}
-                                    {{marketplace/card-cchatgptuse-your-chatgpt-plan-i}}
-                                  </div>
-                                </div>
-                              </section>
-                            </div>
-                          </div>
-                        {{/}}
-                      </div>
-                    </div>
-                  {{/}}
-                </div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1280 wide</figcaption>
-</figure>
+{{#sl/site-frame}}jai.tntfx.io/marketplace/{{|}}
+{{sl/site-home}}
+{{/}}
 
 <!-- board/web-market-home-mid -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser-2}}
-    {{marketplace/flex-group-jai-tntfx-io-marketplace}}
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1320px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva-2}}
-            {{|}}
-              {{#mac/pane-48}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                  {{#mac/title-and-content}}
-                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">Marketplace</h1></div></header>
-                  {{|}}
-                    <div class="ws-card">
-                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
-                        {{#mac/pane-7}}
-                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                            <div class="ws-conversations">
-                              <section class="ws-session">
-                                <div data-testid="page-container" class="h-full overflow-hidden">
-                                  <div class="{{look/flex-group-base-6}}">
-                                    {{marketplace/m-0-group-marketplaceplugins-add-what-jai}}
-                                    <div class="flex items-baseline gap-3 px-4 pt-4 pb-1"><h2 class="m-0 text-base font-semibold">Groups</h2></div>
-                                    <div class="grid gap-1 grid-cols-2">
-                                      {{marketplace/item-models6-pluginsthe-ai-models-ja}}
-                                      {{marketplace/item-planner1-pluginyour-mail-calen}}
-                                      {{marketplace/item-tools5-pluginswhat-the-agent-ca}}
-                                      {{marketplace/item-memory3-pluginswhat-a-chat-reme}}
-                                      {{marketplace/item-instructions2-pluginsthe-rules}}
-                                      {{marketplace/item-logs1-plugina-record-of-what-ea}}
-                                    </div>
-                                    {{marketplace/m-0-group-packsa-pack-installs-several-pl}}
-                                    {{marketplace/group-item-group-starter-packstart-herewhat-a-no}}
-                                    {{marketplace/m-0-group-new-and-updated}}
-                                    {{marketplace/card-cchatgptuse-your-chatgpt-plan-i}}
-                                  </div>
-                                </div>
-                              </section>
-                            </div>
-                          </div>
-                        {{/}}
-                      </div>
-                    </div>
-                  {{/}}
-                </div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1100 wide</figcaption>
-</figure>
+{{#sl/site-frame-mid}}jai.tntfx.io/marketplace/{{|}}
+{{sl/site-home}}
+{{/}}
 
-<!-- board/web-memory -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser}}
-    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
-      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
-      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/marketplace/memory</span></span>
-    </div>
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 780px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva}}
-            {{|}}
-              {{#mac/pane-46}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">{{marketplace/ws-main-memorymarketplace-memorymemoryw}}</div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1280 wide</figcaption>
+<!-- board/web-browse-parts -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Search, empty</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Packs{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins{{|}}
+<a href="#" class="sl-link">View Pack</a>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins{{|}}
+<a href="#" class="sl-link">View Pack</a>
+{{/}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
 </figure>
-
-<!-- board/web-models -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser}}
-    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
-      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
-      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/marketplace/models</span></span>
-    </div>
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 860px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{marketplace/resizable-panel-group-jaimarketplacedocsdownloadpriva}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1280 wide</figcaption>
+<figure class="part">
+<figcaption class="board-label">Search, no results</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="moon journal import" class="{{look/input-group-control-base-2}}">
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>No matching plugins</strong>
+<p>Try another name.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Clear Search</button>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
 </figure>
-
-<!-- board/web-no-results -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{marketplace/browser-frame-jai-tntfx-io-marketplace-search-2}}
-  <figcaption class="board-label">1280 wide</figcaption>
+<figure class="part">
+<figcaption class="board-label">Phone browse</figcaption>
+{{#sl/site-phone}}
+{{sl/site-home}}
+{{/}}
 </figure>
-
-<!-- board/web-pack -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser}}
-    <div aria-hidden="true" class="{{look/flex-group-base-4}}">
-      <span class="flex gap-1.5">{{icon/chevron-left-5}}{{icon/chevron-right-21}}{{icon/rotate-cw-3}}</span>
-      <span class="{{look/span-base-6}}">{{icon/lock}}<span data-testid="browser-url" class="truncate">jai.tntfx.io/marketplace/packs/jai/starter-pack</span></span>
-    </div>
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1500px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva}}
-            {{|}}
-              {{#mac/pane-46}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                  {{#mac/title-and-content}}
-                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">{{packs/starter-pack-name}}</h1></div></header>
-                  {{|}}
-                    <div class="ws-card">
-                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
-                        {{#mac/pane-7}}
-                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                            <div class="ws-conversations">
-                              <section class="ws-session">
-                                <div data-testid="page-container" class="h-full overflow-hidden">
-                                  <div class="{{look/flex-group-base-6}}">
-                                    {{marketplace/flex-group-marketplace-packs-starter-pack}}
-                                    <div data-slot="card" data-size="default" class="{{look/card-default-6}}">
-                                      <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-                                        <div class="flex gap-5 items-start">
-                                          {{marketplace/flex-group-packstarter-packwhat-a-normal-c}}
-                                          <div class="flex flex-col items-start gap-2">
-                                            {{marketplace/span-install-in-jai}}
-                                            <span class="max-w-[260px] text-xs text-muted-foreground">Opens Starter Pack in JAI on your Mac, where you choose Install.</span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    {{marketplace/flex-group-what-it-sets-upinstalling-it-in}}
-                                  </div>
-                                </div>
-                              </section>
-                            </div>
-                          </div>
-                        {{/}}
-                      </div>
-                    </div>
-                  {{/}}
-                </div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1280 wide</figcaption>
-</figure>
-
-<!-- board/web-pack-parts -->
-<div class="parts-sheet">
-  {{marketplace/part-a-plugin-in-it-was-withdrawn-ja}}
-  <figure class="part m-0">
-    <figcaption class="board-label">Pro Pack: the Starter Pack’s members and more</figcaption>
-    <div class="{{look/part-cell-base-2}}">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 2000px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{marketplace/resizable-panel-group-jaimarketplacedocsdownloadpriva-2}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  </figure>
 </div>
 
-<!-- board/web-plugin -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser}}
-    {{marketplace/flex-group-jai-tntfx-io-marketplace-jai-ch}}
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1390px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva}}
-            {{|}}
-              {{#mac/pane-46}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                  {{#mac/title-and-content}}
-                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">{{plugins/chatgpt-name}}</h1></div></header>
-                  {{|}}
-                    <div class="ws-card">
-                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
-                        {{#mac/pane-7}}
-                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                            <div class="ws-conversations">
-                              <section class="ws-session">
-                                <div data-testid="page-container" class="h-full overflow-hidden">
-                                  <div class="{{look/flex-group-base-6}}">
-                                    {{marketplace/flex-group-marketplace-models-chatgpt}}
-                                    {{marketplace/card-cpluginchatgptuse-your-chatgpt}}
-                                    <div class="grid min-h-0 flex-1 items-stretch gap-1 grid-cols-[1fr_300px]">
-                                      {{marketplace/group-card-group-what-it-useschatgpt-says-it-use}}
-                                      {{marketplace/group-card-group-detailsversion1-2-0published3-h}}
-                                    </div>
-                                  </div>
-                                </div>
-                              </section>
-                            </div>
-                          </div>
-                        {{/}}
-                      </div>
-                    </div>
-                  {{/}}
-                </div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1280 wide</figcaption>
-</figure>
+<!-- board/web-models -->
+{{#sl/site-frame}}jai.tntfx.io/marketplace/?group=models{{|}}
+<a href="#" class="sl-link">Marketplace</a>
+<header class="sl-heading">
+<h2>Models</h2>
+<p>Install and connect at least one model in JAI.</p>
+</header>
+{{sl/site-models}}
+{{/}}
 
-<!-- board/web-plugin-mid -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  {{#web/browser-2}}
-    {{marketplace/flex-group-jai-tntfx-io-marketplace-jai-ch}}
-  {{|}}
-    <div class="flex flex-col bg-[var(--ground)]">
-      <div data-testid="wallpaper" class="{{look/wallpaper-base}}" style="--page-h: 1390px;">
-        {{#mac/window}}
-          {{#mac/body}}
-            {{#mac/split-5}}
-              {{marketplace/resizable-panel-jaimarketplacedocsdownloadpriva-2}}
-            {{|}}
-              {{#mac/pane-48}}
-                <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                  {{#mac/title-and-content}}
-                    <header class="ws-toolbar"><div class="ws-titles"><h1 class="ws-title">{{plugins/chatgpt-name}}</h1></div></header>
-                  {{|}}
-                    <div class="ws-card">
-                      <div data-slot="resizable-panel-group" class="flex h-full w-full aria-[orientation=vertical]:flex-col" data-group="true" style="{{layout/resizable-panel-group}}">
-                        {{#mac/pane-7}}
-                          <div style="max-height: 100%; max-width: 100%; flex-grow: 1; overflow: auto; touch-action: pan-y;">
-                            <div class="ws-conversations">
-                              <section class="ws-session">
-                                <div data-testid="page-container" class="h-full overflow-hidden">
-                                  <div class="{{look/flex-group-base-6}}">
-                                    {{marketplace/flex-group-marketplace-models-chatgpt}}
-                                    {{marketplace/card-cpluginchatgptuse-your-chatgpt}}
-                                    <div class="grid min-h-0 flex-1 items-stretch gap-1 grid-cols-[1fr_260px]">
-                                      {{marketplace/group-card-group-what-it-useschatgpt-says-it-use}}
-                                      {{marketplace/group-card-group-detailsversion1-2-0published3-h}}
-                                    </div>
-                                  </div>
-                                </div>
-                              </section>
-                            </div>
-                          </div>
-                        {{/}}
-                      </div>
-                    </div>
-                  {{/}}
-                </div>
-              {{/}}
-            {{/}}
-          {{/}}
-        {{/}}
-      </div>
-    </div>
-  {{/}}
-  <figcaption class="board-label">1100 wide</figcaption>
-</figure>
+<!-- board/web-memory -->
+{{#sl/site-frame}}jai.tntfx.io/marketplace/?group=memory{{|}}
+<a href="#" class="sl-link">Marketplace</a>
+<header class="sl-heading">
+<h2>Memory</h2>
+<p>What JAI remembers between chats.</p>
+</header>
+{{#sl/card}}Memory{{|}}
+{{#sl/row}}JAI memory{{|}}Remembers what JAI learns · Nick Babaei{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{/}}
+{{#sl/card}}Context{{|}}
+{{#sl/row}}JAI context{{|}}Decides what each message sends · required to chat{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{/}}
+{{/}}
 
-<!-- board/web-plugin-narrow -->
-<figure class="m-0 inline-flex flex-col gap-2">
-  <div data-testid="phone-site" class="{{look/phone-site-base}}">
-    <div class="flex min-h-0 flex-1 flex-col bg-background">
-      <header class="flex h-16 shrink-0 items-center gap-1 px-4">
-        <button type="button" data-slot="button" aria-label="Back to Models" class="{{look/button-base-40}}">{{icon/arrow-left}}</button>
-        <h1 class="m-0 min-w-0 flex-1 truncate text-xl font-normal">{{plugins/chatgpt-name}}</h1>
-        <span class="flex items-center gap-2"></span>
-      </header>
-      {{common/flex-group-cuse-your-chatgpt-plan-in-jaija-2}}
-      {{common/nav-site}}
-    </div>
-  </div>
-  <figcaption class="board-label max-w-[390px]">390 × 844 · Android form, the fallback (a phone visitor)</figcaption>
+<!-- board/web-search -->
+{{#sl/site-frame}}jai.tntfx.io/marketplace/?q=context{{|}}
+<header class="sl-heading">
+<h2>Marketplace</h2>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="context" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}1 result{{|}}
+{{#sl/row}}JAI context{{|}}Picks what each turn sends · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{/}}
+{{/}}
+
+<!-- board/web-no-results -->
+{{#sl/site-frame}}jai.tntfx.io/marketplace/?q=moon+journal{{|}}
+<header class="sl-heading">
+<h2>Marketplace</h2>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="moon journal" class="{{look/input-group-control-base-2}}">
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>No matching plugins</strong>
+<p>Try another name.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Clear Search</button>
+</div>
+{{/}}
+
+<!-- board/web-pack -->
+<section class="sl-web-starter">{{#sl/site-frame}}jai.tntfx.io/marketplace/packs/jai/starter-pack/{{|}}
+<a href="#" class="sl-link">Marketplace › Packs</a>
+<header class="sl-heading">
+<h2>Starter Pack</h2>
+<p>7 plugins · Nick Babaei · Unverified publisher</p>
+</header>
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Pack</button>
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Models are chosen separately</strong>
+<p>Install and connect a model in JAI setup. Packs do not add a paid search key.</p>
+</div>
+</div>
+{{#sl/card}}What it sets up{{|}}
+{{#sl/row}}Context{{|}}Required to chat · JAI{{|}}
+{{/}}
+{{#sl/row}}Memory{{|}}Learned · learning from work off{{|}}
+{{/}}
+{{#sl/row}}Tools{{|}}Web{{|}}
+{{/}}
+{{/}}
+{{#sl/card}}7 exact members{{|}}
+{{sl/starter-members}}
+{{/}}
+{{#sl/card}}Package{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · Mac{{|}}
+{{/}}
+<label class="sl-field">SHA-256<input readonly value="6f16c79e47bfc8a1cc0db3a6549073a4a7d12d02d7a77f3ace29bb69f59f5f91" aria-label="SHA-256">
+</label>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Copy SHA-256</button>
+{{/}}
+{{/}}
+
+</section>
+
+<!-- board/sl-web-pro -->
+<section class="sl-web-pro">{{#sl/site-frame}}jai.tntfx.io/marketplace/packs/jai/pro-pack/{{|}}
+<a href="#" class="sl-link">Marketplace › Packs</a>
+<header class="sl-heading">
+<h2>Pro Pack</h2>
+<p>12 plugins · Nick Babaei · Unverified publisher</p>
+</header>
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-56}}" >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Pack</button>
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Models are chosen separately</strong>
+<p>Install and connect a model in JAI setup. Packs do not add a paid search key.</p>
+</div>
+</div>
+{{#sl/card}}What it sets up{{|}}
+{{#sl/row}}Context{{|}}Required to chat · JAI{{|}}
+{{/}}
+{{#sl/row}}Memory{{|}}Learned · learning from work off{{|}}
+{{/}}
+{{#sl/row}}Tools{{|}}Web, Files enabled, Images, Browser and Shell{{|}}
+{{/}}
+{{#sl/row}}Router{{|}}Automatic{{|}}
+{{/}}
+{{/}}
+{{#sl/card}}12 exact members{{|}}
+{{sl/pro-members}}
+{{/}}
+{{#sl/card}}Package{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · Mac{{|}}
+{{/}}
+<label class="sl-field">SHA-256<input readonly value="6f16c79e47bfc8a1cc0db3a6549073a4a7d12d02d7a77f3ace29bb69f59f5f91" aria-label="SHA-256">
+</label>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Copy SHA-256</button>
+{{/}}
+{{/}}
+
+</section>
+
+<!-- board/web-pack-parts -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Starter Pack · phone</figcaption>
+{{#sl/site-phone}}
+<a href="#" class="sl-link">Marketplace › Packs</a>
+<header class="sl-heading">
+<h2>Starter Pack</h2>
+<p>7 plugins · Nick Babaei · Unverified publisher</p>
+</header>
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Pack</button>
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Models are chosen separately</strong>
+<p>Install and connect a model in JAI setup. Packs do not add a paid search key.</p>
+</div>
+</div>
+{{#sl/card}}What it sets up{{|}}
+{{#sl/row}}Context{{|}}Required to chat · JAI{{|}}
+{{/}}
+{{#sl/row}}Memory{{|}}Learned · learning from work off{{|}}
+{{/}}
+{{#sl/row}}Tools{{|}}Web{{|}}
+{{/}}
+{{/}}
+{{#sl/card}}7 exact members{{|}}
+{{sl/starter-members}}
+{{/}}
+{{#sl/card}}Package{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · Mac{{|}}
+{{/}}
+<label class="sl-field">SHA-256<input readonly value="6f16c79e47bfc8a1cc0db3a6549073a4a7d12d02d7a77f3ace29bb69f59f5f91" aria-label="SHA-256">
+</label>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Copy SHA-256</button>
+{{/}}
+{{/}}
 </figure>
+<figure class="part">
+<figcaption class="board-label">Withdrawn member</figcaption>
+{{#sl/sheet}}Starter Pack{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>One member has been withdrawn</strong>
+<p>The pack cannot be installed until every exact member can be verified.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Install in JAI</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/web-publisher -->
+<section class="sl-web-publisher">{{#sl/site-frame}}jai.tntfx.io/marketplace/publishers/jai/{{|}}
+<a href="#" class="sl-link">Marketplace</a>
+<header class="sl-heading">
+<h2>Nick Babaei</h2>
+<p>Publisher · jai</p>
+</header>
+{{sl/unverified}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Publisher identity has not been verified</strong>
+<p>Signed packages verify file integrity and registered signing key ownership.</p>
+</div>
+</div>
+{{#sl/card}}Plugins and packs{{|}}
+{{#sl/row}}ChatGPT{{|}}Models · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}OpenRouter{{|}}Models · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}OrcaRouter{{|}}Models · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}JAI context{{|}}Context · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}JAI instructions{{|}}Instructions · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}File log{{|}}Logs · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}JAI memory{{|}}Memory · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Web{{|}}Tools · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Mail and Calendar{{|}}Planner · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Workspace skills{{|}}Skills · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Files{{|}}Tools · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Images{{|}}Tools · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Browser{{|}}Tools · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Shell{{|}}Tools · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Automatic{{|}}Router · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins · Nick Babaei · Unverified publisher{{|}}
+<a href="#" class="sl-link">View</a>
+{{/}}
+{{/}}
+<a href="#" class="sl-link">Contact the Marketplace</a>
+{{/}}
+
+</section>

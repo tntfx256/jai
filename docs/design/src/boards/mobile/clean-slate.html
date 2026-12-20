@@ -1,0 +1,64 @@
+<!-- board/sl-phone-market -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Browse only · installation deferred</figcaption>
+{{#sl/phone}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Browse plugins</strong>
+<p>Installation and syncing are not available on the phone yet.</p>
+</div>
+</div>
+{{#sl/card}}Packs{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >View</button>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >View</button>
+{{/}}
+{{/}}
+{{#sl/card}}Models{{|}}
+{{#sl/row}}ChatGPT{{|}}Nick Babaei · Unverified{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >View</button>
+{{/}}
+{{#sl/row}}OpenRouter{{|}}Nick Babaei · Unverified{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >View</button>
+{{/}}
+{{#sl/row}}OrcaRouter{{|}}Nick Babaei · Unverified{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >View</button>
+{{/}}
+{{/}}
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Phone plugin details</figcaption>
+{{#sl/phone}}
+{{sl/plugin-identity}}
+<p class="sl-description">Searches and reads the web.</p>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Install from JAI on your Mac</strong>
+<p>Installation and syncing are not available here.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-56}}" disabled data-disabled >Install</button>
+</div>
+{{sl/web-declarations}}
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Offline</figcaption>
+{{#sl/phone}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Can’t reach the Marketplace</strong>
+<p>Try again when connected.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Retry</button>
+</div>
+{{/}}
+</figure>
+</div>

@@ -33,7 +33,7 @@
                       <div class="{{look/flex-group-base-6}}">
                         <div class="flex flex-col gap-2 px-4 pt-6 pb-4">
                           <h1 class="m-0 text-2xl font-semibold">What the Marketplace learns</h1>
-                          <p class="m-0 max-w-[68ch] text-[15px] text-muted-foreground">In short: JAI sends nothing about you.</p>
+                          <p class="m-0 max-w-[68ch] text-[15px] text-muted-foreground">JAI does not send app telemetry.</p>
                         </div>
                         <div class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1">
                           <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
@@ -41,7 +41,7 @@
                               <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">What JAI sends</div>
                             </div>
                             <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-                              <p class="m-0 text-sm">Nothing about you. JAI downloads the whole list of plugins, the same file for everyone. It never sends which plugins you have, or any account, chat, setting or id.</p>
+                              <p class="m-0 text-sm">JAI downloads the same full Marketplace index and revocations for everyone. It does not send your installed plugin list, account, chats, settings or an installation identifier.</p>
                             </div>
                           </div>
                           <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
@@ -49,15 +49,15 @@
                               <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">What a download shows</div>
                             </div>
                             <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-                              <p class="m-0 text-sm">Downloads are plain requests, with nothing added. Like any web host, ours sees your address and which file you downloaded. Download counts come from that, without names.</p>
+                              <p class="m-0 text-sm">Downloads are plain requests, with nothing added. Like any web host, ours sees your address and which file you downloaded. The host receives ordinary request information.</p>
                             </div>
                           </div>
                           <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
                             <div data-slot="card-header" class="{{look/card-header-base}}">
-                              <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Rating and reporting</div>
+                              <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Reporting a concern</div>
                             </div>
                             <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-                              <p class="m-0 text-sm">When ratings and reports come, they’ll need a sign-in on this site, and the Marketplace will know who rated. If you never rate or report, you give nothing.</p>
+                              <p class="m-0 text-sm">The Marketplace has no rating, account or reporting service at launch. Use the published contact to report a concern or appeal a withdrawal.</p>
                             </div>
                           </div>
                           <div data-slot="card" data-size="default" class="{{look/card-default-5}}">
@@ -65,7 +65,7 @@
                               <div data-slot="card-title" class="text-base font-medium flex items-center gap-2">Running a plugin</div>
                             </div>
                             <div data-slot="card-content" class="px-(--card-spacing) flex flex-col gap-3">
-                              <p class="m-0 text-sm">Plugins run on your Mac, with your access. What a plugin itself sends is up to its publisher; its page lists the hosts it says it uses.</p>
+                              <p class="m-0 text-sm">Plugins run on your Mac, with your access. What a plugin sends is up to its code and publisher. Host declarations describe intended access through JAI; plugins are not sandboxed.</p>
                             </div>
                           </div>
                         </div>
@@ -271,7 +271,7 @@
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Secrets and sign-in</a>
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Storage and housekeeping</a>
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Local plugins</a>
-                          <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Packs and benchmarks</a>
+                          <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Packs</a>
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Testing</a>
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Publishing</a>
                           <a href="#" class="rounded-[8px] px-2 py-1.5 text-sm text-muted-foreground">Versioning</a>
@@ -387,7 +387,7 @@
   <div data-slot="message" data-align="start" class="{{look/ws-reply-base}}">
     <div data-slot="message-content" class="{{look/message-content-base}}">
       <div class="ws-markdown">
-        <p>Your chats are kept on your own devices. What you write goes to the model you chose. The Marketplace learns nothing about you: JAI downloads the whole list and sends nothing back. Plugins run with your access, so install ones you trust.</p>
+        <p>Your chats are kept on your own devices. What you write goes to the model you chose. The Marketplace receives ordinary web requests. JAI does not send app telemetry, installation IDs or chat data. Plugins run with your access, so install ones you trust.</p>
       </div>
     </div>
   </div>
