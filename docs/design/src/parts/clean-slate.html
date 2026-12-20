@@ -71,10 +71,10 @@
 <i>
 </i>
 </div>
-<div class="sl-window-title">Set up JAI</div>
-<ol class="sl-steps">
+<div class="sl-window-title">Marketplace</div>
+<ul class="sl-steps" aria-label="Requirements to start chatting">
 {{slot}}
-</ol>
+</ul>
 <main class="settings-surface sl-setup-body">
 {{slot}}
 </main>
@@ -93,35 +93,31 @@
 </div>
 
 <!-- sl/model-actions -->
-<div class="sl-actions">
-<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install from a File…</button>
-<button type="button" data-slot="button" class="{{look/button-base-5}}" >Add a Local Plugin…</button>
+<div class="sl-actions sl-import">
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Import Plugin…</button>
+<span class="sl-description">Downloaded .jaiplugin or local development folder</span>
 </div>
 
 <!-- sl/model-list -->
-{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · JAI · Unverified publisher{{|}}
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
 {{/}}
-{{#sl/row}}OpenRouter{{|}}Many models with one key · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}OpenRouter{{|}}Many models with one key · JAI · Unverified publisher{{|}}
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
 {{/}}
-{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · JAI · Unverified publisher{{|}}
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
 {{/}}
 
 <!-- sl/pack-list -->
-{{#sl/row}}Starter Pack{{|}}7 plugins · for everyday chats · <span data-slot="badge" class="{{look/badge-outline-2}}">Start here</span>
-{{|}}
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" >Review Pack</button>
-{{/}}
-{{#sl/row}}Pro Pack{{|}}12 plugins · lets JAI work on your Mac{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · everyday chat · Context included{{|}}
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Review Pack</button>
 {{/}}
-{{#sl/row}}Other packs{{|}}Browse compatible packs containing Context{{|}}
-<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse Packs</button>
+{{#sl/row}}Pro Pack{{|}}12 plugins · files, browser and more · Context included{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review Pack</button>
 {{/}}
-{{#sl/row}}Choose parts yourself{{|}}Install Context, then choose the optional plugins{{|}}
-<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose Parts</button>
+{{#sl/row}}More plugins and packs{{|}}Explore Marketplace{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
 {{/}}
 
 <!-- sl/desktop-head -->
@@ -160,7 +156,7 @@
 {{icon/package}}
 <div>
 <strong>Web</strong>
-<p>Nick Babaei · jai/web · 1.0.0</p>
+<p>JAI · jai/web · 1.0.0</p>
 {{sl/unverified}}
 </div>
 </div>
@@ -178,63 +174,63 @@
 {{/}}
 
 <!-- sl/starter-members -->
-{{#sl/row}}Context{{|}}jai/context · 1.0.0 · Nick Babaei · Marketplace<br>Shape conversation context{{|}}
+{{#sl/row}}Context{{|}}jai/context · 1.0.0 · JAI · Marketplace<br>Shape conversation context{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · Nick Babaei · Marketplace<br>Read workspace rules{{|}}
+{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · JAI · Marketplace<br>Read workspace rules{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · Nick Babaei · Marketplace<br>Write reply logs{{|}}
+{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · JAI · Marketplace<br>Write reply logs{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · Nick Babaei · Marketplace<br>Read and write memory{{|}}
+{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · JAI · Marketplace<br>Read and write memory{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Web{{|}}jai/web · 1.0.0 · Nick Babaei · Marketplace<br>Search and read web pages{{|}}
+{{#sl/row}}Web{{|}}jai/web · 1.0.0 · JAI · Marketplace<br>Search and read web pages{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · Nick Babaei · Marketplace<br>Read mail and calendar; propose changes{{|}}
+{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · JAI · Marketplace<br>Read mail and calendar; propose changes{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · Nick Babaei · Marketplace<br>Read skill files{{|}}
+{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · JAI · Marketplace<br>Read skill files{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
 
 <!-- sl/pro-members -->
-{{#sl/row}}Context{{|}}jai/context · 1.0.0 · Nick Babaei · Marketplace<br>Shape conversation context{{|}}
+{{#sl/row}}Context{{|}}jai/context · 1.0.0 · JAI · Marketplace<br>Shape conversation context{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · Nick Babaei · Marketplace<br>Read workspace rules{{|}}
+{{#sl/row}}Instructions{{|}}jai/instructions · 1.0.0 · JAI · Marketplace<br>Read workspace rules{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · Nick Babaei · Marketplace<br>Write reply logs{{|}}
+{{#sl/row}}File log{{|}}jai/logger · 1.0.0 · JAI · Marketplace<br>Write reply logs{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · Nick Babaei · Marketplace<br>Read and write memory{{|}}
+{{#sl/row}}Memory{{|}}jai/memory · 1.0.0 · JAI · Marketplace<br>Read and write memory{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Web{{|}}jai/web · 1.0.0 · Nick Babaei · Marketplace<br>Search and read web pages{{|}}
+{{#sl/row}}Web{{|}}jai/web · 1.0.0 · JAI · Marketplace<br>Search and read web pages{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · Nick Babaei · Marketplace<br>Read mail and calendar; propose changes{{|}}
+{{#sl/row}}Mail and Calendar{{|}}jai/planner · 1.0.0 · JAI · Marketplace<br>Read mail and calendar; propose changes{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · Nick Babaei · Marketplace<br>Read skill files{{|}}
+{{#sl/row}}Workspace skills{{|}}jai/skills · 1.0.0 · JAI · Marketplace<br>Read skill files{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Files{{|}}jai/files · 1.0.0 · Nick Babaei · Marketplace<br>Read and change files{{|}}
+{{#sl/row}}Files{{|}}jai/files · 1.0.0 · JAI · Marketplace<br>Read and change files{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Images{{|}}jai/images · 1.0.0 · Nick Babaei · Marketplace<br>Read images{{|}}
+{{#sl/row}}Images{{|}}jai/images · 1.0.0 · JAI · Marketplace<br>Read images{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Browser{{|}}jai/browser · 1.0.0 · Nick Babaei · Marketplace<br>Use the browser{{|}}
+{{#sl/row}}Browser{{|}}jai/browser · 1.0.0 · JAI · Marketplace<br>Use the browser{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Shell{{|}}jai/bash · 1.0.0 · Nick Babaei · Marketplace<br>Run shell commands{{|}}
+{{#sl/row}}Shell{{|}}jai/bash · 1.0.0 · JAI · Marketplace<br>Run shell commands{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
-{{#sl/row}}Automatic{{|}}jai/router · 1.0.0 · Nick Babaei · Marketplace<br>Select model{{|}}
+{{#sl/row}}Automatic{{|}}jai/router · 1.0.0 · JAI · Marketplace<br>Select model{{|}}
 <span data-slot="badge" class="{{look/badge-outline-2}}">Unverified</span>
 {{/}}
 
@@ -264,7 +260,7 @@
 {{slot}}
 <span class="sl-spacer">
 </span>
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" disabled data-disabled >Send</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Send</button>
 </div>
 </div>
 </div>
@@ -351,14 +347,14 @@
 </div>
 
 <!-- sl/site-models -->
-{{#sl/card}}Models{{|}}
-{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · Nick Babaei · Unverified publisher{{|}}
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}Use your ChatGPT plan in JAI · JAI · Unverified publisher{{|}}
 <a href="#" class="sl-link">View</a>
 {{/}}
-{{#sl/row}}OpenRouter{{|}}Many models with one key · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}OpenRouter{{|}}Many models with one key · JAI · Unverified publisher{{|}}
 <a href="#" class="sl-link">View</a>
 {{/}}
-{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter · JAI · Unverified publisher{{|}}
 <a href="#" class="sl-link">View</a>
 {{/}}
 {{/}}
@@ -373,15 +369,15 @@
 <input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
 </div>
 {{#sl/card}}Packs{{|}}
-{{#sl/row}}Starter Pack{{|}}7 plugins · <span data-slot="badge" class="{{look/badge-outline-2}}">Start here</span> · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · <span data-slot="badge" class="{{look/badge-outline-2}}">Start here</span> · JAI · Unverified publisher{{|}}
 <a href="#" class="sl-link">View Pack</a>
 {{/}}
-{{#sl/row}}Pro Pack{{|}}12 plugins · Nick Babaei · Unverified publisher{{|}}
+{{#sl/row}}Pro Pack{{|}}12 plugins · JAI · Unverified publisher{{|}}
 <a href="#" class="sl-link">View Pack</a>
 {{/}}
 {{/}}
 {{#sl/card}}Browse{{|}}
-{{#sl/row}}Models{{|}}The services JAI talks to{{|}}
+{{#sl/row}}Models{{|}}Providers that offer models{{|}}
 <a href="#" class="sl-link">Browse</a>
 {{/}}
 {{#sl/row}}Context{{|}}What JAI sends each turn{{|}}
@@ -415,7 +411,7 @@
 {{sl/plugin-identity}}
 <p class="sl-description">Searches and reads the web.</p>
 <div class="sl-actions">
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install in JAI</button>
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
 </div>
 {{sl/access}}
@@ -423,7 +419,7 @@
 {{#sl/card}}Package{{|}}
 {{#sl/row}}Version{{|}}1.0.0 · requires JAI 0.1 or later{{|}}
 {{/}}
-{{#sl/row}}Publisher{{|}}Nick Babaei · {{sl/unverified}}
+{{#sl/row}}Publisher{{|}}JAI · {{sl/unverified}}
 {{|}}
 {{/}}
 {{#sl/row}}Source{{|}}Marketplace · Mac{{|}}
@@ -445,7 +441,7 @@
 <strong>Install from JAI on your Mac</strong>
 <p>Open the package in JAI on the Mac.</p>
 </div>
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" disabled data-disabled >Install in JAI</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Install in JAI</button>
 </div>
 <button type="button" data-slot="button" class="{{look/button-base-5}}" >Download Plugin</button>
 {{sl/access}}
@@ -534,7 +530,7 @@
 {{slot}}
 <span class="sl-spacer">
 </span>
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" disabled data-disabled >Send</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Send</button>
 </div>
 </div>
 </div>
@@ -565,7 +561,7 @@
 {{slot}}
 <span class="sl-spacer">
 </span>
-<button type="button" data-slot="button" class="{{look/button-base-56}} sl-primary" >Send</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Send</button>
 </div>
 </div>
 </div>

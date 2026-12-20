@@ -297,3 +297,54 @@ test("the sent Markdown board preserves the original Markdown sample's spacing",
   assert.match(raw, /\[release plan\]\(docs\/release-plan\.md\)/);
   win.close();
 });
+
+test("first-run Marketplace shows the requirements and uses one compact action size", () => {
+  const win = open("#desktop/cleanslate/models");
+  const doc = win.document;
+  for (const route of [
+    "models",
+    "connect",
+    "packs",
+    "choices",
+    "model-states",
+    "remove",
+    "local",
+    "pack-install",
+  ]) {
+    win.go("desktop", "cleanslate", route);
+    const board = doc.querySelector(".board");
+    assert.doesNotMatch(
+      board.textContent,
+      /Set up the rest|Choose parts|Connect a model|Install a model/i,
+    );
+    for (const button of board.querySelectorAll(
+      '.sl-setup button[data-slot="button"], .sl-sheet button[data-slot="button"]',
+    )) {
+      assert.ok(
+        button.classList.contains("h-7"),
+        `${route}: ${button.textContent.trim()} uses compact height`,
+      );
+      assert.ok(
+        button.classList.contains("px-3"),
+        `${route}: ${button.textContent.trim()} uses compact horizontal padding`,
+      );
+    }
+  }
+  win.go("desktop", "cleanslate", "models");
+  assert.match(
+    doc.querySelector(".board").textContent,
+    /Marketplace.*Provider · Not connected.*Context · Not installed/s,
+  );
+  assert.match(
+    doc.querySelector(".board").textContent,
+    /Import Plugin….*\.jaiplugin or local development folder/s,
+  );
+  win.go("desktop", "cleanslate", "packs");
+  assert.match(
+    doc.querySelector(".board").textContent,
+    /Provider · Connected.*Context · Not installed.*Install Context/s,
+  );
+  win.go("desktop", "cleanslate", "choices");
+  assert.match(doc.querySelector(".board").textContent, /Context · Active.*Ready to chat/s);
+  win.close();
+});

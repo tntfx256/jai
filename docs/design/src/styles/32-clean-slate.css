@@ -225,7 +225,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg2);
+  color: var(--fg);
   font-size: 13px;
 }
 .sl-steps li[aria-current="step"] {
@@ -625,4 +625,12 @@
 .sl-phone button,
 .sl-site-mobile button {
   min-height: 44px;
+}
+
+/* The same compact import action stays reachable while the Marketplace scrolls. */
+.sl-window-footer > .sl-import {
+  margin-right: auto;
+}
+.sl-window-footer > .sl-import .sl-description {
+  font-size: 12px;
 }
