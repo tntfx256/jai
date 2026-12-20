@@ -3900,15 +3900,23 @@ test("prepress: absent or ambiguous routing proof cannot send a press", async ()
   }
 });
 
-test("prepress: hover changes to geometry, send meaning, user input or approval refuse the press", async () => {
-  for (const change of ["geometry", "send", "person", "approval"]) {
-    const { gated, page, port, open, timed, input, asked } = setup();
+test("prepress: hover changes to geometry, viewport, send meaning, user input or approval refuse the press", async () => {
+  for (const change of ["geometry", "viewport", "send", "person", "approval"]) {
+    let scale = 1;
+    const { gated, page, port, open, timed, input, asked } = setup({
+      handlers: {
+        "Page.getLayoutMetrics": () => ({
+          cssVisualViewport: { offsetX: 0, offsetY: 0, scale },
+        }),
+      },
+    });
     await open();
     page.sends = "Send";
     let approved = true;
     page.onMouse = (event) => {
       if (event.type !== "mouseMoved") return;
       if (change === "geometry") page.click = { ok: true, x: 220, y: 100 };
+      if (change === "viewport") scale = 0.5;
       if (change === "send") page.sends = "Send to another recipient";
       if (change === "person") port.person({ kind: "input" });
       if (change === "approval") approved = false;

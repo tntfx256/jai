@@ -20,6 +20,10 @@ export type MovePoint = {
   sessionY: number;
 };
 
+/** The layout viewport projected into the view on screen, including Chromium's mobile page zoom. */
+export type VisualViewport = { offsetX: number; offsetY: number; scale: number };
+export type NativeMovePoint = MovePoint & { viewX: number; viewY: number };
+
 /** Hold the inspector off for the entire mouse turn. `release` is safe before `ready` resolves. */
 export interface InputTurn {
   ready: Promise<void>;
@@ -40,7 +44,7 @@ export interface DebuggerLike {
   isAttached(): boolean;
   /** Optional host coordination for a real browser manager. Plain debugger fixtures do not own an inspector. */
   beginInputTurn?(): InputTurn;
-  observeMove?(point: MovePoint): MoveObservation;
+  observeMove?(point: NativeMovePoint): MoveObservation;
   /**
    * Electron's version rejects an empty or undefined `sessionId` ("Empty session id is not allowed"), and reports the page's own session
    * as "" in events. The session never passes one on, and a wrapper around the real debugger must not either: leave the argument out.

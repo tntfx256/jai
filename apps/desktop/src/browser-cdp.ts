@@ -74,7 +74,14 @@
 import { MAX_SIDE, MIN_SIDE, deviceCommands, layoutKey } from "./browser-devices.ts";
 import type { PageDevice, PageLayout } from "./browser-devices.ts";
 import { goneText } from "./browser-port.ts";
-import type { DebuggerLike, Clock, InputTurn, MovePoint, MoveObservation } from "./browser-port.ts";
+import type {
+  DebuggerLike,
+  Clock,
+  InputTurn,
+  MovePoint,
+  MoveObservation,
+  VisualViewport,
+} from "./browser-port.ts";
 import { ACTIVE_ELEMENT } from "./browser-page.ts";
 import type { AxCapture, AxFrame, AxNode, RefTarget } from "./browser-snapshot.ts";
 
@@ -1562,7 +1569,7 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
     task: (
       dispatch: Gesture,
       ended: () => boolean,
-      observeMove: (point: MovePoint) => () => boolean,
+      observeMove: (point: MovePoint, viewport: VisualViewport) => () => boolean,
     ) => Promise<T>,
   ): Promise<T> {
     return serial(async () => {
@@ -1591,13 +1598,17 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       const live = () => expired || cancelled();
       let inputTurn: InputTurn | undefined;
       let observation: MoveObservation | undefined;
-      const observeMove = (point: MovePoint) => {
+      const observeMove = (point: MovePoint, viewport: VisualViewport) => {
         if (live()) throw new Error("stopped");
         if (observation) throw new Error("a browser move is already being observed");
         const observed = debuggerLike.observeMove?.({
           ...point,
           x: point.x * inputScale,
           y: point.y * inputScale,
+          // Electron's native event can be in view pixels after the browser's additional mobile
+          // page zoom (for example a desktop-width page on a phone without a viewport meta tag).
+          viewX: (point.x - viewport.offsetX) * inputScale * viewport.scale,
+          viewY: (point.y - viewport.offsetY) * inputScale * viewport.scale,
         });
         observation = observed;
         return () => !live() && (observed?.current() ?? true);
@@ -1801,6 +1812,23 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
     focusStoppedAbove,
     framePoint,
     nodeAt,
+    async visualViewport(): Promise<VisualViewport> {
+      const metrics = await send<{ cssVisualViewport?: VisualViewport }>(
+        "Page.getLayoutMetrics",
+        {},
+      );
+      const viewport = metrics.cssVisualViewport;
+      if (!viewport) return { offsetX: 0, offsetY: 0, scale: 1 };
+      const { offsetX, offsetY, scale } = viewport;
+      if (
+        !Number.isFinite(offsetX) ||
+        !Number.isFinite(offsetY) ||
+        !Number.isFinite(scale) ||
+        scale <= 0
+      )
+        throw new Error("The page's visual viewport is unavailable");
+      return { offsetX, offsetY, scale };
+    },
     /** The main frame's id: where `evaluate` runs for the page itself. */
     mainFrameId: () => mainFrameId,
     isCurrent,

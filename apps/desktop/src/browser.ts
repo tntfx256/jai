@@ -111,7 +111,7 @@ import type {
   DebuggerLike,
   GoneReason,
   InputTurn,
-  MovePoint,
+  NativeMovePoint,
   MoveObservation,
   NavigateResult,
   PersonEvent,
@@ -1282,7 +1282,7 @@ export function mouseInFlight(
 }
 
 type NativeMoveObservation = {
-  point: MovePoint;
+  point: NativeMovePoint;
   started: boolean;
   observed: boolean;
   ambiguous: boolean;
@@ -1292,14 +1292,15 @@ type NativeMoveObservation = {
  * native events, so the driver must always obtain the separate trusted isolated-world receipt. */
 function observeNativeInput(probe: NativeMoveObservation, input: PageInput): boolean {
   const { event } = input;
-  const { x, y, localX, localY, sessionX, sessionY } = probe.point;
+  const { x, y, localX, localY, sessionX, sessionY, viewX, viewY } = probe.point;
   const near = (a: unknown, b: number) => typeof a === "number" && Math.abs(a - b) <= 1;
   const expected =
     input.kind === "mouse" &&
     event.type === "mouseMove" &&
     ((near(event.x, x) && near(event.y, y)) ||
       (near(event.x, localX) && near(event.y, localY)) ||
-      (near(event.x, sessionX) && near(event.y, sessionY)));
+      (near(event.x, sessionX) && near(event.y, sessionY)) ||
+      (near(event.x, viewX) && near(event.y, viewY)));
   if (probe.started && !probe.observed && !probe.ambiguous && expected) {
     probe.observed = true;
     return true;

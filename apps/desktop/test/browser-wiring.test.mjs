@@ -1087,10 +1087,15 @@ test("main.ts has no switch for the browser, and wires what the pane needs", asy
   assert.match(main, /import\("@tntfx\/jai-core\/host"\)/);
   assert.match(
     main,
-    /engine = createEngine\(\{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\}\)/,
+    /engine = createEngine!\(\{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\}\)/,
+  );
+  // Installed Core receives the same host browser options, independently of the preview entry.
+  assert.match(
+    main,
+    /startInstalledDesktop\(\{[^]*?engine: \{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\},/,
   );
   const coreHost = await readFile(
-    join(desktopRoot, "..", "..", "packages", "core", "src", "host.ts"),
+    join(desktopRoot, "..", "..", "packages", "core-host", "src", "index.ts"),
     "utf8",
   );
   assert.match(
@@ -2007,11 +2012,22 @@ test("the page's events for the events the agent's own debugger sent are not the
 });
 
 test("a routing proof accepts at most one native move at the mapped point", async () => {
-  const point = { x: 210, y: 110, localX: 200, localY: 54, sessionX: 205, sessionY: 70 };
+  const point = {
+    x: 210,
+    y: 110,
+    localX: 200,
+    localY: 54,
+    sessionX: 205,
+    sessionY: 70,
+    viewX: 86,
+    viewY: 45,
+  };
   for (const events of [
     [{ type: "mouseMove", x: 200, y: 54 }],
     [{ type: "mouseMove", x: 210, y: 110 }],
     [{ type: "mouseMove", x: 205, y: 70 }],
+    [{ type: "mouseMove", x: 86, y: 45 }],
+    [{ type: "mouseMove", x: 86, y: 70 }],
     [{ type: "mouseMove", x: 205, y: 54 }], // Mixing coordinate spaces cannot establish routing.
     [{ type: "mouseMove", x: 9, y: 9 }],
     [
@@ -2038,6 +2054,7 @@ test("a routing proof accepts at most one native move at the mapped point", asyn
         [210, 110],
         [200, 54],
         [205, 70],
+        [86, 45],
       ].some(([x, y]) => x === events[0].x && y === events[0].y);
     assert.equal(proof.current(), expected);
     assert.equal(
@@ -2068,6 +2085,8 @@ test("a native move before dispatch or a user's key or press invalidates the pen
       localY: 54,
       sessionX: 205,
       sessionY: 70,
+      viewX: 86,
+      viewY: 45,
     });
     shown.contents.emit(event, noop, input);
     assert.equal(proof.current(), false);

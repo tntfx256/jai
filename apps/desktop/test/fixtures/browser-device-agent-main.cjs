@@ -62,12 +62,19 @@ app.whenReady().then(async () => {
       const read = await call.read({});
       const found = new RegExp(`\\[(\\d+) button "${name}"\\]`).exec(read.body ?? "");
       if (!found) return { missing: read.body };
+      const start = h.commands.length;
       const clicked = await call.click({ n: Number(found[1]) });
       await wait(400);
       return {
         outcome: clicked.outcome,
         isError: clicked.isError ?? false,
         title: contents().getTitle(),
+        presses: h.commands
+          .slice(start)
+          .filter(
+            ({ method, params }) =>
+              method === "Input.dispatchMouseEvent" && params.type === "mousePressed",
+          ).length,
       };
     };
 

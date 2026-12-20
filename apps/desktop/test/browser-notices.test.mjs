@@ -28,6 +28,7 @@ function setup({ handlers = {} } = {}) {
         const fn = params.functionDeclaration;
         const value = (v) => ({ result: { value: v } });
         if (fn.includes("jai:prepareClick")) return value({ ok: true, x: 200, y: 100 });
+        if (fn.includes("jai:sendCheck")) return value(null);
         if (fn.includes("jai:prepareType")) {
           // The field has the page's focus, as the page's own focus check finds it.
           state.focus = params.objectId;

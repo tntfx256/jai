@@ -1157,11 +1157,13 @@ export function createBrowserDriver(options: DriverOptions) {
         if (!prep.ok) return { landed: "refused" as const, prep, phase: "initial" as const };
         if (!current()) return refuse("changed");
         begin?.();
+        const viewport = await operation.until(c.visualViewport());
+        if (!current() || ended()) return refuse("changed");
         // Chromium preserves the supplied event timestamp. A future, unique stamp distinguishes
         // this move from physical input and prior calls at the same coordinates.
         const stamp = Math.max(Date.now() + 1000, lastMoveStamp + 5);
         lastMoveStamp = stamp;
-        const routing = observeMove(prep);
+        const routing = observeMove(prep, viewport);
         const armed = await onNode(operation, c, target, ARM_MOVE, [
           stamp,
           prep.localX,
@@ -1183,6 +1185,15 @@ export function createBrowserDriver(options: DriverOptions) {
         if (ended()) throw new Error("stopped");
         const again = await prep.recheck();
         if (ended() || !current() || !routing() || !again.ok || !samePoint(prep, again))
+          return refuse("changed");
+        const visual = await operation.until(c.visualViewport());
+        if (
+          visual.offsetX !== viewport.offsetX ||
+          visual.offsetY !== viewport.offsetY ||
+          visual.scale !== viewport.scale ||
+          !current() ||
+          !routing()
+        )
           return refuse("changed");
         if ((await pin.readSends()) !== pin.sends || !pin.current()) return refuse("consent");
         if (ended()) throw new Error("stopped");

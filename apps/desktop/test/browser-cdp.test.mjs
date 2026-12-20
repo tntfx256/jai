@@ -942,19 +942,18 @@ test("a mouse turn retains the inspector lease through proof and refuses newly a
     leases++;
     return { ready: Promise.resolve(), current: () => true, release: () => releases++ };
   };
-  dbg.observeMove = () => ({ current: () => valid, release: () => observedReleases++ });
+  dbg.observeMove = (point) => {
+    assert.deepEqual([point.viewX, point.viewY], [4, 6]);
+    return { current: () => valid, release: () => observedReleases++ };
+  };
   const mouse = (type) => ({ method: "Input.dispatchMouseEvent", params: { type, x: 10, y: 15 } });
   const clicking = session.turn(
     () => false,
     async (dispatch, _ended, observeMove) => {
-      const current = observeMove({
-        x: 10,
-        y: 15,
-        localX: 10,
-        localY: 15,
-        sessionX: 10,
-        sessionY: 15,
-      });
+      const current = observeMove(
+        { x: 10, y: 15, localX: 10, localY: 15, sessionX: 10, sessionY: 15 },
+        { offsetX: 2, offsetY: 3, scale: 0.5 },
+      );
       await dispatch(
         () => [mouse("mouseMoved")],
         () => true,
