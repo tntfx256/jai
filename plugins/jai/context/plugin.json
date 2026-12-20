@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "context",
+  "version": "1.0.0",
+  "description": "Chat history, compaction and tool result shaping.",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/context",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Context",
+      "line": "Chat context",
+      "publisher": "JAI",
+      "kinds": ["context"],
+      "choices": [
+        { "kind": "context", "tag": "jai@1" },
+        { "kind": "context", "tag": "claude-code@1" },
+        { "kind": "context", "tag": "codex@1" }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}
