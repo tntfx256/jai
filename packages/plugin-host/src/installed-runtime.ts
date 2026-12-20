@@ -6,9 +6,11 @@ import type {
   InstallJournal,
   DurableSettings,
   SettingsChange,
+  PluginLineage,
 } from "@jai/plugin-store/ledger";
 import {
   InstallerLifecycle,
+  affectedLineages,
   type InstallerHost,
   type InstallPlan,
   type PluginMigrationRequest,
@@ -43,6 +45,8 @@ export interface InstalledRuntimeOptions {
   ): void | Promise<void>;
   /** Affected capabilities and pending approvals are withdrawn before closing the old generation. */
   withdraw(bindings: readonly InstalledBinding[]): void | Promise<void>;
+  /** Durable source approvals are withdrawn even when no process is live. Must complete synchronously. */
+  revokeGrants?(affected: readonly { lineage: string; sha256: string }[]): void;
   authorizeJournal(journal: InstallJournal): void | Promise<void>;
   onUnavailable(pluginId: string, status: PluginStatus): void;
 }
@@ -110,6 +114,18 @@ export class InstalledRuntime implements InstallerHost {
   async holdAdmission(): Promise<void> {
     this.#held = true;
     this.#options.holdAdmission(true);
+    // Both normal installation and journal recovery cross this barrier before activation.
+    // A journal can describe an affected artifact that has never produced a live binding.
+    const journal = this.#options.ledger.journal();
+    if (journal) {
+      const affected = new Set(affectedLineages(journal));
+      const artifacts = [...journal.old.lineages, ...journal.next.lineages].flatMap((item) =>
+        affected.has(item.lineage) && item.current
+          ? [{ lineage: item.lineage, sha256: item.current.sha256 }]
+          : [],
+      );
+      this.#options.revokeGrants?.(artifacts);
+    }
   }
   async releaseAdmission(): Promise<void> {
     if (this.#options.ledger.journal()) throw new Error("Installation recovery is pending");
@@ -182,6 +198,14 @@ export class InstalledRuntime implements InstallerHost {
   /** A caller invokes this while holding the barrier immediately after accepting revocations. */
   async reconcileTrust(): Promise<void> {
     if (!this.#held) throw new Error("Revocation reconciliation requires held admission");
+    const invalid = this.#options.ledger
+      .read()
+      .lineages.flatMap((lineage) =>
+        lineage.current && !this.#authorized(lineage)
+          ? [{ lineage: lineage.lineage, sha256: lineage.current.sha256 }]
+          : [],
+      );
+    this.#options.revokeGrants?.(invalid);
     const revoked = [...this.#active.values()].filter((binding) => !this.#current(binding));
     // Close admission and abort before any await or external cleanup.
     const stops = revoked.map((binding) => this.supervisor.revoke(binding.id));
@@ -274,7 +298,15 @@ export class InstalledRuntime implements InstallerHost {
       !version ||
       lineage.id !== binding.id ||
       version.version !== binding.version ||
-      version.sha256 !== binding.sha256 ||
+      version.sha256 !== binding.sha256
+    )
+      return false;
+    return this.#authorized(lineage);
+  }
+  #authorized(lineage: PluginLineage): boolean {
+    const version = lineage.current;
+    if (
+      !version ||
       lineage.approvalHash !== version.sha256 ||
       lineage.desired !== "on" ||
       !["active", "inactive"].includes(lineage.status)

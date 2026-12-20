@@ -353,6 +353,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         await discovery!.publish(owner);
         options.onChanged?.();
       },
+      revokeGrants: (affected) => discovery!.revokeArtifacts(affected),
       withdraw: async (affected) => {
         discovery!.withdraw(affected);
         await managedTools?.withdraw(affected);

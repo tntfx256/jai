@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, randomUUID } from "node:crypto";
+import { InstalledLedger } from "@jai/plugin-store/ledger";
+import { initializeTrust } from "@jai/plugin-store/trust";
+import { prepareDesiredState } from "@jai/plugin-store/planner";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,20 +29,28 @@ test("installed Core Memory uses only explicitly granted Web search/read and per
   t.after(() => rm(directory, { recursive: true, force: true }));
   let host;
   let credential = "fixture-key";
+  let webUnavailable = false;
+  const launcher = nodeLauncher(
+    fileURLToPath(new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url)),
+  );
   const requests = [];
   const options = {
     profile: join(directory, "profile"),
     root: generateKeyPairSync("ed25519").publicKey,
     marketplaceOrigin: new URL("https://marketplace.example"),
     fetch: async () => assert.fail("No Marketplace network"),
-    launcher: nodeLauncher(
-      fileURLToPath(
-        new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
-      ),
-    ),
+    launcher: {
+      launch(plugin) {
+        if (webUnavailable && plugin.serviceName.startsWith("jai/web "))
+          throw new Error("Synthetic launch failure");
+        return launcher.launch(plugin);
+      },
+    },
     admission: { apiVersion: "1.0.0" },
     authorizeJournal() {},
-    onUnavailable: (id) => assert.fail(`Unexpected unavailable plugin: ${id}`),
+    onUnavailable: (id) => {
+      if (!webUnavailable || id !== "jai/web") assert.fail(`Unexpected unavailable plugin: ${id}`);
+    },
     engine: {
       workspaceKnowledge: createWorkspaceKnowledge({ home: directory }),
       reflectChats: false,
@@ -198,6 +209,71 @@ test("installed Core Memory uses only explicitly granted Web search/read and per
       });
       await host.marketplace.approve("fixture", review.token);
     }
+    assert.equal(settings().sources.filter(({ enabled }) => enabled).length, 0);
+    assert.doesNotMatch(await run(), /fixture-search-evidence/);
+
+    // The approved source is unavailable after restart, so Off has no live binding to withdraw.
+    // The durable grant must still be revoked, and On must require explicit approval again.
+    await change("search", true);
+    await host.close();
+    webUnavailable = true;
+    await open();
+    assert.equal(host.runtime.bindingFor(web.lineage), undefined);
+    assert.equal(
+      host.engine.db.prepare("SELECT COUNT(*) AS count FROM installed_discovery_grants").get()
+        .count,
+      1,
+    );
+    const off = await host.marketplace.prepareLifecycle("fixture", {
+      kind: "off",
+      target: web.lineage,
+    });
+    await host.marketplace.approve("fixture", off.token);
+    assert.equal(
+      host.engine.db.prepare("SELECT COUNT(*) AS count FROM installed_discovery_grants").get()
+        .count,
+      0,
+    );
+    webUnavailable = false;
+    const on = await host.marketplace.prepareLifecycle("fixture", {
+      kind: "on",
+      target: web.lineage,
+    });
+    await host.marketplace.approve("fixture", on.token);
+    assert.ok(host.runtime.bindingFor(web.lineage));
+    assert.equal(settings().sources.filter(({ enabled }) => enabled).length, 0);
+    assert.doesNotMatch(await run(), /fixture-search-evidence/);
+
+    // Simulate a crash after recording an Off intent but before reaching the admission barrier.
+    // Recovery rolls the installation back but must not resurrect that source approval.
+    await change("search", true);
+    const durableSettings = await host.runtime.settings();
+    await host.close();
+    const ledger = new InstalledLedger(options.profile, initializeTrust(options.root));
+    try {
+      const old = ledger.read();
+      const plan = prepareDesiredState(
+        { installed: old, trust: ledger.trust(), settings: durableSettings },
+        web.lineage,
+        "off",
+      );
+      ledger.begin({
+        id: randomUUID(),
+        phase: "intent",
+        trustRevision: plan.trustRevision,
+        old,
+        next: plan.next,
+        oldSettings: plan.oldSettings,
+        settings: plan.settings,
+        staged: [],
+        retire: plan.retire,
+      });
+    } finally {
+      ledger.close();
+    }
+    await open();
+    assert.equal(host.ledger.journal(), null);
+    assert.ok(host.runtime.bindingFor(web.lineage));
     assert.equal(settings().sources.filter(({ enabled }) => enabled).length, 0);
     assert.doesNotMatch(await run(), /fixture-search-evidence/);
   } finally {

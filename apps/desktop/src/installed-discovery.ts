@@ -183,12 +183,18 @@ export class InstalledDiscovery {
   }
   withdraw(bindings: readonly InstalledBinding[]) {
     this.suspend();
-    for (const binding of bindings)
-      this.#db
-        .prepare(
-          "DELETE FROM installed_discovery_grants WHERE (consumer=? AND consumer_hash=?) OR (target=? AND target_hash=?)",
-        )
-        .run(binding.principal, binding.sha256, binding.principal, binding.sha256);
+    this.revokeArtifacts(
+      bindings.map((binding) => ({ lineage: binding.principal, sha256: binding.sha256 })),
+    );
+  }
+  revokeArtifacts(artifacts: readonly { lineage: string; sha256: string }[]) {
+    if (!artifacts.length) return;
+    this.suspend();
+    const remove = this.#db.prepare(
+      "DELETE FROM installed_discovery_grants WHERE (consumer=? AND consumer_hash=?) OR (target=? AND target_hash=?)",
+    );
+    for (const artifact of artifacts)
+      remove.run(artifact.lineage, artifact.sha256, artifact.lineage, artifact.sha256);
   }
   async publish(owner: InstalledBinding | undefined) {
     this.suspend();

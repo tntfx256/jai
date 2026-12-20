@@ -81,6 +81,25 @@ export interface InstallPlan {
 type AuthorizationCheck = (journal: InstallJournal) => Promise<void>;
 type FaultPoint = (phase: string) => void;
 
+export function affectedLineages(journal: InstallJournal): string[] {
+  return [
+    ...new Set(
+      [...journal.old.lineages, ...journal.next.lineages]
+        .filter((lineage) => {
+          const previous = journal.old.lineages.find((old) => old.lineage === lineage.lineage);
+          const next = journal.next.lineages.find((next) => next.lineage === lineage.lineage);
+          return (
+            previous?.current?.sha256 !== next?.current?.sha256 ||
+            previous?.desired !== next?.desired ||
+            previous?.status !== next?.status ||
+            previous?.approvalHash !== next?.approvalHash
+          );
+        })
+        .map((lineage) => lineage.lineage),
+    ),
+  ];
+}
+
 /** Durable, serialized transaction coordinator. Policy and user consent are provided by the verified plan builder. */
 export class InstallerLifecycle {
   private busy = false;
@@ -344,7 +363,7 @@ export class InstallerLifecycle {
     }
     await this.checkpoint(journal, "renamed");
     await this.verifyReferences(journal.next);
-    await this.host.deactivate(journal.id, this.affected(journal));
+    await this.host.deactivate(journal.id, affectedLineages(journal));
     await this.applyMigrations(journal);
     const commit = await this.host.applySettings(
       journal.id,
@@ -427,24 +446,6 @@ export class InstallerLifecycle {
       );
       this.fault?.("migration-restored");
     }
-  }
-
-  private affected(journal: InstallJournal): string[] {
-    return [
-      ...new Set(
-        [...journal.old.lineages, ...journal.next.lineages]
-          .filter((lineage) => {
-            const previous = journal.old.lineages.find((old) => old.lineage === lineage.lineage);
-            const next = journal.next.lineages.find((next) => next.lineage === lineage.lineage);
-            return (
-              previous?.current?.sha256 !== next?.current?.sha256 ||
-              previous?.desired !== next?.desired ||
-              previous?.status !== next?.status
-            );
-          })
-          .map((lineage) => lineage.lineage),
-      ),
-    ];
   }
 
   private async verifyReferences(state: InstalledState) {
