@@ -18,7 +18,7 @@ import {
   prepareDesiredState,
   prepareRevocationReconciliation,
 } from "../src/planner.ts";
-import { signPublisherArtifact } from "../src/publisher.ts";
+import { signPublisherArtifact, signPublisherContinuity } from "../src/publisher.ts";
 import { digest } from "../src/json.ts";
 import { initializeTrust, keyId, signDocument } from "../src/trust.ts";
 import { HostFixture } from "./lifecycle-fixture.mjs";
@@ -278,14 +278,15 @@ test("linked plugin executes a checked managed snapshot and detects source edits
 
 /** Independent signed Marketplace plugins and pack versions using one fixture publisher. */
 async function signedCatalog(env) {
-  const delegate = generateKeyPairSync("ed25519"),
-    publisher = generateKeyPairSync("ed25519");
+  const delegate = generateKeyPairSync("ed25519");
+  let publisher = generateKeyPairSync("ed25519");
+  let priorPublisher;
   const now = Date.now(),
     dates = {
       issuedAt: new Date(now - 1000).toISOString(),
       expiresAt: new Date(now + 600_000).toISOString(),
     };
-  const identity = {
+  let identity = {
     publisherId: "example",
     lineageId: "example",
     policy: "ed25519",
@@ -323,7 +324,18 @@ async function signedCatalog(env) {
     };
     const publisherProof = signPublisherArtifact(entry, publisher.privateKey);
     entry.proof.sha256 = digest(publisherProof);
-    const value = { entry, bytes, publisherProof };
+    let continuity;
+    if (priorPublisher) {
+      continuity = signPublisherContinuity(
+        priorPublisher.identity,
+        entry,
+        priorPublisher.keys.privateKey,
+        publisher.privateKey,
+      );
+      entry.proof.continuitySha256 = digest(continuity);
+      priorPublisher = undefined;
+    }
+    const value = { entry, bytes, publisherProof, continuity };
     artifacts.push(value);
     return value;
   }
@@ -387,9 +399,19 @@ async function signedCatalog(env) {
       version: a.entry.version,
       bytes: a.bytes,
       proof: { delegation, revocations, index, publisherProof: a.publisherProof },
+      continuity: a.continuity,
     });
   }
-  return { plugin, pack, publish };
+  function rotate() {
+    priorPublisher = { identity, keys: publisher };
+    publisher = generateKeyPairSync("ed25519");
+    identity = {
+      ...identity,
+      keyId: keyId(publisher.publicKey),
+      publicKey: publisher.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    };
+  }
+  return { plugin, pack, publish, rotate };
 }
 
 test("same hash restore needs explicit reinstall; pack reinstall preserves manually disabled or unapproved members", async () => {
@@ -545,6 +567,43 @@ test("signed conflicting provider and slot claims fail before settings commit; d
       env.ledger.read().lineages.filter((l) => l.current && l.desired === "on").length,
       3,
     );
+  } finally {
+    await env.close();
+  }
+});
+
+test("verified publisher rotation retains the pinned predecessor after successful use and later updates", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const first = await cat.plugin("1.0.0");
+    const initial = cat.publish()(first);
+    await env.execute(await prepareInstallation(await env.context(), [initial]));
+    const original = env.ledger.read().lineages[0];
+    cat.rotate();
+    const second = await cat.plugin("2.0.0");
+    const rotated = cat.publish()(second);
+    await assert.rejects(
+      prepareInstallation(await env.context(), [{ ...rotated, continuity: undefined }]),
+      /replacement/,
+    );
+    await env.execute(await prepareInstallation(await env.context(), [rotated]));
+    const current = env.ledger.read().lineages[0];
+    assert.equal(current.lineage, original.lineage);
+    assert.deepEqual(current.current.publisherAnchors, [first.entry.identity.keyId]);
+    await env.execute(
+      prepareSuccessfulTurn(await env.context(), current.lineage, current.current.sha256),
+    );
+    const third = await cat.plugin("3.0.0");
+    const update = cat.publish()(third);
+    await env.execute(await prepareInstallation(await env.context(), [update]));
+    assert.deepEqual(env.ledger.read().lineages[0].current.publisherAnchors, [
+      first.entry.identity.keyId,
+    ]);
+    await env.execute(prepareRollback(await env.context()));
+    assert.deepEqual(env.ledger.read().lineages[0].current.publisherAnchors, [
+      first.entry.identity.keyId,
+    ]);
   } finally {
     await env.close();
   }

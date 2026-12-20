@@ -81,7 +81,7 @@ export async function startInstalledDesktop(options: Options) {
         if (
           version.source !== "marketplace" ||
           !version.entry ||
-          !isOfficialPublisher(options.config, version.entry.identity)
+          !isOfficialPublisher(options.config, version.entry.identity, version.publisherAnchors)
         )
           return undefined;
         if (binding.id === "jai/chatgpt") return { kind: "chatgpt" };

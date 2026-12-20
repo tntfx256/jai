@@ -20,6 +20,8 @@ export interface InstalledVersion {
   manifest: JaiPluginManifest;
   entry?: CatalogEntry;
   publisherProof?: string; // detached proof, canonical base64
+  /** Earlier publisher key IDs carried forward only through verified continuity for this artifact lineage. */
+  publisherAnchors?: string[];
   source: "marketplace" | "local-copy" | "local-link";
   /** A linked source is never deleted. Managed content is located by lineage and hash. */
   linkedSource?: string;

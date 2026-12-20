@@ -180,7 +180,6 @@ async function installMember(
         input.continuity,
       );
       lineage = active;
-      lineage.identity = identity;
     }
   } else if (input.source !== "marketplace" && input.reuseLineage) {
     lineage = plan.next.lineages.find(
@@ -243,6 +242,13 @@ async function installMember(
   const manuallyOff = owner !== "user" && current && lineage.desired === "off";
   if (manuallyOff && artifact.manifest.migrations.includes(current.version))
     throw new Error("Enable the plugin before an update requiring a reversible data migration");
+  if (identity && current?.entry && lineage.identity) {
+    const priorKey = current.entry.identity.keyId;
+    const anchors = new Set(current.publisherAnchors ?? []);
+    if (priorKey !== identity.keyId) anchors.add(priorKey);
+    if (anchors.size) artifact.publisherAnchors = [...anchors];
+  }
+  lineage.identity = identity;
   lineage.previous = current;
   lineage.current = artifact;
   lineage.approvalHash = artifact.sha256;

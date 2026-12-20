@@ -31,6 +31,16 @@ test("packaged Marketplace pins an explicit Ed25519 root and official publisher,
   };
   assert.equal(isOfficialPublisher(config, identity), true);
   assert.equal(isOfficialPublisher(config, { ...identity, keyId: keyId(root) }), false);
+  assert.equal(
+    isOfficialPublisher(config, { ...identity, keyId: keyId(root) }, [keyId(publisher)]),
+    true,
+  );
+  assert.equal(
+    isOfficialPublisher(config, { ...identity, lineageId: "other", keyId: keyId(root) }, [
+      keyId(publisher),
+    ]),
+    false,
+  );
   await write({ ...valid, origin: "http://127.0.0.1:3210" });
   assert.throws(() => readMarketplaceConfig(file, false), /Invalid Marketplace origin/);
   assert.ok(readMarketplaceConfig(file, true));

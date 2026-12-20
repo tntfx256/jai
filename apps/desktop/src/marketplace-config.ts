@@ -70,11 +70,14 @@ export function readMarketplaceConfig(file: string, localSource: boolean): Marke
 export function isOfficialPublisher(
   config: MarketplaceConfig,
   identity: PublisherIdentity,
+  verifiedPredecessors: readonly string[] = [],
 ): boolean {
   return (
     identity.policy === "ed25519" &&
     identity.publisherId === config.officialPublisher.id &&
     identity.lineageId === config.officialPublisher.lineage &&
-    config.officialPublisher.keyIds.includes(identity.keyId)
+    [identity.keyId, ...verifiedPredecessors].some((key) =>
+      config.officialPublisher.keyIds.includes(key),
+    )
   );
 }
