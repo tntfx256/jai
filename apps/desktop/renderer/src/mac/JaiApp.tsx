@@ -134,6 +134,9 @@ import { agentCards, type ListedAgent } from "./agentCards";
 import { Spotlight } from "./Spotlight";
 import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
 import { SettingsDialog, type AppSettings, type ProviderSettingsAPI } from "./SettingsDialog";
+import { MarketplaceSetup, MarketplaceReviewDialog } from "./Marketplace";
+import { useMarketplace } from "./useMarketplace";
+import type { MarketplaceAPI } from "./marketplace-types";
 import { countWork } from "./Permissions";
 import {
   focusMessageField,
@@ -191,6 +194,7 @@ const readInspectorOpen = () => {
 };
 type Agent = ListedAgent;
 type API = Omit<ProviderSettingsAPI, "routes"> & {
+  marketplace?: MarketplaceAPI;
   /** The menu bar icon's Settings…: the window is shown, and this opens Settings. */
   onOpenSettings?(callback: () => void): () => void;
   /** Attach screen, and the menu bar icon's Ask About This Screen (docs/design/fullscreen-overlay.md). */
@@ -555,6 +559,7 @@ export function JaiApp() {
       setError(String((e as Error).message || e));
     }
   }, []);
+  const marketplace = useMarketplace(window.jai?.marketplace, refreshRoutes);
   React.useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -2378,6 +2383,7 @@ export function JaiApp() {
                                   dialog?.kind === "settings" ? dialog.section : undefined
                                 }
                                 api={window.jai}
+                                marketplace={marketplace.enabled ? marketplace : undefined}
                                 onProvidersChanged={refreshRoutes}
                                 onAutomaticChanged={setSettings}
                                 finalFocus={returnFocus}
@@ -2385,6 +2391,12 @@ export function JaiApp() {
                                   countWork(chatStore.getSummaries(), agentStore.all())
                                 }
                               />
+                              {marketplace.enabled && (
+                                <>
+                                  <MarketplaceSetup market={marketplace} />
+                                  <MarketplaceReviewDialog market={marketplace} />
+                                </>
+                              )}
                               <AttachmentPreviewDialog
                                 attachment={previewItem}
                                 onClose={closeAttachmentPreview}

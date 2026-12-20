@@ -41,6 +41,23 @@ const ipcRenderer = {
   sendSync: (channel: string, ...args: any[]) => raw.sendSync(channel, ...args),
 };
 contextBridge.exposeInMainWorld("jai", {
+  marketplace: {
+    readiness: () => ipcRenderer.invoke("jai:marketplace-readiness"),
+    list: () => ipcRenderer.invoke("jai:marketplace-list"),
+    refresh: (manual?: boolean) => ipcRenderer.invoke("jai:marketplace-refresh", manual),
+    prepare: (entry: unknown) => ipcRenderer.invoke("jai:marketplace-prepare", entry),
+    local: (request: unknown) => ipcRenderer.invoke("jai:marketplace-local", request),
+    lifecycle: (request: unknown) => ipcRenderer.invoke("jai:marketplace-lifecycle", request),
+    approve: (token: string) => ipcRenderer.invoke("jai:marketplace-approve", token),
+    cancel: (token?: string) => ipcRenderer.invoke("jai:marketplace-cancel", token),
+    intent: () => ipcRenderer.invoke("jai:marketplace-intent"),
+    intentClosed: (requestId: string) =>
+      ipcRenderer.invoke("jai:marketplace-intent-closed", requestId),
+    modelSetting: (request: unknown) =>
+      ipcRenderer.invoke("jai:marketplace-model-setting", request),
+    choice: (request: unknown) => ipcRenderer.invoke("jai:marketplace-choice", request),
+    toolSetting: (request: unknown) => ipcRenderer.invoke("jai:marketplace-tool-setting", request),
+  },
   recoverCore: async (ids: string[], apply: (snapshot: OfficialChatSnapshot) => void) => {
     await ordered.recover(ids, apply);
     // These views keep their own caches and re-read on an invalidation.

@@ -1,0 +1,141 @@
+import type {
+  CatalogEntry,
+  JaiPluginManifest,
+  PluginPack,
+  SlotKind,
+} from "@jai/plugin-api/marketplace";
+import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
+
+export interface MarketplaceReadiness {
+  modelsConnected: boolean;
+  contextReady: boolean;
+  requiredReady: boolean;
+  settingsRevision?: string;
+}
+export interface InstalledPlugin {
+  lineage: string;
+  id: string;
+  desired: "on" | "off";
+  status: string;
+  owners: string[];
+  version: string;
+  manifest: JaiPluginManifest;
+  source: string;
+  metadataStale: boolean;
+  hash: string;
+}
+export interface InstalledPack {
+  key: string;
+  pack: PluginPack;
+  status: string;
+}
+export interface InstalledMarketplace {
+  revision: string;
+  lineages: InstalledPlugin[];
+  packs: InstalledPack[];
+}
+export interface MarketplaceReview {
+  token: string;
+  expiresAt: number;
+  changes: { key: string; before: unknown; after: unknown }[];
+  plugins: {
+    id: string;
+    lineage: string;
+    previous: JaiPluginManifest | null;
+    current: JaiPluginManifest | null;
+    hash: string;
+    desired: "on" | "off";
+    source: string;
+    owners: string[];
+  }[];
+  packs: InstalledPack[];
+}
+export type ModelSetting = {
+  kind:
+    | "status"
+    | "listAccounts"
+    | "saveKey"
+    | "removeKey"
+    | "signIn"
+    | "useAccount"
+    | "signOut"
+    | "cancelSignIn";
+  key?: string;
+  accountId?: string;
+};
+export interface MarketplaceIntent {
+  requestId: string;
+  kind: "plugin" | "pack";
+  id: string;
+}
+export interface MarketplaceAPI {
+  readiness(): Promise<MarketplaceReadiness>;
+  list(): Promise<InstalledMarketplace>;
+  refresh(
+    manual?: boolean,
+  ): Promise<{ catalog: CatalogEntry[]; indexError: string | null; updates: unknown }>;
+  prepare(
+    entry: Pick<CatalogEntry, "kind" | "id" | "version" | "sha256">,
+  ): Promise<MarketplaceReview>;
+  local(request: {
+    mode: "archive" | "folder";
+    linked: boolean;
+    reuseLineage?: string;
+  }): Promise<MarketplaceReview | null>;
+  lifecycle(request: {
+    kind: "off" | "on" | "remove" | "remove-pack" | "rollback";
+    target?: string;
+  }): Promise<MarketplaceReview>;
+  approve(token: string): Promise<unknown>;
+  cancel(token?: string): Promise<void>;
+  intent(): Promise<MarketplaceIntent | null>;
+  intentClosed(requestId: string): Promise<boolean>;
+  modelSetting(request: {
+    lineage: string;
+    setting: ModelSetting;
+  }): Promise<ProviderStatusSummary[] | ProviderAccountSummary[] | unknown>;
+  choice(request: {
+    revision?: string;
+    lineage: string;
+    kind: SlotKind | "tool";
+    tag: string;
+  }): Promise<unknown>;
+  toolSetting(request: { lineage: string; key: string; value: string | null }): Promise<unknown>;
+}
+
+// Friendly labels for the official launch catalogue. These never determine identity, trust or install authorization.
+const known: Record<string, [string, string, "provider" | "context" | "pack" | "plugin"]> = {
+  "jai/chatgpt": ["ChatGPT", "Use your ChatGPT plan in JAI", "provider"],
+  "jai/openrouter": ["OpenRouter", "Many models with one key", "provider"],
+  "jai/orcarouter": ["OrcaRouter", "Models through OrcaRouter", "provider"],
+  "jai/claude": ["Claude", "Use the installed CLI", "provider"],
+  "jai/antigravity": ["Antigravity", "Use the installed CLI", "provider"],
+  "jai/context": ["Context", "Chooses what JAI sends each turn", "context"],
+  "jai/starter": ["Starter Pack", "Everyday chat · includes Context", "pack"],
+  "jai/pro": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
+  "jai/starter-pack": ["Starter Pack", "Everyday chat · includes Context", "pack"],
+  "jai/pro-pack": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
+  "jai/memory": ["Memory", "Remembers what JAI learns", "plugin"],
+  "jai/web": ["Web", "Search and read web pages", "plugin"],
+  "jai/files": ["Files", "Read, edit and search files", "plugin"],
+  "jai/images": ["Images", "Read images", "plugin"],
+  "jai/browser": ["Browser", "Use pages in the Browser pane", "plugin"],
+  "jai/bash": ["Shell", "Run commands on your Mac", "plugin"],
+  "jai/planner": ["Mail and Calendar", "Mail, calendar and to-dos", "plugin"],
+  "jai/instructions": ["Instructions", "Read workspace rules", "plugin"],
+  "jai/logger": ["File log", "Write reply logs", "plugin"],
+  "jai/skills": ["Workspace skills", "Read skill files", "plugin"],
+  "jai/router": ["Automatic", "Select a model", "plugin"],
+};
+export function catalogLabel(entry: CatalogEntry) {
+  return known[entry.id]?.[0] ?? entry.id;
+}
+export function catalogDescription(entry: CatalogEntry) {
+  return known[entry.id]?.[1] ?? "Review the package’s declared access";
+}
+export function catalogGroup(entry: CatalogEntry) {
+  return entry.kind === "pack" ? "pack" : (known[entry.id]?.[2] ?? "plugin");
+}
+export const pluginReady = (plugin: InstalledPlugin) =>
+  plugin.desired === "on" && plugin.status === "ready";
+export const installedLabel = (plugin: InstalledPlugin) => plugin.manifest.label || plugin.id;

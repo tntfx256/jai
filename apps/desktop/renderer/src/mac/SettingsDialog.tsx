@@ -13,6 +13,8 @@ import {
   Shuffle,
   Trash2,
 } from "lucide-react";
+import { MarketplacePanel } from "./Marketplace";
+import type { MarketplaceController } from "./useMarketplace";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
 import { Button } from "@jai/ui/components/ui/button";
 import {
@@ -1427,6 +1429,7 @@ export function SettingsDialog({
   initialSection,
   working,
   initialPlugins,
+  marketplace,
 }: {
   open: boolean;
   onClose: () => void;
@@ -1443,6 +1446,7 @@ export function SettingsDialog({
   working?: () => Working;
   /** Design boards only: Plugins with a search typed and rows opened, as if the person had. */
   initialPlugins?: PluginsPaneInitial;
+  marketplace?: MarketplaceController;
 }) {
   const [section, setSection] = React.useState<SettingsSection>(initialSection ?? "appearance");
   React.useEffect(() => {
@@ -1488,8 +1492,8 @@ export function SettingsDialog({
     }
   }, [api]);
   React.useEffect(() => {
-    if (open) void refresh();
-  }, [open, refresh]);
+    if (open && !marketplace) void refresh();
+  }, [open, refresh, Boolean(marketplace)]);
 
   return (
     <PluginsPaneProvider value={plugins}>
@@ -1536,8 +1540,8 @@ export function SettingsDialog({
         >
           <DialogHeader className="settings-toolbar">
             <DialogTitle>Settings</DialogTitle>
-            {section === "plugins" && <PluginSearchField inputRef={searchRef} />}
-            {section === "providers" && (
+            {section === "plugins" && !marketplace && <PluginSearchField inputRef={searchRef} />}
+            {section === "providers" && !marketplace && (
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -1644,7 +1648,14 @@ export function SettingsDialog({
               }
             >
               <div className="settings-pane">
-                {section === "providers" ? (
+                {marketplace && (section === "providers" || section === "plugins") ? (
+                  open ? (
+                    <MarketplacePanel
+                      market={marketplace}
+                      providersOnly={section === "providers"}
+                    />
+                  ) : null
+                ) : section === "providers" ? (
                   <TooltipProvider delay={300}>
                     {error && (
                       <p role="alert" className="py-1 text-sm text-destructive">

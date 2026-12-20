@@ -501,6 +501,41 @@ test("the app starts with one call for the list of every chat and one for the ch
   assert.ok(sidebarRow(page, "a") && sidebarRow(page, "b"));
 });
 
+test("the installed app opens required Marketplace setup without remounting its chats", async () => {
+  more = {
+    marketplace: {
+      readiness: async () => ({
+        modelsConnected: false,
+        contextReady: false,
+        requiredReady: false,
+      }),
+      list: async () => ({ revision: "fixture", lineages: [], packs: [] }),
+      refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
+      intent: async () => null,
+    },
+  };
+  const page = await start();
+  const popups = () => [...dom.document.querySelectorAll('[data-slot="dialog-content"]')];
+  const setup = popups().find(
+    (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
+  );
+  assert.ok(Boolean(setup));
+  assert.match(setup.textContent, /Connect a provider/);
+  const buttons = [...setup.querySelectorAll("button")];
+  assert.equal(buttons.find((button) => button.textContent === "Start Chatting").disabled, true);
+  const composer = page.querySelector("textarea");
+  await dom.click(buttons.find((button) => button.textContent === "Open Chats"));
+  await dom.settle();
+  assert.equal(
+    popups().some(
+      (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
+    ),
+    false,
+  );
+  assert.equal(title(page), "Chat c");
+  assert.equal(page.querySelector("textarea"), composer);
+});
+
 test("a second connection gap during the settings read queues another authoritative snapshot", async () => {
   let recoveries = 0;
   let recovery;
