@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { artifactPath, metadataPath, publisherProofPath } from "@jai/plugin-api/marketplace-paths";
@@ -10,7 +11,8 @@ import { signPublisherArtifact } from "@jai/plugin-store/publisher";
 import { keyId, signDocument } from "@jai/plugin-store/trust";
 import { buildPublicPlugins } from "../../../plugins/jai/build-public-plugins.mjs";
 import { officialPacks } from "../../../plugins/jai/official-packs.mjs";
-import { buildCatalog } from "../src/catalog.ts";
+import { buildSite } from "../src/site.ts";
+import { renderPages } from "../src/pages.ts";
 
 const json = (value) => Buffer.from(JSON.stringify(value));
 
@@ -114,7 +116,7 @@ test("all fifteen launch packages and both official packs build a fully signed f
     await write(metadataPath(kind, "json"), value.bytes);
     await write(metadataPath(kind, "sig"), value.signature);
   }
-  const listings = await buildCatalog({
+  const { listings, paths } = await buildSite({
     input,
     output,
     root: root.publicKey,
@@ -128,6 +130,108 @@ test("all fifteen launch packages and both official packs build a fully signed f
     [7, 12],
   );
   assert.ok(listings.every(({ entry }) => !["jai/claude", "jai/antigravity"].includes(entry.id)));
-  for (const entry of entries)
+  for (const entry of entries) {
     assert.equal(digest(await readFile(join(output, artifactPath(entry).slice(1)))), entry.sha256);
+    const path = `/marketplace/${entry.kind === "pack" ? "packs/" : ""}${entry.id}/`;
+    const page = await readFile(join(output, path.slice(1), "index.html"), "utf8");
+    assert.ok(page.includes(entry.sha256));
+    assert.ok(page.includes(artifactPath(entry)));
+    assert.ok(
+      page.includes(`jai://${entry.kind === "pack" ? "install-pack" : "install"}/${entry.id}`),
+    );
+    assert.ok(page.includes(publisherProofPath(entry)));
+    assert.ok(page.includes("Unverified publisher"));
+  }
+  assert.equal(paths.length, 24);
+  const plugin = structuredClone(listings.find(({ kind }) => kind === "plugin"));
+  plugin.manifest.label = '<img src=x onerror="alert(1)">';
+  plugin.standard.repository = "javascript:alert(1)";
+  const unsafePage = renderPages([plugin], "fixture").get(`/marketplace/${plugin.entry.id}/`);
+  assert.ok(unsafePage.includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+  assert.ok(!unsafePage.includes('href="javascript:'));
+  assert.ok(!unsafePage.includes("<img src=x"));
+
+  const rules = (await readFile(join(output, "_headers"), "utf8"))
+    .trim()
+    .split(/\n\n+/)
+    .map((block) => {
+      const [path, ...lines] = block.split("\n");
+      return {
+        path,
+        headers: Object.fromEntries(
+          lines.map((line) => {
+            const colon = line.indexOf(":");
+            return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+          }),
+        ),
+      };
+    });
+  const files = new Set([
+    ...paths,
+    ...entries.flatMap((entry) => [artifactPath(entry), publisherProofPath(entry)]),
+    ...["delegation", "index", "revocations"].flatMap((kind) => [
+      metadataPath(kind, "json"),
+      metadataPath(kind, "sig"),
+    ]),
+    "/assets/site.css",
+    "/assets/tokens.css",
+    "/assets/site.js",
+    "/assets/bird.svg",
+    "/robots.txt",
+    ...["Light", "Regular", "Medium", "SemiBold"].map(
+      (face) => `/assets/fonts/IBMPlexSansCondensed-${face}.otf`,
+    ),
+  ]);
+  const server = createServer(async (request, response) => {
+    const path = new URL(request.url, "http://127.0.0.1").pathname;
+    if (!files.has(path)) {
+      response.writeHead(404).end();
+      return;
+    }
+    const contentType = path.endsWith("/")
+      ? "text/html; charset=utf-8"
+      : path.endsWith(".css")
+        ? "text/css"
+        : path.endsWith(".js")
+          ? "text/javascript"
+          : path.endsWith(".svg")
+            ? "image/svg+xml"
+            : path.endsWith(".otf")
+              ? "font/otf"
+              : "text/plain";
+    const headers = Object.assign(
+      { "Content-Type": contentType },
+      ...rules
+        .filter(({ path: rule }) =>
+          rule.endsWith("*") ? path.startsWith(rule.slice(0, -1)) : rule === path,
+        )
+        .map(({ headers }) => headers),
+    );
+    response.writeHead(200, headers);
+    response.end(
+      await readFile(join(output, path.slice(1), path.endsWith("/") ? "index.html" : "")),
+    );
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  for (const path of paths) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+    assert.match(response.headers.get("content-security-policy"), /script-src 'self'/);
+    const page = await response.text();
+    assert.match(page, /<meta name="robots" content="noindex,nofollow">/);
+    assert.ok(!/<script(?! src=)/.test(page));
+    for (const match of page.matchAll(/(?:href|src)="(\/[^"#?]*)[^" ]*"/g)) {
+      assert.ok(files.has(match[1]), `${path} links to missing ${match[1]}`);
+    }
+  }
+  for (const entry of entries) {
+    const response = await fetch(origin + artifactPath(entry));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    assert.equal(digest(Buffer.from(await response.arrayBuffer())), entry.sha256);
+  }
+  assert.equal((await fetch(origin + "/marketplace/unknown/")).status, 404);
 });

@@ -2,6 +2,7 @@ import type { KeyObject } from "node:crypto";
 import { lstat, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type {
+  AgentPluginManifest,
   CatalogEntry,
   JaiPluginManifest,
   PluginPack,
@@ -14,14 +15,20 @@ import {
   publisherProofPath,
 } from "@jai/plugin-api/marketplace-paths";
 import { digest } from "@jai/plugin-store/json";
-import type { AdmissionOptions } from "@jai/plugin-store/manifest";
+import { parseAgentPlugin, type AdmissionOptions } from "@jai/plugin-store/manifest";
+import { readArchive } from "@jai/plugin-store/archive";
 import { validatePackMembers } from "@jai/plugin-store/pack";
 import { initializeTrust } from "@jai/plugin-store/trust";
 import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
 import { siteHeaders, siteRobots } from "./site-headers.ts";
 
 export type Listing =
-  | { kind: "plugin"; entry: CatalogEntry; manifest: JaiPluginManifest }
+  | {
+      kind: "plugin";
+      entry: CatalogEntry;
+      manifest: JaiPluginManifest;
+      standard: AgentPluginManifest;
+    }
   | { kind: "pack"; entry: CatalogEntry; pack: PluginPack };
 const METADATA_LIMIT = 4 * 1024 * 1024;
 const ARTIFACT_LIMIT = 25 * 1024 * 1024;
@@ -99,9 +106,10 @@ export async function buildCatalog(options: {
       options.now,
       options.admission,
     );
-    if (verified.kind === "plugin")
-      listings.push({ kind: "plugin", entry, manifest: verified.manifest });
-    else listings.push({ kind: "pack", entry, pack: verified.pack });
+    if (verified.kind === "plugin") {
+      const standard = parseAgentPlugin((await readArchive(payload)).get("plugin.json")!).manifest;
+      listings.push({ kind: "plugin", entry, manifest: verified.manifest, standard });
+    } else listings.push({ kind: "pack", entry, pack: verified.pack });
   }
   for (const listing of listings) {
     if (listing.kind !== "pack") continue;

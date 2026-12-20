@@ -7,7 +7,8 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build:site": "node src/site.ts"
   },
   "dependencies": {
     "@jai/plugin-api": "workspace:*",
