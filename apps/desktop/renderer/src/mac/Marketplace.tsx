@@ -380,11 +380,9 @@ function ProviderConnection({
                 disabled={Boolean(busy)}
               />
             </label>
-            {connected && (
-              <Action disabled={Boolean(busy)} onClick={() => void act("removeKey")}>
-                Remove Key
-              </Action>
-            )}
+            <Action disabled={Boolean(busy)} onClick={() => void act("removeKey")}>
+              Remove Key
+            </Action>
           </>
         ) : (
           <div className="space-y-2">

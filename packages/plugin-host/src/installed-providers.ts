@@ -699,6 +699,14 @@ export class InstalledProviders {
     )
       throw denied();
     if (this.#settings.has(binding.principal)) throw new PluginRpcError("BUSY");
+    if (nativeKey && (setting.kind === "status" || setting.kind === "listAccounts")) {
+      const key = await review.configuration.readKey?.();
+      if (!this.#options.current(binding) || this.#settings.has(binding.principal)) throw denied();
+      if (!key)
+        return setting.kind === "status"
+          ? [{ id: review.configuration.provider, status: "signed-out" }]
+          : [];
+    }
     if (mutation) this.#settings.add(binding.principal);
     try {
       if (mutation) {

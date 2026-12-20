@@ -37,12 +37,13 @@ test("trusted marketplace IPC binds native selections and cold intents to the re
     },
     approve: (sender, value) => calls.push({ sender, value }),
   };
+  let selected = async () => "/native/dialog-approved.jaiplugin";
   const dispose = registerMarketplaceIpc({
     ipc,
     marketplace,
     intents: intent,
     sessionFor: () => session,
-    pickLocal: async () => "/native/dialog-approved.jaiplugin",
+    pickLocal: () => selected(),
   });
   const event = { sender: contents, senderFrame: frame };
   const invoke = (name, input) => handlers.get(`jai:marketplace-${name}`)(event, input);
@@ -78,6 +79,17 @@ test("trusted marketplace IPC binds native selections and cold intents to the re
     selected: "/native/dialog-approved.jaiplugin",
     linked: false,
   });
+  let finish;
+  selected = () =>
+    new Promise((resolve) => {
+      finish = resolve;
+    });
+  const stale = invoke("local", { mode: "archive", linked: false });
+  session = "renderer-3";
+  finish("/native/late.jaiplugin");
+  await assert.rejects(stale, /session changed/);
+  assert.equal(calls.at(-1).selected, "/native/dialog-approved.jaiplugin");
+  session = "renderer-2";
   invoke("approve", token);
   assert.deepEqual(calls.at(-1), { sender: "renderer-2", value: token });
   dispose();

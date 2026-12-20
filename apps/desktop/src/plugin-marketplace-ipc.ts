@@ -46,12 +46,15 @@ export function registerMarketplaceIpc(options: {
 }) {
   const { ipc, marketplace, intents } = options;
   const channels: string[] = [];
-  const bind = (channel: string, listener: (session: string, input: unknown) => unknown) => {
+  const bind = (
+    channel: string,
+    listener: (session: string, input: unknown, event: IpcMainInvokeEvent) => unknown,
+  ) => {
     channels.push(channel);
     ipc.handle(channel, (event, input) => {
       const session = options.sessionFor(event);
       if (!session) throw new Error("Marketplace session is unavailable");
-      return listener(session, input);
+      return listener(session, input, event);
     });
   };
   bind("jai:marketplace-readiness", () => {
@@ -164,7 +167,7 @@ export function registerMarketplaceIpc(options: {
       replacements: replacements(input.replacements),
     });
   });
-  bind("jai:marketplace-local", async (session, input) => {
+  bind("jai:marketplace-local", async (session, input, event) => {
     if (
       !object(input) ||
       (input.mode !== "archive" && input.mode !== "folder" && input.mode !== "offline") ||
@@ -177,11 +180,15 @@ export function registerMarketplaceIpc(options: {
     if (input.mode === "offline") {
       if (!options.pickOffline) throw new Error("Offline Marketplace import is unavailable");
       const selected = await options.pickOffline();
+      if (options.sessionFor(event) !== session)
+        throw new Error("Marketplace session changed during file selection");
       return selected === null
         ? null
         : marketplace.prepareOfflineSelection(session, selected, approvedReplacements);
     }
     const selected = await options.pickLocal(input.mode);
+    if (options.sessionFor(event) !== session)
+      throw new Error("Marketplace session changed during file selection");
     return selected === null
       ? null
       : marketplace.prepareLocalSelection(
