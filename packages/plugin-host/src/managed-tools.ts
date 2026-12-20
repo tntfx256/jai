@@ -3,7 +3,7 @@ import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { NATIVE_TOOL_FAMILIES } from "@jai/plugin-api/tool-wire";
 import { ToolRegistry, type InstalledToolRegistration } from "@jai/engine/tools/registry";
 import { NativeToolScopes, servicesFor, type NativeToolHost } from "./native-tool-services.ts";
-import { createInstalledToolPlugin, TOOL_METHODS } from "./tool-proxy.ts";
+import { createInstalledToolPlugin, TOOL_METHODS, type QualifiedToolUse } from "./tool-proxy.ts";
 import type { InstalledBinding, PluginSupervisor, Service } from "./supervisor.ts";
 import { PluginRpcError } from "./wire.ts";
 
@@ -26,6 +26,7 @@ export interface ManagedToolsOptions {
   current(binding: InstalledBinding): boolean;
   /** Host-reviewed reverse capabilities; the manifest alone cannot grant native authority. */
   grants(binding: InstalledBinding, manifest: JaiPluginManifest): ReadonlySet<string>;
+  onQualifiedUse?: QualifiedToolUse;
 }
 
 export interface ManagedToolContribution extends InstalledToolRegistration {
@@ -133,6 +134,7 @@ export class ManagedTools {
       family: generation.family,
       scopes: generation.scopes,
       allowedServices: generation.granted,
+      onQualifiedUse: this.#options.onQualifiedUse,
       current: (candidate) =>
         this.#live(generation, candidate) &&
         [...generation.granted].every((name) =>

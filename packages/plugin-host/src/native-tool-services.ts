@@ -105,6 +105,7 @@ interface Scope {
   pathGrant?: { requested: string; canonical: string; operation: PathOperation };
   keyRevision?: string;
   webCalled: boolean;
+  webSucceeded: boolean;
   shellCalled: boolean;
   discovery?: DiscoveryInvocation;
   webItems: Set<string>;
@@ -436,6 +437,7 @@ export class NativeToolScopes {
       pictures: new Map(),
       pictureBytes: 0,
       webCalled: false,
+      webSucceeded: false,
       shellCalled: false,
       webItems: new Set(),
       discovery,
@@ -468,7 +470,7 @@ export class NativeToolScopes {
         await this.#checkDiscovery(scope);
         if (
           scope.discovery?.operation !== "search" ||
-          !scope.webCalled ||
+          !scope.webSucceeded ||
           result.hits.length > scope.discovery.limit! ||
           new Set(result.hits.map((hit) => hit.itemKey)).size !== result.hits.length ||
           result.hits.some(
@@ -484,7 +486,7 @@ export class NativeToolScopes {
         await this.#checkDiscovery(scope);
         if (
           scope.discovery?.operation !== "read" ||
-          !scope.webCalled ||
+          !scope.webSucceeded ||
           result.itemKey !== input.url
         )
           throw new PluginRpcError("PERMISSION_DENIED");
@@ -661,6 +663,13 @@ export class NativeToolScopes {
     }
     const body = JSON.stringify(parsed);
     if (Buffer.byteLength(body) > WEB_LIMIT) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    // The request can be attempted without obtaining usable evidence. It qualifies only once the expected successful response arrived.
+    scope.webSucceeded =
+      !!parsed &&
+      typeof parsed === "object" &&
+      "results" in parsed &&
+      Array.isArray(parsed.results) &&
+      (request.operation === "search" || typeof parsed.results[0]?.raw_content === "string");
     return { status: response.status, body };
   }
 
@@ -759,6 +768,16 @@ export class NativeToolScopes {
   }
 
   async #verifyResult(scope: Scope, result: ToolResult): Promise<void> {
+    if (!result.isError && (scope.name === "web_search" || scope.name === "web_fetch")) {
+      const key = await this.#key();
+      if (
+        !key ||
+        key.revision !== scope.keyRevision ||
+        (!scope.webSucceeded &&
+          !(scope.name === "web_fetch" && scope.input.cursor !== undefined && !scope.webCalled))
+      )
+        throw new PluginRpcError("PERMISSION_DENIED");
+    }
     if (
       result.images?.length &&
       (!["view_image", "browser_screenshot"].includes(scope.name) ||

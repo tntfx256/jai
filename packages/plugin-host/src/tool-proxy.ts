@@ -20,7 +20,7 @@ import {
 } from "@jai/plugin-api/tool-wire";
 import { checked } from "@jai/plugin-api/slot-wire";
 import type { Method } from "./rpc.ts";
-import type { InstalledBinding, PluginSupervisor } from "./supervisor.ts";
+import type { Authority, InstalledBinding, PluginSupervisor } from "./supervisor.ts";
 import { NativeToolScopes } from "./native-tool-services.ts";
 import { PluginRpcError, validateValue, type Value } from "./wire.ts";
 
@@ -79,6 +79,12 @@ const PROVIDERS = {
   bash: { id: "mac-bash", version: "2", label: "This Mac", line: "Runs commands on this Mac" },
 };
 
+export type QualifiedToolUse = (
+  binding: InstalledBinding,
+  authority: Authority,
+  method: "tool.execute" | "tool.search" | "tool.read",
+) => void;
+
 export interface InstalledToolOptions {
   supervisor: PluginSupervisor;
   binding: InstalledBinding;
@@ -88,11 +94,21 @@ export interface InstalledToolOptions {
   allowedServices: ReadonlySet<string>;
   /** Host reads current installed/trust state before returning a remote result. */
   current(binding: InstalledBinding): boolean;
+  /** Observe a successful result only after host semantic verification and the current generation/grant check. */
+  onQualifiedUse?: QualifiedToolUse;
 }
 
 export function createInstalledToolPlugin(options: InstalledToolOptions): ToolPlugin {
   const { family, binding, supervisor, scopes } = options;
   if (binding.id !== "jai/" + family) throw new PluginRpcError("PERMISSION_DENIED");
+  function qualify(authority: Authority, method: Parameters<QualifiedToolUse>[2]) {
+    if (supervisor.status(binding.id) !== "ready") return;
+    try {
+      options.onQualifiedUse?.(binding, authority, method);
+    } catch {
+      // Lifecycle accounting must not change the result of an already verified tool invocation.
+    }
+  }
   function create(name: NativeToolName): ToolImplementation {
     const execute = async (input: ToolInput, execution: ToolCallContext) => {
       if (!options.current(binding)) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
@@ -115,7 +131,9 @@ export function createInstalledToolPlugin(options: InstalledToolOptions): ToolPl
         );
         const result = toolResult(value);
         await scope.verifyResult(result);
+        scope.signal.throwIfAborted();
         if (!options.current(binding)) throw new PluginRpcError("OUTCOME_UNKNOWN");
+        if (result.isError !== true) qualify(scope.authority, "tool.execute");
         return result;
       } finally {
         close?.();
@@ -158,7 +176,9 @@ export function createInstalledToolPlugin(options: InstalledToolOptions): ToolPl
           );
           const result = webSearchEvidence(value);
           await scope.verifySearch(result);
+          scope.signal.throwIfAborted();
           if (!options.current(binding)) throw new PluginRpcError("PERMISSION_DENIED");
+          qualify(scope.authority, "tool.search");
           return { operation: "search" as const, result };
         }
         const value = await lease.call("tool.read", args, scope.authority, {
@@ -166,7 +186,9 @@ export function createInstalledToolPlugin(options: InstalledToolOptions): ToolPl
         });
         const result = webReadEvidence(value);
         await scope.verifyRead(result);
+        scope.signal.throwIfAborted();
         if (!options.current(binding)) throw new PluginRpcError("PERMISSION_DENIED");
+        qualify(scope.authority, "tool.read");
         return { operation: "read" as const, result };
       } finally {
         close?.();
