@@ -1,0 +1,78 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "instructions",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/instructions",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Instructions",
+      "line": "Workspace instruction files",
+      "publisher": "Nick Babaei",
+      "kinds": [
+        "instructions"
+      ],
+      "choices": [
+        {
+          "kind": "instructions",
+          "tag": "jai@1"
+        },
+        {
+          "kind": "instructions",
+          "tag": "codex@1"
+        },
+        {
+          "kind": "instructions",
+          "tag": "claude-code@1"
+        },
+        {
+          "kind": "instructions",
+          "tag": "gemini-cli@1"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [
+        {
+          "id": "instructions.read",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "instructions.size",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "instructions.subfolderFiles",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "instructions.markdownUnder",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "instructions.gitRoot",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}
