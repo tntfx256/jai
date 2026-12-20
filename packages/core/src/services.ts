@@ -3,7 +3,7 @@ import { createChatGPT, type ChatGPTOptions } from "@jai/providers/chatgpt";
 import type { ChatGPTAccounts } from "@jai/providers/chatgpt-accounts";
 import { createKeyedRouters, type KeyedRoutersOptions } from "@jai/providers/keyed-routers";
 import { createSubscriptionAuth } from "@jai/providers/subscription-auth";
-import { createHostAccounts } from "@jai/core-host/accounts";
+import type { createHostAccounts } from "@jai/core-host/accounts";
 import { createPlanner, type PlannerOptions } from "@jai/accounts/planner";
 import type { ChatEngine } from "@jai/engine";
 
