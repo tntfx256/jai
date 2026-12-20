@@ -187,6 +187,14 @@ async function packageMac() {
   if (appIdentity.official && !cleanConfig)
     throw new Error("Official packages require JAI_MARKETPLACE_CONFIG");
   if (cleanConfig) readMarketplaceConfig(cleanConfig, false);
+  const rendererMode = path.join(desktop, "dist", "renderer-mode.json");
+  if (
+    !existsSync(rendererMode) ||
+    JSON.parse(readFileSync(rendererMode, "utf8")).cleanSlate !== Boolean(cleanConfig)
+  )
+    throw new Error(
+      "Renderer build does not match the requested Marketplace package mode. Rebuild with the same configuration.",
+    );
   const packagedWorkspaces = cleanConfig
     ? workspacePackages.filter(
         (name) =>
