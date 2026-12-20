@@ -146,6 +146,7 @@ export function ScheduleChatHost({ scheduleId }: { scheduleId: string }) {
               <ChatSessionView
                 key={chatId}
                 chatId={chatId}
+                scheduleDiscussion
                 placeholder={name ? `Ask about ${name}` : undefined}
                 empty={<ScheduleChatEmpty />}
               />

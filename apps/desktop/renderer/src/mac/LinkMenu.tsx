@@ -81,11 +81,13 @@ export function LinkMenu({
   target,
   children,
   onOpen,
+  copyFullLink = false,
   open: forcedOpen,
 }: {
   target: MenuTarget;
   children: ReactNode;
   onOpen: () => void;
+  copyFullLink?: boolean;
   /** Design preview only: draws the menu open. */ open?: boolean;
 }) {
   const [browsers, setBrowsers] = useState(known);
@@ -183,7 +185,9 @@ export function LinkMenu({
           {target.kind === "link"
             ? target.href.startsWith("mailto:")
               ? "Copy Address"
-              : "Copy Link"
+              : copyFullLink
+                ? "Copy full link"
+                : "Copy Link"
             : "Copy Path"}
         </ContextMenuItem>
       </ContextMenuContent>

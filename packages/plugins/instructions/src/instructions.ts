@@ -14,84 +14,21 @@ import { claudeCode } from "./loaders/claude-code.ts";
 import { codex } from "./loaders/codex.ts";
 import { geminiCli } from "./loaders/gemini-cli.ts";
 import { guidePlacement } from "@jai/plugin-api/placement";
-import type { Guide, Placed } from "@jai/plugin-api/placement";
+import type { Placed } from "@jai/plugin-api/placement";
+import type { Instructions, PlaceInput } from "@jai/plugin-api/instructions";
 
-/** One file a loader found. `tier` is whose file it is, `kind` how it was reached; `under` a subfolder's; `paths` a rule's globs. */
-export interface InstructionFile {
-  source: string;
-  text: string;
-  tier: "user" | "project" | "local";
-  kind: "guide" | "import" | "rule";
-  under?: string;
-  importedFrom?: string;
-  paths?: string[];
-}
-
-/** A file found and not sent, and why: over a budget, unreadable, an import outside home. Recorded on the reply. */
-export interface Skipped {
-  source: string;
-  reason: string;
-}
-
-export interface Discovered {
-  files: InstructionFile[];
-  skipped: Skipped[];
-  /** What a loader found besides files that its placement needs, such as the names Gemini CLI's header lists. */
-  meta?: Record<string, string>;
-}
-
-export type ReadResult =
-  | { text: string; real: string; truncated?: { size: number } }
-  | { missing: true }
-  | { error: string };
-
-/**
- * What a loader may read, given by the workspace snapshot (workspace-knowledge.ts). `chain` is the folders whose own files are read,
- * broadest first: under Global from home down to the chat's folder, under Local the chat's folder alone, and none without a folder. Home's
- * tool folders (`~/.codex`, `~/.claude`, `~/.gemini`) are read only under Global. Every read is a regular file, never through a link to
- * another folder, as the snapshot reads guides.
- */
-export interface DiscoverIO {
-  home: string;
-  scope: "global" | "local";
-  folder: string | null;
-  chain: readonly string[];
-  /** `within` for an import, which must resolve inside that folder. */
-  read(file: string, options?: { truncateAt?: number; within?: string }): Promise<ReadResult>;
-  /** A file's size, or null when it isn't a regular file. */
-  size(file: string): Promise<number | null>;
-  /**
-   * The files with one of these names in the chat folder's subfolders, below it and not in it: by folder, shallowest first, then by the
-   * order of `names`. Names may hold a folder (`.claude/CLAUDE.md`). Dot-folders, node_modules and nested repositories are skipped, and
-   * home's own subfolders are never listed.
-   */
-  subfolderFiles(names: readonly string[]): Promise<string[]>;
-  /** The `.md` files under a folder, at any depth, sorted by path; none when it doesn't exist. */
-  markdownUnder(dir: string): Promise<string[]>;
-  /** The top of the git work tree a folder is in, or null. */
-  gitRoot(dir: string): Promise<string | null>;
-}
-
-export interface PlaceInput {
-  role: "chat" | "agent";
-  folder: string | null;
-  /** A loader's files, from `discover`; empty for a choice without it. */
-  files: InstructionFile[];
-  meta?: Record<string, string>;
-  /** The snapshot's guides, the shared guide first when it was read. */
-  guides: Guide[];
-  sharedGuide: { source: string; text: string } | null;
-}
-
-export interface Instructions {
-  id: string;
-  version: number;
-  discover?(io: DiscoverIO): Promise<Discovered>;
-  place(input: PlaceInput): Placed[];
-}
+export type {
+  Discovered,
+  DiscoverIO,
+  InstructionFile,
+  Instructions,
+  PlaceInput,
+  ReadResult,
+  Skipped,
+} from "@jai/plugin-api/instructions";
 
 /** JAI's own: the shared guide itself, first and unlabelled, then the other guides labelled. Without one (or blank), as `none@1`. */
-const jaiPlace: Instructions["place"] = ({ role, guides, sharedGuide }) =>
+const jaiPlace = ({ role, guides, sharedGuide }: PlaceInput): Placed[] =>
   role === "chat" && sharedGuide?.text.trim()
     ? [
         { where: "first", text: sharedGuide.text, sources: [sharedGuide.source] },
@@ -105,7 +42,7 @@ const jaiPlace: Instructions["place"] = ({ role, guides, sharedGuide }) =>
  * the eval can tell whether placement is what keeps a rule (the act eval of 7 December 2026: the guide's `heavy` rule kept 9 of 9 times
  * when the guide came as a user message, 3 of 6 among the system instructions).
  */
-const jaiUserPlace: Instructions["place"] = (input) => {
+const jaiUserPlace = (input: PlaceInput): Placed[] => {
   const placed = jaiPlace(input);
   // Without a shared guide (or a blank one) jai@1 is none@1, and so is this.
   if (input.role !== "chat" || !input.sharedGuide?.text.trim()) return placed;
@@ -167,7 +104,21 @@ export function instructionsByTag(tag: string): Instructions {
  * placement: of the loader's files, or of the snapshot's guides for a choice without a loader.
  */
 export function placeFor(instructions: Instructions, input: PlaceInput): Placed[] {
-  return input.role === "agent" ? guidePlacement(input.guides) : instructions.place(input);
+  if (input.role === "agent") return guidePlacement(input.guides);
+  const placed = instructions.place(input);
+  if (placed instanceof Promise)
+    throw new Error(
+      `Instructions "${instructions.id}@${instructions.version}" returned a Promise from place(); use placeForAsync().`,
+    );
+  return placed;
+}
+
+/** Async version of `placeFor` for out-of-process Instructions plugins whose `place()` returns a Promise. */
+export async function placeForAsync(
+  instructions: Instructions,
+  input: PlaceInput,
+): Promise<Placed[]> {
+  return input.role === "agent" ? guidePlacement(input.guides) : await instructions.place(input);
 }
 
 /** A short hash of an operating text, recorded on the reply so two runs can tell whether they sent the same words. */

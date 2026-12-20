@@ -153,7 +153,10 @@ const PICKED_MODELS: Readonly<Record<string, readonly string[]>> = Object.freeze
 const PICKED_GEMINI = new Set(["carbon", "argon", "neon", "hydrogen"]);
 
 /** Whether a route's model is one the user chose to show. */
-export function isPickedModel(route: Pick<Route, "provider" | "model" | "displayName">): boolean {
+export function isPickedModel(
+  route: Pick<Route, "provider" | "model" | "displayName" | "pickerVisible">,
+): boolean {
+  if (typeof route.pickerVisible === "boolean") return route.pickerVisible;
   if (route.provider === "antigravity") {
     // An effort variant from the CLI's fallback list ("Gemini 4 Neon (High)") is its model.
     const displayName = route.displayName?.replace(/\s*\([^)]*\)\s*$/, "");
@@ -169,7 +172,7 @@ export function isPickedModel(route: Pick<Route, "provider" | "model" | "display
 
 /** A model the pickers do not show: one the user did not choose (see PICKED_MODELS). */
 export function isRemovedPickerModel(
-  route: Pick<Route, "provider" | "model" | "displayName">,
+  route: Pick<Route, "provider" | "model" | "displayName" | "pickerVisible">,
 ): boolean {
   return !isPickedModel(route);
 }
@@ -232,7 +235,12 @@ export function automaticModelRoutes<R extends Route>(
 }
 
 // What a model picker shows (moved from the Mac's ModelSelect so the phone's picker names models the same way).
-export type ModelOption = { provider: string; model: string; displayName?: string };
+export type ModelOption = {
+  provider: string;
+  model: string;
+  displayName?: string;
+  providerLabel?: string;
+};
 
 const pickerProviders = [
   { id: "codex", label: "ChatGPT" },
@@ -269,10 +277,20 @@ export function modelLabel(route: ModelOption) {
 
 export function modelGroups(routes: readonly ModelOption[]) {
   const pooled = [...new Map(routes.map((route) => [modelKey(route), route])).values()];
-  return pickerProviders
+  const knownIds = new Set(pickerProviders.map((provider) => provider.id));
+  const groups = pickerProviders
     .map((provider) => ({
       ...provider,
       models: pooled.filter((route) => route.provider === provider.id),
     }))
     .filter((group) => group.models.length);
+  const extraIds = [
+    ...new Set(pooled.map((route) => route.provider).filter((id) => !knownIds.has(id))),
+  ];
+  for (const id of extraIds) {
+    const models = pooled.filter((route) => route.provider === id);
+    const label = models.find((route) => route.providerLabel)?.providerLabel ?? id;
+    groups.push({ id, label, models });
+  }
+  return groups;
 }

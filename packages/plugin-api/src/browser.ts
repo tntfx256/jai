@@ -125,7 +125,9 @@ export interface BrowserApi {
 /** A browser as the tool has it: the host's, and what the engine adds for an upload. */
 export type BrowserCapability = BrowserApi & {
   /** The path of a file attached to the chat (or the ones that started it), by its name or id; or why there is none. */
-  attachmentFile?(ref: string): { file: string } | { refused: string };
+  attachmentFile?(
+    ref: string,
+  ): { file: string } | { refused: string } | Promise<{ file: string } | { refused: string }>;
 };
 
 /**
@@ -139,7 +141,11 @@ export type SendVerdict = { allowed: true } | { held: string };
  * `tab` is the tab's id, `url` the page's address (only its host is used), `control` the page's own name for what sends: page data,
  * never shown to the user.
  */
-export type SendGate = (request: { tab: string; url: string; control: string }) => SendVerdict;
+export type SendGate = (request: {
+  tab: string;
+  url: string;
+  control: string;
+}) => SendVerdict | Promise<SendVerdict>;
 
 /**
  * What the host gives the engine: a browser for one chat's turn. `signal` aborts when the call ends, whether it finished, failed or was
@@ -150,4 +156,4 @@ export type BrowserFactory = (context: {
   role: ToolRole;
   signal: AbortSignal;
   sendGate: SendGate;
-}) => BrowserApi;
+}) => BrowserApi | Promise<BrowserApi>;

@@ -195,6 +195,42 @@ test("two jobs that end while the turn runs wake one turn holding both notes", a
   assert.match(wake, /\nA\n[^]*\nB\n|\nB\n[^]*\nA\n/);
 });
 
+test("Stop while asynchronous job-end inspection waits cannot complete the reply or wake it", async (t) => {
+  let inspectionStarted, releaseInspection;
+  const inspected = new Promise((resolve) => (inspectionStarted = resolve));
+  const held = new Promise((resolve) => (releaseInspection = resolve));
+  const { engine, tools, requests } = fixture(t, async ({ tools: turn }, n) => {
+    if (n === 0) {
+      await call(turn, "bash", "job", { action: "start", command: "echo hi" });
+      await until(() => engine.db.prepare("SELECT 1 FROM events WHERE kind='job_ended'").get());
+    }
+    return "not a completed reply";
+  });
+  tools.jobEndSeenAsync = async () => {
+    inspectionStarted();
+    await held;
+    return false;
+  };
+  const chat = engine.createChat();
+  const sent = engine.send(chat.id, "go", route.id).catch(() => {});
+  await inspected;
+  const reply = engine
+    .getChat(chat.id)
+    .messages.findLast((message) => message.role === "assistant");
+  try {
+    engine.stopReply(chat.id, reply.id);
+    await sent;
+    assert.notEqual(
+      engine.getChat(chat.id).messages.find((message) => message.id === reply.id).status,
+      "complete",
+    );
+  } finally {
+    releaseInspection();
+  }
+  await settle(engine, chat.id);
+  assert.equal(requests.length, 1);
+});
+
 test("stopping a turn while a job it started has ended takes the job's note back, read or not", async (t) => {
   for (const read of [true, false]) {
     await t.test(read ? "read" : "not read", async (t) => {

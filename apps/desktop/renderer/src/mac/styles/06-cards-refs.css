@@ -284,7 +284,7 @@ button.ws-agent-ref:focus-visible {
   margin-top: 4px;
   padding-left: 12px;
 }
-.ref-sent + .ws-user-text {
+.ref-sent + :is(.ws-user-text, .ws-sent-markdown) {
   margin-top: 12px;
 }
 .ref-picker [data-slot="command-list"] {

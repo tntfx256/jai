@@ -10,7 +10,7 @@ export interface RoutePlan {
   why: string;
 }
 
-import type { Route } from "./contracts.ts";
+import type { Route, RouteQuota } from "./contracts.ts";
 
 /** What the engine passes to a router slot's `route` (selectRoute in @jai/router-plugin/select) to choose a route for a turn. */
 export interface RouterInput {
@@ -23,6 +23,10 @@ export interface RouterInput {
   defaults?: { quick?: string; reasoning?: string };
   quotaFor?: (route: Route) => any;
   inFlightFor?: (route: Route) => number;
+  /** Serializable quota map keyed by `route.id` for out-of-process routers. */
+  quotaMap?: Readonly<Record<string, RouteQuota>>;
+  /** Serializable in-flight count map keyed by `route.id` for out-of-process routers. */
+  inFlightMap?: Readonly<Record<string, number>>;
   maxRunsPerAccount?: number;
   /** cards@1's plan for the turn (model-catalog.ts `planTurn`); absent under keywords@1. */
   plan?: RoutePlan;
@@ -67,7 +71,9 @@ export interface TurnFacts {
 export interface RouteTurn {
   messages: readonly TurnMessage[];
   /** Read only when the plan is made anew: a checkpoint continuation keeps the plan before it, and reads none of these. */
-  facts(): TurnFacts;
+  facts?(): TurnFacts;
+  /** Serializable snapshot of `facts()` for out-of-process routers. */
+  factsData?: TurnFacts;
 }
 
 /** What a pass may choose from: the models of the day, the older ones kept only as a saved default, and the effort they run at. */
@@ -101,23 +107,31 @@ export interface RouterSlot {
   id: string;
   version: number;
   /** Once per turn, Automatic only: the plan for the turn, or null for none. */
-  plan(turn: RouteTurn): RoutePlan | null;
+  plan(turn: RouteTurn): RoutePlan | null | Promise<RoutePlan | null>;
   /** The routes a pass may choose from, and the effort they run at. */
-  admit(plan: RoutePlan | null, current: Route[], saved: Route[], facts: AdmitFacts): Admission;
+  admit(
+    plan: RoutePlan | null,
+    current: Route[],
+    saved: Route[],
+    facts: AdmitFacts,
+  ): Admission | Promise<Admission>;
   /** The effort a route runs at, when `requested` is the effort the pass asks for. */
   effortFor(
     route: Pick<Route, "efforts" | "defaultEffort">,
     plan: RoutePlan | null,
     requested: string | undefined,
-  ): string | undefined;
+  ): string | undefined | Promise<string | undefined>;
   /** Whether a route of the model the turn is on can take the next try, when `admitted` is the effort the pass admitted. */
   keepsModel(
     route: Pick<Route, "efforts" | "defaultEffort">,
     plan: RoutePlan | null,
     admitted: string | undefined,
-  ): boolean;
+  ): boolean | Promise<boolean>;
   /** The effort a cooled-down account is checked at, when `requested` is the chat's effort. */
-  turnEffort(plan: RoutePlan | null, requested: string | undefined): string | undefined;
+  turnEffort(
+    plan: RoutePlan | null,
+    requested: string | undefined,
+  ): string | undefined | Promise<string | undefined>;
   /**
    * The pick, on every pass: the route and the reason for it, from the routes the pass may choose from. For Automatic it chooses among
    * them (by `plan`, when there is one); for a pinned model it places the account. It gives a route of `input.routes` or
@@ -125,8 +139,10 @@ export interface RouterSlot {
    */
   route(input: RouterInput): RouterChoice | Promise<RouterChoice>;
   /** What the reply's metrics keep of the plan, or null for none. */
-  record(plan: RoutePlan | null): {
-    plan: Pick<RoutePlan, "profile" | "tier" | "effort">;
-    why: string;
-  } | null;
+  record(
+    plan: RoutePlan | null,
+  ):
+    | { plan: Pick<RoutePlan, "profile" | "tier" | "effort">; why: string }
+    | null
+    | Promise<{ plan: Pick<RoutePlan, "profile" | "tier" | "effort">; why: string } | null>;
 }

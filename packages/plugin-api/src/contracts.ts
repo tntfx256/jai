@@ -171,6 +171,20 @@ export interface SpillMeta {
   capped?: boolean;
 }
 
+/**
+ * A generic confirmation/proposal card requested by an organizer or tool plugin (Apply / Don't Apply),
+ * replacing hardcoded planner-specific write-tool lists in Core.
+ */
+export interface ToolProposalCard {
+  id?: string;
+  kind: string;
+  title: string;
+  summary?: string;
+  detail?: Record<string, unknown>;
+  applyLabel?: string;
+  dismissLabel?: string;
+}
+
 export interface ToolResult {
   content: string;
   isError?: boolean;
@@ -180,8 +194,10 @@ export interface ToolResult {
    * history, the log or a later turn. A failed call carries none.
    */
   images?: readonly ImagePart[];
-  /** What tool history keeps instead of `content`, when the content holds workspace text the history must not. Never sent to the model. */
+  /** What tool history keeps instead of `content`, when the content holds workspace text or other people's data the history must not. Never sent to the model. */
   record?: string;
+  /** Optional confirmation/proposal card emitted by an organizer or write-proposing tool plugin. */
+  proposalCard?: ToolProposalCard;
 }
 
 /** The engine's side of tool use for one turn: what it offers and how it runs a call. */
@@ -306,9 +322,135 @@ export interface DiscoveryProblem {
   status?: number;
 }
 
+/** ADR 0001 D15: core routing-authority metadata declared per provider plugin. */
+export interface ProviderAuthority {
+  /** Subscription plan vs user-billed API key. */
+  billing: "subscription" | "api-key";
+  /** Whether tool results from this provider may be shared across turns with other providers that also set `sharesResults: true`. */
+  sharesResults?: boolean;
+  /** Only one connected account is active at a time (e.g. ChatGPT). */
+  singleActiveAccount?: boolean;
+  /** 'account' (default): usage limits belong to the account; 'route': to one model of it. */
+  quotaScope?: "account" | "route";
+  /** Provider reports quota patches from response headers during a turn. */
+  reportsQuota?: boolean;
+  /** Routes depend on the pinned selection, so discoveries for different pins are cached apart. */
+  routesDependOnPin?: boolean;
+  /** Available only through an explicit user selection, excluded from Automatic discovery. */
+  explicitOnly?: boolean;
+  /** Picker/Automatic discovery timeout in ms; a pin waits for its model. */
+  discoveryTimeoutMs?: number;
+  /** Provider manages its own agentic tool loop and session state (Route C / ACP). */
+  managedSession?: boolean;
+}
+
+/** Serializable image-admission state for a cross-process ModelSession (no sync token callbacks). */
+export interface SessionMediaPolicy {
+  /** Route fields passed to Core's local `estimateMediaTokens(image, route)`. */
+  route: Pick<Route, "provider" | "model" | "wireModel">;
+  /** Base64/wire bytes already held by the opening request (including user attachments). */
+  bytes: number;
+  /** Estimated media token units (`tokens * 4`) held by tool pictures so far. */
+  units: number;
+}
+
+/** Serializable continuation descriptor carried by an OutputLimitError. */
+export interface OutputLimitContinuation {
+  chars: number;
+  /** Asserts that the staged continuation contains all text emitted by the capped response, exactly as emitted. */
+  includesText?: boolean;
+  /** Optional in-process commit callback; cross-process sessions omit this and implement `session.commitContinuation()`. */
+  commit?: () => void | Promise<void>;
+}
+
+/** Result of `ModelSession.maskObservations`: reclaimed text chars, or chars plus updated media totals for cross-process sessions. */
+export type MaskObservationsResult =
+  | number
+  | { reclaimed: number; mediaUnits?: number; mediaBytes?: number };
+
+/** Serializable permission prompt forwarded by a managed ACP session (Route C). */
+export interface ManagedSessionPermissionRequest {
+  title: string;
+  detail?: string;
+  cwd?: string;
+}
+
+/** Result returned by a managed ACP session (Route C). */
+export interface ManagedSessionResult {
+  content: string;
+  agentSessionId?: string;
+}
+
+/** Serializable account summary reported by a provider plugin. */
+export interface ProviderAccountSummary {
+  id: string;
+  label?: string;
+  email?: string | null;
+  needsConsent?: boolean;
+  connected?: boolean;
+  canSignOut?: boolean;
+  signInAvailable?: boolean;
+  subscriptionType?: string;
+  keepsCliSignIn?: boolean;
+  inUse?: boolean;
+  detail?: string;
+}
+
+/** Serializable connection status reported by a provider plugin. */
+export interface ProviderStatusSummary {
+  id: string;
+  status: "connected" | "signed-out" | "unavailable";
+  detail?: string;
+}
+
+/** Serializable host callbacks for a managed ACP session (Route C). */
+export interface ManagedSessionHost {
+  askPermission?: (
+    request: ManagedSessionPermissionRequest,
+    signal?: AbortSignal,
+  ) => Promise<boolean>;
+}
+
+/**
+ * Uniform async contract for a model provider plugin (Routes A/B HTTP & CLI via `openSession`,
+ * or Route C managed ACP via `runManagedSession`), usable both in-process and over a plugin-host RPC bridge.
+ */
+export interface ProviderPlugin<Session = unknown, Retry = unknown> {
+  readonly id: string;
+  readonly label: string;
+  readonly providerIds: readonly string[];
+  readonly authority: ProviderAuthority;
+  routes(options?: {
+    pinned?: string;
+    timeoutMs?: number;
+    matchesPin?: (route: Route) => boolean;
+    signal?: AbortSignal;
+  }): Promise<Route[]>;
+  /** Routes A & B (HTTP & CLI): opens a session for Core's `runRounds` loop. */
+  openSession?(request: RunRequest): Promise<{ session: Session; retry?: Retry }>;
+  /** Route C (managed ACP): runs a provider-managed agent turn using host `askPermission` RPC. */
+  runManagedSession?(request: RunRequest, host?: ManagedSessionHost): Promise<ManagedSessionResult>;
+  listAccounts?(): Promise<ProviderAccountSummary[]>;
+  useAccount?(accountId: string): Promise<void>;
+  signIn?(accountId?: string): Promise<void>;
+  cancelSignIn?(): Promise<void>;
+  signOut?(accountId: string): Promise<void>;
+  saveKey?(key: string): Promise<void>;
+  removeKey?(): Promise<void>;
+  status?(): Promise<ProviderStatusSummary[]>;
+  /** ADR 0001 D17: drains in-flight sign-in or token refresh work (up to 20s) before Off/Remove. */
+  settle?(): Promise<void>;
+}
+
 /** What the engine needs from the providers: models to offer and a way to run one. */
 export interface Transport {
   run(request: RunRequest): Promise<RunResult>;
+  /** Optional session opener allowing Core (`ChatEngine`) to execute `runRounds` directly instead of inside a provider. */
+  openSession?(
+    request: RunRequest,
+  ): Promise<{ session: unknown; retry?: unknown; finalize?: (error?: unknown) => void } | null>;
+  /** ADR 0001 D15 core routing-authority metadata for a provider ID. */
+  authorityFor?(provider: string | undefined): ProviderAuthority | undefined;
   routes?(options?: {
     preferred?: string;
     includeKeys?: boolean;

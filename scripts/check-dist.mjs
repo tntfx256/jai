@@ -20,6 +20,7 @@ const packages = [
   "core",
   "core-client",
   "theme",
+  "memory-retrieval",
 ].concat(
   readdirSync(join(root, "packages", "plugins"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())

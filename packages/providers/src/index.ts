@@ -1,8 +1,24 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { modelKey, matchesModelSelection } from "@jai/plugin-api/models";
-import type { CodedError, RouteProvider, RunRequest, RunResult } from "./native-tools.ts";
-import type { ChatMessage, Route, RouteQuota } from "@jai/plugin-api/contracts";
-import type { DiscoveryProblem, RouteCooldown } from "@jai/plugin-api/contracts";
+import type {
+  CodedError,
+  ModelSession,
+  RetryOptions,
+  RouteProvider,
+  RunRequest,
+  RunResult,
+} from "./native-tools.ts";
+import { runRounds } from "./native-tools.ts";
+import type {
+  ChatMessage,
+  DiscoveryProblem,
+  ManagedSessionHost,
+  ProviderAuthority,
+  ProviderPlugin,
+  Route,
+  RouteCooldown,
+  RouteQuota,
+} from "@jai/plugin-api/contracts";
 import type { KeyedRouters } from "./keyed-routers.ts";
 export { modelKey } from "@jai/plugin-api/models";
 export type {
@@ -42,6 +58,8 @@ export interface SubscriptionAccount {
 /** A provider whose subscription accounts are connected through JAI. */
 export interface SubscriptionAdapter extends RouteProvider {
   listAccounts(): Promise<SubscriptionAccount[]>;
+  open?(request: RunRequest): Promise<ModelSession>;
+  retry?: RetryOptions;
 }
 
 /** What Settings shows about one subscription connection. */
@@ -79,7 +97,16 @@ export interface ProviderEntry {
     matchesPin?: (route: Route) => boolean;
     signal?: AbortSignal;
   }): Promise<Route[]>;
-  run(request: RunRequest): Promise<RunResult>;
+  /** Session opener for Routes A & B so Core (`ChatEngine`) runs `runRounds` directly instead of inside the provider. */
+  open?(
+    request: RunRequest,
+  ): Promise<ModelSession | { session: ModelSession; retry?: RetryOptions }>;
+  retry?: RetryOptions;
+  /** Route C (managed ACP) turn runner with host `askPermission` RPC. */
+  runManagedSession?(request: RunRequest, host?: ManagedSessionHost): Promise<RunResult>;
+  run?: (request: RunRequest) => Promise<RunResult>;
+  /** ADR 0001 D15 core routing-authority metadata. */
+  authority?: ProviderAuthority;
   /** Billed to an API key: left out of a discovery that excludes keys. */
   keyed?: boolean;
   /** Available through a user selection, outside Automatic discovery. */
@@ -92,6 +119,61 @@ export interface ProviderEntry {
   reportsQuota?: boolean;
   /** Its routes depend on the pinned selection, so discoveries for different pins are cached apart. */
   routesDependOnPin?: boolean;
+}
+
+/** Wraps any uniform `ProviderPlugin` (Routes A/B HTTP & CLI, or Route C managed ACP) as a `ProviderEntry`. */
+export function providerPluginEntry(
+  plugin: ProviderPlugin<ModelSession, RetryOptions>,
+  host?: ManagedSessionHost,
+): ProviderEntry {
+  const { authority } = plugin;
+  return {
+    ids: plugin.providerIds,
+    label: plugin.label,
+    authority,
+    keyed: authority.billing === "api-key",
+    explicitOnly: authority.explicitOnly,
+    discoveryTimeoutMs: authority.discoveryTimeoutMs,
+    quotaScope: authority.quotaScope,
+    reportsQuota: authority.reportsQuota,
+    routesDependOnPin: authority.routesDependOnPin,
+    routes: async ({ pinned, matchesPin, signal }) =>
+      (
+        await plugin.routes({
+          pinned,
+          matchesPin,
+          signal,
+          ...(pinned ? {} : { timeoutMs: authority.discoveryTimeoutMs }),
+        })
+      ).map((route) => ({
+        ...route,
+        ...(authority.billing === "api-key" ? { billing: "key" } : {}),
+        ...(authority.managedSession ? { managedSession: true } : {}),
+        providerLabel: route.providerLabel ?? plugin.label,
+        pickerVisible: route.pickerVisible ?? true,
+      })),
+    ...(plugin.openSession
+      ? {
+          open: (request) => plugin.openSession!(request),
+          run: async (request) => {
+            const opened = await plugin.openSession!(request);
+            return runRounds(opened.session, { ...request, retry: opened.retry });
+          },
+        }
+      : plugin.runManagedSession
+        ? {
+            runManagedSession: (request, overrideHost) =>
+              plugin.runManagedSession!(request, overrideHost ?? host),
+            run: (request) => plugin.runManagedSession!(request, host),
+          }
+        : {
+            run: async () => {
+              throw new Error(
+                `Provider plugin "${plugin.id}" implements neither openSession nor runManagedSession.`,
+              );
+            },
+          }),
+  };
 }
 
 export interface TransportOptions {
@@ -183,7 +265,17 @@ export function createTransport({
               ids: [id],
               label: "ChatGPT",
               routes: ({ signal }) => adapter.routes({ signal }),
+              ...(adapter.open
+                ? { open: (request) => adapter.open!(request), retry: adapter.retry }
+                : {}),
               run: (request) => adapter.run(request),
+              authority: {
+                billing: "subscription",
+                sharesResults: true,
+                singleActiveAccount: true,
+                quotaScope: "account",
+                reportsQuota: true,
+              },
               reportsQuota: true,
             },
           ]
@@ -195,7 +287,17 @@ export function createTransport({
             ids: ["claude"],
             label: "Claude",
             routes: () => claude.routes(),
+            ...(claude.open
+              ? { open: (request) => claude.open!(request), retry: claude.retry }
+              : {}),
             run: (request) => claude.run(request),
+            authority: {
+              billing: "subscription",
+              sharesResults: true,
+              quotaScope: "account",
+              explicitOnly: true,
+              discoveryTimeoutMs: 6_000,
+            },
             explicitOnly: true,
             discoveryTimeoutMs: 6_000,
           } satisfies ProviderEntry,
@@ -209,6 +311,15 @@ export function createTransport({
             explicitOnly: antigravity.explicitOnly,
             routes: ({ matchesPin }) => antigravity.routes({ timeoutMs: 4500, matchesPin }),
             run: (request) => antigravity.run(request),
+            authority: {
+              billing: "subscription",
+              sharesResults: false,
+              quotaScope: "route",
+              explicitOnly: antigravity.explicitOnly,
+              discoveryTimeoutMs: 6500,
+              routesDependOnPin: true,
+              managedSession: true,
+            },
             quotaScope: "route",
             discoveryTimeoutMs: 6500,
             routesDependOnPin: true,
@@ -221,7 +332,16 @@ export function createTransport({
             ids: [...keyedProviders],
             label: "The API-key routers",
             routes: ({ pinned }) => keyedRouters.routes({ provider: pinned }),
+            ...(keyedRouters.open
+              ? { open: (request) => keyedRouters.open!(request), retry: keyedRouters.retry }
+              : {}),
             run: (request) => keyedRouters.run(request),
+            authority: {
+              billing: "api-key",
+              sharesResults: false,
+              quotaScope: "account",
+              discoveryTimeoutMs: 5500,
+            },
             keyed: true,
             discoveryTimeoutMs: 5500,
           } satisfies ProviderEntry,
@@ -231,6 +351,21 @@ export function createTransport({
   ];
   const entryFor = (provider: string | undefined) =>
     registry.find((entry) => entry.ids.includes(provider!));
+  const authorityFor = (provider: string | undefined): ProviderAuthority | undefined => {
+    const entry = entryFor(provider);
+    if (!entry) return undefined;
+    return (
+      entry.authority ?? {
+        billing: entry.keyed ? "api-key" : "subscription",
+        sharesResults: false,
+        quotaScope: entry.quotaScope ?? "account",
+        reportsQuota: entry.reportsQuota,
+        routesDependOnPin: entry.routesDependOnPin,
+        explicitOnly: entry.explicitOnly,
+        discoveryTimeoutMs: entry.discoveryTimeoutMs,
+      }
+    );
+  };
   const exhausted = new Map<string, { until: number; estimated: boolean }>();
   let knownRoutes: Route[] = [];
   const accountRemovals = new Map<string, number>();
@@ -542,90 +677,120 @@ export function createTransport({
     // A copy: what the cache keeps and the callers read does not change afterwards.
     return { routes, problems: [...problems] };
   }
-  async function run(request: RunRequest) {
-    noteQuota(request.route, { lastUsedAt: now() });
-    try {
-      return await send(request);
+  const recordFailure = (
+    entry: ProviderEntry,
+    route: Route,
+    accountUnchanged: () => boolean,
+    error: unknown,
+  ) => {
+    if ((error as CodedError | undefined)?.code === "QUOTA_EXHAUSTED" && accountUnchanged()) {
+      // Where a limit belongs to one model, it does so even when the service omits the scope.
+      if (entry.quotaScope === "route" && (error as CodedError).scope === undefined)
+        (error as CodedError).scope = route.model;
+      knownRoutes = [...new Map([...knownRoutes, route].map((item) => [item.id, item])).values()];
+      rememberQuota(route, error as CodedError);
     }
-    // A failed turn may mean a sign-in or catalog changed, so the next discovery starts fresh.
-    catch (error) {
-      if ((error as Error | undefined)?.name !== "AbortError") invalidateRoutes();
+    if ((error as Error | undefined)?.name !== "AbortError") invalidateRoutes();
+  };
+  const buildEntryRequest = (
+    entry: ProviderEntry,
+    request: RunRequest,
+    accountUnchanged: () => boolean,
+  ): RunRequest => ({
+    route: request.route,
+    messages: request.messages,
+    signal: request.signal,
+    ...(request.cancelProviderDiscovery ? { cancelProviderDiscovery: true } : {}),
+    onDelta: request.onDelta ?? (() => {}),
+    onUsage: request.onUsage ?? (() => {}),
+    ...(request.onRound ? { onRound: request.onRound } : {}),
+    ...(request.tools ? { tools: request.tools } : {}),
+    ...(request.cacheKey ? { cacheKey: request.cacheKey } : {}),
+    ...(request.agentSession ? { agentSession: request.agentSession } : {}),
+    systemChannel: request.systemChannel ?? false,
+    ...(request.contextBudget ? { contextBudget: request.contextBudget } : {}),
+    ...(request.userTurn ? { userTurn: request.userTurn } : {}),
+    ...(request.chatPick ? { chatPick: request.chatPick } : {}),
+    retryRateLimits: request.retryRateLimits,
+    ...(request.keepRecentRounds !== undefined
+      ? { keepRecentRounds: request.keepRecentRounds }
+      : {}),
+    ...(request.proactiveKeepRecentRounds !== undefined
+      ? { proactiveKeepRecentRounds: request.proactiveKeepRecentRounds }
+      : {}),
+    ...(request.proactiveMaskMinChars !== undefined
+      ? { proactiveMaskMinChars: request.proactiveMaskMinChars }
+      : {}),
+    ...(request.proactiveMinBudgetShare !== undefined
+      ? { proactiveMinBudgetShare: request.proactiveMinBudgetShare }
+      : {}),
+    ...(request.pollSteering ? { pollSteering: request.pollSteering } : {}),
+    ...(request.trace ? { trace: request.trace } : {}),
+    ...(entry.reportsQuota
+      ? {
+          onQuota: (patch: RouteQuota) => {
+            if (accountUnchanged()) noteQuota(request.route, patch);
+          },
+        }
+      : {}),
+  });
+  const unwrapOpened = (
+    opened: ModelSession | { session: ModelSession; retry?: RetryOptions },
+    fallbackRetry?: RetryOptions,
+  ) =>
+    "session" in opened && opened.session
+      ? { session: opened.session, retry: opened.retry ?? fallbackRetry }
+      : { session: opened as ModelSession, retry: fallbackRetry };
+  /** Opens a session so Core (`ChatEngine`) can run `runRounds` directly; returns `null` for managed/legacy providers. */
+  async function openSession(request: RunRequest) {
+    const entry = entryFor(request.route?.provider);
+    if (!entry) throw new Error("Unknown route");
+    if (!entry.open) return null;
+    noteQuota(request.route, { lastUsedAt: now() });
+    const accountKey = accountRemovalKey(request.route);
+    const removal = accountKey ? accountRemovals.get(accountKey) : undefined;
+    const accountUnchanged = () => !accountKey || accountRemovals.get(accountKey) === removal;
+    try {
+      const prepared = buildEntryRequest(entry, request, accountUnchanged);
+      const { session, retry } = unwrapOpened(await entry.open(prepared), entry.retry);
+      return {
+        session,
+        retry,
+        finalize: (error?: unknown) => {
+          if (error !== undefined) recordFailure(entry, request.route, accountUnchanged, error);
+        },
+      };
+    } catch (error) {
+      recordFailure(entry, request.route, accountUnchanged, error);
       throw error;
     }
   }
-  async function send({
-    route,
-    messages,
-    signal,
-    cancelProviderDiscovery,
-    onDelta = () => {},
-    onUsage = () => {},
-    onRound,
-    systemChannel = false,
-    contextBudget,
-    userTurn,
-    chatPick,
-    cacheKey,
-    agentSession,
-    tools,
-    retryRateLimits,
-    keepRecentRounds,
-    proactiveKeepRecentRounds,
-    proactiveMaskMinChars,
-    proactiveMinBudgetShare,
-    pollSteering,
-    trace,
-  }: RunRequest): Promise<RunResult> {
-    const entry = entryFor(route?.provider);
-    const accountKey = accountRemovalKey(route);
+  async function run(request: RunRequest): Promise<RunResult> {
+    const entry = entryFor(request.route?.provider);
+    if (!entry) throw new Error("Unknown route");
+    noteQuota(request.route, { lastUsedAt: now() });
+    const accountKey = accountRemovalKey(request.route);
     const removal = accountKey ? accountRemovals.get(accountKey) : undefined;
     const accountUnchanged = () => !accountKey || accountRemovals.get(accountKey) === removal;
-    if (!entry) throw new Error("Unknown route");
     try {
-      return await entry.run({
-        route,
-        messages,
-        signal,
-        ...(cancelProviderDiscovery ? { cancelProviderDiscovery } : {}),
-        onDelta,
-        onUsage,
-        ...(onRound ? { onRound } : {}),
-        ...(tools ? { tools } : {}),
-        ...(cacheKey ? { cacheKey } : {}),
-        ...(agentSession ? { agentSession } : {}),
-        systemChannel,
-        ...(contextBudget ? { contextBudget } : {}),
-        ...(userTurn ? { userTurn } : {}),
-        ...(chatPick ? { chatPick } : {}),
-        retryRateLimits,
-        ...(keepRecentRounds !== undefined ? { keepRecentRounds } : {}),
-        ...(proactiveKeepRecentRounds !== undefined ? { proactiveKeepRecentRounds } : {}),
-        ...(proactiveMaskMinChars !== undefined ? { proactiveMaskMinChars } : {}),
-        ...(proactiveMinBudgetShare !== undefined ? { proactiveMinBudgetShare } : {}),
-        ...(pollSteering ? { pollSteering } : {}),
-        ...(trace ? { trace } : {}),
-        ...(entry.reportsQuota
-          ? {
-              onQuota: (patch: RouteQuota) => {
-                if (accountUnchanged()) noteQuota(route, patch);
-              },
-            }
-          : {}),
-      });
-    } catch (error) {
-      if ((error as CodedError | undefined)?.code === "QUOTA_EXHAUSTED" && accountUnchanged()) {
-        // Where a limit belongs to one model, it does so even when the service omits the scope.
-        if (entry.quotaScope === "route" && (error as CodedError).scope === undefined)
-          (error as CodedError).scope = route.model;
-        knownRoutes = [...new Map([...knownRoutes, route].map((item) => [item.id, item])).values()];
-        rememberQuota(route, error as CodedError);
+      const prepared = buildEntryRequest(entry, request, accountUnchanged);
+      if (entry.open) {
+        const { session, retry } = unwrapOpened(await entry.open(prepared), entry.retry);
+        return await runRounds(session, { ...prepared, retry });
       }
+      if (entry.runManagedSession) return await entry.runManagedSession(prepared);
+      if (entry.run) return await entry.run(prepared);
+      throw new Error("Unknown route");
+    } catch (error) {
+      recordFailure(entry, request.route, accountUnchanged, error);
       throw error;
     }
   }
   return {
     routes,
     routesDetailed,
+    openSession,
+    authorityFor,
     run,
     subscriptionStatuses,
     signIn,

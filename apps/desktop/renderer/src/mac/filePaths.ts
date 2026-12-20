@@ -62,10 +62,10 @@ const decodePath = (text: string) =>
 /**
  * The file a Markdown link points at, when its target is a local path: a file: address (no host, or localhost), an absolute path or a
  * path from the home folder. The parser percent-encodes a target written in angle brackets, so both forms are decoded, and a query or
- * fragment (#page=3, #L10) is left out as it is for a file: address. A web-relative target such as `docs/a` or `//host/a` is not a path.
- * The result is read as a path in code is, so it stays plain text unless the file exists.
+ * fragment (#page=3, #L10) is left out as it is for a file: address. Sent messages can opt in to workspace-relative file links such as
+ * `docs/plan.md`; protocol-relative web addresses (`//host/a`) are never file links. The result stays plain text unless the file exists.
  */
-export function linkPath(href: string | null | undefined): string | null {
+export function linkPath(href: string | null | undefined, relative = false): string | null {
   if (!href) return null;
   let raw: string;
   if (/^file:/i.test(href)) {
@@ -78,7 +78,11 @@ export function linkPath(href: string | null | undefined): string | null {
     if (url.host && url.hostname !== "localhost") return null;
     raw = url.pathname;
   } else if (/^(?:\/(?!\/)|~\/)/.test(href)) raw = href.replace(/[?#].*$/, "");
-  else return null;
+  else if (relative && !/^[a-z][a-z0-9+.-]*:|^[\\/#?]/i.test(href)) {
+    const path = decodePath(href.replace(/[?#].*$/, "")).trim();
+    // Don't reinterpret an encoded scheme or rooted path as a workspace link.
+    return /^[a-z][a-z0-9+.-]*:|^[~\\/]/i.test(path) ? null : pathCandidate(path);
+  } else return null;
   raw = decodePath(raw);
   if (!/^(?:\/|~\/)/.test(raw)) return null;
   return pathCandidate(raw);

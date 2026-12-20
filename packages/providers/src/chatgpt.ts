@@ -999,5 +999,5 @@ export function createChatGPT({
   }
   const run = async (request: RunRequest): Promise<RunResult> =>
     runRounds(await open(request), { ...request, retry });
-  return { routes, open, run, listAccounts: () => accounts.list() };
+  return { routes, open, retry, run, listAccounts: () => accounts.list() };
 }

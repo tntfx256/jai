@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@jai/ui/components/ui/button";
 import type { ToolActivityEntry } from "@jai/plugin-api/contracts";
-import { ChatMarkdown, ChatTranscriptItem } from "./ChatTranscript";
+import { ChatMarkdown, ChatTranscriptItem, SentMarkdown } from "./ChatTranscript";
 import type { Chat } from "./chatStore";
 import { useChatThumbs } from "./thumbStore";
 import { useSessionShell } from "./SessionShell";
@@ -20,6 +20,7 @@ import { SkillSaveCard } from "./SkillSaveCard";
 import type { Ref } from "@jai/plugin-api/refs";
 import { SentRefs } from "./Refs";
 import { LinkRouteContext, PathRouteContext } from "./LinkMenu";
+import { ScheduledEmailText } from "./ScheduledEmailText";
 import { describeRef } from "./useRefDetails";
 
 // The newest message the user sent (sent or queued), so the transcript can follow it.
@@ -132,6 +133,7 @@ export function useToolsByMessage(chatId: string | undefined) {
 type MessageRowProps = {
   chatId: string;
   chatRole: Chat["role"];
+  scheduledFirstMessage: boolean;
   message: Chat["messages"][number];
   isLast: boolean;
   messageTools: readonly ToolActivityEntry[];
@@ -149,6 +151,7 @@ type MessageRowProps = {
 const MessageRow = React.memo(function MessageRow({
   chatId,
   chatRole,
+  scheduledFirstMessage,
   message,
   isLast,
   messageTools,
@@ -258,13 +261,16 @@ const MessageRow = React.memo(function MessageRow({
               <JobRefStrip entries={messageTools as ToolActivityEntry[]} />
             </>
           )}
-          {user && message.refs?.length ? (
+          {user ? (
             <>
               {renderSentRefs(message.refs, chatId)}
-              {message.content && <div className="ws-user-text">{message.content}</div>}
+              {message.content &&
+                (scheduledFirstMessage ? (
+                  <ScheduledEmailText text={message.content} />
+                ) : (
+                  <SentMarkdown content={message.content} />
+                ))}
             </>
-          ) : user ? (
-            message.content
           ) : compacted ? (
             <>
               {compacted.said && <ChatMarkdown content={compacted.said} />}
@@ -297,8 +303,10 @@ export const ConversationItems = React.memo(function ConversationItems({
   chat: c,
   tools,
   first = 0,
+  scheduleDiscussion = false,
 }: {
   chat: Chat;
+  scheduleDiscussion?: boolean;
   tools: Map<string, ToolActivityEntry[]>;
   /** The index of the first message to draw: the ones before it are not on screen (TranscriptWindow.tsx). */
   first?: number;
@@ -375,6 +383,7 @@ export const ConversationItems = React.memo(function ConversationItems({
             key={message.id}
             chatId={c.id}
             chatRole={c.role}
+            scheduledFirstMessage={!scheduleDiscussion && Boolean(c.scheduleId) && first + i === 0}
             message={message}
             isLast={message === lastMessage}
             messageTools={tools.get(message.id) ?? EMPTY_TOOLS}

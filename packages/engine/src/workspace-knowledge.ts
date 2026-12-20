@@ -964,15 +964,37 @@ export function createWorkspaceKnowledge({
         a.source.localeCompare(b.source)
       );
     });
-    const byEntry = new Map<FoundSkill, Candidate>(
-      candidates.map((candidate) => {
-        const { name, description, source, error, revision } = candidate;
-        return [{ name, description, source, revision, ...(error ? { error } : {}) }, candidate];
-      }),
-    );
-    const catalog = [...selectSkills([...byEntry.keys()])];
-    /** What the turn has: the catalogue and both readers go by it. */
-    const skills = catalog.map((entry) => byEntry.get(entry)!);
+    const bySource = new Map<string, { entry: FoundSkill; candidate: Candidate }>();
+    const foundEntries: FoundSkill[] = candidates.map((candidate) => {
+      const { name, description, source, error, revision } = candidate;
+      const entry: FoundSkill = {
+        name,
+        description,
+        source,
+        revision,
+        ...(error ? { error } : {}),
+      };
+      bySource.set(candidate.source, { entry, candidate });
+      return entry;
+    });
+    const selectedEntries = [...(await selectSkills(foundEntries))];
+    /**
+     * What the turn has: the catalogue and both readers go by it. Keyed by canonical source,
+     * deduplicated, and rebuilt from the engine's own `entry` so an out-of-process Skills plugin
+     * cannot mutate names/descriptions/errors or duplicate entries.
+     */
+    const seenSources = new Set<string>();
+    const matched: { entry: FoundSkill; candidate: Candidate }[] = [];
+    for (const returned of selectedEntries) {
+      if (!returned || typeof returned.source !== "string" || seenSources.has(returned.source))
+        continue;
+      const canonical = bySource.get(returned.source);
+      if (!canonical) continue;
+      seenSources.add(returned.source);
+      matched.push(canonical);
+    }
+    const catalog = matched.map((pair) => pair.entry);
+    const skills = matched.map((pair) => pair.candidate);
     // A skill the turn doesn't have is not one of its sources.
     const dropped = new Set(
       candidates.filter((candidate) => !skills.includes(candidate)).map((c) => c.source),

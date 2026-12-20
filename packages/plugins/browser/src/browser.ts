@@ -107,7 +107,9 @@ async function uploadFiles(
   const files: string[] = [];
   for (const target of targets) {
     if (target.startsWith(ATTACHMENT)) {
-      const found = execution.browser!.attachmentFile?.(target.slice(ATTACHMENT.length).trim()) ?? {
+      const found = (await execution.browser!.attachmentFile?.(
+        target.slice(ATTACHMENT.length).trim(),
+      )) ?? {
         refused: "files attached to the chat cannot be uploaded here",
       };
       if ("refused" in found) return found;

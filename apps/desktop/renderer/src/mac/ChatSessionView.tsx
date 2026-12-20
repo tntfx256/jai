@@ -58,8 +58,10 @@ function transcriptPosition(viewport: HTMLDivElement): ScrollPosition {
 function SessionTranscript({
   chat,
   tools,
+  scheduleDiscussion,
 }: {
   chat: Chat;
+  scheduleDiscussion: boolean;
   tools: React.ComponentProps<typeof ConversationItems>["tools"];
 }) {
   const { error } = useSessionShell();
@@ -111,7 +113,12 @@ function SessionTranscript({
             <strong>What’s on your mind?</strong>Start a conversation with JAI.
           </div>
         )}
-        <ConversationItems chat={chat} tools={tools} first={messageWindow.first} />
+        <ConversationItems
+          chat={chat}
+          tools={tools}
+          first={messageWindow.first}
+          scheduleDiscussion={scheduleDiscussion}
+        />
         {/* A reply that failed already says why; the failed send's error is shown only when it says something else. */}
         {error && error !== chat.messages.at(-1)?.error && <p role="alert">{error}</p>}
       </ChatTranscript>
@@ -130,12 +137,15 @@ export function ChatSessionView({
   chatId,
   empty,
   placeholder,
+  scheduleDiscussion = false,
 }: {
   chatId: string;
   /** Drawn in place of the transcript while the chat has no messages (a schedule's chat: what to ask). */
   empty?: React.ReactNode;
   /** The composer's words while nothing is typed and no card asks. */
   placeholder?: string;
+  /** The schedule’s own chat, not an automated run. */
+  scheduleDiscussion?: boolean;
 }) {
   if (typeof __JAI_BENCH__ !== "undefined" && __JAI_BENCH__) benchRender("ChatSessionView");
   const section = React.useRef<HTMLElement>(null);
@@ -254,7 +264,12 @@ export function ChatSessionView({
           {error && <p role="alert">{error}</p>}
         </>
       ) : chat ? (
-        <SessionTranscript key={chat.id} chat={chat} tools={tools} />
+        <SessionTranscript
+          key={chat.id}
+          chat={chat}
+          tools={tools}
+          scheduleDiscussion={scheduleDiscussion}
+        />
       ) : (
         // The transcript of a chat that has not been read yet: the transcript's own place with nothing in it (and no empty state,
         // which would say the chat has no messages), so the title, the sidebar and the composer do not move. When the read failed

@@ -63,6 +63,10 @@ export interface Route {
   effortModels?: Record<string, string>;
   /** The exact wire model chosen for this turn, or the one an older route ID named. */
   wireModel?: string;
+  /** Explicit picker visibility declared by the provider. */
+  pickerVisible?: boolean;
+  /** Provider group label supplied by the provider. */
+  providerLabel?: string;
 }
 
 /** A subscription model with a provider reset time or JAI’s estimated retry time. */
@@ -341,6 +345,8 @@ export type Chat = {
   preferredRoute: string;
   preferredEffort: string | null;
   taskClass?: string | null;
+  /** The schedule that started this run, as returned by getChat(). */
+  scheduleId?: string | null;
   role?: string;
   parentChatId?: string | null;
   folderId?: string | null;

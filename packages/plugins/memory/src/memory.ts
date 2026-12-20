@@ -35,8 +35,14 @@ import type {
   RecallCandidate,
   RecallScorer,
 } from "@jai/plugin-api/recall";
-import type { Embedder } from "@jai/plugin-api/memory";
-import type { MemoryWriteRequest } from "@jai/plugin-api/memory";
+import type {
+  Embedder,
+  MemoryHostServices,
+  MemorySlot,
+  MemoryStoredEntry,
+  MemoryWriteRequest,
+} from "@jai/plugin-api/memory";
+export type { MemoryHostServices, MemorySlot, MemoryStoredEntry } from "@jai/plugin-api/memory";
 
 /**
  * The memory system behind JAI's engine: what a turn is given from memory, what memory_write does, how a finished turn
@@ -48,7 +54,7 @@ import type { MemoryWriteRequest } from "@jai/plugin-api/memory";
  * Every method that changes rows runs inside the caller's transaction unless it says otherwise, and work a memory leaves
  * behind (pending reflections, stored rows) belongs to it: the engine never hands it to another implementation.
  */
-export interface MemorySystem {
+export interface MemorySystem extends MemorySlot {
   /** Name and version, recorded with each reply's route details and each eval trial, so results say which memory ran. */
   readonly id: string;
   readonly version: number;
@@ -193,6 +199,22 @@ export function createLearnedMemory(
     ...(v3 ? { includeTimestamps: true, stableMemoryTools: true, stableMemoryPrefix: true } : {}),
     repair: (storeId) => {
       store.repair(storeId);
+    },
+    list: (storeId, opts) =>
+      store.list(storeId, opts).map(({ id, rev, kind, name, text, reach, revisedAt }) => ({
+        id,
+        rev,
+        kind,
+        name,
+        text,
+        reach,
+        ...(revisedAt ? { revisedAt } : {}),
+      })),
+    remove: (_storeId, id) => {
+      const existing = store.get(id);
+      if (!existing) return false;
+      store.retire(id, "Removed via memory slot");
+      return true;
     },
     recallInputs: (storeId) =>
       store.list(storeId, { kind: "memory" }).map(({ id, rev, name, text, reach, revisedAt }) => ({

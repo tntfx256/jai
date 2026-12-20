@@ -209,6 +209,7 @@ const protectedPairs: Pair[] = [
 const aestheticPairs: Pair[] = [
   ["mutedText", "card", 4.5],
   ["link", "card", 4.5],
+  ["link", "inset", 4.5],
   ...colorRoles
     .filter(
       (role) => role.startsWith("syntax") || role.startsWith("git") || role.startsWith("terminal"),

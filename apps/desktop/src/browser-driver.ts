@@ -132,7 +132,10 @@ export type DriverApi = Omit<BrowserApi, "tabs">;
 /** A tool's picture wider than this is shrunk before the model sees it (the engine's `MEDIA_LIMITS.maxImageDimension`). */
 const SHRUNK_OVER = 2048;
 /** The send gate as the driver asks it, for its tab (browser.ts adds which tab; the engine answers): see SendGate. */
-export type DriverSendGate = (request: { url: string; control: string }) => SendVerdict;
+export type DriverSendGate = (request: {
+  url: string;
+  control: string;
+}) => SendVerdict | Promise<SendVerdict>;
 export interface DriverOptions {
   port: BrowserPort;
   clock?: Clock;
@@ -794,13 +797,32 @@ export function createBrowserDriver(options: DriverOptions) {
    * there). `sent`; or not sent, because the page is not the one the text went into: `taken`, the person took the tab elsewhere, or
    * `moved`, the page went on by itself (a code that submits itself once it is complete), which is not a failure of the call.
    */
-  async function pressEnter(call: Call, c: CdpSession, node: NodeHandle) {
+  async function pressEnter(call: Call, c: CdpSession, node?: NodeHandle, pin?: EnterPin) {
     try {
-      await call.until(send(call, c, keyPress("Enter"), node));
-      return "sent" as const;
+      if (!pin) {
+        await call.until(send(call, c, keyPress("Enter"), node));
+        return "sent" as const;
+      }
+      return await call.until(
+        c.turn(call.stopped, async (dispatch) => {
+          if (!onSamePage(call, c, node)) return strandedBy(call);
+          if (!pin.current() || !sameFocus(pin.focus, await focusNow(call, c)))
+            return "focus-changed" as const;
+          // Revalidate the approved send and focus at the front of the input queue.
+          // A change to the control takes a new call, never a second attempt with the old approval.
+          const sends = await pin.readSends();
+          if (sends !== pin.sends || !sameFocus(pin.focus, await focusNow(call, c)))
+            return "focus-changed" as const;
+          if (!onSamePage(call, c, node)) return strandedBy(call);
+          if (!pin.current()) return "focus-changed" as const;
+          await dispatch(keyPress("Enter"), () => onSamePage(call, c, node) && pin.current());
+          call.sent = true;
+          return "sent" as const;
+        }),
+      );
     } catch (error) {
       if (!(error instanceof PageChangedError)) throw error;
-      return strandedBy(call);
+      return onSamePage(call, c, node) && pin ? ("focus-changed" as const) : strandedBy(call);
     }
   }
   const ENTER_MOVED = "Enter was not sent: the page moved on after the text went in";
@@ -1474,15 +1496,15 @@ export function createBrowserDriver(options: DriverOptions) {
    * The send gate. `sends` is the page's name for what would send, or
    * null: null when the action goes on, or the held result, which says what the engine did about it (it asks the user on a card).
    */
-  function sendHeld(
+  async function sendHeld(
     call: Call,
     gate: DriverSendGate | undefined,
     verb: string,
     label: string,
     sends: unknown,
-  ): BrowserResult | null {
+  ): Promise<BrowserResult | null> {
     if (!gate || typeof sends !== "string" || !sends) return null;
-    const verdict = gate({ url: port.url(), control: sends });
+    const verdict = await gate({ url: port.url(), control: sends });
     call.check();
     if ("allowed" in verdict && verdict.allowed === true) return null;
     return failed(
@@ -1498,6 +1520,72 @@ export function createBrowserDriver(options: DriverOptions) {
     return onNode(call, c, node, SEND_CHECK, ["enter"]);
   }
   const ENTER_GONE = "Enter was not sent: the field went away before it could be checked";
+  const ENTER_FOCUS_CHANGED =
+    "Enter was not sent: the focused control or what Enter would send changed; read the page and try again";
+
+  type EnterPin = {
+    focus: ActiveElement;
+    sends: unknown;
+    readSends: () => Promise<unknown>;
+    current: () => boolean;
+  };
+
+  function sameFocus(before: ActiveElement, after: ActiveElement): boolean {
+    if (before.kind === "none") return after.kind === "none";
+    return (
+      before.kind === "element" &&
+      after.kind === "element" &&
+      before.sessionId === after.sessionId &&
+      before.frameId === after.frameId &&
+      before.backendNodeId === after.backendNodeId &&
+      before.localName === after.localName
+    );
+  }
+
+  /** Pins the focus, its document and the proposed send before the gate can wait for an approval. */
+  async function authorizeEnter(
+    call: Call,
+    c: CdpSession,
+    gate: DriverSendGate | undefined,
+    verb: string,
+    label: string,
+    node?: NodeHandle,
+  ): Promise<{ blocked?: BrowserResult; pin?: EnterPin }> {
+    if (!gate) return {};
+    if (!onSamePage(call, c, node)) return { blocked: failed(ENTER_FOCUS_CHANGED) };
+    const uses = personUses;
+    const focus = await focusNow(call, c);
+    if (
+      focus.kind === "unknown" ||
+      (focus.kind === "element" && focus.localName === "select") ||
+      (node && !isOn(focus, node))
+    )
+      return { blocked: failed(ENTER_FOCUS_CHANGED) };
+    const epoch = focus.kind === "element" ? c.epochOf(focus.sessionId, focus.frameId) : null;
+    const current = () =>
+      personUses === uses &&
+      (focus.kind !== "element" || c.epochOf(focus.sessionId, focus.frameId) === epoch);
+    const readSends = () =>
+      node
+        ? enterSends(call, c, node)
+        : call.until(c.evaluate({ frameId: c.mainFrameId() }, ACTIVE_SENDS));
+    const sends = await readSends();
+    if (sends === "gone") return { blocked: failed(ENTER_GONE) };
+    if (!node && sends === "frame")
+      return {
+        blocked: failed(
+          "press Enter failed: the focus is in a frame, where whether Enter would send a message can't be checked; click the control instead",
+        ),
+      };
+    if (typeof sends === "string" && sends && focus.kind !== "element")
+      return { blocked: failed(ENTER_FOCUS_CHANGED) };
+    const checkedFocus = await focusNow(call, c);
+    if (!current() || !onSamePage(call, c, node) || !sameFocus(focus, checkedFocus))
+      return { blocked: failed(ENTER_FOCUS_CHANGED) };
+    const held = await sendHeld(call, gate, verb, label, sends);
+    if (held) return { blocked: held };
+    return { pin: { focus, sends, readSends, current } };
+  }
 
   /**
    * Whether a click on `target` would send (the page's check, or the name the snapshot showed): the held result, "gone", or null to go
@@ -1686,17 +1774,18 @@ export function createBrowserDriver(options: DriverOptions) {
           const focus = submit && !stranded ? await focusedSelect(call, c) : "other";
           const selectBlocked = focus === "other" ? undefined : ENTER_NOT_SENT[focus];
           // Enter that would send waits for the user's yes: the text stays typed, Enter is not sent.
-          const sends =
-            submit && !stranded && !selectBlocked && gate
-              ? await enterSends(call, c, typed.node)
-              : null;
-          const blocked =
-            selectBlocked ??
-            (sends === "gone"
-              ? ENTER_GONE
-              : sendHeld(call, gate, `${verb}: Enter`, typed.label, sends)?.outcome);
+          const approval =
+            submit && !stranded && !selectBlocked
+              ? await authorizeEnter(call, c, gate, `${verb}: Enter`, typed.label, typed.node)
+              : {};
+          const blocked = selectBlocked ?? approval.blocked?.outcome;
           const entered =
-            stranded ?? (submit && !blocked ? await pressEnter(call, c, typed.node) : null);
+            stranded ??
+            (submit && !onSamePage(call, c, typed.node)
+              ? strandedBy(call)
+              : submit && !blocked
+                ? await pressEnter(call, c, typed.node, approval.pin)
+                : null);
           c.markAction();
           // What went out, said without the text (a code, a secret): the page the text went into is not the one that is there.
           const went = typed.chose ? `chose in ${typed.label}` : `typed into ${typed.label}`;
@@ -1711,9 +1800,10 @@ export function createBrowserDriver(options: DriverOptions) {
               ...(entered === "moved" ? [] : typed.notes),
               ...(entered === "moved" ? [ENTER_MOVED] : []),
               ...(blocked ? [blocked] : []),
+              ...(entered === "focus-changed" ? [ENTER_FOCUS_CHANGED] : []),
             ].join(" · "),
             started,
-            ...(blocked ? { isError: true } : {}),
+            ...(blocked || entered === "focus-changed" ? { isError: true } : {}),
           });
         });
       }),
@@ -1775,23 +1865,25 @@ export function createBrowserDriver(options: DriverOptions) {
           const focus = submit && !stranded ? await focusedSelect(call, c) : "other";
           const selectBlocked = focus === "other" ? undefined : ENTER_NOT_SENT[focus];
           // Enter that would send waits for the user's yes: the fields stay filled, Enter is not sent.
-          const sends =
-            submit && !stranded && !selectBlocked && last && gate
-              ? await enterSends(call, c, last)
-              : null;
-          const blocked =
-            selectBlocked ??
-            (sends === "gone"
-              ? ENTER_GONE
-              : sendHeld(
+          const approval =
+            submit && !stranded && !selectBlocked && last
+              ? await authorizeEnter(
                   call,
+                  c,
                   gate,
                   "fill: Enter",
                   `the field ${fields[fields.length - 1].n}`,
-                  sends,
-                )?.outcome);
+                  last,
+                )
+              : {};
+          const blocked = selectBlocked ?? approval.blocked?.outcome;
           const entered =
-            stranded ?? (submit && !blocked && last ? await pressEnter(call, c, last) : null);
+            stranded ??
+            (submit && last && !onSamePage(call, c, last)
+              ? strandedBy(call)
+              : submit && !blocked && last
+                ? await pressEnter(call, c, last, approval.pin)
+                : null);
           c.markAction();
           const went = `filled ${done} field${done === 1 ? "" : "s"} (${fields.map((f) => f.n).join(", ")})`;
           if (entered === "taken") return goneResult(call, c, `${went}; Enter was not sent`);
@@ -1801,9 +1893,10 @@ export function createBrowserDriver(options: DriverOptions) {
               ...notes,
               ...(entered === "moved" ? [ENTER_MOVED] : []),
               ...(blocked ? [blocked] : []),
+              ...(entered === "focus-changed" ? [ENTER_FOCUS_CHANGED] : []),
             ].join(" · "),
             started,
-            ...(blocked ? { isError: true } : {}),
+            ...(blocked || entered === "focus-changed" ? { isError: true } : {}),
           });
         });
       }),
@@ -1840,19 +1933,17 @@ export function createBrowserDriver(options: DriverOptions) {
               );
           }
           // Enter that would send (a focused send control, a message box, a send form) waits for the user's yes.
-          if (key === "Enter" && gate) {
-            const sends = await call.until(c.evaluate({ frameId: c.mainFrameId() }, ACTIVE_SENDS));
-            call.check();
-            if (sends === "frame")
-              return failed(
-                "press Enter failed: the focus is in a frame, where whether Enter would send a message can't be checked; click the control instead",
-              );
-            const held = sendHeld(call, gate, "press Enter", "the focused element", sends);
-            if (held) return held;
-          }
+          const approval =
+            key === "Enter"
+              ? await authorizeEnter(call, c, gate, "press Enter", "the focused element")
+              : {};
+          if (approval.blocked) return approval.blocked;
           c.beginCall();
           const started = clock.now();
-          await call.until(send(call, c, keyPress(key as (typeof BROWSER_KEYS)[number])));
+          if (approval.pin) {
+            const entered = await pressEnter(call, c, undefined, approval.pin);
+            if (entered !== "sent") return failed(ENTER_FOCUS_CHANGED);
+          } else await call.until(send(call, c, keyPress(key as (typeof BROWSER_KEYS)[number])));
           c.markAction();
           return finish(call, c, { outcome: `pressed ${key}`, started });
         });

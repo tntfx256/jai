@@ -237,3 +237,15 @@ test("a custom hover/selection cannot erase secondary text or focus contrast", (
   );
   assert.notEqual(result.colors.hover, "#757575");
 });
+
+test("imported link colors warn when sent-message inset contrast is below AA", () => {
+  const resolved = resolveTheme(changed("dark", { link: "#999999" }), "dark");
+  assert.equal(resolved.colors.link, "#999999");
+  assert.ok(contrastRatio(resolved.colors.link, resolved.colors.card) >= 4.5);
+  assert.ok(contrastRatio(resolved.colors.link, resolved.colors.inset) < 4.5);
+  assert.ok(
+    resolved.warnings.some(
+      (warning) => warning.foreground === "link" && warning.background === "inset",
+    ),
+  );
+});

@@ -22,6 +22,7 @@ import {
   runRounds,
   validateTools,
   type ModelSession,
+  type RetryOptions,
   type RoundCall,
 } from "@jai/engine/rounds";
 import { serveTools, TOOL_PREFIX, type ResultBlock, type ToolServer } from "./claude-tools.ts";
@@ -1316,7 +1317,7 @@ export function createClaude({
     await rm(account.configDir, { recursive: true, force: true });
   }
 
-  async function run(request: RunRequest) {
+  async function open(request: RunRequest): Promise<ModelSession> {
     const { route, messages, signal } = request;
     signal?.throwIfAborted();
     // Never Automatic or a background job: only a turn whose model was picked, by a chat's user or, for an agent, by its starter.
@@ -1419,6 +1420,18 @@ export function createClaude({
     const mode: CliMode = !useTools ? "plain" : nativeTools ? "native" : "structured";
     const cwd = await mkdtemp(join(tmpdir(), "jai-claude-"));
     let server: ToolServer | undefined;
+    let cli: Parameters<typeof openSession>[0] | undefined;
+    let closed = false;
+    const cleanup = async () => {
+      if (closed) return;
+      closed = true;
+      try {
+        await cli?.current.close();
+      } finally {
+        await server?.close();
+        await rm(cwd, { recursive: true, force: true });
+      }
+    };
     try {
       const env = environment(account.configDir);
       const promptFile = join(cwd, "system.txt");
@@ -1471,7 +1484,7 @@ export function createClaude({
       // each model request (its own system blocks, tool definitions, headers) is not seen here.
       request.trace?.({ dir: "out", kind: "argv", args });
       request.trace?.({ dir: "out", kind: "system", text: system });
-      const cli: Parameters<typeof openSession>[0] = {
+      cli = {
         current: startCli(command, args, cwd, env, { signal, mode }),
         async recover(error) {
           // Only JAI's own mark can be changed; a refusal of anything else stands.
@@ -1492,7 +1505,7 @@ export function createClaude({
           tried.add(next);
           cacheTtl = next;
           setCacheMark();
-          await cli.current.close();
+          await cli!.current.close();
           return startCli(command, args, cwd, env, { signal, mode });
         },
         // Remembered once the first message is through, even if the reply fails later.
@@ -1500,33 +1513,33 @@ export function createClaude({
           if (cacheTtl !== "off") cacheTtls.set(account.id, cacheTtl);
         },
       };
-      try {
-        const opening = {
-          first: content,
-          systemLength: system.length,
-          contextWindow: route.contextWindow,
-          mark,
-          wireDelta,
-          mediaTokenChars: prepared.mediaTokenChars,
-          route,
-        };
-        const session = server
-          ? openNativeSession(cli, server, {
-              ...opening,
-              // Claude Code sends the definitions beside the system prompt; in the structured mode they are in it and in the schema.
-              systemLength: system.length + JSON.stringify(definitions).length,
-            })
-          : openSession(cli, { ...opening, definitions });
-        // A message is never sent again: Claude Code already holds what it was given.
-        return await runRounds(session, { ...request, retry: { attempts: 0 } });
-      } finally {
-        await cli.current.close();
-      }
-    } finally {
-      await server?.close();
-      await rm(cwd, { recursive: true, force: true });
+      const opening = {
+        first: content,
+        systemLength: system.length,
+        contextWindow: route.contextWindow,
+        mark,
+        wireDelta,
+        mediaTokenChars: prepared.mediaTokenChars,
+        route,
+      };
+      const session = server
+        ? openNativeSession(cli, server, {
+            ...opening,
+            // Claude Code sends the definitions beside the system prompt; in the structured mode they are in it and in the schema.
+            systemLength: system.length + JSON.stringify(definitions).length,
+          })
+        : openSession(cli, { ...opening, definitions });
+      return { ...session, close: cleanup };
+    } catch (error) {
+      await cleanup();
+      throw error;
     }
   }
 
-  return { listAccounts, routes, run, signIn, removeAccount };
+  // A message is never sent again: Claude Code already holds what it was given.
+  const claudeRetry: RetryOptions = { attempts: 0 };
+  const run = async (request: RunRequest) =>
+    runRounds(await open(request), { ...request, retry: claudeRetry });
+
+  return { listAccounts, routes, open, retry: claudeRetry, run, signIn, removeAccount };
 }

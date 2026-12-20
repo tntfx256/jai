@@ -17,7 +17,7 @@ import {
   UNROUTED,
   type RouterTag,
 } from "@jai/router-plugin/routers";
-import { admitted } from "./admission.ts";
+import { filterAdmission } from "./admission.ts";
 import {
   latestModelRoutes,
   legacyModelSelection,
@@ -55,7 +55,14 @@ import {
   refTitle,
   type Ref,
 } from "@jai/plugin-api/refs";
-import { ContextExhaustedError, isTransient, minRoomChars } from "./rounds.ts";
+import {
+  ContextExhaustedError,
+  isTransient,
+  minRoomChars,
+  runRounds,
+  type ModelSession,
+  type RetryOptions,
+} from "./rounds.ts";
 import { softBudgetTokens } from "@jai/plugin-api/budget";
 import { LocalRetriever } from "./retrieval.ts";
 import { hasFts5 } from "@jai/plugin-api/fts";
@@ -80,23 +87,24 @@ import {
   chatLogFolder,
   removeChatLogs,
 } from "@jai/logger-plugin/logging";
-import type { LogCaps, Logger, TurnLog } from "@jai/plugin-api/logger";
+import { redact, type LogCaps, type Logger, type TurnLog } from "@jai/plugin-api/logger";
 import {
   DEFAULT_INSTRUCTIONS,
   RENAMED_INSTRUCTIONS,
   operatingHash,
-  placeFor,
+  placeForAsync,
   instructionsByTag,
   instructionSets,
 } from "@jai/instructions-plugin/instructions";
-import type { Instructions } from "@jai/instructions-plugin/instructions";
+import type { Instructions } from "@jai/plugin-api/instructions";
 import {
   APP_CONTEXT,
   contextSystems,
   isContextTag,
   type ContextTag,
 } from "@jai/context-plugin/slots";
-import type { MemoryWriteRequest } from "@jai/plugin-api/memory";
+import type { ContextSlot } from "@jai/plugin-api/context";
+import type { MemorySlot, MemoryWriteRequest } from "@jai/plugin-api/memory";
 import type { AgentStartRequest, AgentMessageRequest } from "./tools/agents.ts";
 import type { AskUserRequest } from "./tools/chat.ts";
 import type { BrowserFactory, SendVerdict } from "@jai/plugin-api/browser";
@@ -121,6 +129,8 @@ import type {
   PlannerChange,
   PlannerOp,
   PlannerPrefs,
+  RouteQuota,
+  RunResult,
 } from "@jai/plugin-api/contracts";
 
 /** The send gate's card: its two options, in this order. */
@@ -131,7 +141,13 @@ import { AGENT_DEADLINE_MS, AGENT_TOOL_CALLS } from "./tools/limits.ts";
 import { renamedTools } from "./tools/registry.ts";
 import type { ToolFamilyInfo } from "./tools/registry.ts";
 import type { ToolFamily } from "@jai/plugin-api/tools";
-import { exchangeOf, ServedTexts, sharesResults, type StoredCall } from "./tool-exchange.ts";
+import {
+  exchangeOf,
+  exchangeOfAsync,
+  ServedTexts,
+  sharesResults,
+  type StoredCall,
+} from "./tool-exchange.ts";
 import type { ToolBinding, ToolExecution } from "./tools/registry.ts";
 import { ToolHistory, TurnTools, abortable, bounded } from "./tools/run.ts";
 import type { ToolDiscoveryHost } from "./tools/discovery.ts";
@@ -254,17 +270,25 @@ export interface ToolRegistryLike {
   stopChats?(chatIds: string[]): unknown;
   stopOwners?(chatIds: string[]): unknown;
   listJobs?(chatId: string): import("@jai/plugin-api/contracts").JobInfo[];
+  listJobsAsync?(chatId: string): Promise<import("@jai/plugin-api/contracts").JobInfo[]>;
   jobOutput?(chatId: string, jobId: string): import("@jai/plugin-api/contracts").JobOutput | null;
+  jobOutputAsync?(
+    chatId: string,
+    jobId: string,
+  ): Promise<import("@jai/plugin-api/contracts").JobOutput | null>;
   stopJob?(chatId: string, jobId: string): Promise<boolean>;
   archiveJob?(chatId: string, jobId: string): boolean;
+  archiveJobAsync?(chatId: string, jobId: string): Promise<boolean>;
   onJobs?(listener: (chatId: string) => void): () => void;
   onJobEnded?(listener: (end: import("@jai/plugin-api/contracts").JobEnd) => void): () => void;
   jobEndSeen?(chatId: string, jobId: string): boolean;
+  jobEndSeenAsync?(chatId: string, jobId: string): Promise<boolean>;
   /** Tool providers (Settings > Plugins). Without them there are no choices. */
   families?(): ToolFamilyInfo[];
   selectionFor?(family: ToolFamily, key: string): Record<string, string>;
   providersOf?(bindings: any): ToolProviderUse[];
   runningJobs?(family: ToolFamily, key: string, chatIds: string[]): number;
+  runningJobsAsync?(family: ToolFamily, key: string, chatIds: string[]): Promise<number>;
   stopProviderJobs?(family: ToolFamily, key: string, chatIds: string[]): Promise<void>;
 }
 /** One tool provider of one family, as a turn holds it. */
@@ -327,7 +351,7 @@ export interface ReplyRecord {
 /** The state an agent-starting turn keeps: what led to it, and the order its agents were started in. */
 export interface AgentTurn {
   /** The memory the turn runs, taken when it starts. */
-  memory?: MemorySystem;
+  memory?: MemorySlot;
   reflectRoute?: Record<string, unknown>;
   /** The chosen route keeps its own conversation, or takes only the user's typed turn: JAI does not try its turn again (retryAfterFailure). */
   ownTurnsOnly?: boolean;
@@ -375,7 +399,9 @@ export interface ChatEngineOptions {
    * questions on every pass, and picks the route (`route`), for Automatic and for a pinned model's account. Without them nothing is
    * planned and the first eligible route is taken (UNROUTED), and a saved `router` setting is ignored.
    */
-  routers?: Readonly<Record<RouterTag, RouterSlot>>;
+  routers?: Readonly<Record<string, RouterSlot>>;
+  /** Optional custom context slot registry (e.g. out-of-process Context plugins). */
+  contextSlots?: Readonly<Record<string, ContextSlot<any>>>;
   retriever?: Retriever | null;
   toolRegistry?: ToolRegistryLike;
   /** Optional fixture host for calls between registered tools. */
@@ -388,9 +414,9 @@ export interface ChatEngineOptions {
   learnedFaults?: LearnedStoreFaults;
   /**
    * The memory system: what a turn is given from memory, memory_write, reflection and verification (memory.ts). Defaults
-   * to the learned store (createLearnedMemory); a new version or another implementation is swapped in here.
+   * to the learned store (createLearnedMemory); a new version or another implementation (including an async MemorySlot) is swapped in here.
    */
-  memory?: MemoryFactory;
+  memory?: MemoryFactory | MemorySlot;
   /**
    * A memory of memory.ts, by tag (`learned@3`), fixed for this engine (the app's `--jai-memory`): it wins over the saved `memory`
    * setting, which then can't be changed. Without it, a saved choice (Settings > Plugins) wins over `memory` from the next turn.
@@ -412,12 +438,12 @@ export interface ChatEngineOptions {
   routerChoice?: string;
   routerOverride?: string;
   /**
-   * The logger, `<id>@<version>` of logging.ts: what JAI records of each reply. Defaults to `none@1` (the app runs `APP_LOGGER`,
+   * The logger, `<id>@<version>` of logging.ts or a Logger slot implementation: what JAI records of each reply. Defaults to `none@1` (the app runs `APP_LOGGER`,
    * `file@1`); an unknown tag refuses to open the engine. A saved `logger` setting (Settings > Plugins) wins over it from the next turn.
    */
-  logger?: string;
+  logger?: string | Logger;
   /** A logger fixed for this engine (the app's `--jai-log`): it wins over the saved setting, which then can't be changed. */
-  loggerOverride?: string;
+  loggerOverride?: string | Logger;
   /**
    * A context choice fixed for this engine (the app's `--jai-context`), `<id>@<version>` of @jai/context-plugin/slots: it wins over
    * the saved `context` setting (Settings > Plugins), which then can't be changed. An unknown tag refuses to open the engine. Without
@@ -427,13 +453,13 @@ export interface ChatEngineOptions {
   /** The logs folder `file@1` writes to (`<userData>/logs` in the app); without one, `file@1` records nothing. */
   logsRoot?: string | null;
   /**
-   * The Instructions choice, `<id>@<version>` of instructions.ts: how a plain chat's instruction files are sent. Defaults to `none@1`, the
+   * The Instructions choice, `<id>@<version>` of instructions.ts or an Instructions slot implementation: how a plain chat's instruction files are sent. Defaults to `none@1`, the
    * request as it was before the slot (the app runs `APP_INSTRUCTIONS`, `jai@1`); an unknown tag refuses to open the engine. A saved
    * `instructions` setting (Settings > Plugins) wins over it from the next turn.
    */
-  instructions?: string;
+  instructions?: string | Instructions;
   /** A choice fixed for this engine (the app's `--jai-instructions`): it wins over the saved setting, which then can't be changed. */
-  instructionsOverride?: string;
+  instructionsOverride?: string | Instructions;
   /** Optional shared local/multilingual Embedder used by both LocalRetriever (when default) and memory implementations that support semantic recall (e.g. learned@3). */
   embedder?: Embedder;
   /**
@@ -940,7 +966,7 @@ const accountOfRoute = (r: Pick<Route, "provider" | "identity" | "account" | "id
 const LABELLED_NOTE = /\s(?:Accounts tried|Tried): [^\n]*$/;
 
 /** A memory's `<id>@<version>`. */
-const memoryTagOf = (m: MemorySystem) => `${m.id}@${m.version}`;
+const memoryTagOf = (m: Pick<MemorySlot, "id" | "version">) => `${m.id}@${m.version}`;
 /** Refs as their column holds them. */
 const storedRefs = (refs: readonly Ref[] | undefined) =>
   refs?.length ? JSON.stringify(refs) : null;
@@ -1088,7 +1114,8 @@ export class ChatEngine extends EventEmitter {
   declare active: Set<Promise<unknown>>;
   declare transport: Transport;
   declare routes: Route[] | (() => Route[] | Promise<Route[]>) | undefined;
-  declare routers: Readonly<Record<RouterTag, RouterSlot>> | undefined;
+  declare routers: Readonly<Record<string, RouterSlot>> | undefined;
+  declare contextSlots: Readonly<Record<string, ContextSlot<any>>>;
   declare contextManager: ContextManager;
   declare compactor: Compactor;
   declare runs: Map<string, Run>;
@@ -1127,10 +1154,12 @@ export class ChatEngine extends EventEmitter {
   declare workspaceKnowledge: WorkspaceKnowledge | undefined;
   declare spillRoot: string | null;
   /** The memory when nothing is saved: the `memory` option's. */
-  declare defaultMemory: MemorySystem;
-  declare memoryOverride: MemorySystem | null;
+  declare defaultMemory: MemorySlot;
+  declare memoryOverride: MemorySlot | null;
   /** Every memory built so far, by tag: the Learned versions share one store, so switching keeps what each saved. */
-  declare memoryInstances: Map<string, MemorySystem>;
+  declare memoryInstances: Map<string, MemorySlot>;
+  /** Pending async `shouldReflect` decisions for out-of-process MemorySlot implementations, keyed by turnId. */
+  declare pendingReflectGate: Map<string, Promise<boolean>>;
   /** The skill system when nothing is saved: the `skills` option. */
   declare defaultSkills: SkillSystem;
   declare skillsOverride: SkillSystem | null;
@@ -1139,7 +1168,7 @@ export class ChatEngine extends EventEmitter {
   /** The logger when nothing is saved: the `logger` option. */
   declare defaultLogger: Logger;
   declare loggerOverride: Logger | null;
-  declare contextOverride: ContextTag | null;
+  declare contextOverride: string | null;
   /** The context manager of each context choice; the default's is `contextManager`, which the host can inject. */
   declare contextManagers: Map<string, ContextManager>;
   declare logsRoot: string | null;
@@ -1202,21 +1231,28 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = isContextTag(saved);
-    const value: ContextTag = this.contextOverride ?? (known ? saved : APP_CONTEXT);
+    const pool = this.contextSlots;
+    const known = typeof saved === "string" && Object.hasOwn(pool, saved);
+    const defaultTag = Object.hasOwn(pool, APP_CONTEXT)
+      ? APP_CONTEXT
+      : (Object.keys(pool)[0] ?? APP_CONTEXT);
+    const value = this.contextOverride ?? (known ? saved : defaultTag);
     return {
-      system: contextSystems[value],
+      system: pool[value],
       value,
-      defaultTag: APP_CONTEXT,
+      defaultTag,
       ...(this.contextOverride ? { override: this.contextOverride } : {}),
       ...(typeof saved === "string" && !known ? { unknownSaved: saved } : {}),
     };
   }
   /** The context manager of a choice: each is made once, when first used; the default's is there from the start. */
-  contextManagerFor(tag: ContextTag): ContextManager {
+  contextManagerFor(tag: string): ContextManager {
     let manager = this.contextManagers.get(tag);
     if (!manager) {
-      manager = contextSystems[tag].createManager();
+      const slot = this.contextSlots[tag];
+      if (!slot?.createManager)
+        throw new Error(`Context slot "${tag}" has no in-process createManager().`);
+      manager = slot.createManager() as ContextManager;
       this.contextManagers.set(tag, manager);
     }
     return manager;
@@ -1322,13 +1358,14 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = isRouterTag(saved);
+    const pool = this.routers ?? routers;
+    const known = typeof saved === "string" && Object.hasOwn(pool, saved);
     return {
       value: this.routerOverride ?? (known ? (saved as string) : this.defaultRouter),
       defaultTag: this.defaultRouter,
       ...(this.routerOverride ? { override: this.routerOverride } : {}),
       ...(typeof saved === "string" && !known ? { unknownSaved: saved } : {}),
-      available: Object.keys(routers),
+      available: Object.keys(pool),
     };
   }
   /** The skill system a turn starting now runs, as loggerStatus says for the logger, and the tags a choice can be saved as. */
@@ -1360,16 +1397,29 @@ export class ChatEngine extends EventEmitter {
   openLog(chatId: string, replyId: string, title = this.chatTitleForLog(chatId)) {
     let log: TurnLog | null = null;
     try {
-      log = this.loggerStatus().logger.open(
+      const opened = this.loggerStatus().logger.open(
         { chatId, title, replyId },
         { root: this.logsRoot, caps: this.logCaps() },
       );
+      if (opened instanceof Promise) {
+        // Sync caller cannot await an async logger; close it once resolved so it never leaks or triggers unhandledRejection.
+        void opened.then(
+          (l) => Promise.resolve(l?.close()).catch(() => {}),
+          () => {},
+        );
+        log = null;
+      } else {
+        log = opened;
+      }
     } catch {
       log = null;
     }
+    let closed = false;
     const write = (kind: string, fields: Record<string, unknown> = {}) => {
+      if (!log || closed) return;
       try {
-        log?.write(kind, fields);
+        const safeFields = redact(fields) as Record<string, unknown>;
+        void Promise.resolve(log.write(kind, safeFields)).catch(() => {});
       } catch {
         // Nothing a log does may fail what it records.
       }
@@ -1382,8 +1432,56 @@ export class ChatEngine extends EventEmitter {
           ? ({ kind, ...event }: WireEvent) => write("wire", { purpose, what: kind, ...event })
           : undefined,
       paths: () => log?.paths ?? [],
-      close: () => log?.close(),
+      close: () => {
+        if (closed) return;
+        closed = true;
+        try {
+          void Promise.resolve(log?.close()).catch(() => {});
+        } catch {}
+      },
     };
+  }
+  /** Async-capable version of `openLog` for out-of-process Logger plugins whose `open()` returns a Promise. Avoids suspending when `open()` is synchronous. */
+  openLogAsync(chatId: string, replyId: string, title = this.chatTitleForLog(chatId)) {
+    const wrap = (log: TurnLog | null) => {
+      let closed = false;
+      const write = (kind: string, fields: Record<string, unknown> = {}) => {
+        if (!log || closed) return;
+        try {
+          const safeFields = redact(fields) as Record<string, unknown>;
+          void Promise.resolve(log.write(kind, safeFields)).catch(() => {});
+        } catch {
+          // Nothing a log does may fail what it records.
+        }
+      };
+      return {
+        on: log !== null,
+        write,
+        trace: (purpose: string) =>
+          log
+            ? ({ kind, ...event }: WireEvent) => write("wire", { purpose, what: kind, ...event })
+            : undefined,
+        paths: () => log?.paths ?? [],
+        close: (): void | Promise<void> => {
+          if (closed) return;
+          closed = true;
+          try {
+            const closing = log?.close();
+            if (closing instanceof Promise) return closing.catch(() => {});
+          } catch {}
+        },
+      };
+    };
+    try {
+      const opened = this.loggerStatus().logger.open(
+        { chatId, title, replyId },
+        { root: this.logsRoot, caps: this.logCaps() },
+      );
+      if (opened instanceof Promise) return opened.then(wrap, () => wrap(null));
+      return wrap(opened);
+    } catch {
+      return wrap(null);
+    }
   }
   /**
    * The title a day file names its chat by. A new chat is titled from its first message during its first turn, after the log opens,
@@ -1484,8 +1582,8 @@ export class ChatEngine extends EventEmitter {
       // Listed are the files the choice places for a chat with no folder: a blank file one loader sends (Claude Code) and another drops
       // (Gemini CLI, Codex) is listed or not as it is sent.
       const sent = new Set(
-        instructions
-          .place({
+        (
+          await instructions.place({
             role: "chat",
             folder: null,
             files: found.files,
@@ -1493,7 +1591,7 @@ export class ChatEngine extends EventEmitter {
             guides: snapshot.guides,
             sharedGuide: snapshot.sharedGuide,
           })
-          .flatMap((placed) => placed.sources),
+        ).flatMap((placed) => placed.sources),
       );
       return {
         files: found.files
@@ -1517,11 +1615,11 @@ export class ChatEngine extends EventEmitter {
    * versions share its tables, so it is the same rows whichever of them runs; undefined only when no memory built has one.
    */
   get learned(): LearnedStore | undefined {
-    const storeOf = (m: MemorySystem) => (m as MemorySystem & { store?: LearnedStore }).store;
+    const storeOf = (m: MemorySlot) => (m as MemorySlot & { store?: LearnedStore }).store;
     return storeOf(this.memory) ?? storeOf(this.defaultMemory);
   }
   /** The memory a turn starting now runs: the launch switch, else a saved choice this version has, else the default. */
-  get memory(): MemorySystem {
+  get memory(): MemorySlot {
     return this.memoryStatus().system;
   }
   /** The active memory as `<id>@<version>`, which owns the work it leaves (pending reflections). */
@@ -1529,12 +1627,15 @@ export class ChatEngine extends EventEmitter {
     return memoryTagOf(this.memory);
   }
   /** One memory by tag, built the first time it is asked for (with a repair of its rendered files), then kept. */
-  memoryFor(tag: string): MemorySystem {
+  memoryFor(tag: string): MemorySlot {
     let system = this.memoryInstances.get(tag);
     if (!system) {
       system = memoryByTag[tag](this.memoryEnv);
       this.memoryInstances.set(tag, system);
-      system.repair();
+      try {
+        const repaired = system.repair();
+        if (repaired instanceof Promise) void repaired.catch(() => {});
+      } catch {}
     }
     return system;
   }
@@ -1599,6 +1700,7 @@ export class ChatEngine extends EventEmitter {
       contextManager,
       compactor,
       routers: routerSlots,
+      contextSlots,
       retriever,
       embedder,
       toolRegistry,
@@ -1679,6 +1781,8 @@ export class ChatEngine extends EventEmitter {
     this.transport = transport;
     this.routes = routes;
     this.routers = routerSlots;
+    this.contextSlots = contextSlots ?? contextSystems;
+    this.pendingReflectGate = new Map();
     this.contextManager = contextManager || new ContextManager();
     this.compactor = compactor || new ModelCompactor(transport);
     this.runs = new Map();
@@ -1733,7 +1837,8 @@ export class ChatEngine extends EventEmitter {
       faults: learnedFaults,
       ...(embedder ? { embedder } : {}),
     };
-    this.defaultMemory = memoryFactory(this.memoryEnv);
+    this.defaultMemory =
+      typeof memoryFactory === "function" ? memoryFactory(this.memoryEnv) : memoryFactory;
     // The default is kept under its own tag, so choosing it in Settings is the same instance, never a second one.
     this.memoryInstances = new Map([[memoryTagOf(this.defaultMemory), this.defaultMemory]]);
     if (memoryOverride && !Object.hasOwn(memoryByTag, memoryOverride))
@@ -1743,21 +1848,34 @@ export class ChatEngine extends EventEmitter {
     if (skillsOverride && !Object.hasOwn(skillSystems, skillsOverride))
       throw new Error(`Unknown skill system: ${skillsOverride}`);
     this.skillsOverride = skillsOverride ? skillSystems[skillsOverride] : null;
+    const routerPool = this.routers ?? routers;
     for (const tag of [routerChoice, routerOverride])
-      if (tag && !isRouterTag(tag)) throw new Error(`Unknown router: ${tag}`);
+      if (tag && !Object.hasOwn(routerPool, tag) && !isRouterTag(tag))
+        throw new Error(`Unknown router: ${tag}`);
     this.defaultRouter = routerChoice;
     this.routerOverride = routerOverride ?? null;
-    this.defaultLogger = loggerByTag(logger);
-    this.loggerOverride = loggerOverride ? loggerByTag(loggerOverride) : null;
-    if (contextOverride !== undefined && !isContextTag(contextOverride))
+    this.defaultLogger = typeof logger === "string" ? loggerByTag(logger) : logger;
+    this.loggerOverride = loggerOverride
+      ? typeof loggerOverride === "string"
+        ? loggerByTag(loggerOverride)
+        : loggerOverride
+      : null;
+    if (
+      contextOverride !== undefined &&
+      !Object.hasOwn(this.contextSlots, contextOverride) &&
+      !isContextTag(contextOverride)
+    )
       throw new Error(`Unknown context: ${contextOverride}`);
     this.contextOverride = contextOverride ?? null;
     this.contextManagers = new Map([[APP_CONTEXT, this.contextManager]]);
     this.logsRoot = typeof logsRoot === "string" && isAbsolute(logsRoot) ? logsRoot : null;
     this.logsPrunedAt = 0;
-    this.defaultInstructions = instructionsByTag(instructions);
+    this.defaultInstructions =
+      typeof instructions === "string" ? instructionsByTag(instructions) : instructions;
     this.instructionsOverride = instructionsOverride
-      ? instructionsByTag(instructionsOverride)
+      ? typeof instructionsOverride === "string"
+        ? instructionsByTag(instructionsOverride)
+        : instructionsOverride
       : null;
     // The setting was `persona` before the slot was renamed (docs/harness-loaders-plan.md, step 0): moved once, with a renamed tag
     // read as its new one.
@@ -1780,7 +1898,10 @@ export class ChatEngine extends EventEmitter {
         .run(JSON.stringify(moved ?? null));
       this.db.prepare("DELETE FROM settings WHERE key='persona'").run();
     }
-    this.defaultMemory.repair();
+    try {
+      const repaired = this.defaultMemory.repair();
+      if (repaired instanceof Promise) void repaired.catch(() => {});
+    } catch {}
     const resolvedAttachmentRoot =
       attachmentRoot === undefined
         ? dbPath !== ":memory:"
@@ -1941,8 +2062,18 @@ export class ChatEngine extends EventEmitter {
   listJobs(chatId: string) {
     return typeof chatId === "string" ? (this.toolRegistry?.listJobs?.(chatId) ?? []) : [];
   }
+  async listJobsAsync(chatId: string) {
+    if (typeof chatId !== "string") return [];
+    if (this.toolRegistry?.listJobsAsync) return this.toolRegistry.listJobsAsync(chatId);
+    return this.toolRegistry?.listJobs?.(chatId) ?? [];
+  }
   jobOutput(chatId: string, jobId: string) {
     if (typeof chatId !== "string" || typeof jobId !== "string") return null;
+    return this.toolRegistry?.jobOutput?.(chatId, jobId) ?? null;
+  }
+  async jobOutputAsync(chatId: string, jobId: string) {
+    if (typeof chatId !== "string" || typeof jobId !== "string") return null;
+    if (this.toolRegistry?.jobOutputAsync) return this.toolRegistry.jobOutputAsync(chatId, jobId);
     return this.toolRegistry?.jobOutput?.(chatId, jobId) ?? null;
   }
   /** Stops one job. The reply that runs goes on. */
@@ -1952,6 +2083,11 @@ export class ChatEngine extends EventEmitter {
   }
   archiveJob(chatId: string, jobId: string) {
     if (typeof chatId !== "string" || typeof jobId !== "string") return false;
+    return this.toolRegistry?.archiveJob?.(chatId, jobId) ?? false;
+  }
+  async archiveJobAsync(chatId: string, jobId: string) {
+    if (typeof chatId !== "string" || typeof jobId !== "string") return false;
+    if (this.toolRegistry?.archiveJobAsync) return this.toolRegistry.archiveJobAsync(chatId, jobId);
     return this.toolRegistry?.archiveJob?.(chatId, jobId) ?? false;
   }
   /** Display metadata for the tools of a chat, or of an agent, whose work the user can read. */
@@ -2446,6 +2582,12 @@ export class ChatEngine extends EventEmitter {
       for (const chatId of ids) {
         // A manager the host injected may only prepare.
         for (const manager of this.contextManagers.values()) manager.forgetChat?.(chatId);
+        for (const slot of Object.values(this.contextSlots)) {
+          try {
+            const dropped = slot.dropChat?.(chatId);
+            if (dropped instanceof Promise) void dropped.catch(() => {});
+          } catch {}
+        }
         this.servedTexts.forgetChat(chatId);
       }
       await cleanupSpillDirs(this.spillRoot, ids);
@@ -2738,8 +2880,11 @@ export class ChatEngine extends EventEmitter {
     };
   }
   /** A store's active memories as a workspace snapshot takes them. */
-  learnedInputs(storeId: string, memory = this.memory) {
+  learnedInputs(storeId: string, memory: MemorySlot = this.memory) {
     return memory.recallInputs(storeId);
+  }
+  async learnedInputsAsync(storeId: string, memory: MemorySlot = this.memory) {
+    return await memory.recallInputs(storeId);
   }
   /** A session-only grant; the host obtains informed consent before setting it. */
   get chatGPTBackgroundConsent() {
@@ -2898,7 +3043,7 @@ export class ChatEngine extends EventEmitter {
     epochKey: string,
     knowledge: WorkspaceSnapshot | null,
     canReadMemory: boolean,
-    memory: MemorySystem = this.memory,
+    memory: MemorySlot = this.memory,
   ) {
     if (!memory.stableMemoryPrefix) {
       return { knowledge, deltaNote: null as string | null };
@@ -5416,7 +5561,8 @@ export class ChatEngine extends EventEmitter {
   async checkLoop(id: string) {
     const { since, wakes } = this.loopRun(id);
     const verdict = { since, wakes, loop: false, confidence: 0, why: "" };
-    const dayLog = this.openLog(id, `loop-check-${wakes}`);
+    const openedDayLog = this.openLogAsync(id, `loop-check-${wakes}`);
+    const dayLog = openedDayLog instanceof Promise ? await openedDayLog : openedDayLog;
     const abort = new AbortController();
     this.loopAborts.add(abort);
     try {
@@ -5609,12 +5755,14 @@ export class ChatEngine extends EventEmitter {
    * Returns whether it did. A failure decides nothing.
    */
   async checkWork(id: string, replyId: string, since: string): Promise<boolean> {
-    const dayLog = this.openLog(id, `work-check-${replyId.slice(0, 8)}`);
+    const openedDayLog = this.openLogAsync(id, `work-check-${replyId.slice(0, 8)}`);
+    const dayLog = openedDayLog instanceof Promise ? await openedDayLog : openedDayLog;
     const abort = new AbortController();
     this.workAborts.add(abort);
     this.workChecking.add(replyId);
     let failed = false;
     let verdict: { state: string; next: string; confidence: number } | null = null;
+    let hasRunningJobs = false;
     try {
       const reply = this.db
         .prepare("SELECT content,route FROM messages WHERE id=?")
@@ -5660,9 +5808,7 @@ export class ChatEngine extends EventEmitter {
           )
           .get(id)?.n ?? 0,
       );
-      const jobs = (this.toolRegistry?.listJobs?.(id) ?? []).filter(
-        (j) => j.state === "running",
-      ).length;
+      const jobs = (await this.listJobsAsync(id)).filter((j) => j.state === "running").length;
       const question = Boolean(
         this.db.prepare("SELECT 1 FROM decisions WHERE chat_id=? AND state='open'").get(id),
       );
@@ -5699,15 +5845,21 @@ export class ChatEngine extends EventEmitter {
         confidence: Math.max(0, Math.min(1, Number(json.confidence) || 0)),
       };
       dayLog.write("work_check", { route: route.id, ...verdict });
+      if (verdict.state === "open" && verdict.confidence >= 0.8)
+        hasRunningJobs = (await abortable(this.listJobsAsync(id), abort.signal)).some(
+          (job) => job.state === "running",
+        );
+      abort.signal.throwIfAborted();
     } catch (error) {
       failed = true;
+      verdict = null;
       dayLog.write("work_check", { error: String((error as Error)?.message ?? error) });
     } finally {
       this.workAborts.delete(abort);
       this.workChecking.delete(replyId);
       dayLog.close();
     }
-    if (this.shuttingDown || this.closed) return false;
+    if (abort.signal.aborted || this.shuttingDown || this.closed) return false;
     // A check that failed is recorded, so the reply does not look like one whose check is still to come.
     if (!verdict) {
       if (failed)
@@ -5721,6 +5873,7 @@ export class ChatEngine extends EventEmitter {
     const work = { ...verdict, at: new Date().toISOString() };
     let continued = false;
     this.transaction(() => {
+      if (abort.signal.aborted || this.shuttingDown || this.closed) return;
       this.db
         .prepare(
           "UPDATE messages SET metrics=json_set(coalesce(metrics,'{}'),'$.work',json(?)) WHERE id=?",
@@ -5759,7 +5912,11 @@ export class ChatEngine extends EventEmitter {
           .get(id)
       )
         return;
-      if ((this.toolRegistry?.listJobs?.(id) ?? []).some((j) => j.state === "running")) return;
+      if (
+        hasRunningJobs ||
+        (this.toolRegistry?.listJobs?.(id) ?? []).some((j) => j.state === "running")
+      )
+        return;
       const done = Number(
         this.db
           .prepare(
@@ -6329,10 +6486,11 @@ export class ChatEngine extends EventEmitter {
     let turnLog: TurnLog | null = null;
     try {
       this.pruneLogs();
-      turnLog = turnLogger.open(
+      const opened = turnLogger.open(
         { chatId: id, title: this.chatTitleForLog(id, text), replyId: responseId },
         { root: this.logsRoot, caps: this.logCaps() },
       );
+      turnLog = opened instanceof Promise ? await opened : opened;
     } catch {
       turnLog = null;
     }
@@ -6341,7 +6499,10 @@ export class ChatEngine extends EventEmitter {
     const log = (kind: string, fields: Record<string, unknown> = {}) => {
       if (!turnLog) return;
       try {
-        turnLog.write(kind, logAttempt ? { attempt: logAttempt, ...fields } : fields);
+        // Core always redacts secrets and base64 media before forwarding to any Logger plugin (ADR 0003 D46).
+        const payload = logAttempt ? { attempt: logAttempt, ...fields } : fields;
+        const safePayload = redact(payload) as Record<string, unknown>;
+        void Promise.resolve(turnLog.write(kind, safePayload)).catch(() => {});
       } catch {
         // Nothing a log does may fail the turn.
       }
@@ -6365,14 +6526,18 @@ export class ChatEngine extends EventEmitter {
     });
     // An agent's turn is logged in its own chat's folder; its starter's day file says so, with the path, so one leads to the other.
     if (turnLog && agentRole && parentChatId) {
-      const parent = this.openLog(parentChatId, responseId);
+      const openedParent = this.openLogAsync(parentChatId, responseId);
+      const parent = openedParent instanceof Promise ? await openedParent : openedParent;
       parent.write("agent_turn", {
         agentChat: id,
         agentReply: responseId,
         title: this.chatTitleForLog(id),
         files: [...turnLog.paths],
       });
-      parent.close();
+      try {
+        const closing = parent.close();
+        if (closing instanceof Promise) await closing;
+      } catch {}
     }
     // Every long await of the turn ends with the turn: a stop, the deadline or a shutdown does not wait for a step that ignores its signal.
     const wait = async <T>(promise: T | PromiseLike<T>): Promise<Awaited<T>> => {
@@ -6577,51 +6742,73 @@ export class ChatEngine extends EventEmitter {
     // True while another account can take the turn if this one fails: any account in Automatic, another account of the pinned model otherwise.
     // A pin on one account has none. The request then does not retry a rate limit in place, and a limit on the account while compacting moves on.
     let handOver = preferred === "automatic";
+    const invokeCompactionRoute = async <T>(
+      primaryRoute: Route,
+      run: (
+        targetRoute: Route,
+        runOpts: {
+          trace?: ReturnType<typeof traceFor>;
+          retryRateLimits?: false;
+          chatPick?: true;
+          cancelProviderDiscovery?: true;
+        },
+      ) => Promise<T>,
+      compactionSignal?: AbortSignal,
+    ): Promise<T> => {
+      const invoke = async (targetRoute: Route): Promise<T> => {
+        compactorCalls++;
+        log("compaction", { route: targetRoute.id });
+        try {
+          return await run(targetRoute, {
+            ...(turnLog ? { trace: traceFor("compaction") } : {}),
+            retryRateLimits: handOver ? false : undefined,
+            ...(restrictRoutes ? { cancelProviderDiscovery: true as const } : {}),
+            ...(targetRoute.chatPickOnly && preferred !== "automatic" ? { chatPick: true } : {}),
+          });
+        } catch (error) {
+          recordLimit(error, targetRoute, "compaction");
+          if (isSignIn(error)) recordFailure(targetRoute, "compaction", "sign_in");
+          if (refusalOf(error)) recordFailure(targetRoute, "compaction", "refused");
+          propagatedCompactionError = error;
+          throw error;
+        }
+      };
+      const cheaper = this.compactionRoute(primaryRoute, offered);
+      if (!cheaper) return invoke(primaryRoute);
+      try {
+        return await invoke(cheaper);
+      } catch (error) {
+        // An account-wide rate limit cannot be avoided by using another model on that account.
+        const limit = error as CodedError | undefined;
+        const accountLimited =
+          limit?.code === "RATE_LIMITED" ||
+          (limit?.code === "QUOTA_EXHAUSTED" && limit.scope !== cheaper.model);
+        // A rejected sign-in or key cannot work for another model of the same account either, whatever the selection.
+        if (
+          compactionSignal?.aborted ||
+          signal.aborted ||
+          isSignIn(error) ||
+          refusalOf(error) === "account" ||
+          (handOver && accountLimited)
+        )
+          throw error;
+        return invoke(primaryRoute);
+      }
+    };
     const compactor = {
-      compact: async (request: Parameters<Compactor["compact"]>[0]) => {
-        const invoke = async (route: Route) => {
-          compactorCalls++;
-          log("compaction", { route: route.id });
-          try {
-            return await this.compactor.compact({
+      compact: (request: Parameters<Compactor["compact"]>[0]) =>
+        invokeCompactionRoute(
+          request.route,
+          (targetRoute, runOpts) =>
+            this.compactor.compact({
               ...request,
               // The Planner's chat reads other people's calendar text: the summary it writes keeps that text fenced and as data.
               ...(this.isPlannerChat(id) ? { providerText: true } : {}),
-              ...(turnLog ? { trace: traceFor("compaction") } : {}),
-              route,
-              ...(restrictRoutes ? { cancelProviderDiscovery: true } : {}),
-              retryRateLimits: handOver ? false : undefined,
-              ...(route.chatPickOnly && preferred !== "automatic" ? { chatPick: true } : {}),
-            });
-          } catch (error) {
-            recordLimit(error, route, "compaction");
-            if (isSignIn(error)) recordFailure(route, "compaction", "sign_in");
-            if (refusalOf(error)) recordFailure(route, "compaction", "refused");
-            propagatedCompactionError = error;
-            throw error;
-          }
-        };
-        const cheaper = this.compactionRoute(request.route, offered);
-        if (!cheaper) return invoke(request.route);
-        try {
-          return await invoke(cheaper);
-        } catch (error) {
-          // An account-wide rate limit cannot be avoided by using another model on that account.
-          const limit = error as CodedError | undefined;
-          const accountLimited =
-            limit?.code === "RATE_LIMITED" ||
-            (limit?.code === "QUOTA_EXHAUSTED" && limit.scope !== cheaper.model);
-          // A rejected sign-in or key cannot work for another model of the same account either, whatever the selection.
-          if (
-            request.signal?.aborted ||
-            isSignIn(error) ||
-            refusalOf(error) === "account" ||
-            (handOver && accountLimited)
-          )
-            throw error;
-          return invoke(request.route);
-        }
-      },
+              ...runOpts,
+              route: targetRoute,
+            }),
+          request.signal,
+        ),
     };
     const now = new Date().toISOString(),
       userId = randomUUID();
@@ -7039,7 +7226,7 @@ export class ChatEngine extends EventEmitter {
       const chat = this.getChat(id);
       // The context choice is read once, when the turn starts (Settings > Plugins, @jai/context-plugin/slots).
       const contextChoice = this.contextStatus().value;
-      const contextSystem = contextSystems[contextChoice];
+      const contextSystem = this.contextSlots[contextChoice];
       // A summary belongs to the manager that wrote it (D13): another choice's is not read, and this one starts from the raw history,
       // which is never rewritten. The stored one stays until this manager writes its own. No maker recorded means `jai@1`.
       const maker = this.db
@@ -7418,7 +7605,10 @@ export class ChatEngine extends EventEmitter {
       turn.workspace = workspace;
       // Learned files are brought in line with SQLite before each snapshot, and the store's memories join recall.
       const storeId = PERSONAL_STORE;
-      if (workspace) turnMemory.repair(storeId);
+      if (workspace) {
+        const repaired = turnMemory.repair(storeId);
+        if (repaired instanceof Promise) await wait(repaired);
+      }
       const recentUserLed = history.filter((m) => m.userLed).slice(-3);
       const focusTextIds = recentUserLed.flatMap((m) =>
         !String(m.content ?? "").trim() && m.parts?.length
@@ -7462,6 +7652,8 @@ export class ChatEngine extends EventEmitter {
           (binding) => binding.definition?.name === "skill_read" && binding.contractVersion === "2",
         ),
       );
+      const rawLearned = workspace ? this.learnedInputs(storeId, turnMemory) : [];
+      const initialLearned = rawLearned instanceof Promise ? await wait(rawLearned) : rawLearned;
       const knowledge = workspace
         ? await wait(
             this.workspaceKnowledge!.snapshot({
@@ -7469,7 +7661,7 @@ export class ChatEngine extends EventEmitter {
               workspaceRoot: workspace.workspaceRoot,
               folderRoot: (workspace.folder && workspace.folderRoot) || undefined,
               focus: focus.join("\n"),
-              learned: this.learnedInputs(storeId, turnMemory),
+              learned: initialLearned,
               recall: (memories, focus, all, context) =>
                 turnMemory.recall(memories, focus, all, context),
               ...(turnMemory.searchMemory ? { searchMemory: turnMemory.searchMemory } : {}),
@@ -7487,10 +7679,13 @@ export class ChatEngine extends EventEmitter {
       const knowledgeMs = workspace ? Date.now() - prepareStarted : undefined;
       // Lessons from the store, chosen for this turn's brief and recent user messages.
       turn.storeId = storeId;
-      const lessons = this.getSettings().useLessons
+      const rawLessons = this.getSettings().useLessons
         ? turnMemory.selectLessons(storeId, focus.join("\n"))
         : [];
-      const lessonBlock = turnMemory.lessonBlock(lessons);
+      const lessons = rawLessons instanceof Promise ? await wait(rawLessons) : rawLessons;
+      const rawLessonBlock = turnMemory.lessonBlock(lessons);
+      const lessonBlock =
+        rawLessonBlock instanceof Promise ? await wait(rawLessonBlock) : rawLessonBlock;
       const canReadSkills = Boolean(
         bindings?.some((binding) => binding.capability === "knowledge") &&
         knowledge?.catalog?.length,
@@ -7583,7 +7778,7 @@ export class ChatEngine extends EventEmitter {
               ? {
                   resultRule: {
                     chars: contextSystem.resultChars,
-                    shape: contextSystem.shapeResult,
+                    ...(contextSystem.shapeResults ? {} : { shape: contextSystem.shapeResult }),
                   },
                 }
               : {}),
@@ -7653,8 +7848,14 @@ export class ChatEngine extends EventEmitter {
                         signal,
                         handWritten: knowledge?.handWritten ?? [],
                         memory: turnMemory,
-                        onWrite: () =>
-                          knowledge?.refreshLearned?.(this.learnedInputs(storeId, turnMemory)),
+                        onWrite: () => {
+                          const next = this.learnedInputs(storeId, turnMemory);
+                          if (next instanceof Promise)
+                            return next.then((items) => {
+                              knowledge?.refreshLearned?.(items);
+                            });
+                          knowledge?.refreshLearned?.(next);
+                        },
                       }),
                   }
                 : {}),
@@ -7707,20 +7908,18 @@ export class ChatEngine extends EventEmitter {
               // The chat's own id, not the TurnTools one: an agent shares its starter's workspace but has its own tab.
               ...(this.browser
                 ? {
-                    browser: ({ signal }) => {
+                    browser: async ({ signal }) => {
                       // The Browser strip's Stop is for a reply that has used the tool (see stopTurn).
                       (controller as Run).browsed = true;
-                      return Object.assign(
-                        Object.create(
-                          this.browser!({
-                            chatId: id,
-                            role,
-                            signal,
-                            sendGate: (request) => this.sendGate(id, role, request),
-                          }),
-                        ),
-                        { attachmentFile: (ref: string) => this.attachmentFile(id, ref) },
-                      );
+                      const api = await this.browser!({
+                        chatId: id,
+                        role,
+                        signal,
+                        sendGate: (request) => this.sendGate(id, role, request),
+                      });
+                      return Object.assign(Object.create(api), {
+                        attachmentFile: (ref: string) => this.attachmentFile(id, ref),
+                      });
                     },
                   }
                 : {}),
@@ -7747,30 +7946,33 @@ export class ChatEngine extends EventEmitter {
       // to run a turn): an engine given none runs UNROUTED, which takes the first eligible route and records keywords@1.
       const routerTagNow = this.routers ? this.routerStatus().value : "";
       const routerSlot =
-        (this.routers && isRouterTag(routerTagNow) && this.routers[routerTagNow]) || UNROUTED;
+        (this.routers && Object.hasOwn(this.routers, routerTagNow) && this.routers[routerTagNow]) ||
+        UNROUTED;
       // The chat as the turn found it, without the reply this turn is writing.
       const planned = (chat.messages ?? []).filter((m: { id?: string }) => m.id !== responseId);
-      const turnPlan =
-        preferred === "automatic"
-          ? routerSlot.plan({
-              messages: planned,
-              facts: () => ({
-                folder: Boolean(this.workspaceBinding(id).folder),
-                image: Boolean(currentTurnNeeds.images),
-                agent: agentRole,
-                ...(agentRole
-                  ? {
-                      brief: Object.values(
-                        this.db.prepare("SELECT brief,acceptance FROM chats WHERE id=?").get(id) ??
-                          {},
-                      )
-                        .filter(Boolean)
-                        .join("\n"),
-                    }
-                  : {}),
-              }),
-            })
-          : null;
+      const turnFacts = {
+        folder: Boolean(this.workspaceBinding(id).folder),
+        image: Boolean(currentTurnNeeds.images),
+        agent: agentRole,
+        ...(agentRole
+          ? {
+              brief: Object.values(
+                this.db.prepare("SELECT brief,acceptance FROM chats WHERE id=?").get(id) ?? {},
+              )
+                .filter(Boolean)
+                .join("\n"),
+            }
+          : {}),
+      };
+      let turnPlan: Awaited<ReturnType<RouterSlot["plan"]>> | null = null;
+      if (preferred === "automatic") {
+        const plannedTurn = routerSlot.plan({
+          messages: planned,
+          facts: () => turnFacts,
+          factsData: turnFacts,
+        });
+        turnPlan = plannedTurn instanceof Promise ? await wait(plannedTurn) : plannedTurn;
+      }
       while (true) {
         const automatic = preferred === "automatic";
         const available = this.routes
@@ -7857,10 +8059,31 @@ export class ChatEngine extends EventEmitter {
           !currentTurnNeeds.pdf ||
           currentTurnPdfPages <= 0 ||
           currentTurnPdfPages <= maxPdfPagesForWindow(effectiveWindowOf(r));
+        const effortCache = new WeakMap<object, string | undefined>();
+        if (automatic) {
+          const pendingEfforts: Promise<void>[] = [];
+          for (const r of available || []) {
+            const eff = routerSlot.effortFor(r, turnPlan, preferredEffort);
+            if (eff instanceof Promise) {
+              pendingEfforts.push(
+                wait(eff).then((resolved) => {
+                  effortCache.set(r, resolved);
+                }),
+              );
+            } else {
+              effortCache.set(r, eff);
+            }
+          }
+          if (pendingEfforts.length) await Promise.all(pendingEfforts);
+        }
         const candidateEffortFor = (
           r: Pick<Route, "efforts" | "defaultEffort" | "legacyEfforts">,
         ) => {
-          if (automatic) return routerSlot.effortFor(r, turnPlan, preferredEffort);
+          if (automatic) {
+            if (effortCache.has(r)) return effortCache.get(r);
+            const resolved = routerSlot.effortFor(r, turnPlan, preferredEffort);
+            return resolved instanceof Promise ? undefined : resolved;
+          }
           return resolveEffort(
             availableEfforts([r]),
             preferredEffort ?? legacySelectionEffort(r, preferred),
@@ -7968,16 +8191,21 @@ export class ChatEngine extends EventEmitter {
         }
         const current = automatic ? latestModelRoutes(usable) : usable;
         // The router says which routes a pass may choose from and at what effort; the admission that starts each pass gives the saved default its place; the ones that narrow to a model after a failure do not.
-        const admit = (routes: Route[], saved: Route[], useDefault = false) =>
-          admitted(routerSlot, turnPlan, routes, saved, {
+        const admit = (routes: Route[], saved: Route[], useDefault = false) => {
+          const facts = {
             chat,
             taskClass: chat.taskClass ?? undefined,
             defaults: { quick: automaticQuick, reasoning: automaticReasoning },
             useDefault,
             requested: preferredEffort,
             keys: keyPass,
-          });
-        let admission = automatic
+          };
+          const answer = routerSlot.admit(turnPlan, routes, saved, facts);
+          if (answer instanceof Promise)
+            return wait(answer.then((resolved) => filterAdmission(resolved, routes, saved)));
+          return filterAdmission(answer, routes, saved);
+        };
+        const rawAdmission = automatic
           ? admit(
               current,
               usable.filter((r) => !current.includes(r)),
@@ -7988,6 +8216,7 @@ export class ChatEngine extends EventEmitter {
               saved: [] as Route[],
               effort: undefined as string | undefined,
             };
+        let admission = rawAdmission instanceof Promise ? await rawAdmission : rawAdmission;
         let eligible = automatic
           ? admission.current
           : usable.filter((r) => matchesModelSelection(r, preferred));
@@ -7997,13 +8226,17 @@ export class ChatEngine extends EventEmitter {
           const activeIsGoogle = usable.some(
             (r) => modelKey(r) === activeModel && r.provider === "antigravity",
           );
-          const same = usable.filter(
-            (r) =>
-              modelKey(r) === activeModel &&
-              (activeIsGoogle || routerSlot.keepsModel(r, turnPlan, admission.effort)),
-          );
+          const sameCandidates = usable.filter((r) => modelKey(r) === activeModel);
+          const keptFlags = activeIsGoogle
+            ? sameCandidates.map(() => true)
+            : await Promise.all(
+                sameCandidates.map((r) =>
+                  wait(routerSlot.keepsModel(r, turnPlan, admission.effort)),
+                ),
+              );
+          const same = sameCandidates.filter((_, idx) => keptFlags[idx]);
           if (same.length) {
-            if (activeIsGoogle) admission = admit(same, []);
+            if (activeIsGoogle) admission = await admit(same, []);
             eligible = activeIsGoogle ? admission.current : same;
           } else if (googleModel) {
             eligible = [];
@@ -8013,7 +8246,7 @@ export class ChatEngine extends EventEmitter {
               nativeFailures.has("codex") && nativeFailures.has("claude")
                 ? current.filter((r) => r.provider === "antigravity")
                 : [];
-            admission = admit(google, []);
+            admission = await admit(google, []);
             eligible = admission.current;
           } else if (
             (firstProvider === "codex" || firstProvider === "claude") &&
@@ -8026,7 +8259,7 @@ export class ChatEngine extends EventEmitter {
             const alternate = otherNative.length
               ? otherNative
               : current.filter((r) => r.provider === "antigravity");
-            admission = admit(alternate, []);
+            admission = await admit(alternate, []);
             eligible = admission.current;
           }
         }
@@ -8035,24 +8268,26 @@ export class ChatEngine extends EventEmitter {
           const google = googleAllowanceCounted
             ? current.filter((r) => r.provider === "antigravity" && !initialRouteIds.has(r.id))
             : [];
-          admission = admit(google, []);
+          admission = await admit(google, []);
           eligible = admission.current;
           finalDiscovery = false;
         }
         const automaticEffort = automatic ? admission.effort : undefined;
         if (automatic && automaticEffort !== undefined) {
-          eligible = eligible.filter((r) =>
-            routeSupportsTurn(
-              r,
-              lockedMediaNeeds!,
-              routerSlot.effortFor(r, turnPlan, automaticEffort),
-            ),
+          const effortByRoute = await Promise.all(
+            eligible.map((r) => wait(routerSlot.effortFor(r, turnPlan, automaticEffort))),
+          );
+          eligible = eligible.filter((r, idx) =>
+            routeSupportsTurn(r, lockedMediaNeeds!, effortByRoute[idx]),
           );
         }
         const savedRoutes = automatic && !firstModel ? admission.saved : [];
         if (!eligible.length && !savedRoutes.length) {
           if (keyPass && !keyTried && keyPassDeferred) throw keyPassDeferred;
           if (keyPass && keyTried && (lastLimitError || keyFailure)) throw keysTooLimited();
+          const plannedTurnEffort = automatic
+            ? await wait(routerSlot.turnEffort(turnPlan, preferredEffort))
+            : undefined;
           // Discovery listed no subscription route at all, and nothing was tried, refused or signed out: no subscription can take the
           // turn (signed out everywhere, or none answered the discovery), so the free API-key models take it.
           // A route filtered out by what the turn needs, a refusal and a sign-in failure are not this: they keep their own errors.
@@ -8087,7 +8322,7 @@ export class ChatEngine extends EventEmitter {
                   routeSupportsTurn(
                     { ...item, efforts: undefined, defaultEffort: undefined },
                     lockedMediaNeeds!,
-                    routerSlot.turnEffort(turnPlan, preferredEffort),
+                    plannedTurnEffort,
                   ),
               ))
           ) {
@@ -8115,7 +8350,7 @@ export class ChatEngine extends EventEmitter {
                 ? routeSupportsTurn(
                     { ...item, efforts: undefined, defaultEffort: undefined },
                     lockedMediaNeeds!,
-                    routerSlot.turnEffort(turnPlan, preferredEffort),
+                    plannedTurnEffort,
                   )
                 : matchesModelSelection({ ...item, id: item.routeId }, preferred),
             );
@@ -8203,10 +8438,24 @@ export class ChatEngine extends EventEmitter {
         const legacyEffort = legacySelectionEffort(pinned, preferred);
         const requestedEffort = preferredEffort ?? legacyEffort;
         const effort = automatic ? automaticEffort : requestedEffort;
+        const candidateRoutes = [...eligible, ...savedRoutes];
+        const quotaMap: Record<string, RouteQuota> = {};
+        if (this.transport.quotaFor) {
+          for (const route of candidateRoutes) {
+            const q = this.transport.quotaFor(route);
+            if (q !== undefined) quotaMap[route.id] = q;
+          }
+        }
         // Agent turns spread over accounts. Choosing and counting are one step.
         const spread = agentRole
           ? {
               inFlightFor: (route: Route) => this.inFlight.get(accountKey(route)) ?? 0,
+              inFlightMap: Object.fromEntries(
+                candidateRoutes.map((route) => [
+                  route.id,
+                  this.inFlight.get(accountKey(route)) ?? 0,
+                ]),
+              ),
               maxRunsPerAccount: this.limits.runsPerAccount,
             }
           : {};
@@ -8224,6 +8473,7 @@ export class ChatEngine extends EventEmitter {
                 taskClass: chat.taskClass ?? undefined,
                 defaults: { quick: automaticQuick, reasoning: automaticReasoning },
                 quotaFor: (route) => this.transport.quotaFor?.(route),
+                quotaMap,
                 ...(turnPlan && { plan: turnPlan }),
                 ...(keyPass ? { keys: true } : {}),
                 ...spread,
@@ -8258,9 +8508,17 @@ export class ChatEngine extends EventEmitter {
           automatic ||
           (!pinsAccount(selected) &&
             eligible.some((r) => !r.exhausted && accountOfRoute(r) !== accountOfRoute(selected)));
-        const resolvedEffort = automatic
-          ? routerSlot.effortFor(selected, turnPlan, effort)
-          : resolveEffort(availableEfforts([selected]), effort, selected.defaultEffort);
+        let resolvedEffort: Awaited<ReturnType<RouterSlot["effortFor"]>>;
+        if (automatic) {
+          const rawResolved = routerSlot.effortFor(selected, turnPlan, effort);
+          resolvedEffort = rawResolved instanceof Promise ? await wait(rawResolved) : rawResolved;
+        } else {
+          resolvedEffort = resolveEffort(
+            availableEfforts([selected]),
+            effort,
+            selected.defaultEffort,
+          );
+        }
         const legacyModel =
           legacyEffort && legacyEffort === resolvedEffort ? preferred.split(":").at(-1) : undefined;
         const wireModel = legacyModel?.endsWith("-" + legacyEffort)
@@ -8413,13 +8671,18 @@ export class ChatEngine extends EventEmitter {
           const convertedHistory = await convertActiveGifsForRoute(history, route);
           // What earlier replies found stays with the providers that may have it, and a managed session keeps its own conversation.
           const sharesWith = (from: unknown) =>
-            !route.managedSession && sharesResults((from as Route | undefined)?.provider, provider);
+            !route.managedSession &&
+            sharesResults(
+              (from as Route | undefined)?.provider,
+              provider,
+              this.transport.authorityFor,
+            );
           // The results each earlier reply's tools gave. A skill or memory this turn cannot read stays out.
           const readable = new Set(bindings?.map((binding) => binding.definition.name));
           const recordOf = (m: HistoryMessage) => {
             const { route: from, metrics: was } = m as any;
             const calls = storedCalls(m.id!);
-            return exchangeOf(
+            return exchangeOfAsync(
               calls,
               was?.contextWindow ?? from?.contextWindow,
               (callId) =>
@@ -8430,13 +8693,34 @@ export class ChatEngine extends EventEmitter {
             );
           };
           const preparedHistory = keepsResults
-            ? convertedHistory.flatMap((m) => {
-                if (m.role !== "assistant") return [m];
-                // A reply that was cut off is here for what it found: without that, the short record below speaks for it.
-                if (!sharesWith(m.route)) return m.cutOff ? [] : [m];
-                const exchange = recordOf(m);
-                return [exchange.length ? { ...m, exchange } : m];
-              })
+            ? contextSystem.shapeResults
+              ? (
+                  await Promise.all(
+                    convertedHistory.map(async (m) => {
+                      if (m.role !== "assistant") return [m];
+                      // A reply that was cut off is here for what it found: without that, the short record below speaks for it.
+                      if (!sharesWith(m.route)) return m.cutOff ? [] : [m];
+                      const exchange = await recordOf(m);
+                      return [exchange.length ? { ...m, exchange } : m];
+                    }),
+                  )
+                ).flat()
+              : convertedHistory.flatMap((m) => {
+                  if (m.role !== "assistant") return [m];
+                  if (!sharesWith(m.route)) return m.cutOff ? [] : [m];
+                  const { route: from, metrics: was } = m as any;
+                  const calls = storedCalls(m.id!);
+                  const exchange = exchangeOf(
+                    calls,
+                    was?.contextWindow ?? from?.contextWindow,
+                    (callId) =>
+                      readable.has(calls.find((call) => call.id === callId)!.name)
+                        ? this.servedTexts.get(callId)
+                        : undefined,
+                    contextSystem,
+                  );
+                  return [exchange.length ? { ...m, exchange } : m];
+                })
             : convertedHistory;
           // The short record of a turn that was cut off is for a model that may not have the whole one, so it names the calls only.
           const trace = !keepsResults
@@ -8519,14 +8803,19 @@ export class ChatEngine extends EventEmitter {
           // choice's text either, and the reply says so: the metrics name only what was sent.
           const sharedGuide = stabilized.knowledge?.sharedGuide ?? null;
           const loaded = stabilized.knowledge?.instructionFiles ?? null;
-          const placed = placeFor(turn.instructions!, {
-            role: role === "agent" ? "agent" : "chat",
+          const placeInput = {
+            role: (role === "agent" ? "agent" : "chat") as "agent" | "chat",
             folder: workspace?.folder ?? null,
             files: loaded?.files ?? [],
             ...(loaded?.meta ? { meta: loaded.meta } : {}),
             guides: stabilized.knowledge?.guides ?? [],
             sharedGuide,
-          });
+          };
+          const rawPlaced =
+            placeInput.role === "agent"
+              ? placeForAsync(turn.instructions!, placeInput)
+              : turn.instructions!.place(placeInput);
+          const placed = rawPlaced instanceof Promise ? await wait(rawPlaced) : rawPlaced;
           const sent = agentMessages ? [] : placed;
           const lead = sent.find((item) => item.where === "first" && item.sources.length);
           turn.operating = lead
@@ -8553,7 +8842,7 @@ export class ChatEngine extends EventEmitter {
           else delete turn.instructionsFallback;
           // What a plain chat's choice sent, by source and hash, under every choice (route details lists it), when it sent or skipped a
           // file; none for an agent, whose guides don't depend on the choice, or a managed session, which is sent none.
-          const sentSources = [...new Set(sent.flatMap((item) => item.sources))];
+          const sentSources = [...new Set<string>(sent.flatMap((item) => item.sources))];
           const skippedFiles = loaded?.skipped ?? [];
           turn.instructionsSent =
             role !== "agent" && !agentMessages && (sentSources.length || skippedFiles.length)
@@ -8570,64 +8859,160 @@ export class ChatEngine extends EventEmitter {
                 compactedThrough: null,
                 dropped: ["lessons", "turn notes"],
               }
-            : await wait(
-                this.contextManagerFor(contextChoice).prepare({
-                  lessons: lessonBlock.text,
-                  roleContext: this.roleContext(id, { route }),
-                  workspace: stabilized.knowledge
-                    ? {
-                        ...stabilized.knowledge,
-                        folder: workspace?.folder,
-                        canReadSkills: skillToolAvailable,
-                        ...(canSearchSkills && turnSkills.listBudget
-                          ? { skillListBudget: turnSkills.listBudget }
-                          : {}),
-                        canReadMemory: canReadMemory && route.supportsTools !== false,
-                      }
-                    : null,
-                  messages: preparedHistory,
-                  placed: sent,
-                  ...(typeof ownInstructions === "string" ? { ownInstructions } : {}),
-                  ...(environmentFields
-                    ? {
-                        environment: {
-                          fields: environmentFields,
-                          values: environmentValues(environmentFields, {
-                            now: turnNow,
-                            facts: this.systemFacts(),
-                            folder: workspace?.folder ?? null,
-                            canRun:
-                              route.supportsTools !== false &&
-                              Boolean(bindings?.some((b) => b.definition.name === "bash")),
+            : contextSystem.prepare
+              ? await wait(
+                  contextSystem.prepare(
+                    id,
+                    {
+                      lessons: lessonBlock.text,
+                      roleContext: this.roleContext(id, { route }),
+                      workspace: stabilized.knowledge
+                        ? {
+                            guides: stabilized.knowledge.guides,
+                            instructionFiles: stabilized.knowledge.instructionFiles,
+                            sharedGuide: stabilized.knowledge.sharedGuide,
+                            catalog: stabilized.knowledge.catalog,
+                            memory: stabilized.knowledge.memory,
+                            memoryCatalog: stabilized.knowledge.memoryCatalog,
+                            memoryCatalogTotal: stabilized.knowledge.memoryCatalogTotal,
+                            memoryCatalogOmitted: stabilized.knowledge.memoryCatalogOmitted,
+                            memoryNames: stabilized.knowledge.memoryNames,
+                            memoryReadable: stabilized.knowledge.memoryReadable,
+                            handWritten: stabilized.knowledge.handWritten,
+                            sources: stabilized.knowledge.sources,
+                            folder: workspace?.folder,
+                            canReadSkills: skillToolAvailable,
+                            ...(canSearchSkills && turnSkills.listBudget
+                              ? { skillListBudget: turnSkills.listBudget }
+                              : {}),
+                            canReadMemory: canReadMemory && route.supportsTools !== false,
+                          }
+                        : null,
+                      messages: preparedHistory,
+                      placed: sent,
+                      ...(typeof ownInstructions === "string" ? { ownInstructions } : {}),
+                      ...(environmentFields
+                        ? {
+                            environment: {
+                              fields: environmentFields,
+                              values: environmentValues(environmentFields, {
+                                now: turnNow,
+                                facts: this.systemFacts(),
+                                folder: workspace?.folder ?? null,
+                                canRun:
+                                  route.supportsTools !== false &&
+                                  Boolean(bindings?.some((b) => b.definition.name === "bash")),
+                              }),
+                            },
+                          }
+                        : {}),
+                      summary: chat.summary,
+                      route,
+                      chatId: id,
+                      compactedThrough: chat.compactedThrough,
+                      measured,
+                      foldRecent: this.endedFull(id, responseId),
+                      notes: turnNotes,
+                      ...(listsKept ? { keptMessages: true } : {}),
+                      ...(role === "agent" ? { agentChat: true } : {}),
+                      ...(keepsResults
+                        ? {
+                            keepsResults,
+                            recordsFrom: ownRecordsFrom(chat.messages, contextChoice),
+                          }
+                        : {}),
+                      routeCapabilities: { canConvertGif: true },
+                      canPaginatePdf: canPaginatePdfForRoute(route),
+                    },
+                    {
+                      ...(route.userTurnOnly
+                        ? {}
+                        : {
+                            modelCall: async ({ messages }) =>
+                              invokeCompactionRoute(route, async (targetRoute, runOpts) => {
+                                const res = await this.transport.run({
+                                  route: targetRoute,
+                                  messages,
+                                  signal,
+                                  systemChannel: true,
+                                  ...runOpts,
+                                });
+                                return typeof res === "string" ? res : String(res?.content ?? "");
+                              }),
                           }),
-                        },
-                      }
-                    : {}),
-                  summary: chat.summary,
-                  route,
-                  compactor: route.userTurnOnly ? undefined : compactor,
-                  retriever: this.retriever,
-                  chatId: id,
-                  compactedThrough: chat.compactedThrough,
-                  signal,
-                  measured,
-                  foldRecent: this.endedFull(id, responseId),
-                  notes: turnNotes,
-                  // An agent works from its brief and has no messages of the user's to keep.
-                  ...(listsKept ? { keptMessages: true } : {}),
-                  ...(role === "agent" ? { agentChat: true } : {}),
-                  ...(loadToolCalls ? { loadToolCalls } : {}),
-                  ...(keepsResults
-                    ? {
-                        keepsResults,
-                        recordsFrom: ownRecordsFrom(chat.messages, contextChoice),
-                      }
-                    : {}),
-                  routeCapabilities: { canConvertGif: true },
-                  loadAttachmentText: (ids) => this.loadAttachmentText(ids),
-                  canPaginatePdf: canPaginatePdfForRoute(route),
-                }),
-              );
+                      ...(this.retriever?.retrieve
+                        ? {
+                            retrieve: async (req) => this.retriever!.retrieve!(req as any),
+                          }
+                        : {}),
+                      ...(loadToolCalls
+                        ? {
+                            loadToolCalls: async (messageIds) => loadToolCalls(messageIds),
+                          }
+                        : {}),
+                      loadAttachmentText: async (ids) =>
+                        Object.fromEntries(this.loadAttachmentText(ids)),
+                    },
+                  ),
+                )
+              : await wait(
+                  this.contextManagerFor(contextChoice).prepare({
+                    lessons: lessonBlock.text,
+                    roleContext: this.roleContext(id, { route }),
+                    workspace: stabilized.knowledge
+                      ? {
+                          ...stabilized.knowledge,
+                          folder: workspace?.folder,
+                          canReadSkills: skillToolAvailable,
+                          ...(canSearchSkills && turnSkills.listBudget
+                            ? { skillListBudget: turnSkills.listBudget }
+                            : {}),
+                          canReadMemory: canReadMemory && route.supportsTools !== false,
+                        }
+                      : null,
+                    messages: preparedHistory,
+                    placed: sent,
+                    ...(typeof ownInstructions === "string" ? { ownInstructions } : {}),
+                    ...(environmentFields
+                      ? {
+                          environment: {
+                            fields: environmentFields,
+                            values: environmentValues(environmentFields, {
+                              now: turnNow,
+                              facts: this.systemFacts(),
+                              folder: workspace?.folder ?? null,
+                              canRun:
+                                route.supportsTools !== false &&
+                                Boolean(bindings?.some((b) => b.definition.name === "bash")),
+                            }),
+                          },
+                        }
+                      : {}),
+                    summary: chat.summary,
+                    route,
+                    compactor: route.userTurnOnly ? undefined : compactor,
+                    retriever: this.retriever,
+                    chatId: id,
+                    compactedThrough: chat.compactedThrough,
+                    signal,
+                    measured,
+                    foldRecent: this.endedFull(id, responseId),
+                    notes: turnNotes,
+                    // An agent works from its brief and has no messages of the user's to keep.
+                    ...(listsKept ? { keptMessages: true } : {}),
+                    ...(role === "agent" ? { agentChat: true } : {}),
+                    ...(loadToolCalls ? { loadToolCalls } : {}),
+                    ...(keepsResults
+                      ? {
+                          keepsResults,
+                          recordsFrom: ownRecordsFrom(chat.messages, contextChoice),
+                        }
+                      : {}),
+                    routeCapabilities: { canConvertGif: true },
+                    loadAttachmentText: (ids) => this.loadAttachmentText(ids),
+                    canPaginatePdf: canPaginatePdfForRoute(route),
+                  }),
+                );
           // The lessons the request carries, as reflection will judge them: none when the context had to drop them.
           // Exactly the lessons the block carries, unless the context budget dropped the block.
           turn.lessonsShown = context.dropped?.includes("lessons")
@@ -8773,10 +9158,12 @@ export class ChatEngine extends EventEmitter {
             return [...placed.map((note) => note.text), ...steers];
           };
           // A context choice may hold a reply to its own line and hard limit.
-          const choiceBudget = contextSystem.budget({
+          const rawChoiceBudget = contextSystem.budget({
             contextWindow: route.contextWindow ?? context.contextWindow,
             provider: route.provider,
           });
+          const choiceBudget =
+            rawChoiceBudget instanceof Promise ? await wait(rawChoiceBudget) : rawChoiceBudget;
           // The lessons this request carries, for a caller that records exposure per request (the eval runner).
           const input = {
             route,
@@ -8807,12 +9194,29 @@ export class ChatEngine extends EventEmitter {
             if (typeof saved === "string") clearedCursor = saved;
             this.db.prepare("UPDATE chats SET agent_session=NULL WHERE id=?").run(id);
           }
+          const dispatchRequest = async (req: RunRequest): Promise<RunResult> => {
+            if (typeof this.transport.openSession === "function") {
+              const opened = await this.transport.openSession(req);
+              if (opened) {
+                try {
+                  return await runRounds(opened.session as ModelSession, {
+                    ...req,
+                    retry: opened.retry as RetryOptions | undefined,
+                  });
+                } catch (error) {
+                  opened.finalize?.(error);
+                  throw error;
+                }
+              }
+            }
+            return this.transport.run(req);
+          };
           const running =
             turnTools && route.supportsTools !== false
               ? turnTools.withTools(route, (tools, toolSignal) =>
-                  this.transport.run({ ...input, tools, signal: toolSignal }),
+                  dispatchRequest({ ...input, tools, signal: toolSignal }),
                 )
-              : this.transport.run(input);
+              : dispatchRequest(input);
           // An agent turn has a deadline and can be stopped, so a transport that ignores its signal cannot outlive either.
           result = await wait(running);
           signal.throwIfAborted();
@@ -8826,7 +9230,8 @@ export class ChatEngine extends EventEmitter {
             Number.isFinite(startChars)
               ? Math.ceil(Math.max(startChars, firstInputTokens * 4) / 4)
               : undefined;
-          const recorded = preferred === "automatic" ? routerSlot.record(turnPlan) : null;
+          const rawRecorded = preferred === "automatic" ? routerSlot.record(turnPlan) : null;
+          const recorded = rawRecorded instanceof Promise ? await wait(rawRecorded) : rawRecorded;
           metrics = {
             ...(folderLost ? { folderLost } : {}),
             firstTextMs,
@@ -9162,6 +9567,25 @@ export class ChatEngine extends EventEmitter {
       // What was streamed is written first, outside the transaction: if it rolls back, the reply keeps the text it showed. A write that
       // fails here changes nothing, since the transaction writes the reply's content too, and the error path writes `streamed`.
       this.flushDeltas(id);
+      const seenJobNoteIds = new Set<string>();
+      if (this.toolRegistry?.jobEndSeenAsync) {
+        const pendingJobNotes = this.db
+          .prepare(
+            "SELECT id,source_id AS jobId,json_extract(payload,'$.workspaceChatId') AS workspace FROM events WHERE chat_id=? AND kind='job_ended' AND claimed_at IS NULL AND delivered_at IS NULL AND cancelled_at IS NULL",
+          )
+          .all(id) as { id: string; jobId: string; workspace: string }[];
+        if (pendingJobNotes.length > 0) {
+          const seenFlags = await wait(
+            Promise.all(
+              pendingJobNotes.map((n) => this.toolRegistry!.jobEndSeenAsync!(n.workspace, n.jobId)),
+            ),
+          );
+          for (let i = 0; i < pendingJobNotes.length; i++) {
+            if (seenFlags[i]) seenJobNoteIds.add(pendingJobNotes[i].id);
+          }
+        }
+      }
+      signal.throwIfAborted();
       this.transaction(() => {
         this.db
           .prepare("UPDATE messages SET content=?,status='complete',metrics=? WHERE id=?")
@@ -9207,13 +9631,16 @@ export class ChatEngine extends EventEmitter {
           });
         // A job end read by this turn isn't pending work. Take its note back in the successful commit, before
         // deciding whether an agent can report. A failed or stopped turn must not take one back here.
-        if (this.toolRegistry?.jobEndSeen) {
+        if (this.toolRegistry?.jobEndSeen || seenJobNoteIds.size > 0) {
           const notes = this.db
             .prepare(
               "SELECT id,source_id AS jobId,json_extract(payload,'$.workspaceChatId') AS workspace FROM events WHERE chat_id=? AND kind='job_ended' AND claimed_at IS NULL AND delivered_at IS NULL AND cancelled_at IS NULL",
             )
             .all(id) as { id: string; jobId: string; workspace: string }[];
-          const seen = notes.filter((n) => this.toolRegistry!.jobEndSeen!(n.workspace, n.jobId));
+          const seen = notes.filter(
+            (n) =>
+              seenJobNoteIds.has(n.id) || this.toolRegistry?.jobEndSeen?.(n.workspace, n.jobId),
+          );
           if (seen.length) {
             const now = new Date().toISOString();
             const cancel = this.db.prepare("UPDATE events SET cancelled_at=? WHERE id=?");
@@ -9597,7 +10024,12 @@ export class ChatEngine extends EventEmitter {
         ? new Error("Stopped.", { cause: failure })
         : failure;
     } finally {
-      turnLog?.close();
+      if (turnLog) {
+        try {
+          const closing = turnLog.close();
+          if (closing instanceof Promise) await closing;
+        } catch {}
+      }
       ended = true;
       // Nothing of this reply is left waiting to be written, whichever way the turn ended, but the text its end could not write.
       if (!textHeld) this.dropDeltas({ messageId: responseId });
@@ -10029,15 +10461,20 @@ export class ChatEngine extends EventEmitter {
           300,
         ),
       }));
-      if (
-        !memory.shouldReflect({
-          outcome,
-          shown: turn.lessonsShown ?? [],
-          trace,
-          hadOutputLimit,
-        })
-      )
+      const decision = memory.shouldReflect({
+        outcome,
+        shown: turn.lessonsShown ?? [],
+        trace,
+        hadOutputLimit,
+      });
+      if (decision instanceof Promise) {
+        this.pendingReflectGate.set(
+          turnId,
+          decision.catch(() => true),
+        );
+      } else if (!decision) {
         return false;
+      }
     }
     const route = turn.reflectRoute
       ? JSON.stringify(turn.reflectRoute)
@@ -10142,13 +10579,26 @@ export class ChatEngine extends EventEmitter {
       row.memory !== memoryTag
     )
       return;
+    if (this.pendingReflectGate.has(turnId)) {
+      const gate = this.pendingReflectGate.get(turnId)!;
+      this.pendingReflectGate.delete(turnId);
+      const should = await gate;
+      if (!should) {
+        if (!this.closed)
+          this.db
+            .prepare("DELETE FROM reflections WHERE turn_id=? AND state='pending'")
+            .run(turnId);
+        return;
+      }
+    }
     this.db.prepare("UPDATE reflections SET attempts=attempts+1 WHERE turn_id=?").run(turnId);
     const started = Date.now();
     let usage: { inputTokens?: number; outputTokens?: number } = {};
     const stored = parse(row.route);
     let route = stored;
     // The reflection is a model call of the turn it learns from: it goes in that chat's day file under the turn's reply.
-    const dayLog = this.openLog(row.chat_id, turnId);
+    const openedDayLog = this.openLogAsync(row.chat_id, turnId);
+    const dayLog = openedDayLog instanceof Promise ? await openedDayLog : openedDayLog;
     dayLog.write("reflection_start", {
       route: stored?.id ?? null,
       memory: memoryTag,
@@ -10157,7 +10607,6 @@ export class ChatEngine extends EventEmitter {
     });
     const log = (status: string, extra = {}) => {
       dayLog.write("reflection_end", { status, totalMs: Date.now() - started, ...extra });
-      dayLog.close();
       this.emit("reflection", {
         kind: "reflection",
         chatId: row.chat_id,
@@ -10201,17 +10650,17 @@ export class ChatEngine extends EventEmitter {
         ),
       }));
       const shown = JSON.parse(row.shown || "[]") as { id: string; name: string; rev: number }[];
-      const lessons = memory.reflectionLessons(shown);
+      const lessons = await memory.reflectionLessons(shown);
       const proposalIds = lessons.flatMap((l) => l.proposalIds);
       const candidateFocus = [chat.brief, chat.acceptance, row.evidence, reply]
         .filter(Boolean)
         .join("\n");
       const existingPlaybook =
-        memory.reflectionCandidates?.(
+        (await memory.reflectionCandidates?.(
           row.store_id,
           candidateFocus,
           shown.map((s) => s.id),
-        ) ?? [];
+        )) ?? [];
       const promptInput = {
         brief: chat.brief,
         acceptance: chat.acceptance,
@@ -10222,7 +10671,7 @@ export class ChatEngine extends EventEmitter {
         lessons,
         ...(existingPlaybook.length ? { existingPlaybook } : {}),
       };
-      const messages = memory.reflectionPrompt(promptInput);
+      const messages = await memory.reflectionPrompt(promptInput);
       let streamed = "";
       const onUsage = (reported: Usage) => {
         if (Number.isFinite(reported?.inputTokens))
@@ -10250,7 +10699,7 @@ export class ChatEngine extends EventEmitter {
       let rawOutput = typeof result === "string" ? result : (result?.content ?? streamed);
       if (memory.curatePrompt) {
         let curatedStream = "";
-        const curateMessages = memory.curatePrompt(rawOutput, promptInput);
+        const curateMessages = await memory.curatePrompt(rawOutput, promptInput);
         const curated = await this.transport.run({
           route,
           messages: curateMessages,
@@ -10267,17 +10716,18 @@ export class ChatEngine extends EventEmitter {
         signal.throwIfAborted();
         rawOutput = typeof curated === "string" ? curated : (curated?.content ?? curatedStream);
       }
-      const output = memory.parseReflection(rawOutput);
+      const output = await memory.parseReflection(rawOutput);
       // What it decided: the verdicts on the lessons it was shown and the changes to the playbook.
       dayLog.write("reflection_output", { verdicts: output.verdicts, ops: output.ops });
       let changed = false,
         applied = false,
         dropped = 0;
+      let asyncApply: ReturnType<MemorySlot["applyReflection"]> | undefined;
       this.transaction(() => {
         // Read again: applied exactly once (a row another run applied first is left alone), and with an outcome a check may have replaced while the request ran.
         const current = this.db.prepare("SELECT * FROM reflections WHERE turn_id=?").get(turnId);
         if (current?.state !== "pending") return;
-        changed = memory.applyReflection(current, output, {
+        const applyOut = memory.applyReflection(current, output, {
           labels: trace.map((t) => t.label),
           reply,
           promptedOutcome: row.outcome,
@@ -10287,6 +10737,16 @@ export class ChatEngine extends EventEmitter {
             dropped++;
           },
         });
+        if (applyOut instanceof Promise) {
+          asyncApply = applyOut;
+          return;
+        }
+        if (typeof applyOut === "object" && applyOut !== null) {
+          changed = Boolean(applyOut.changed);
+          dropped += applyOut.dropped?.length ?? 0;
+        } else {
+          changed = Boolean(applyOut);
+        }
         this.db
           .prepare(
             "UPDATE reflections SET state='applied', applied_at=?, error=NULL WHERE turn_id=?",
@@ -10294,7 +10754,27 @@ export class ChatEngine extends EventEmitter {
           .run(new Date().toISOString(), turnId);
         applied = true;
       });
-      if (changed) memory.renderLessons(row.store_id);
+      if (asyncApply) {
+        const resolvedApply = await asyncApply;
+        if (this.closed) return;
+        if (typeof resolvedApply === "object" && resolvedApply !== null) {
+          changed = Boolean(resolvedApply.changed);
+          dropped += resolvedApply.dropped?.length ?? 0;
+        } else {
+          changed = Boolean(resolvedApply);
+        }
+        this.transaction(() => {
+          const current = this.db.prepare("SELECT * FROM reflections WHERE turn_id=?").get(turnId);
+          if (current?.state !== "pending") return;
+          this.db
+            .prepare(
+              "UPDATE reflections SET state='applied', applied_at=?, error=NULL WHERE turn_id=?",
+            )
+            .run(new Date().toISOString(), turnId);
+          applied = true;
+        });
+      }
+      if (!this.closed && changed) await memory.renderLessons(row.store_id);
       // A lesson the memory refused (learned@2's file-name rule) is counted, so a run shows how much its filter held back.
       log(applied ? "complete" : "skipped", {
         verdicts: output.verdicts.length,
@@ -10324,7 +10804,8 @@ export class ChatEngine extends EventEmitter {
         log(signal.aborted ? "interrupted" : "error", { error: message, ...usage });
       }
     } finally {
-      dayLog.close();
+      const closing = dayLog.close();
+      if (closing instanceof Promise) await closing;
     }
   }
   /**
@@ -10336,7 +10817,9 @@ export class ChatEngine extends EventEmitter {
     outcome: "completed" | "blocked" | "failed",
     source: "verified" | "user" = "verified",
   ) {
+    const memory = this.memory;
     let result: { storeId: string | null; changed: boolean } = { storeId: null, changed: false };
+    let pending: Promise<{ storeId: string | null; changed: boolean }> | null = null;
     // A turn reflected under another memory is that memory's to verify.
     const owner = this.db
       .prepare("SELECT memory FROM reflections WHERE turn_id=?")
@@ -10344,10 +10827,32 @@ export class ChatEngine extends EventEmitter {
     if (owner && owner !== this.memoryTag)
       throw new Error(`That turn's reflection belongs to ${owner}, not ${this.memoryTag}.`);
     this.transaction(() => {
-      result = this.memory.verify(turnId, outcome, source);
+      const raw = memory.verify(turnId, outcome, source);
+      if (raw instanceof Promise) pending = raw;
+      else result = raw;
     });
-    if (result.changed && result.storeId) this.memory.renderLessons(result.storeId);
+    if (pending) {
+      return (pending as Promise<{ storeId: string | null; changed: boolean }>).then(
+        async (res) => {
+          if (res.changed && res.storeId) await memory.renderLessons(res.storeId);
+          return res;
+        },
+      );
+    }
+    if (result.changed && result.storeId) {
+      try {
+        const rendered = memory.renderLessons(result.storeId);
+        if (rendered instanceof Promise) void rendered.catch(() => {});
+      } catch {}
+    }
     return result;
+  }
+  async verifyTurnAsync(
+    turnId: string,
+    outcome: "completed" | "blocked" | "failed",
+    source: "verified" | "user" = "verified",
+  ): Promise<{ storeId: string | null; changed: boolean }> {
+    return await this.verifyTurn(turnId, outcome, source);
   }
   /** Keeps delayed stop and turn finalizers from changing an agent whose chat is being deleted. */
   agentIdentity(id: string) {
@@ -11448,16 +11953,16 @@ export class ChatEngine extends EventEmitter {
     turnId?: string | null;
     signal: AbortSignal;
     handWritten?: { name: string; source: string; text: string }[];
-    onWrite?: () => void;
+    onWrite?: () => void | Promise<void>;
     /** The turn's memory, which writes; the active one when not said. */
-    memory?: MemorySystem;
+    memory?: MemorySlot;
   }) {
     const check = () => {
       signal.throwIfAborted();
       if (this.shuttingDown || this.closed) throw new Error("Engine is shutting down");
     };
     // The receipt is the short record tool history keeps; the model gets the full result.
-    const receipt = (record: string) => {
+    const writeReceipt = (record: string) => {
       if (toolCallId)
         this.db
           .prepare("UPDATE tool_calls SET status='complete',result=?,finished_at=? WHERE id=?")
@@ -11473,23 +11978,52 @@ export class ChatEngine extends EventEmitter {
         confirm_distinct_from: confirm = [],
       }: MemoryWriteRequest) => {
         check();
-        // The write and its receipt commit together or not at all; files render after the commit.
-        let result!: ReturnType<MemorySystem["write"]>;
+        // Per-write receipt tracking so multiple writes on one learningApi never skip receipts,
+        // and an async MemorySlot calling receipt() before rejecting cannot commit a stale receipt.
+        let receiptWritten = false;
+        let deferredReceipt: string | null = null;
+        const receipt = (record: string) => {
+          deferredReceipt = record;
+          return record;
+        };
+        const finish = (result: Awaited<ReturnType<MemorySlot["write"]>>, fromAsync: boolean) => {
+          if (fromAsync) check();
+          if (result.isError)
+            return { content: result.content, isError: true, record: result.record };
+          const recordToWrite = deferredReceipt ?? result.record;
+          if (!receiptWritten && recordToWrite) {
+            receiptWritten = true;
+            writeReceipt(recordToWrite);
+          }
+          const finalize = () => {
+            const renderError = result.renderError ?? result.after?.().renderError;
+            return {
+              content: renderError
+                ? `${result.content} ${fileSyncWarning(renderError)}`
+                : result.content,
+            };
+          };
+          try {
+            const afterWrite = onWrite?.();
+            if (afterWrite instanceof Promise) return afterWrite.catch(() => {}).then(finalize);
+          } catch {
+            // Post-commit snapshot refresh must never report a committed memory write as failed.
+          }
+          return finalize();
+        };
+        let raw!: ReturnType<MemorySlot["write"]>;
         this.transaction(() => {
-          result = memory.write(
+          raw = memory.write(
             { op, name, text, reason, confirm_distinct_from: confirm },
             { storeId: PERSONAL_STORE, turnId, handWritten, receipt },
           );
+          if (!(raw instanceof Promise) && !raw.isError && deferredReceipt !== null) {
+            receiptWritten = true;
+            writeReceipt(deferredReceipt);
+          }
         });
-        if (result.isError)
-          return { content: result.content, isError: true, record: result.record };
-        onWrite?.();
-        const renderError = result.after?.().renderError;
-        return {
-          content: renderError
-            ? `${result.content} ${fileSyncWarning(renderError)}`
-            : result.content,
-        };
+        if (raw instanceof Promise) return raw.then((resolved) => finish(resolved, true));
+        return finish(raw, false);
       },
     });
   }

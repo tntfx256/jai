@@ -51,6 +51,7 @@ const desktopSections = {
     ["workspace", "Chat workspace", "workspace"],
     ["empty", "Empty", "empty"],
     ["conversation", "Conversation", "conversation"],
+    ["sent-markdown", "Sent messages · Markdown", "sent-markdown"],
     ["model-details", "Model details", "model"],
     ["thinking", "Thinking", "loading"],
     ["offline", "Offline", "offline"],
@@ -195,6 +196,7 @@ const desktopSections = {
   links: [
     ["references", "Links & references · parts", "links-parts"],
     ["card", "Hover card · parts", "links-card"],
+    ["email-links", "Long email links · parts", "email-links"],
   ],
   agentmsg: [
     ["window", "Agents in a message · window", "agentmsg-window"],

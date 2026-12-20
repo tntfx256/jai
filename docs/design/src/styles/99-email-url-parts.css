@@ -1,0 +1,45 @@
+.email-url-message {
+  width: 360px;
+  max-width: 100%;
+  min-width: 0;
+  align-self: flex-start;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.email-url-message p + p {
+  margin-top: 8px;
+}
+.email-url-heading {
+  font-weight: 600;
+}
+.email-url-short {
+  color: var(--accent-link, var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.email-url-short[data-focus] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.email-url-menu {
+  margin: 8px 0 0 auto;
+  width: max-content;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.email-url-message {
+  padding: 12px;
+  border-radius: 12px;
+}
+.email-url-short {
+  color: #005cbc;
+}
+[data-theme="dark"] .email-url-short {
+  color: #7abaff;
+}
