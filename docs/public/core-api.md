@@ -192,6 +192,22 @@ Sources: [desktop preload](../../apps/desktop/src/preload.cts), [desktop rendere
 | `ghostStatus` | D / Host | () → {shortcut: boolean} | native global shortcut | Whether Ghost toggle shortcut is registered. False when unavailable. |
 | `onGhostStatus` | D / Host | subscribe → {shortcut: boolean} | native global shortcut | Registration status changed. |
 | `onOpenSettings` | D / Private | subscribe → void | native menu | Opens Settings when the menu requests it. |
+| `marketplace.readiness` | D / Private | () → MarketplaceReadiness | installed Core | Reads connected Models, active Context and settings revision from the host. |
+| `marketplace.onChange` | D / Private | subscribe → optional catalog snapshot | installed Core, Marketplace | Invalidates installed capabilities and readiness after host changes. |
+| `marketplace.list` | D / Private | () → InstalledMarketplace | installed ledger | Reads approved lineages, desired/runtime status, packs and metadata freshness. |
+| `marketplace.refresh` | D / Private | (manual?) → catalog, updates, indexError | signed metadata | Refreshes verified metadata and reconciles revocations. |
+| `marketplace.prepare` | D / Private | (kind, id, version, hash, replacements?) → review | package store | Prepares the exact verified catalog package or pack and issues a session-bound review token. |
+| `marketplace.local` | D / Host | (mode, linked, reuseLineage?, replacements?) → review or null | native picker, package store | Selects signed offline files, unsigned archive, or local folder in the native picker. Renderer supplies no file path. |
+| `marketplace.lifecycle` | D / Private | (kind, target?) → review | installed ledger | Prepares enable, disable, removal or rollback of an installed item. |
+| `marketplace.approve` | D / Private | (token) → installed state | installed ledger | Applies the exact reviewed operation. Rejects stale, wrong-session and reused approval. |
+| `marketplace.cancel` | D / Private | (token?) → void | package store | Cancels preparation or outstanding review. |
+| `marketplace.intent` | D / Private | () → intent or null | native install links | Reads one verified catalog intent awaiting user review. |
+| `marketplace.intentClosed` | D / Private | (requestId) → boolean | native install links | Acknowledges the exact dismissed or settled intent. |
+| `marketplace.modelSetting` | D / Private | (lineage, setting) → connection or redacted status | provider host | Reads supported connection mode or applies explicit sign-in, key or account settings. Secret input is write-only. |
+| `marketplace.choice` | D / Private | (revision?, lineage, kind, tag) → result | installed Core | Changes the selected approved plugin slot or tool choice. |
+| `marketplace.toolSetting` | D / Private | (lineage, key, value) → void | protected store | Sets or removes a supported protected tool secret. |
+| `marketplace.discoverySettings` | D / Private | (lineage, hash) → DiscoverySettings | discovery host | Lists live search/read sources and current grants for the consumer. |
+| `marketplace.discoveryChange` | D / Private | (consumer, source, operation, revision, enabled) → DiscoverySettings | discovery host | Updates one explicit consumer/source capability grant and rejects stale revisions. |
 | `windowSurface` | D / Host | () → solid/vibrant | native window | Reads effective window material. Invalid sender/document rejects. |
 | `windowTheme` | D / Host | (system/light/dark) → void | native window | Sets native theme source and refreshes material. Invalid request rejects. |
 | `onWindowSurface` | D / Host | subscribe → solid/vibrant | native window | Effective surface changed (OS/display/accessibility). |
