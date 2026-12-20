@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./accounts": "./src/accounts.ts"
   },
   "scripts": {
     "build": "tsc -b",
@@ -14,6 +15,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@jai/accounts": "workspace:*",
     "@jai/chat-state": "workspace:*",
     "@jai/engine": "workspace:*",
     "@tntfx/jai-core-client": "workspace:*"

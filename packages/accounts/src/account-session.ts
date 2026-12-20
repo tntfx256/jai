@@ -107,6 +107,8 @@ export async function tokenRequest(
 
 export type AccountRequest = {
   signal?: AbortSignal;
+  /** A host-approved request rechecks its live authority at the actual provider dispatch. */
+  check?: () => void;
   /** Sent as JSON. */
   body?: unknown;
   ifMatch?: string;
@@ -149,10 +151,17 @@ export function createSessions({
 
   const read = async (id: string) => decode(await store.getKey(id), fallbackScope);
 
-  async function renew(id: string, saved: Saved, signal?: AbortSignal): Promise<string> {
+  async function renew(
+    id: string,
+    saved: Saved,
+    signal?: AbortSignal,
+    check?: () => void,
+  ): Promise<string> {
     let got: Refreshed;
     try {
+      check?.();
       got = await refresh(saved, signal);
+      check?.();
     } catch (error) {
       if (error instanceof AccountReconnectError) refused.set(id, saved.refreshToken);
       throw error;
@@ -162,10 +171,13 @@ export function createSessions({
       // The new refresh token is saved before the access token is handed out, and only over the record it came from: a sign-in made
       // meanwhile has the newer one.
       const current = await read(id);
-      if (current?.refreshToken === saved.refreshToken)
+      if (current?.refreshToken === saved.refreshToken) {
+        check?.();
         await store.setKey(id, encode({ ...current, refreshToken: got.refreshToken }));
+      }
       refreshToken = got.refreshToken;
     }
+    check?.();
     const seconds = got.expiresIn > 0 ? got.expiresIn : 3600;
     cached.set(id, {
       token: got.accessToken,
@@ -185,19 +197,27 @@ export function createSessions({
   }
 
   /** A current access token, refreshed on demand. */
-  async function accessToken(id: string, signal?: AbortSignal): Promise<string> {
+  async function accessToken(
+    id: string,
+    signal?: AbortSignal,
+    check?: () => void,
+  ): Promise<string> {
     if (signal?.aborted) throw new DOMException("The operation was aborted", "AbortError");
+    check?.();
     const saved = await read(id);
+    check?.();
     if (!saved) throw new Error(`${label} account isn't connected.`);
     if (refused.get(id) === saved.refreshToken) throw new AccountReconnectError(label);
     const hit = cached.get(id);
     if (hit && hit.refreshToken === saved.refreshToken && hit.expires > now()) return hit.token;
     let running = refreshing.get(id);
     if (!running) {
-      running = renew(id, saved, signal).finally(() => refreshing.delete(id));
+      running = renew(id, saved, signal, check).finally(() => refreshing.delete(id));
       refreshing.set(id, running);
     }
-    return running;
+    const token = await running;
+    check?.();
+    return token;
   }
 
   return {
@@ -224,11 +244,12 @@ export function createSessions({
       id: string,
       method: "GET" | "POST" | "PATCH" | "DELETE",
       url: string,
-      { signal, body, ifMatch, headers }: AccountRequest = {},
+      { signal, body, ifMatch, headers, check }: AccountRequest = {},
     ) {
       for (let attempt = 0; ; attempt++) {
-        const token = await accessToken(id, signal);
-        const response = await api(url, {
+        const token = await accessToken(id, signal, check);
+        check?.();
+        const init: RequestInit & { check?: () => void } = {
           method,
           headers: {
             authorization: `Bearer ${token}`,
@@ -238,7 +259,9 @@ export function createSessions({
           },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
           signal,
-        });
+          check,
+        };
+        const response = await api(url, init);
         if (response.status === 401 && attempt === 0) {
           cached.delete(id);
           continue;

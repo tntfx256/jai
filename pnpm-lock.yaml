@@ -618,6 +618,9 @@ importers:
 
   packages/core-host:
     dependencies:
+      '@jai/accounts':
+        specifier: workspace:*
+        version: link:../accounts
       '@jai/chat-state':
         specifier: workspace:*
         version: link:../chat-state

@@ -422,7 +422,9 @@ export function plannerProxy(options: PlannerProxyOptions) {
       lease = supervisor.acquire(binding.id, binding);
       return (await lease.call(method, body, registered.authority, {
         signal: context.signal,
-        onEvent: (event) => onProgress?.(context, event),
+        ...(plannerMethods.get(method)?.event
+          ? { onEvent: (event: Value) => onProgress?.(context, event) }
+          : {}),
       })) as unknown as T;
     } catch (error) {
       if (name === "commit" && lease) Object.assign(error as object, { unsure: true });
