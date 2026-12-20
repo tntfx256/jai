@@ -195,9 +195,16 @@ export class PluginSupervisor {
     });
   }
 
-  acquire(id: string): PluginLease {
+  acquire(id: string, expected?: Pick<InstalledBinding, "principal" | "sha256">): PluginLease {
     const active = this.#active.get(id);
-    if (!active || !this.#usable(active)) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    if (
+      !active ||
+      (expected &&
+        (active.binding.principal !== expected.principal ||
+          active.binding.sha256 !== expected.sha256)) ||
+      !this.#usable(active)
+    )
+      throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
     const lease = new AbortController();
     active.leases.add(lease);
     let released = false;
