@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "planner",
+  "version": "1.0.0",
+  "description": "Calendar, todos and email organizer with host-approved changes.",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/planner",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Planner",
+      "line": "Calendar todos and email",
+      "publisher": "JAI",
+      "kinds": ["organizer"],
+      "choices": [],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [
+        { "id": "planner.read", "effect": "read", "default": "ask", "overrides": {} },
+        { "id": "planner.change", "effect": "change", "default": "ask", "overrides": {} }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

@@ -24,6 +24,8 @@ export interface Authority {
   ownerChatId: string;
   permissions: ReadonlySet<string>;
   accountId?: string;
+  /** Host-generated invocation identifier for parallel scoped reverse services. */
+  invocationId?: string;
 }
 export interface ServiceInvocation extends Invocation {
   /** Must be called at the actual host mutation boundary after asynchronous preparation. */
