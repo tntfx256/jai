@@ -3,6 +3,7 @@ import type { ProviderEntry, Transport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest, SlotKind } from "@jai/plugin-api/marketplace";
 import type { InstalledState, DurableSettings } from "@jai/plugin-store/ledger";
 import type { InstalledBinding } from "./supervisor.ts";
+import type { ManagedTools, ManagedToolContribution } from "./managed-tools.ts";
 
 type SlotPools = {
   context: NonNullable<ChatEngineOptions["contextSlots"]>;
@@ -20,6 +21,8 @@ type PrepareContribution = (
 export interface PluginContribution {
   slots?: Partial<SlotPools>;
   providers?: readonly ProviderEntry[];
+  tool?: ManagedToolContribution;
+  planner?: NonNullable<ChatEngineOptions["planner"]>;
 }
 const kinds = ["context", "router", "memory", "skills", "logs", "instructions"] as const;
 
@@ -28,6 +31,7 @@ export class CorePluginRegistry {
   readonly #engine: ChatEngine;
   readonly #transport: Transport;
   readonly #prepare: PrepareContribution;
+  readonly #tools?: ManagedTools;
   readonly #onUnavailable: (binding: InstalledBinding, error: unknown) => void | Promise<void>;
   #cached = new Map<string, { hash: string; contribution: PluginContribution }>();
 
@@ -36,11 +40,13 @@ export class CorePluginRegistry {
     transport: Transport,
     prepare: PrepareContribution,
     onUnavailable: (binding: InstalledBinding, error: unknown) => void | Promise<void> = () => {},
+    tools?: ManagedTools,
   ) {
     this.#engine = engine;
     this.#transport = transport;
     this.#prepare = prepare;
     this.#onUnavailable = onUnavailable;
+    this.#tools = tools;
   }
 
   async publish(
@@ -58,6 +64,8 @@ export class CorePluginRegistry {
     };
     const declared = new Map<SlotKind, Map<string, string>>(kinds.map((kind) => [kind, new Map()]));
     const providers: ProviderEntry[] = [];
+    const tools: ManagedToolContribution[] = [];
+    let planner: PluginContribution["planner"];
     const cached = new Map<string, { hash: string; contribution: PluginContribution }>();
     const providerIds = new Set<string>();
     for (const binding of ready) {
@@ -88,6 +96,15 @@ export class CorePluginRegistry {
               throw new Error(`Invalid or conflicting ${kind} claim`);
           }
         }
+        if (
+          contribution.tool &&
+          (!this.#tools ||
+            !version.manifest.kinds.includes("tool") ||
+            contribution.tool.binding !== binding)
+        )
+          throw new Error("Tool contribution does not match its verified claim");
+        if (contribution.planner && (planner || !version.manifest.kinds.includes("organizer")))
+          throw new Error("Conflicting or undeclared organizer claim");
         const candidateProviders = contribution.providers ?? [];
         const ids = candidateProviders.flatMap((provider) => [...provider.ids]);
         if (new Set(ids).size !== ids.length || ids.some((id) => providerIds.has(id)))
@@ -108,6 +125,8 @@ export class CorePluginRegistry {
         }
         for (const id of ids) providerIds.add(id);
         providers.push(...candidateProviders);
+        if (contribution.tool) tools.push(contribution.tool);
+        if (contribution.planner) planner = contribution.planner;
         cached.set(binding.principal, { hash: binding.sha256, contribution });
       } catch (error) {
         await this.#onUnavailable(binding, error);
@@ -117,6 +136,7 @@ export class CorePluginRegistry {
       const value = settings.values[`choice:${kind}`];
       return typeof value === "string" ? (declared.get(kind)?.get(value) ?? null) : null;
     };
+    await this.#tools?.publish(tools);
     this.#transport.replaceProviders(providers);
     this.#engine.publishPluginSlots(
       {
@@ -135,6 +155,7 @@ export class CorePluginRegistry {
         logger: selected("logs"),
         instructions: selected("instructions"),
       },
+      planner,
     );
     this.#cached = cached;
   }

@@ -78,6 +78,15 @@ export class PluginMarketplace {
       indexError: result.indexError ?? null,
     };
   }
+  catalogReady(): boolean {
+    const trust = this.#options.ledger.trust();
+    return Boolean(
+      this.#refresh.currentProof() &&
+      [trust.delegationExpiresAt, trust.index?.expiresAt, trust.revocations?.expiresAt].every(
+        (value) => value && Date.parse(value) > this.#now(),
+      ),
+    );
+  }
   known(kind: "plugin" | "pack", id: string): boolean {
     return this.#catalog.some((entry) => entry.kind === kind && entry.id === id);
   }

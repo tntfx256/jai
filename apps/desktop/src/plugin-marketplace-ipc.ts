@@ -1,0 +1,128 @@
+import type { IpcMainInvokeEvent } from "electron";
+import { parseInstallLink } from "@jai/plugin-api/marketplace-links";
+import type { protectIpc } from "./trusted-ipc.ts";
+import type { PluginMarketplace } from "./plugin-marketplace.ts";
+import type { InstallIntents } from "./plugin-install-intents.ts";
+
+const uuid = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
+const text = (value: unknown, limit: number): value is string =>
+  typeof value === "string" && value.length > 0 && value.length <= limit;
+const object = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value && typeof value === "object" && !Array.isArray(value));
+function replacements(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (
+    !Array.isArray(value) ||
+    value.length > 128 ||
+    !value.every(uuid) ||
+    new Set(value).size !== value.length
+  )
+    throw new Error("Invalid replacement approval");
+  return value;
+}
+
+/** The renderer sees verified catalog IDs and opaque review tokens. File selection and session identity belong to main. */
+export function registerMarketplaceIpc(options: {
+  ipc: Pick<ReturnType<typeof protectIpc>, "handle" | "removeHandler">;
+  marketplace: PluginMarketplace;
+  intents: InstallIntents;
+  sessionFor(event: IpcMainInvokeEvent): string | undefined;
+  pickLocal(mode: "archive" | "folder"): Promise<string | null>;
+}) {
+  const { ipc, marketplace, intents } = options;
+  const channels: string[] = [];
+  const bind = (channel: string, listener: (session: string, input: unknown) => unknown) => {
+    channels.push(channel);
+    ipc.handle(channel, (event, input) => {
+      const session = options.sessionFor(event);
+      if (!session) throw new Error("Marketplace session is unavailable");
+      return listener(session, input);
+    });
+  };
+  bind("jai:marketplace-list", () => marketplace.listInstalled());
+  bind("jai:marketplace-refresh", (_session, input) => {
+    if (input !== undefined && typeof input !== "boolean")
+      throw new Error("Invalid refresh request");
+    return marketplace.refresh(input === true);
+  });
+  bind("jai:marketplace-prepare", (session, input) => {
+    if (
+      !object(input) ||
+      (input.kind !== "plugin" && input.kind !== "pack") ||
+      !text(input.id, 129) ||
+      !text(input.version, 128) ||
+      typeof input.sha256 !== "string" ||
+      !/^([0-9a-f]{64})$/.test(input.sha256)
+    )
+      throw new Error("Invalid catalogue selection");
+    if (
+      !parseInstallLink(`jai://${input.kind === "plugin" ? "install" : "install-pack"}/${input.id}`)
+    )
+      throw new Error("Invalid catalogue identity");
+    return marketplace.prepareCatalog(session, {
+      kind: input.kind,
+      id: input.id,
+      version: input.version,
+      sha256: input.sha256,
+      replacements: replacements(input.replacements),
+    });
+  });
+  bind("jai:marketplace-local", async (session, input) => {
+    if (
+      !object(input) ||
+      (input.mode !== "archive" && input.mode !== "folder") ||
+      typeof input.linked !== "boolean" ||
+      (input.linked && input.mode !== "folder") ||
+      (input.reuseLineage !== undefined && !uuid(input.reuseLineage))
+    )
+      throw new Error("Invalid local selection");
+    const approvedReplacements = replacements(input.replacements);
+    const selected = await options.pickLocal(input.mode);
+    return selected === null
+      ? null
+      : marketplace.prepareLocalSelection(
+          session,
+          selected,
+          input.linked,
+          input.reuseLineage,
+          approvedReplacements,
+        );
+  });
+  bind("jai:marketplace-lifecycle", (session, input) => {
+    if (!object(input)) throw new Error("Invalid lifecycle operation");
+    if (input.kind === "rollback")
+      return marketplace.prepareLifecycle(session, { kind: "rollback" });
+    if (
+      (input.kind !== "off" &&
+        input.kind !== "on" &&
+        input.kind !== "remove" &&
+        input.kind !== "remove-pack") ||
+      !uuid(input.target)
+    )
+      throw new Error("Invalid lifecycle operation");
+    return marketplace.prepareLifecycle(session, { kind: input.kind, target: input.target });
+  });
+  bind("jai:marketplace-approve", (session, input) => {
+    if (!uuid(input)) throw new Error("Invalid installation review");
+    return marketplace.approve(session, input);
+  });
+  bind("jai:marketplace-cancel", (session, input) => {
+    if (input !== undefined && !uuid(input)) throw new Error("Invalid installation review");
+    marketplace.cancel(session, input);
+  });
+  bind("jai:marketplace-intent", (session) => {
+    intents.ready(session);
+    return marketplace.catalogReady()
+      ? intents.next(session, (link) => marketplace.known(link.kind, link.id))
+      : null;
+  });
+  bind("jai:marketplace-intent-closed", (session, input) => {
+    if (!uuid(input)) throw new Error("Invalid install intent");
+    return intents.acknowledge(session, input);
+  });
+  return () => {
+    for (const channel of channels) ipc.removeHandler(channel);
+  };
+}

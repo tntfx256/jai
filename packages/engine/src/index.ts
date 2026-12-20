@@ -4757,6 +4757,7 @@ export class ChatEngine extends EventEmitter {
     choices: Readonly<
       Record<"context" | "router" | "memory" | "skills" | "logger" | "instructions", string | null>
     >,
+    planner?: PlannerFactory,
   ) {
     if (!this.#pluginAdmissionHeld || this.closed || this.shuttingDown)
       throw new Error("Plugin registry publication requires held admission");
@@ -4810,6 +4811,7 @@ export class ChatEngine extends EventEmitter {
     this.skillSlots = pools.skills;
     this.loggerSlots = pools.logger;
     this.instructionSlots = pools.instructions;
+    this.planner = planner;
     this.defaultRouter = "none@1";
     this.defaultMemory = NONE_MEMORY;
     this.defaultSkills = NONE_SKILLS;

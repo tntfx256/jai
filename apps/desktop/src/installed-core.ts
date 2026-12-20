@@ -10,6 +10,8 @@ import type {
   PluginInvocationState,
 } from "@jai/engine";
 import { createTransport } from "@jai/engine/provider-transport";
+import { ToolRegistry } from "@jai/engine/tools/registry";
+import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
 import { initializeTrust } from "@jai/plugin-store/trust";
@@ -61,6 +63,7 @@ export interface InstalledCoreOptions extends Pick<
   marketplaceOrigin: URL;
   fetch: typeof fetch;
   engine?: EngineHostOptions;
+  tools?: Pick<ManagedToolsOptions, "host" | "grants">;
   /** All adapters are built by the trusted host, with the installed manifest and actual supervisor. */
   prepare(
     engine: ChatEngine,
@@ -89,11 +92,14 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
   let ledger: InstalledLedger | undefined;
   let runtime: InstalledRuntime | undefined;
   let marketplace: PluginMarketplace | undefined;
+  let managedTools: ManagedTools | undefined;
   let closing: Promise<void> | undefined;
   const close = () =>
     (closing ??= (async () => {
       marketplace?.close();
       try {
+        engine?.holdPluginAdmission(true);
+        await managedTools?.close();
         await engine?.shutdown();
         if (engine) await options.beforeClose?.(engine);
       } finally {
@@ -111,23 +117,35 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
     })());
   try {
     const transport = createTransport();
+    const toolRegistry = new ToolRegistry();
     const core = (engine = createEngine({
       ...options.engine,
       dbPath: prepareDataPaths(profile).database,
       logsRoot: join(profile, "logs"),
       transport,
       pluginInvocationStorage: new AsyncLocalStorage<PluginInvocationState>(),
+      toolRegistry,
     }));
     core.holdPluginAdmission(true);
     const store = (ledger = new InstalledLedger(profile, initializeTrust(options.root)));
     const settings = new InstallSettings(core.db);
+    if (options.tools)
+      managedTools = new ManagedTools({
+        ...options.tools,
+        registry: toolRegistry,
+        current: (binding) => runtime?.isApproved(binding) === true,
+      });
     const registry = new CorePluginRegistry(
       core,
       transport,
-      (binding, manifest) => options.prepare(core, runtime!.supervisor, binding, manifest),
+      async (binding, manifest) => ({
+        ...(await options.prepare(core, runtime!.supervisor, binding, manifest)),
+        tool: managedTools?.prepare(runtime!.supervisor, binding, manifest),
+      }),
       (binding) => runtime!.markUnavailable(binding),
+      managedTools,
     );
-    const policy = options.policy(core, (binding) => {
+    const manifestFor = (binding: InstalledBinding) => {
       const lineage = store.read().lineages.find((item) => item.lineage === binding.principal);
       if (
         !lineage?.current ||
@@ -139,7 +157,8 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       )
         throw new Error("Plugin binding has no current approved manifest");
       return lineage.current.manifest;
-    });
+    };
+    const policy = options.policy(core, manifestFor);
     const uses = new WeakMap<PluginInvocation, Map<string, string>>();
     const qualifyingMethods = new Set([
       "provider.send",
@@ -206,6 +225,16 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       admission: options.admission,
       policy: {
         ...policy,
+        outbound: (binding) =>
+          new Map([
+            ...policy.outbound(binding),
+            ...(managedTools?.outbound(manifestFor(binding)) ?? []),
+          ]),
+        services: (binding) =>
+          new Map([
+            ...policy.services(binding),
+            ...(managedTools?.services(binding, manifestFor(binding)) ?? []),
+          ]),
         onUse(binding, authority, method, result) {
           policy.onUse?.(binding, authority, method, result);
           observe(binding, authority, method, result);
@@ -221,7 +250,10 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
       holdAdmission: (held) => core.holdPluginAdmission(held),
       publish: (state, values, ready) => registry.publish(state, values, ready),
-      withdraw: (affected) => options.withdraw(core, affected),
+      withdraw: async (affected) => {
+        await managedTools?.withdraw(affected);
+        await options.withdraw(core, affected);
+      },
       authorizeJournal: options.authorizeJournal,
       onUnavailable: options.onUnavailable,
     }));

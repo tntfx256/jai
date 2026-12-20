@@ -249,6 +249,10 @@ export class InstalledRuntime implements InstallerHost {
     throw new Error("Setting is not declared by an installed plugin");
   }
 
+  /** Host adapters may recheck the exact current approval before native effects. */
+  isApproved(binding: InstalledBinding): boolean {
+    return this.#current(binding) && (this.#options.policy.current?.(binding) ?? true);
+  }
   #current(binding: InstalledBinding): boolean {
     const lineage = this.#options.ledger
       .read()
