@@ -5,7 +5,10 @@
  */
 import type {
   ImagePart,
+  MaskObservationsResult,
+  OutputLimitContinuation,
   RunRequest,
+  SessionMediaPolicy,
   SpillMeta,
   ToolCall,
   ToolHost,
@@ -15,18 +18,15 @@ import type {
 } from "@jai/plugin-api/contracts";
 import type { ContextReplyBudget } from "@jai/plugin-api/context";
 import { softBudgetTokens } from "@jai/plugin-api/budget";
+import { estimateMediaTokens } from "@jai/plugin-api/media";
 
 /** A provider explicitly stopped generation at its output cap, with an optional staged continuation. */
 export class OutputLimitError extends Error {
   readonly code = "OUTPUT_LIMIT";
   readonly usage?: Usage;
   /** includesText asserts that the staged continuation contains all text emitted by the capped response, exactly as emitted. */
-  readonly continuation?: { chars: number; includesText?: boolean; commit(): void };
-  constructor(
-    message: string,
-    usage?: Usage,
-    continuation?: { chars: number; includesText?: boolean; commit(): void },
-  ) {
+  readonly continuation?: OutputLimitContinuation;
+  constructor(message: string, usage?: Usage, continuation?: OutputLimitContinuation) {
     super(message);
     this.usage = usage;
     this.continuation = continuation;
@@ -645,24 +645,28 @@ export interface ModelSession {
   /** Runs before each tool call is dispatched; a session throws here when its account changed, so later calls of the batch do not run. */
   beforeCall?(call: RoundCall): Promise<void>;
   /** Appends the results of the last round's calls, in call order, and the checkpoint instruction when the turn must end. */
-  results(results: RoundResult[], options: { checkpoint: boolean }): void;
+  results(results: RoundResult[], options: { checkpoint: boolean }): void | Promise<void>;
   /**
    * Optional client-side observation masking: replaces tool results older than the most recent
    * `keepPreviousRounds` rounds already recorded in the session with compact stubs (preserving tool name,
    * call ID, and spill path if spilled) without mutating signed thinking blocks or encrypted reasoning items.
-   * Returns the number of characters reclaimed. With `keepRetained`, results that carry `retain` stay as they are.
+   * Returns the number of characters reclaimed (or `{ reclaimed, mediaUnits, mediaBytes }` for cross-process sessions).
+   * With `keepRetained`, results that carry `retain` stay as they are.
    */
-  maskObservations?(keepPreviousRounds: number, options?: MaskOptions): number;
+  maskObservations?(
+    keepPreviousRounds: number,
+    options?: MaskOptions,
+  ): MaskObservationsResult | Promise<MaskObservationsResult>;
   /**
    * Optional read-only estimate of how many characters `maskObservations(keepPreviousRounds)` would reclaim right now.
    * Enables Tier-1 proactive batch masking once stale tool outputs accumulate past `proactiveMaskMinChars` without
    * mutating the prefix on every round. With `keepRetained`, the characters of retained results are not counted.
    */
-  maskableChars?(keepPreviousRounds: number, options?: MaskOptions): number;
+  maskableChars?(keepPreviousRounds: number, options?: MaskOptions): number | Promise<number>;
   /**
-   * What a session that takes pictures in tool results says of them; without it the loop sends none. `maskObservations` takes old
-   * pictures out with their results and lowers `units` and `bytes`, and still returns text characters only; `maskableChars` counts the
-   * units it could free.
+   * What a session that takes pictures in tool results says of them; without it (or `mediaPolicy`) the loop sends none.
+   * `maskObservations` takes old pictures out with their results and lowers `units` and `bytes`, and still returns text
+   * characters only; `maskableChars` counts the units it could free.
    */
   readonly media?: {
     /** Estimated tokens of one picture on this route. */
@@ -672,11 +676,17 @@ export interface ModelSession {
     /** Estimated tokens times four of the tool pictures the request holds now. */
     readonly units: number;
   };
+  /** Declarative media admission state for cross-process sessions that cannot expose a sync `media.tokens` closure. */
+  readonly mediaPolicy?: SessionMediaPolicy;
+  /** Commits a staged output-limit continuation when `OutputLimitError.continuation.commit` is omitted across IPC. */
+  commitContinuation?(): void | Promise<void>;
   /**
    * Optional mid-turn steering: appends user or harness steering messages after the latest tool results
    * while preserving provider turn alternation and prefix-cache invariants. Returns serialized characters added.
    */
-  steer?(messages: string[]): number | void;
+  steer?(messages: string[]): number | void | Promise<number | void>;
+  /** Optional session teardown (e.g. closing CLI child processes, MCP servers, or temp folders); always awaited in `finally`. */
+  close?(): void | Promise<void>;
 }
 
 /** How often a request that failed for a transient reason is sent again, and how long to wait before each new attempt. */
@@ -762,457 +772,503 @@ export async function runRounds(
     contextBudget,
   }: RoundsRequest,
 ): Promise<string | { content: string; checkpoint: true; checkpointAt?: number }> {
-  const useTools = tools !== undefined && tools.definitions.length > 0;
-  const { attempts = 2, delayMs = (attempt: number) => 1000 * 4 ** (attempt - 1) } = retry;
-  const spillFn = spill ?? (tools as (ToolHost & { spill?: SpillFn }) | undefined)?.spill;
-  const budget = createToolBudget(tools),
-    context = createContextBudget(
-      { contextWindow: session.contextWindow },
-      session.size,
-      spillFn || contextBudget
-        ? {
-            ...(spillFn ? { spill: spillFn } : {}),
-            ...(contextBudget ? { choice: contextBudget } : {}),
-          }
-        : undefined,
+  try {
+    const useTools = tools !== undefined && tools.definitions.length > 0;
+    const { attempts = 2, delayMs = (attempt: number) => 1000 * 4 ** (attempt - 1) } = retry;
+    const spillFn = spill ?? (tools as (ToolHost & { spill?: SpillFn }) | undefined)?.spill;
+    const budget = createToolBudget(tools),
+      context = createContextBudget(
+        { contextWindow: session.contextWindow },
+        session.size,
+        spillFn || contextBudget
+          ? {
+              ...(spillFn ? { spill: spillFn } : {}),
+              ...(contextBudget ? { choice: contextBudget } : {}),
+            }
+          : undefined,
+      );
+    const keepPrevious = Math.max(0, keepRecentRounds - 1);
+    // Tier-1 proactive batch masking only runs once the turn crosses `proactiveMinBudgetShare` of the soft budget AND
+    // stale unmasked tool outputs beyond `proactiveKeepRecentRounds` exceed `proactiveMaskMinChars`, avoiding premature
+    // cache misses or dropped outputs when most of the context window is still free.
+    const proactiveKeepPrevious = Math.max(
+      keepPrevious,
+      Math.max(0, proactiveKeepRecentRounds - 1),
     );
-  const keepPrevious = Math.max(0, keepRecentRounds - 1);
-  // Tier-1 proactive batch masking only runs once the turn crosses `proactiveMinBudgetShare` of the soft budget AND
-  // stale unmasked tool outputs beyond `proactiveKeepRecentRounds` exceed `proactiveMaskMinChars`, avoiding premature
-  // cache misses or dropped outputs when most of the context window is still free.
-  const proactiveKeepPrevious = Math.max(keepPrevious, Math.max(0, proactiveKeepRecentRounds - 1));
-  // A context choice may hide nothing inside a reply (see mask).
-  const masks = contextBudget?.maskInTurn ?? true;
-  const proactiveTriggerSize = !masks
-    ? Infinity
-    : Number.isFinite(context.soft)
-      ? Math.floor(context.soft * Math.max(0, proactiveMinBudgetShare))
-      : Infinity;
-  // Retained results (the pages of a long skill, read in sequence) outlive proactive masking, which would hide the earlier pages of a read
-  // still in progress. An exhausted context masks them last, and as any other result is masked.
-  const keepRetained: MaskOptions = { keepRetained: true };
-  /** One masking pass: the text it freed and the pictures it took out leave the budget, also when it freed no text. */
-  // A choice that does not mask (Claude Code's and Codex's copies, which hide no earlier results): a reply that runs out of room ends
-  // in a checkpoint (a picture that finds no room is not shown, and says so). The one exception is the last
-  // resort below: a request that would otherwise be refused.
-  const mask = (keepPreviousRounds: number, options?: MaskOptions, lastResort = false) => {
-    if ((!masks && !lastResort) || budget.spent || typeof session.maskObservations !== "function")
-      return;
-    const held = session.media?.units ?? 0;
-    const reclaimed = session.maskObservations(keepPreviousRounds, options);
-    if (reclaimed > 0) context.reclaim(reclaimed);
-    context.releaseMedia(held - (session.media?.units ?? 0));
-  };
-  const tryMask = () => {
-    if (!masks || budget.spent || typeof session.maskObservations !== "function") return;
-    if (context.exhausted) {
-      mask(keepPrevious, keepRetained);
-      if (context.exhausted) mask(keepPrevious);
-      return;
-    }
-    if (
-      proactiveMaskMinChars > 0 &&
-      context.size >= proactiveTriggerSize &&
-      typeof session.maskableChars === "function" &&
-      session.maskableChars(proactiveKeepPrevious, keepRetained) >= proactiveMaskMinChars
-    )
-      mask(proactiveKeepPrevious, keepRetained);
-  };
-  /**
-   * Adds the round's pictures to its bounded results, in call order: each needs room under the soft budget and in the request. The first
-   * that has none hides older results once, pictures and text, and is tried again: a picture nobody needs any more must not keep a new
-   * one out. One that still has no room is left out, and its result says so.
-   */
-  const admitImages = (results: RoundResult[], answers: readonly ToolResult[]) => {
-    const media = session.media;
-    let admitted = 0,
-      masked = false;
-    for (const [i, result] of results.entries()) {
-      const images = result.isError ? [] : (answers[i].images ?? []);
-      const kept: ImagePart[] = [];
-      const left: number[] = [];
-      let why = "";
-      for (const [n, image] of images.entries()) {
-        const units = media ? media.tokens(image) * 4 : 0;
-        const missing = () =>
-          !media
-            ? "this model cannot be shown pictures here"
-            : context.soft - context.size - units < minRoomChars
-              ? "the context of this reply is nearly full"
-              : media.bytes + admitted + image.data.length > maxMediaChars
-                ? "this reply already holds as many pictures as one request can"
-                : "";
-        let reason = missing();
-        if (reason && media && !masked) {
-          masked = true;
-          mask(keepPrevious, keepRetained);
-          reason = missing();
+    // A context choice may hide nothing inside a reply (see mask).
+    const masks = contextBudget?.maskInTurn ?? true;
+    const proactiveTriggerSize = !masks
+      ? Infinity
+      : Number.isFinite(context.soft)
+        ? Math.floor(context.soft * Math.max(0, proactiveMinBudgetShare))
+        : Infinity;
+    // Retained results (the pages of a long skill, read in sequence) outlive proactive masking, which would hide the earlier pages of a read
+    // still in progress. An exhausted context masks them last, and as any other result is masked.
+    const keepRetained: MaskOptions = { keepRetained: true };
+    // Cross-process sessions supply declarative `mediaPolicy` instead of live sync `session.media` closures.
+    const policyState =
+      !session.media && session.mediaPolicy
+        ? { bytes: session.mediaPolicy.bytes, units: session.mediaPolicy.units }
+        : null;
+    const media =
+      session.media ??
+      (session.mediaPolicy
+        ? {
+            tokens: (image: ImagePart) => estimateMediaTokens(image, session.mediaPolicy!.route),
+            get bytes() {
+              return policyState!.bytes;
+            },
+            get units() {
+              return policyState!.units;
+            },
+          }
+        : undefined);
+    /** One masking pass: the text it freed and the pictures it took out leave the budget, also when it freed no text. */
+    // A choice that does not mask (Claude Code's and Codex's copies, which hide no earlier results): a reply that runs out of room ends
+    // in a checkpoint (a picture that finds no room is not shown, and says so). The one exception is the last
+    // resort below: a request that would otherwise be refused.
+    const mask = async (keepPreviousRounds: number, options?: MaskOptions, lastResort = false) => {
+      if ((!masks && !lastResort) || budget.spent || typeof session.maskObservations !== "function")
+        return;
+      const held = media?.units ?? 0;
+      const masked = await session.maskObservations(keepPreviousRounds, options);
+      const reclaimed = typeof masked === "number" ? masked : masked.reclaimed;
+      if (policyState && typeof masked === "object" && masked !== null) {
+        if (typeof masked.mediaUnits === "number") policyState.units = masked.mediaUnits;
+        if (typeof masked.mediaBytes === "number") policyState.bytes = masked.mediaBytes;
+      }
+      if (reclaimed > 0) context.reclaim(reclaimed);
+      context.releaseMedia(held - (media?.units ?? 0));
+    };
+    const tryMask = async () => {
+      if (!masks || budget.spent || typeof session.maskObservations !== "function") return;
+      if (context.exhausted) {
+        await mask(keepPrevious, keepRetained);
+        if (context.exhausted) await mask(keepPrevious);
+        return;
+      }
+      if (
+        proactiveMaskMinChars > 0 &&
+        context.size >= proactiveTriggerSize &&
+        typeof session.maskableChars === "function" &&
+        (await session.maskableChars(proactiveKeepPrevious, keepRetained)) >= proactiveMaskMinChars
+      )
+        await mask(proactiveKeepPrevious, keepRetained);
+    };
+    /**
+     * Adds the round's pictures to its bounded results, in call order: each needs room under the soft budget and in the request. The first
+     * that has none hides older results once, pictures and text, and is tried again: a picture nobody needs any more must not keep a new
+     * one out. One that still has no room is left out, and its result says so.
+     */
+    const admitImages = async (results: RoundResult[], answers: readonly ToolResult[]) => {
+      let admitted = 0,
+        admittedUnits = 0,
+        masked = false;
+      for (const [i, result] of results.entries()) {
+        const images = result.isError ? [] : (answers[i].images ?? []);
+        const kept: ImagePart[] = [];
+        const left: number[] = [];
+        let why = "";
+        for (const [n, image] of images.entries()) {
+          const units = media ? media.tokens(image) * 4 : 0;
+          const missing = () =>
+            !media
+              ? "this model cannot be shown pictures here"
+              : context.soft - context.size - units < minRoomChars
+                ? "the context of this reply is nearly full"
+                : media.bytes + admitted + image.data.length > maxMediaChars
+                  ? "this reply already holds as many pictures as one request can"
+                  : "";
+          let reason = missing();
+          if (reason && media && !masked) {
+            masked = true;
+            await mask(keepPrevious, keepRetained);
+            reason = missing();
+          }
+          if (reason) {
+            left.push(n + 1);
+            why = reason;
+            continue;
+          }
+          context.addMedia(units);
+          admitted += image.data.length;
+          admittedUnits += units;
+          kept.push(image);
         }
-        if (reason) {
-          left.push(n + 1);
-          why = reason;
+        if (kept.length) result.images = kept;
+        if (left.length) {
+          const which =
+            images.length === 1
+              ? "The picture is"
+              : left.length === images.length
+                ? "The pictures are"
+                : `Of the ${images.length} pictures, number ${left.join(", ")} ${left.length === 1 ? "is" : "are"}`;
+          const note = `\n[${which} not shown: ${why}. You have not seen ${left.length === 1 ? "it" : "them"}.]`;
+          result.content += note;
+          context.note(note.length);
+        }
+      }
+      return { bytes: admitted, units: admittedUnits };
+    };
+    let text = "",
+      final = false,
+      checkpoint = false,
+      checkpointAt = 0,
+      lastCallKey: string | null = null,
+      callStreak = 0,
+      lastErrorKey: string | null = null,
+      errorStreak = 0,
+      outputLimitConsecutive = 0,
+      outputLimitTotal = 0,
+      continuingShown = false,
+      // The last round put a question on a card (ask_user), which tells the model to end its turn: the request after it only closes the turn.
+      cardShown = false;
+    const recentFailCalls: string[] = [];
+    rounds: for (let round = 0; ; round++) {
+      signal?.throwIfAborted();
+      // Codex's line leaves little room under the final request's limit on a small window (a tenth of it, less 1,000 tokens): a long last
+      // message can pass it. Older results are hidden then, as JAI hides them, so the reply ends in its checkpoint, not in an error.
+      if (!masks && !context.fits(final)) {
+        await mask(keepPrevious, keepRetained, true);
+        if (!context.fits(final)) await mask(keepPrevious, undefined, true);
+        if (!context.fits(final)) await mask(0, undefined, true);
+      }
+      try {
+        context.check(final);
+      } catch (error) {
+        // The first request refused: the engine learns its size from this, and a context choice that retries folds and tries once more.
+        if (round === 0 && error instanceof ContextExhaustedError) error.beforeAnyWork = true;
+        throw error;
+      }
+      const emit = (part: string) => {
+        text += part;
+        onDelta(part);
+      };
+      let outcome: RoundOutcome;
+      // The size the adapter put on the wire; the context budget's running estimate stands in until a session reports one.
+      let requestChars = context.chars,
+        requestBytes: number | undefined,
+        retries = 0;
+      const sent = Date.now(),
+        onRequest = (chars: number, bytes?: number) => {
+          requestChars = chars;
+          if (typeof bytes === "number" && Number.isFinite(bytes)) requestBytes = bytes;
+        };
+      for (let attempt = 0; ; attempt++) {
+        // A round's leading whitespace is held until it shows text, and visible rounds are separated by a blank line.
+        let held = "",
+          visible = !useTools,
+          shown = false;
+        const onText = (part: string) => {
+          if (!part) return;
+          if (visible) {
+            shown = true;
+            return emit(part);
+          }
+          held += part;
+          if (!held.trim()) return;
+          if (text && !continuingShown) emit("\n\n");
+          emit(held);
+          held = "";
+          visible = shown = true;
+        };
+        try {
+          outcome = await session.send({
+            final,
+            signal,
+            onText,
+            onRequest,
+            ...(trace ? { trace: (event: WireEvent) => trace({ ...event, round }) } : {}),
+          });
+          continuingShown = false;
+          break;
+        } catch (error) {
+          // Transient failures retry the same request only before text is shown. Output-limit recovery may instead
+          // commit a staged continuation and steer a new request; no tools run from an incomplete stream.
+          if (error instanceof OutputLimitError) {
+            if (round === 0 && error.usage) onUsage(error.usage);
+            context.calibrate(error.usage?.inputTokens, 0);
+            const continuation = error.continuation;
+            const continuationValid =
+              continuation &&
+              Number.isSafeInteger(continuation.chars) &&
+              continuation.chars >= 0 &&
+              (typeof continuation.commit === "function" ||
+                typeof session.commitContinuation === "function");
+            const baseSteer = final
+              ? OUTPUT_LIMIT_FINAL_STEER
+              : error.usage?.outputTokens !== undefined &&
+                  error.usage.outputTokens <= 1024 &&
+                  tools?.definitions.some((d) => d.name === "bash")
+                ? OUTPUT_LIMIT_STEER
+                : OUTPUT_LIMIT_GENERIC_STEER;
+            const recoverySteer = shown
+              ? `${baseSteer} Continue after what was already shown.`
+              : baseSteer;
+            const steerSize = JSON.stringify([{ role: "user", content: recoverySteer }]).length;
+            const room = context.availableSteerChars(final);
+            const continuationFits = continuationValid && continuation.chars + steerSize <= room;
+            const canRecover =
+              (round > 0 || useTools) &&
+              outputLimitConsecutive < 2 &&
+              outputLimitTotal < 10 &&
+              (!shown || (continuationFits && continuation.includesText === true)) &&
+              !signal?.aborted &&
+              typeof session.steer === "function" &&
+              room >= steerSize;
+            onRound?.({
+              n: round,
+              requestChars,
+              ...(requestBytes !== undefined ? { requestBytes } : {}),
+              toolCalls: 0,
+              retries,
+              usage: error.usage,
+              outputLimit: canRecover ? "retry" : "stop",
+              failed: !canRecover || undefined,
+              ms: Date.now() - sent,
+            });
+            if (canRecover) {
+              signal?.throwIfAborted();
+              outputLimitConsecutive++;
+              outputLimitTotal++;
+              if (continuationFits) {
+                if (continuation.commit) await continuation.commit();
+                else await session.commitContinuation?.();
+                context.note(continuation.chars);
+              }
+              continuingShown ||= shown;
+              const added = await session.steer!([recoverySteer]);
+              context.note(Math.max(steerSize, typeof added === "number" ? added : 0));
+              continue rounds;
+            }
+            throw error;
+          }
+          const rateLimitFallback =
+            round === outputLimitTotal &&
+            !text &&
+            retryRateLimits === false &&
+            (error as { code?: string })?.code === "RATE_LIMITED";
+          if (
+            shown ||
+            attempt >= attempts ||
+            signal?.aborted ||
+            rateLimitFallback ||
+            !isTransient(error)
+          ) {
+            // A request that got no answer is reported too, so a failed turn keeps what it sent. One the user stopped did not fail.
+            onRound?.({
+              n: round,
+              requestChars,
+              ...(requestBytes !== undefined ? { requestBytes } : {}),
+              toolCalls: 0,
+              retries,
+              ...(signal?.aborted ? {} : { failed: true }),
+              ms: Date.now() - sent,
+            });
+            // The card is shown and the turn's work is done: a closing request that ends with no text, or that a model service kept failing
+            // before any, does not fail the turn (chat 54855336, 10 December 2026: every turn that asked on a card ended "ChatGPT ended without
+            // a complete reply"). A limit, a sign-in or a changed account still fails it, so the engine records them.
+            if (
+              cardShown &&
+              !shown &&
+              !signal?.aborted &&
+              ((error as { emptyReply?: unknown })?.emptyReply === true || isTransient(error))
+            )
+              return text;
+            throw error;
+          }
+          retries++;
+          await pause(delayMs(attempt + 1), signal);
+        }
+      }
+      const finalRequestBytes =
+        requestBytes ??
+        (typeof outcome.requestBytes === "number" && Number.isFinite(outcome.requestBytes)
+          ? outcome.requestBytes
+          : undefined);
+      onRound?.({
+        n: round,
+        usage: outcome.usage,
+        requestChars,
+        ...(finalRequestBytes !== undefined ? { requestBytes: finalRequestBytes } : {}),
+        toolCalls: outcome.calls.length,
+        retries,
+        ms: Date.now() - sent,
+      });
+      signal?.throwIfAborted();
+      // Only the first request measures the context as the engine built it; later ones also carry tool results.
+      if (round === 0 && outcome.usage) onUsage(outcome.usage);
+      // Every request carries the tool results so far, so each count corrects the running estimate before the next results are added.
+      context.calibrate(outcome.usage?.inputTokens, outcome.usage?.outputTokens, {
+        contextCleared: outcome.contextCleared === true || (outcome.clearedTokens ?? 0) > 0,
+      });
+      if (!outcome.calls.length)
+        return checkpoint
+          ? { content: text, checkpoint: true, ...(checkpointAt ? { checkpointAt } : {}) }
+          : text;
+      context.note(outcome.chars);
+      // Calls run in the order the model made them. Consecutive calls to tools that only read run together: each is started
+      // in call order before any is awaited, so the engine admits them against its cap and records them in that order.
+      const parallel = (call: RoundCall) =>
+        !call.invalid && tools?.definitions.find((d) => d.name === call.name)?.parallel === true;
+      const answers: ToolResult[] = [];
+      for (let at = 0; at < outcome.calls.length;) {
+        const first = outcome.calls[at];
+        let end = at + 1;
+        if (parallel(first))
+          while (end < outcome.calls.length && parallel(outcome.calls[end])) end++;
+        const group = outcome.calls.slice(at, end);
+        if (first.invalid) {
+          // Answered without running, but counted: a model that keeps sending calls it cannot form still reaches the backstop.
+          budget.countRefused();
+          answers.push({ content: first.invalid, isError: true });
+        } else {
+          await session.beforeCall?.(first);
+          answers.push(...(await Promise.all(group.map((call) => budget.call(call, signal)))));
+        }
+        at = end;
+      }
+      await tryMask();
+      // Results go back in call order, each bounded once against the room left.
+      const results: RoundResult[] = outcome.calls.map((call, i) => {
+        let spillMeta = answers[i].spill;
+        const content = context.bound(call.name, answers[i].content, {
+          size: outcome.calls.length,
+          remaining: outcome.calls.length - 1 - i,
+          callId: call.id,
+          ...(spillMeta ? { spill: spillMeta } : {}),
+          onSpill: (meta) => {
+            spillMeta = meta;
+          },
+        });
+        const isError = answers[i].isError === true;
+        const retain =
+          !isError &&
+          !call.invalid &&
+          tools?.definitions.find((d) => d.name === call.name)?.retain === true;
+        return {
+          call,
+          content,
+          isError,
+          ...(spillMeta ? { spill: spillMeta } : {}),
+          ...(retain ? { retain: true as const } : {}),
+        };
+      });
+      const pendingMedia = await admitImages(results, answers);
+      budget.endRound();
+      context.endRound();
+      await tryMask();
+      const cardRound = outcome.calls.some(
+        (call, i) => call.name === "ask_user" && !call.invalid && answers[i].isError !== true,
+      );
+      let doomLoopTool: string | null = null;
+      let doomLoopIndex = -1;
+      for (let i = 0; i < outcome.calls.length; i++) {
+        const call = outcome.calls[i];
+        const answer = answers[i];
+        if (answer.isError !== true) {
+          lastCallKey = null;
+          callStreak = 0;
+          lastErrorKey = null;
+          errorStreak = 0;
+          recentFailCalls.length = 0;
           continue;
         }
-        context.addMedia(units);
-        admitted += image.data.length;
-        kept.push(image);
-      }
-      if (kept.length) result.images = kept;
-      if (left.length) {
-        const which =
-          images.length === 1
-            ? "The picture is"
-            : left.length === images.length
-              ? "The pictures are"
-              : `Of the ${images.length} pictures, number ${left.join(", ")} ${left.length === 1 ? "is" : "are"}`;
-        const note = `\n[${which} not shown: ${why}. You have not seen ${left.length === 1 ? "it" : "them"}.]`;
-        result.content += note;
-        context.note(note.length);
-      }
-    }
-  };
-  let text = "",
-    final = false,
-    checkpoint = false,
-    checkpointAt = 0,
-    lastCallKey: string | null = null,
-    callStreak = 0,
-    lastErrorKey: string | null = null,
-    errorStreak = 0,
-    outputLimitConsecutive = 0,
-    outputLimitTotal = 0,
-    continuingShown = false,
-    // The last round put a question on a card (ask_user), which tells the model to end its turn: the request after it only closes the turn.
-    cardShown = false;
-  const recentFailCalls: string[] = [];
-  rounds: for (let round = 0; ; round++) {
-    signal?.throwIfAborted();
-    // Codex's line leaves little room under the final request's limit on a small window (a tenth of it, less 1,000 tokens): a long last
-    // message can pass it. Older results are hidden then, as JAI hides them, so the reply ends in its checkpoint, not in an error.
-    if (!masks && !context.fits(final)) {
-      mask(keepPrevious, keepRetained, true);
-      if (!context.fits(final)) mask(keepPrevious, undefined, true);
-      if (!context.fits(final)) mask(0, undefined, true);
-    }
-    try {
-      context.check(final);
-    } catch (error) {
-      // The first request refused: the engine learns its size from this, and a context choice that retries folds and tries once more.
-      if (round === 0 && error instanceof ContextExhaustedError) error.beforeAnyWork = true;
-      throw error;
-    }
-    const emit = (part: string) => {
-      text += part;
-      onDelta(part);
-    };
-    let outcome: RoundOutcome;
-    // The size the adapter put on the wire; the context budget's running estimate stands in until a session reports one.
-    let requestChars = context.chars,
-      requestBytes: number | undefined,
-      retries = 0;
-    const sent = Date.now(),
-      onRequest = (chars: number, bytes?: number) => {
-        requestChars = chars;
-        if (typeof bytes === "number" && Number.isFinite(bytes)) requestBytes = bytes;
-      };
-    for (let attempt = 0; ; attempt++) {
-      // A round's leading whitespace is held until it shows text, and visible rounds are separated by a blank line.
-      let held = "",
-        visible = !useTools,
-        shown = false;
-      const onText = (part: string) => {
-        if (!part) return;
-        if (visible) {
-          shown = true;
-          return emit(part);
+        const callKey = `${call.name}\0${canonicalJson(call.arguments)}`;
+        if (callKey === lastCallKey) callStreak++;
+        else {
+          lastCallKey = callKey;
+          callStreak = 1;
         }
-        held += part;
-        if (!held.trim()) return;
-        if (text && !continuingShown) emit("\n\n");
-        emit(held);
-        held = "";
-        visible = shown = true;
-      };
-      try {
-        outcome = await session.send({
-          final,
-          signal,
-          onText,
-          onRequest,
-          ...(trace ? { trace: (event: WireEvent) => trace({ ...event, round }) } : {}),
-        });
-        continuingShown = false;
-        break;
-      } catch (error) {
-        // Transient failures retry the same request only before text is shown. Output-limit recovery may instead
-        // commit a staged continuation and steer a new request; no tools run from an incomplete stream.
-        if (error instanceof OutputLimitError) {
-          if (round === 0 && error.usage) onUsage(error.usage);
-          context.calibrate(error.usage?.inputTokens, 0);
-          const continuation = error.continuation;
-          const continuationValid =
-            continuation && Number.isSafeInteger(continuation.chars) && continuation.chars >= 0;
-          const baseSteer = final
-            ? OUTPUT_LIMIT_FINAL_STEER
-            : error.usage?.outputTokens !== undefined &&
-                error.usage.outputTokens <= 1024 &&
-                tools?.definitions.some((d) => d.name === "bash")
-              ? OUTPUT_LIMIT_STEER
-              : OUTPUT_LIMIT_GENERIC_STEER;
-          const recoverySteer = shown
-            ? `${baseSteer} Continue after what was already shown.`
-            : baseSteer;
-          const steerSize = JSON.stringify([{ role: "user", content: recoverySteer }]).length;
-          const room = context.availableSteerChars(final);
-          const continuationFits = continuationValid && continuation.chars + steerSize <= room;
-          const canRecover =
-            (round > 0 || useTools) &&
-            outputLimitConsecutive < 2 &&
-            outputLimitTotal < 10 &&
-            (!shown || (continuationFits && continuation.includesText === true)) &&
-            !signal?.aborted &&
-            typeof session.steer === "function" &&
-            room >= steerSize;
-          onRound?.({
-            n: round,
-            requestChars,
-            ...(requestBytes !== undefined ? { requestBytes } : {}),
-            toolCalls: 0,
-            retries,
-            usage: error.usage,
-            outputLimit: canRecover ? "retry" : "stop",
-            failed: !canRecover || undefined,
-            ms: Date.now() - sent,
-          });
-          if (canRecover) {
-            signal?.throwIfAborted();
-            outputLimitConsecutive++;
-            outputLimitTotal++;
-            if (continuationFits) {
-              continuation.commit();
-              context.note(continuation.chars);
-            }
-            continuingShown ||= shown;
-            const added = session.steer!([recoverySteer]);
-            context.note(Math.max(steerSize, typeof added === "number" ? added : 0));
-            continue rounds;
-          }
-          throw error;
+        recentFailCalls.push(callKey);
+        if (recentFailCalls.length > 6) recentFailCalls.shift();
+        const alternating =
+          recentFailCalls.length === 6 &&
+          recentFailCalls[0] !== recentFailCalls[1] &&
+          recentFailCalls[0] === recentFailCalls[2] &&
+          recentFailCalls[2] === recentFailCalls[4] &&
+          recentFailCalls[1] === recentFailCalls[3] &&
+          recentFailCalls[3] === recentFailCalls[5];
+        const strippedErr = answer.content
+          .trim()
+          .replace(/\r?\n?\[(?:exit \d+|Cancelled|Timed out)\]$/i, "")
+          .trim()
+          .slice(0, DOOM_LOOP_ERROR_CAP);
+        const errKey =
+          strippedErr.length >= MIN_DOOM_ERROR_CHARS ? `${call.name}\0${strippedErr}` : null;
+        if (errKey && errKey === lastErrorKey) errorStreak++;
+        else {
+          lastErrorKey = errKey;
+          errorStreak = errKey ? 1 : 0;
         }
-        const rateLimitFallback =
-          round === outputLimitTotal &&
-          !text &&
-          retryRateLimits === false &&
-          (error as { code?: string })?.code === "RATE_LIMITED";
         if (
-          shown ||
-          attempt >= attempts ||
-          signal?.aborted ||
-          rateLimitFallback ||
-          !isTransient(error)
+          callStreak >= DOOM_LOOP_THRESHOLD ||
+          errorStreak >= DOOM_LOOP_THRESHOLD ||
+          alternating
         ) {
-          // A request that got no answer is reported too, so a failed turn keeps what it sent. One the user stopped did not fail.
-          onRound?.({
-            n: round,
-            requestChars,
-            ...(requestBytes !== undefined ? { requestBytes } : {}),
-            toolCalls: 0,
-            retries,
-            ...(signal?.aborted ? {} : { failed: true }),
-            ms: Date.now() - sent,
-          });
-          // The card is shown and the turn's work is done: a closing request that ends with no text, or that a model service kept failing
-          // before any, does not fail the turn (chat 54855336, 10 December 2026: every turn that asked on a card ended "ChatGPT ended without
-          // a complete reply"). A limit, a sign-in or a changed account still fails it, so the engine records them.
-          if (
-            cardShown &&
-            !shown &&
-            !signal?.aborted &&
-            ((error as { emptyReply?: unknown })?.emptyReply === true || isTransient(error))
-          )
-            return text;
-          throw error;
+          doomLoopTool = call.name;
+          doomLoopIndex = i;
+          lastCallKey = null;
+          callStreak = 0;
+          lastErrorKey = null;
+          errorStreak = 0;
+          recentFailCalls.length = 0;
         }
-        retries++;
-        await pause(delayMs(attempt + 1), signal);
       }
-    }
-    const finalRequestBytes =
-      requestBytes ??
-      (typeof outcome.requestBytes === "number" && Number.isFinite(outcome.requestBytes)
-        ? outcome.requestBytes
-        : undefined);
-    onRound?.({
-      n: round,
-      usage: outcome.usage,
-      requestChars,
-      ...(finalRequestBytes !== undefined ? { requestBytes: finalRequestBytes } : {}),
-      toolCalls: outcome.calls.length,
-      retries,
-      ms: Date.now() - sent,
-    });
-    signal?.throwIfAborted();
-    // Only the first request measures the context as the engine built it; later ones also carry tool results.
-    if (round === 0 && outcome.usage) onUsage(outcome.usage);
-    // Every request carries the tool results so far, so each count corrects the running estimate before the next results are added.
-    context.calibrate(outcome.usage?.inputTokens, outcome.usage?.outputTokens, {
-      contextCleared: outcome.contextCleared === true || (outcome.clearedTokens ?? 0) > 0,
-    });
-    if (!outcome.calls.length)
-      return checkpoint
-        ? { content: text, checkpoint: true, ...(checkpointAt ? { checkpointAt } : {}) }
-        : text;
-    context.note(outcome.chars);
-    // Calls run in the order the model made them. Consecutive calls to tools that only read run together: each is started
-    // in call order before any is awaited, so the engine admits them against its cap and records them in that order.
-    const parallel = (call: RoundCall) =>
-      !call.invalid && tools?.definitions.find((d) => d.name === call.name)?.parallel === true;
-    const answers: ToolResult[] = [];
-    for (let at = 0; at < outcome.calls.length;) {
-      const first = outcome.calls[at];
-      let end = at + 1;
-      if (parallel(first)) while (end < outcome.calls.length && parallel(outcome.calls[end])) end++;
-      const group = outcome.calls.slice(at, end);
-      if (first.invalid) {
-        // Answered without running, but counted: a model that keeps sending calls it cannot form still reaches the backstop.
-        budget.countRefused();
-        answers.push({ content: first.invalid, isError: true });
-      } else {
-        await session.beforeCall?.(first);
-        answers.push(...(await Promise.all(group.map((call) => budget.call(call, signal)))));
+      // Incorporate doom-loop warnings and mid-turn user steers before deciding checkpoint/final so ContextBudget rechecks overflow.
+      const steerSupported = typeof session.steer === "function";
+      const canSteer = !budget.spent && !context.exhausted;
+      const doomPrompt = canSteer && doomLoopTool ? doomLoopPrompt(doomLoopTool) : null;
+      const pendingSteers: string[] = [];
+      if (doomPrompt && steerSupported) pendingSteers.push(doomPrompt);
+      if (canSteer && steerSupported && pollSteering) {
+        const doomReserve = doomPrompt
+          ? JSON.stringify({ role: "user", content: doomPrompt }).length
+          : 0;
+        const maxSteerChars = Math.max(0, context.availableSteerChars() - doomReserve);
+        if (maxSteerChars > 0) {
+          signal?.throwIfAborted();
+          const userSteers = await pollSteering(maxSteerChars);
+          if (Array.isArray(userSteers) && userSteers.length) {
+            for (const msg of userSteers)
+              if (typeof msg === "string" && msg.trim()) pendingSteers.push(msg);
+          }
+        }
       }
-      at = end;
-    }
-    tryMask();
-    // Results go back in call order, each bounded once against the room left.
-    const results: RoundResult[] = outcome.calls.map((call, i) => {
-      let spillMeta = answers[i].spill;
-      const content = context.bound(call.name, answers[i].content, {
-        size: outcome.calls.length,
-        remaining: outcome.calls.length - 1 - i,
-        callId: call.id,
-        ...(spillMeta ? { spill: spillMeta } : {}),
-        onSpill: (meta) => {
-          spillMeta = meta;
-        },
-      });
-      const isError = answers[i].isError === true;
-      const retain =
-        !isError &&
-        !call.invalid &&
-        tools?.definitions.find((d) => d.name === call.name)?.retain === true;
-      return {
-        call,
-        content,
-        isError,
-        ...(spillMeta ? { spill: spillMeta } : {}),
-        ...(retain ? { retain: true as const } : {}),
-      };
-    });
-    admitImages(results, answers);
-    budget.endRound();
-    context.endRound();
-    tryMask();
-    const cardRound = outcome.calls.some(
-      (call, i) => call.name === "ask_user" && !call.invalid && answers[i].isError !== true,
-    );
-    let doomLoopTool: string | null = null;
-    let doomLoopIndex = -1;
-    for (let i = 0; i < outcome.calls.length; i++) {
-      const call = outcome.calls[i];
-      const answer = answers[i];
-      if (answer.isError !== true) {
-        lastCallKey = null;
-        callStreak = 0;
-        lastErrorKey = null;
-        errorStreak = 0;
-        recentFailCalls.length = 0;
-        continue;
+      // A round that also took in the user's words is not only closing the turn: its next request answers them.
+      cardShown = cardRound && !pendingSteers.length;
+      let preNotedSteerChars = 0;
+      if (doomPrompt && !steerSupported && doomLoopIndex >= 0) {
+        const suffix = `\n\n${doomPrompt}`;
+        results[doomLoopIndex].content += suffix;
+        context.note(suffix.length);
+        await tryMask();
+      } else if (pendingSteers.length) {
+        preNotedSteerChars = pendingSteers.reduce(
+          (sum, msg) => sum + JSON.stringify({ role: "user", content: msg }).length,
+          0,
+        );
+        context.note(preNotedSteerChars);
+        await tryMask();
       }
-      const callKey = `${call.name}\0${canonicalJson(call.arguments)}`;
-      if (callKey === lastCallKey) callStreak++;
-      else {
-        lastCallKey = callKey;
-        callStreak = 1;
+      // Once the engine or a backstop has refused calls, or the context budget is used, one last request forbids calls so the model writes its answer.
+      checkpoint = !budget.spent && context.exhausted;
+      if (checkpoint) checkpointAt = text.length;
+      final = budget.spent || checkpoint;
+      await session.results(results, { checkpoint });
+      if (policyState) {
+        policyState.bytes += pendingMedia.bytes;
+        policyState.units += pendingMedia.units;
       }
-      recentFailCalls.push(callKey);
-      if (recentFailCalls.length > 6) recentFailCalls.shift();
-      const alternating =
-        recentFailCalls.length === 6 &&
-        recentFailCalls[0] !== recentFailCalls[1] &&
-        recentFailCalls[0] === recentFailCalls[2] &&
-        recentFailCalls[2] === recentFailCalls[4] &&
-        recentFailCalls[1] === recentFailCalls[3] &&
-        recentFailCalls[3] === recentFailCalls[5];
-      const strippedErr = answer.content
-        .trim()
-        .replace(/\r?\n?\[(?:exit \d+|Cancelled|Timed out)\]$/i, "")
-        .trim()
-        .slice(0, DOOM_LOOP_ERROR_CAP);
-      const errKey =
-        strippedErr.length >= MIN_DOOM_ERROR_CHARS ? `${call.name}\0${strippedErr}` : null;
-      if (errKey && errKey === lastErrorKey) errorStreak++;
-      else {
-        lastErrorKey = errKey;
-        errorStreak = errKey ? 1 : 0;
-      }
-      if (callStreak >= DOOM_LOOP_THRESHOLD || errorStreak >= DOOM_LOOP_THRESHOLD || alternating) {
-        doomLoopTool = call.name;
-        doomLoopIndex = i;
-        lastCallKey = null;
-        callStreak = 0;
-        lastErrorKey = null;
-        errorStreak = 0;
-        recentFailCalls.length = 0;
-      }
-    }
-    // Incorporate doom-loop warnings and mid-turn user steers before deciding checkpoint/final so ContextBudget rechecks overflow.
-    const steerSupported = typeof session.steer === "function";
-    const canSteer = !budget.spent && !context.exhausted;
-    const doomPrompt = canSteer && doomLoopTool ? doomLoopPrompt(doomLoopTool) : null;
-    const pendingSteers: string[] = [];
-    if (doomPrompt && steerSupported) pendingSteers.push(doomPrompt);
-    if (canSteer && steerSupported && pollSteering) {
-      const doomReserve = doomPrompt
-        ? JSON.stringify({ role: "user", content: doomPrompt }).length
-        : 0;
-      const maxSteerChars = Math.max(0, context.availableSteerChars() - doomReserve);
-      if (maxSteerChars > 0) {
-        signal?.throwIfAborted();
-        const userSteers = await pollSteering(maxSteerChars);
-        if (Array.isArray(userSteers) && userSteers.length) {
-          for (const msg of userSteers)
-            if (typeof msg === "string" && msg.trim()) pendingSteers.push(msg);
+      if (results.some((result) => !result.isError)) outputLimitConsecutive = 0;
+      if (pendingSteers.length && steerSupported) {
+        const added = await session.steer!(pendingSteers);
+        if (typeof added === "number" && added > preNotedSteerChars) {
+          context.note(added - preNotedSteerChars);
         }
       }
     }
-    // A round that also took in the user's words is not only closing the turn: its next request answers them.
-    cardShown = cardRound && !pendingSteers.length;
-    let preNotedSteerChars = 0;
-    if (doomPrompt && !steerSupported && doomLoopIndex >= 0) {
-      const suffix = `\n\n${doomPrompt}`;
-      results[doomLoopIndex].content += suffix;
-      context.note(suffix.length);
-      tryMask();
-    } else if (pendingSteers.length) {
-      preNotedSteerChars = pendingSteers.reduce(
-        (sum, msg) => sum + JSON.stringify({ role: "user", content: msg }).length,
-        0,
-      );
-      context.note(preNotedSteerChars);
-      tryMask();
-    }
-    // Once the engine or a backstop has refused calls, or the context budget is used, one last request forbids calls so the model writes its answer.
-    checkpoint = !budget.spent && context.exhausted;
-    if (checkpoint) checkpointAt = text.length;
-    final = budget.spent || checkpoint;
-    session.results(results, { checkpoint });
-    if (results.some((result) => !result.isError)) outputLimitConsecutive = 0;
-    if (pendingSteers.length && steerSupported) {
-      const added = session.steer!(pendingSteers);
-      if (typeof added === "number" && added > preNotedSteerChars) {
-        context.note(added - preNotedSteerChars);
-      }
-    }
+  } finally {
+    await session.close?.();
   }
 }

@@ -71,6 +71,7 @@ export interface KeyedRouters {
   validateKey(provider: string, key: string): Promise<void>;
   /** Opens one reply in the gateway's wire format, for the shared tool loop. */
   open(request: RunRequest): Promise<ModelSession>;
+  retry?: RetryOptions;
   run(request: RunRequest): Promise<RunResult>;
 }
 
@@ -971,6 +972,7 @@ export function createKeyedRouters({
       await readCatalog(provider, cleanKey(key));
     },
     open,
+    retry,
     run: async (request: RunRequest) => runRounds(await open(request), { ...request, retry }),
   };
 }

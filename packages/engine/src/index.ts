@@ -55,7 +55,14 @@ import {
   refTitle,
   type Ref,
 } from "@jai/plugin-api/refs";
-import { ContextExhaustedError, isTransient, minRoomChars } from "./rounds.ts";
+import {
+  ContextExhaustedError,
+  isTransient,
+  minRoomChars,
+  runRounds,
+  type ModelSession,
+  type RetryOptions,
+} from "./rounds.ts";
 import { softBudgetTokens } from "@jai/plugin-api/budget";
 import { LocalRetriever } from "./retrieval.ts";
 import { hasFts5 } from "@jai/plugin-api/fts";
@@ -121,6 +128,7 @@ import type {
   PlannerChange,
   PlannerOp,
   PlannerPrefs,
+  RunResult,
 } from "@jai/plugin-api/contracts";
 
 /** The send gate's card: its two options, in this order. */
@@ -8413,7 +8421,12 @@ export class ChatEngine extends EventEmitter {
           const convertedHistory = await convertActiveGifsForRoute(history, route);
           // What earlier replies found stays with the providers that may have it, and a managed session keeps its own conversation.
           const sharesWith = (from: unknown) =>
-            !route.managedSession && sharesResults((from as Route | undefined)?.provider, provider);
+            !route.managedSession &&
+            sharesResults(
+              (from as Route | undefined)?.provider,
+              provider,
+              this.transport.authorityFor,
+            );
           // The results each earlier reply's tools gave. A skill or memory this turn cannot read stays out.
           const readable = new Set(bindings?.map((binding) => binding.definition.name));
           const recordOf = (m: HistoryMessage) => {
@@ -8807,12 +8820,29 @@ export class ChatEngine extends EventEmitter {
             if (typeof saved === "string") clearedCursor = saved;
             this.db.prepare("UPDATE chats SET agent_session=NULL WHERE id=?").run(id);
           }
+          const dispatchRequest = async (req: RunRequest): Promise<RunResult> => {
+            if (typeof this.transport.openSession === "function") {
+              const opened = await this.transport.openSession(req);
+              if (opened) {
+                try {
+                  return await runRounds(opened.session as ModelSession, {
+                    ...req,
+                    retry: opened.retry as RetryOptions | undefined,
+                  });
+                } catch (error) {
+                  opened.finalize?.(error);
+                  throw error;
+                }
+              }
+            }
+            return this.transport.run(req);
+          };
           const running =
             turnTools && route.supportsTools !== false
               ? turnTools.withTools(route, (tools, toolSignal) =>
-                  this.transport.run({ ...input, tools, signal: toolSignal }),
+                  dispatchRequest({ ...input, tools, signal: toolSignal }),
                 )
-              : this.transport.run(input);
+              : dispatchRequest(input);
           // An agent turn has a deadline and can be stopped, so a transport that ignores its signal cannot outlive either.
           result = await wait(running);
           signal.throwIfAborted();

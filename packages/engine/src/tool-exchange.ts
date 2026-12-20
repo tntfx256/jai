@@ -1,6 +1,6 @@
 // What a reply's tools were asked and answered, kept in the conversation for the turns after it (the engine's `toolTrace: "kept"`).
 // Between compactions a reply's record never changes, so a request begins with the one before it and the provider's cache serves it.
-import type { ToolExchange } from "@jai/plugin-api/contracts";
+import type { ProviderAuthority, ToolExchange } from "@jai/plugin-api/contracts";
 import type { ContextSlot } from "@jai/plugin-api/context";
 import { APP_CONTEXT, contextSystems } from "@jai/context-plugin/slots";
 import { exchangeChars } from "@jai/plugin-api/exchange";
@@ -141,5 +141,18 @@ export function exchangeOf(
 /** The providers whose turns share their tools' results when a chat moves between them: the user's own subscriptions. */
 const SUBSCRIPTIONS = new Set(["codex", "claude"]);
 /** Whether results a reply of provider `from` got may be sent to provider `to`. */
-export const sharesResults = (from: string | undefined, to: string | undefined) =>
-  from !== undefined && (from === to || (SUBSCRIPTIONS.has(from) && SUBSCRIPTIONS.has(to ?? "")));
+export const sharesResults = (
+  from: string | undefined,
+  to: string | undefined,
+  authorityFor?: (provider: string | undefined) => ProviderAuthority | undefined,
+) => {
+  if (from === undefined) return false;
+  if (from === to) return true;
+  if (authorityFor) {
+    const fromAuth = authorityFor(from);
+    const toAuth = authorityFor(to);
+    if (fromAuth !== undefined || toAuth !== undefined)
+      return fromAuth?.sharesResults === true && toAuth?.sharesResults === true;
+  }
+  return SUBSCRIPTIONS.has(from) && SUBSCRIPTIONS.has(to ?? "");
+};
