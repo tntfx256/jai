@@ -244,6 +244,7 @@ export interface MemorySlot {
   parseReflection(raw: string): MemoryParsedReflection | Promise<MemoryParsedReflection>;
   reflectionLessons(
     shown: MemoryShown[],
+    storeId?: string,
   ):
     | (MemoryShown & { text: string; proposals: string[]; proposalIds: string[] })[]
     | Promise<(MemoryShown & { text: string; proposals: string[]; proposalIds: string[] })[]>;

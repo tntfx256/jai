@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, realpath, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContextLogger } from "../../../plugins/jai/build-context-logger.mjs";
-import { stagePlugin } from "../../plugin-store/src/archive.ts";
-import { digest } from "../../plugin-store/src/json.ts";
-import { initializeTrust, keyId, signDocument } from "../../plugin-store/src/trust.ts";
-import { signPublisherArtifact } from "../../plugin-store/src/publisher.ts";
-import {
-  acceptMarketplaceMetadata,
-  verifyMarketplaceArtifact,
-} from "../../plugin-store/src/verify.ts";
+import { stageVerifiedFixture } from "./signed-fixture.mjs";
 import { contextSystems } from "../../plugins/context/src/slots.ts";
 import { ContextManager, ModelCompactor } from "../../plugins/context/src/context.ts";
 import { nodeLauncher } from "../src/node-launcher.ts";
@@ -39,95 +31,7 @@ async function setup(t, name) {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-context-logger-")));
   const artifact = await buildContextLogger(name, admission);
   assert.deepEqual((await buildContextLogger(name, admission)).bytes, artifact.bytes);
-  // Validate the production Ed25519 proof path before staging the package.
-  const root = generateKeyPairSync("ed25519"),
-    delegate = generateKeyPairSync("ed25519"),
-    publisher = generateKeyPairSync("ed25519");
-  const now = Date.now(),
-    dates = {
-      issuedAt: new Date(now - 1000).toISOString(),
-      expiresAt: new Date(now + 60_000).toISOString(),
-    };
-  const json = (value) => Buffer.from(JSON.stringify(value));
-  const rootId = keyId(root.publicKey);
-  const delegation = signDocument(
-    "delegation",
-    json({
-      format: 1,
-      root: rootId,
-      epoch: 1,
-      key: delegate.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-      keyId: keyId(delegate.publicKey),
-      scope: ["index", "revocations"],
-      revokedKeyIds: [],
-      ...dates,
-    }),
-    root.privateKey,
-  );
-  const revocations = signDocument(
-    "revocations",
-    json({ format: 1, root: rootId, epoch: 1, sequence: 1, decisions: [], ...dates }),
-    delegate.privateKey,
-  );
-  const entry = {
-    kind: "plugin",
-    id: artifact.inspected.manifest.id,
-    version: artifact.inspected.manifest.version,
-    sha256: artifact.inspected.sha256,
-    manifestSha256: artifact.inspected.manifestSha256,
-    size: artifact.bytes.length,
-    publisher: artifact.inspected.manifest.publisher,
-    identity: {
-      publisherId: "jai",
-      lineageId: "fixture",
-      policy: "ed25519",
-      keyId: keyId(publisher.publicKey),
-      publicKey: publisher.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-    },
-    proof: { policy: "ed25519", sha256: "0".repeat(64) },
-  };
-  const publisherProof = signPublisherArtifact(entry, publisher.privateKey);
-  entry.proof.sha256 = digest(publisherProof);
-  const index = signDocument(
-    "index",
-    json({
-      format: 1,
-      root: rootId,
-      epoch: 1,
-      sequence: 1,
-      revocations: { epoch: 1, sequence: 1, sha256: digest(revocations.bytes) },
-      entries: [entry],
-      ...dates,
-    }),
-    delegate.privateKey,
-  );
-  const proof = { delegation, index, revocations, publisherProof };
-  const accepted = acceptMarketplaceMetadata(
-    root.publicKey,
-    initializeTrust(root.publicKey),
-    proof,
-    now,
-  );
-  const verified = await verifyMarketplaceArtifact(
-    root.publicKey,
-    accepted.state,
-    proof,
-    entry,
-    artifact.bytes,
-    now,
-    admission,
-  );
-  assert.equal(verified.kind, "plugin");
-  const staged = await stagePlugin(artifact.bytes, admission, dir);
-  const binding = {
-    id: staged.manifest.id,
-    version: staged.manifest.version,
-    principal: "fixture-lineage",
-    sha256: staged.sha256,
-    cwd: dir,
-    entry: join(staged.directory, staged.manifest.entry),
-    environment: { HOME: dir, TMPDIR: dir },
-  };
+  const binding = await stageVerifiedFixture(artifact, admission, dir);
   const services = new ContextHostServices();
   const supervisor = new PluginSupervisor(nodeLauncher(bootstrap), {
     current: (candidate) =>
