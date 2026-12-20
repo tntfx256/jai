@@ -21,6 +21,9 @@ process.parentPort.once("message", ({ data, ports }) => {
           execPath: process.execPath,
           electron: process.versions.electron,
           envKeys: Object.keys(process.env).sort(),
+          matchesEnvironment: Object.entries(data.expectedEnv).every(
+            ([key, value]) => process.env[key] === value,
+          ),
         },
       });
     } catch (error) {

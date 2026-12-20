@@ -15,6 +15,9 @@ const workerEnv = Object.fromEntries(
   ["PATH", "HOME", "TMPDIR", "LANG", "USER"].map((key) => [key, process.env[key]]),
 );
 const workerPath = path.join(__dirname, "hardened-runtime-worker.cjs");
+// Observed on the pinned Electron/macOS runtime even with explicit env. These are injected
+// system process-launch keys, not inherited credential or configuration variables.
+const platformEnvKeys = new Set(["MACH_PORT_RENDEZVOUS_PEER_VALDATION", "__CF_USER_TEXT_ENCODING"]);
 
 // Exercise normal utilityProcess and disclaim without opting out of library validation. No TCC
 // requests are made in this smoke test. The two modes must both support the same ESM and RPC.
@@ -67,7 +70,7 @@ async function runUtility(disclaim) {
       port1.on("message", ({ data }) => {
         try {
           if (data.ready === true) {
-            port1.postMessage({ id: 1, input: "fixture-rpc" });
+            port1.postMessage({ id: 1, input: "fixture-rpc", expectedEnv: workerEnv });
             return;
           }
           assert.equal(data.id, 1);
@@ -78,7 +81,11 @@ async function runUtility(disclaim) {
           assert.equal(outcome.sqlite, 42);
           assert.equal(outcome.wasm, 42);
           assert.equal(outcome.text, "fixture-subprocess");
-          assert.deepEqual(outcome.envKeys, Object.keys(workerEnv).sort());
+          assert.deepEqual(
+            outcome.envKeys.filter((key) => !platformEnvKeys.has(key)),
+            Object.keys(workerEnv).sort(),
+          );
+          assert.equal(outcome.matchesEnvironment, true);
           port1.postMessage("ack");
         } catch (error) {
           failure = error;
