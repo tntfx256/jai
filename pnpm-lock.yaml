@@ -331,6 +331,9 @@ importers:
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+      memory-retrieval:
+        specifier: workspace:*
+        version: link:../../packages/memory-retrieval
       node-pty:
         specifier: 1.1.0
         version: 1.1.0

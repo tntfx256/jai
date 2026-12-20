@@ -777,6 +777,8 @@ async function start() {
       readiness: () => installedHost!.readiness(),
       modelSetting: (lineage, setting) => installedHost!.modelSettings(lineage, setting),
       toolSetting: (lineage, key, value) => installedHost!.toolSetting(lineage, key, value),
+      discoverySettings: (lineage, hash) => installedHost!.discovery.settings(lineage, hash),
+      discoveryChange: (input) => installedHost!.changeDiscovery(input),
       pickLocal: async (mode) => {
         if (!window || window.isDestroyed()) return null;
         const result = await dialog.showOpenDialog(window, {

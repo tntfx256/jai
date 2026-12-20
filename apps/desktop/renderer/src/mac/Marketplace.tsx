@@ -23,6 +23,7 @@ import {
   type ModelSetting,
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
+import { MemorySources } from "./MemorySources";
 
 function Row({
   title,
@@ -561,6 +562,13 @@ function PluginDetails({
               .map((setting) => (
                 <ToolSecret key={setting.id} plugin={plugin} setting={setting.id} market={market} />
               ))}
+          {pluginReady(plugin) && plugin.manifest.kinds.includes("memory") && market.api && (
+            <MemorySources
+              plugin={plugin}
+              api={market.api}
+              revision={`${market.installed.revision}:${market.readiness?.settingsRevision ?? ""}`}
+            />
+          )}
           {pluginReady(plugin) &&
             plugin.manifest.choices.map((choice) => (
               <Row key={choice.kind + choice.tag} title={choice.kind} description={choice.tag}>

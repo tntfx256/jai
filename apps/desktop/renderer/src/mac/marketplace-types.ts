@@ -4,6 +4,7 @@ import type {
   PluginPack,
   SlotKind,
 } from "@jai/plugin-api/marketplace";
+import type { DiscoverySettings, DiscoveryChange } from "@jai/plugin-api/tools";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 
 export interface MarketplaceReadiness {
@@ -102,6 +103,8 @@ export interface MarketplaceAPI {
     kind: SlotKind | "tool";
     tag: string;
   }): Promise<unknown>;
+  discoverySettings?(request: { lineage: string; hash: string }): Promise<DiscoverySettings>;
+  discoveryChange?(request: DiscoveryChange): Promise<DiscoverySettings>;
   toolSetting(request: { lineage: string; key: string; value: string | null }): Promise<unknown>;
 }
 

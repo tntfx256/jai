@@ -35,6 +35,9 @@
       "path": "../../packages/plugins/memory"
     },
     {
+      "path": "../../packages/memory-retrieval"
+    },
+    {
       "path": "../../packages/plugins/context"
     },
     {

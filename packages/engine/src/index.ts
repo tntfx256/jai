@@ -8141,6 +8141,11 @@ export class ChatEngine extends EventEmitter {
         bindings?.some((binding) => binding.capability === "memory") &&
         knowledge &&
         (knowledge.memoryReadable ||
+          bindings.some(
+            (binding) =>
+              binding.definition.name === "memory_search" &&
+              this.toolDiscovery?.hasGrant(binding, "search", bindings),
+          ) ||
           (turnMemory.stableMemoryTools && turnMemory.capabilities.write) ||
           (samePrefixEpoch && cachedPrefix!.readMemoryLocked)),
       );

@@ -10,6 +10,9 @@ import type {
   PluginInvocationState,
 } from "@jai/engine";
 import { createTransport, type Transport } from "@jai/engine/provider-transport";
+import { registerCoreTools } from "@jai/engine/tools/core-tools";
+import { InstalledDiscovery, installedMemorySearch } from "./installed-discovery.ts";
+import type { DiscoveryChange } from "@jai/plugin-api/tools";
 import { ToolRegistry } from "@jai/engine/tools/registry";
 import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
@@ -52,6 +55,7 @@ type EngineHostOptions = Omit<
   | "instructions"
   | "instructionsOverride"
   | "toolRegistry"
+  | "toolDiscovery"
   | "planner"
 >;
 
@@ -98,6 +102,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
   let runtime: InstalledRuntime | undefined;
   let marketplace: PluginMarketplace | undefined;
   let managedTools: ManagedTools | undefined;
+  let discovery: InstalledDiscovery | undefined;
   let closing: Promise<void> | undefined;
   let ownershipReleased = false;
   let ledgerClosed = false;
@@ -113,6 +118,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         }
       };
       marketplace?.close();
+      discovery?.suspend();
       engine?.holdPluginAdmission(true);
       // Each independent cleanup runs even if another reported an error.
       await attempt(() => managedTools?.close());
@@ -160,6 +166,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
   try {
     const transport = createTransport();
     const toolRegistry = new ToolRegistry();
+    registerCoreTools(toolRegistry, (slot) => slot !== "memory_search");
+    toolRegistry.register("memory_search", installedMemorySearch).select({
+      skill_read: "jai-workspace-skill@2",
+      ask_user: "jai-questions@2",
+    });
     const core = (engine = createEngine({
       ...options.engine,
       dbPath: prepareDataPaths(profile).database,
@@ -179,6 +190,14 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         onQualifiedUse: (binding, authority, method) =>
           observe(binding, authority, method, null, true),
       });
+    discovery = new InstalledDiscovery({
+      db: core.db,
+      registry: toolRegistry,
+      current: (binding) => runtime?.bindingFor(binding.principal) === binding,
+      ownerOf: (tool) => managedTools?.ownerOf(tool),
+      snapshot: () => toolRegistry.snapshot(core.savedToolSelection()),
+    });
+    core.toolDiscovery = discovery.host;
     const registry = new CorePluginRegistry(
       core,
       transport,
@@ -314,10 +333,28 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
       holdAdmission: (held) => core.holdPluginAdmission(held),
       publish: async (state, values, ready) => {
+        discovery!.suspend();
         await registry.publish(state, values, ready);
+        const chosen = core.memoryStatus().value;
+        const owner =
+          chosen === "none@1"
+            ? undefined
+            : ready.find((binding) => {
+                const version = state.lineages.find(
+                  (item) => item.lineage === binding.principal,
+                )?.current;
+                return (
+                  version?.manifest.kinds.includes("memory") &&
+                  version.manifest.choices.some(
+                    (choice) => choice.kind === "memory" && choice.tag === chosen,
+                  )
+                );
+              });
+        await discovery!.publish(owner);
         options.onChanged?.();
       },
       withdraw: async (affected) => {
+        discovery!.withdraw(affected);
         await managedTools?.withdraw(affected);
         await options.withdraw(core, affected);
       },
@@ -341,6 +378,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       transport,
       ledger: store,
       runtime: installed,
+      discovery,
+      async changeDiscovery(input: DiscoveryChange) {
+        await installed.underAdmissionBarrier(async () => discovery!.change(input));
+        return discovery!.settings(input.lineage, input.hash);
+      },
       marketplace,
       intents: new InstallIntents(),
       close,

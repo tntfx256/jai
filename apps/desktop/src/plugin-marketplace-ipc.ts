@@ -3,6 +3,7 @@ import { parseInstallLink } from "@jai/plugin-api/marketplace-links";
 import type { protectIpc } from "./trusted-ipc.ts";
 import type { PluginMarketplace } from "./plugin-marketplace.ts";
 import type { InstallIntents } from "./plugin-install-intents.ts";
+import type { DiscoveryChange, DiscoverySettings } from "@jai/plugin-api/tools";
 import type { ProviderSetting } from "@jai/plugin-host/installed-providers";
 
 const uuid = (value: unknown): value is string =>
@@ -39,6 +40,8 @@ export function registerMarketplaceIpc(options: {
     settingsRevision: string;
   }>;
   modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
+  discoverySettings?(lineage: string, hash: string): DiscoverySettings;
+  discoveryChange?(input: DiscoveryChange): Promise<DiscoverySettings>;
   toolSetting?(lineage: string, key: string, value: string | null): Promise<void>;
 }) {
   const { ipc, marketplace, intents } = options;
@@ -90,6 +93,36 @@ export function registerMarketplaceIpc(options: {
       kind: input.kind,
       tag: input.tag,
       revision: input.revision,
+    });
+  });
+  bind("jai:marketplace-discovery-settings", (_session, input) => {
+    if (
+      !options.discoverySettings ||
+      !object(input) ||
+      !uuid(input.lineage) ||
+      typeof input.hash !== "string" ||
+      !/^[0-9a-f]{64}$/.test(input.hash)
+    )
+      throw new Error("Invalid discovery settings request");
+    return options.discoverySettings(input.lineage, input.hash);
+  });
+  bind("jai:marketplace-discovery-change", (_session, input) => {
+    if (
+      !options.discoveryChange ||
+      !object(input) ||
+      !uuid(input.lineage) ||
+      typeof input.hash !== "string" ||
+      !/^[0-9a-f]{64}$/.test(input.hash) ||
+      typeof input.source !== "string" ||
+      !/^[0-9a-f]{64}$/.test(input.source) ||
+      typeof input.enabled !== "boolean"
+    )
+      throw new Error("Invalid discovery grant request");
+    return options.discoveryChange({
+      lineage: input.lineage,
+      hash: input.hash,
+      source: input.source,
+      enabled: input.enabled,
     });
   });
   bind("jai:marketplace-tool-setting", (_session, input) => {

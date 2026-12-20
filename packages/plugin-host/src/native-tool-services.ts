@@ -348,8 +348,13 @@ export class NativeToolScopes {
     if (permission && (!permission.revision || permission.revision.length > 512))
       throw new PluginRpcError("INVALID_ARGUMENT");
     const credential = permission ? await this.#key() : null;
+    const current = permission
+      ? await this.#host.webDiscoveryAccess?.(operation, selected, context)
+      : null;
     const signature =
-      permission && credential ? JSON.stringify([permission.revision, credential.revision]) : null;
+      permission && current?.revision === permission.revision && credential
+        ? JSON.stringify([permission.revision, credential.revision])
+        : null;
     let observed = this.#accessEpochs.get(key);
     if (!observed || observed.signature !== signature) {
       observed = { signature, revision: randomUUID() };
@@ -593,6 +598,7 @@ export class NativeToolScopes {
     if (!credential || credential.revision !== scope.keyRevision)
       throw new PluginRpcError("PERMISSION_DENIED");
     const { key } = credential;
+    await this.#checkDiscovery(scope);
     invocation.check();
     const signal = AbortSignal.any([
       invocation.signal,

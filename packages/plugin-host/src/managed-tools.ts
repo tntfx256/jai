@@ -1,7 +1,11 @@
 import type { ToolFamily } from "@jai/plugin-api/tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { NATIVE_TOOL_FAMILIES } from "@jai/plugin-api/tool-wire";
-import { ToolRegistry, type InstalledToolRegistration } from "@jai/engine/tools/registry";
+import {
+  ToolRegistry,
+  type InstalledToolRegistration,
+  type ToolBinding,
+} from "@jai/engine/tools/registry";
 import { NativeToolScopes, servicesFor, type NativeToolHost } from "./native-tool-services.ts";
 import { createInstalledToolPlugin, TOOL_METHODS, type QualifiedToolUse } from "./tool-proxy.ts";
 import type { InstalledBinding, PluginSupervisor, Service } from "./supervisor.ts";
@@ -166,6 +170,20 @@ export class ManagedTools {
     });
     return generation.contribution;
   }
+  /** Map a currently published engine binding back to its verified installed artifact. */
+  ownerOf(tool: ToolBinding): InstalledBinding | undefined {
+    const [provider] = this.#options.registry.providersOf([tool]);
+    if (!provider) return undefined;
+    const generation = [...this.#generations.values()].find(
+      (entry) =>
+        entry.family === provider.family &&
+        entry.contribution &&
+        `${entry.contribution.plugin.id}@${entry.contribution.plugin.version}` === provider.key &&
+        this.#live(entry, entry.binding),
+    );
+    return generation?.binding;
+  }
+
   /** Validate the complete contribution set before changing published generations, while Core admission is held. */
   async publish(contributions: readonly ManagedToolContribution[]): Promise<void> {
     const next = new Set<Generation>();

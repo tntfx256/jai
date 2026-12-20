@@ -157,6 +157,8 @@ export async function startInstalledDesktop(options: Options) {
               tavilyKey: async () =>
                 (await secrets.get(keyFor(binding, "tavily"), () => check(binding))) ?? undefined,
               fetch: options.fetch,
+              webDiscoveryAccess: (operation, scope) =>
+                host?.discovery.webAccess(binding, operation, scope) ?? null,
             }
           : {}),
         ...(family === "bash"
@@ -213,8 +215,13 @@ export async function startInstalledDesktop(options: Options) {
         );
       if (!binding || !declaration || binding.id !== "jai/web" || key !== "tavily")
         throw new Error("Protected plugin setting is unavailable");
-      if (value === null) await secrets.delete(keyFor(binding, key), () => check(binding));
-      else await secrets.set(keyFor(binding, key), value, () => check(binding));
+      const finish = host.discovery.beginKeyChange(binding);
+      try {
+        if (value === null) await secrets.delete(keyFor(binding, key), () => check(binding));
+        else await secrets.set(keyFor(binding, key), value, () => check(binding));
+      } finally {
+        finish();
+      }
     },
     async toolKey(id: string) {
       const item = host.marketplace

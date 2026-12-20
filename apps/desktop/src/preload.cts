@@ -62,6 +62,10 @@ contextBridge.exposeInMainWorld("jai", {
       ipcRenderer.invoke("jai:marketplace-model-setting", request),
     choice: (request: unknown) => ipcRenderer.invoke("jai:marketplace-choice", request),
     toolSetting: (request: unknown) => ipcRenderer.invoke("jai:marketplace-tool-setting", request),
+    discoverySettings: (request: unknown) =>
+      ipcRenderer.invoke("jai:marketplace-discovery-settings", request),
+    discoveryChange: (request: unknown) =>
+      ipcRenderer.invoke("jai:marketplace-discovery-change", request),
   },
   recoverCore: async (ids: string[], apply: (snapshot: OfficialChatSnapshot) => void) => {
     await ordered.recover(ids, apply);
