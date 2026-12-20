@@ -165,6 +165,7 @@ function setup({ capture = "iframe", fix = deep, driverOptions = {} } = {}) {
         page.failOnce["Runtime.callFunctionOn"] = null;
         throw new Error(error);
       }
+      if (fn.includes("jai:sendCheck")) return value(null);
       if (fn.includes("jai:checkClick")) return value(page.check);
       if (fn.includes("jai:judgeHit")) {
         page.judged.push({ objectId: params.objectId, sessionId, arguments: params.arguments });
@@ -511,6 +512,8 @@ test("each session's own scroll position is added to the point it is asked about
     [
       [undefined, 135, 476],
       ["sf2", 70, 81],
+      [undefined, 135, 476],
+      ["sf2", 70, 81],
     ],
   );
   assert.deepEqual(s.mouse()[0].params.x, 125);
@@ -621,6 +624,9 @@ test("two frames from other sites inside each other: each hop's content origin i
   assert.deepEqual(
     s.page.hitCalls.map((c) => [c.sessionId, c.x, c.y]),
     [
+      [undefined, 120, 355],
+      ["sf2", 65, 220],
+      ["sf6", 35, 20],
       [undefined, 120, 355],
       ["sf2", 65, 220],
       ["sf6", 35, 20],
@@ -791,7 +797,7 @@ test("the frames around a frame of another process are measured again until two 
   // The click is where the settled boxes put it, not where the first measurement did ((125, 276) there).
   assert.deepEqual([s.mouse()[0].params.x, s.mouse()[0].params.y], [125, 176]);
   // Measured, then again (it moved), then once more (it did not): three; one more for the hit test, and one just before the click.
-  assert.equal(measured, 5);
+  assert.equal(measured, 8);
 });
 
 test("a frame of another process whose element never stops moving is measured a bounded number of times, and is not clicked", async () => {
@@ -829,7 +835,7 @@ test("a point that moved between the hit test and the click is not clicked: the 
   assert.equal(result.isError, true);
   assert.equal(
     result.outcome,
-    `click ${button} failed: [${button} button "Frame button"] moved just before the click was to be sent (the frames around it were still scrolling); click again`,
+    `click ${button} failed: [${button} button "Frame button"] moved just before the click was to be sent; read the page and try again`,
   );
   assert.deepEqual(s.input(), [], "nothing was sent");
   // The same page, still: the point is the same, and it is clicked.
@@ -862,7 +868,7 @@ test("a click is called a click only when the element heard it: armed before the
             : null,
     )
     .filter(Boolean);
-  assert.deepEqual(order, ["arm sf2", "mouseMoved", "mousePressed", "mouseReleased", "read sf2"]);
+  assert.deepEqual(order, ["mouseMoved", "arm sf2", "mousePressed", "mouseReleased", "read sf2"]);
   // The element did not hear it (the press went to something else): the click was sent, and the call says only that.
   s.dbg.click.received = false;
   const missed = await s.timed(s.call().click({ n: button }));
@@ -913,8 +919,11 @@ test("an element that is not on the page when the click is armed is gone, and no
   s.dbg.click.arm = false;
   const result = await s.timed(s.call().click({ n: button }));
   assert.equal(result.isError, true);
-  assert.match(result.outcome, /is gone \(the page changed\)/);
-  assert.deepEqual(s.input(), []);
+  assert.match(result.outcome, /no press was sent/);
+  assert.deepEqual(
+    s.mouse().map((c) => c.params.type),
+    ["mouseMoved"],
+  );
 });
 
 test("a session that goes away while the point is followed is gone, not an error", async () => {
@@ -931,7 +940,7 @@ test("a session that goes away while the point is followed is gone, not an error
   assert.deepEqual(s.input(), []);
 });
 
-test("a frame of the page's own process is measured once: its scrolling is done when the command is answered", async () => {
+test("a frame of the page's own process is rechecked without scrolling", async () => {
   const s = setup();
   geometry(s);
   const opened = await s.open();
@@ -945,7 +954,7 @@ test("a frame of the page's own process is measured once: its scrolling is done 
   s.page.hits[""] = { frameId: "F1", backendNodeId: 27 };
   const result = await s.timed(s.call().click({ n: f1 }));
   assert.equal(result.isError, undefined, result.outcome);
-  assert.equal(measured, 1);
+  assert.equal(measured, 4);
 });
 
 test("a refusal that more scrolling would not change ends the settling at once; an element still out of view waits for it", async () => {
@@ -1216,6 +1225,8 @@ test("type into a field of a frame from another site: its world and session, the
     [
       [undefined, "MAIN"],
       ["sf2", "F2"],
+      [undefined, "MAIN"],
+      ["sf2", "F2"],
     ],
   );
   const insert = commands.findIndex((c) => c.method === "Input.insertText");
@@ -1306,6 +1317,8 @@ test("when the focus stopped above the frame, a real click on the field moves it
     "mouse mousePressed",
     "mouse mouseReleased",
     "prepare",
+    "focus",
+    "focus",
     "focus",
     "focus",
     "insert",

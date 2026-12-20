@@ -92,7 +92,7 @@ import {
 import type { ContextSlot } from "@jai/plugin-api/context";
 import type { AgentStartRequest, AgentMessageRequest } from "./tools/agents.ts";
 import type { AskUserRequest } from "./tools/chat.ts";
-import type { BrowserFactory, SendVerdict } from "@jai/plugin-api/browser";
+import type { BrowserFactory, SendApprovalCheck, SendVerdict } from "@jai/plugin-api/browser";
 import { PLANNER_TONES } from "@jai/plugin-api/contracts";
 import { calendarRead, todoRead, type PlannerFactory } from "./tools/planner.ts";
 import {
@@ -303,6 +303,23 @@ export type EngineLimits = typeof EVENT_LIMITS &
   typeof STREAM_LIMITS & { busyTimeoutMs?: number; [key: string]: unknown };
 /** A reply that is running: its reply id, and whether it has used the browser (a call of the tool was made in it). */
 export type Run = AbortController & { replyId?: string; browsed?: boolean };
+
+type SendAnswer = {
+  eventId: string;
+  eventRowid: number;
+  userMessageRowid: number;
+  closedAt: string;
+  answer: string;
+  payload: string;
+};
+type SendHold = { decisionId: string; tab: string; host: string; answer?: SendAnswer };
+type SpentSendApproval = SendHold & {
+  answer: SendAnswer;
+  approvalId: string;
+  control: string;
+  run: Run | undefined;
+  signal?: AbortSignal;
+};
 export interface ReplyRecord {
   chatId: string;
   messageId: string;
@@ -1108,7 +1125,9 @@ export class ChatEngine extends EventEmitter {
   declare browser: BrowserFactory | undefined;
   declare planner: PlannerFactory | undefined;
   /** Each chat's held send: the card it opened, and the tab and site it was held on (see sendGate). */
-  declare sendHolds: Map<string, { decisionId: string; tab: string; host: string }>;
+  declare sendHolds: Map<string, SendHold>;
+  /** The most recent spent send approval in each chat, valid only in its issuing browser call. */
+  declare sendApprovals: Map<string, SpentSendApproval>;
   declare onChatsStopped: ChatEngineOptions["onChatsStopped"];
   declare hostNotes: ChatEngineOptions["hostNotes"];
   /** The eval runner's option (see ChatEngineOptions): never set by the app. */
@@ -1820,6 +1839,7 @@ export class ChatEngine extends EventEmitter {
     this.heldTools = new Map();
     this.retiredTools = new Map();
     this.sendHolds = new Map();
+    this.sendApprovals = new Map();
     this.db = new DatabaseSync(dbPath);
     // A database from a newer build is refused before anything is written to it, and its connection is closed.
     try {
@@ -2474,7 +2494,10 @@ export class ChatEngine extends EventEmitter {
     if (this.shuttingDown) throw new Error("Engine is shutting down");
     if (this.deletingChats.has(id)) throw new Error("Chat is being deleted");
     const ids = this.deletedWith(id);
-    for (const chatId of ids) this.deletingChats.add(chatId);
+    for (const chatId of ids) {
+      this.deletingChats.add(chatId);
+      this.sendApprovals.delete(chatId);
+    }
     const until = Date.now() + this.undoDeleteMs;
     const timer = setTimeout(() => {
       this.finishChatDelete(id).catch(() => {});
@@ -2549,7 +2572,11 @@ export class ChatEngine extends EventEmitter {
     if (chat.role === "agent") throw new Error("An agent transcript is read-only.");
     if (this.deletingChats.has(id)) throw new Error("Chat is being deleted");
     const ids = this.deletedWith(id);
-    for (const chatId of ids) this.deletingChats.add(chatId);
+    for (const chatId of ids) {
+      this.deletingChats.add(chatId);
+      this.sendHolds.delete(chatId);
+      this.sendApprovals.delete(chatId);
+    }
     try {
       let stoppedHashes: string[] = [];
       this.transaction(() => {
@@ -6160,6 +6187,11 @@ export class ChatEngine extends EventEmitter {
         now,
         stopped ? now : null,
       );
+    // Every new arrival supersedes an answered send card or a spent approval, even when it has the same timestamp.
+    this.sendApprovals.delete(chatId);
+    const hold = this.sendHolds.get(chatId);
+    if (hold?.answer && !(kind === "decision_answered" && sourceId === hold.decisionId))
+      this.sendHolds.delete(chatId);
     return id;
   }
   /** Wakes after the current microtask, so a caller's transaction and run bookkeeping finish first. */
@@ -6611,6 +6643,7 @@ export class ChatEngine extends EventEmitter {
     let turnEnd: { outcome: "complete" | "failed" | "stopped"; why?: "limit" | "signin" } | null =
       null;
     (controller as Run).replyId = responseId;
+    this.sendApprovals.delete(id);
     this.runs.set(id, controller);
     if (restrictRoutes && allowBackgroundPlan) this.#backgroundPlanRuns.add(controller);
     this.heldTools.set(id, this.toolRegistry?.providersOf?.(bindings ?? []) ?? []);
@@ -8055,7 +8088,15 @@ export class ChatEngine extends EventEmitter {
                         chatId: id,
                         role,
                         signal,
-                        sendGate: (request) => this.sendGate(id, role, request),
+                        sendGate: (request) =>
+                          signal.aborted || this.runs.get(id) !== controller
+                            ? { held: "the browser call has ended" }
+                            : this.sendGate(id, role, request, signal),
+                        validateSendApproval: (request) =>
+                          role === "chat" &&
+                          !signal.aborted &&
+                          this.runs.get(id) === controller &&
+                          this.validateSendApproval(id, request, signal),
                       });
                       return Object.assign(Object.create(api), {
                         attachmentFile: (ref: string) => this.attachmentFile(id, ref),
@@ -10195,6 +10236,7 @@ export class ChatEngine extends EventEmitter {
       if (!textHeld) this.dropDeltas({ messageId: responseId });
       release();
       this.#backgroundPlanRuns.delete(controller);
+      this.sendApprovals.delete(id);
       this.runs.delete(id);
       this.heldTools.delete(id);
       this.sweepRetiredTools();
@@ -11467,6 +11509,9 @@ export class ChatEngine extends EventEmitter {
       restored = true;
     });
     if (restored) {
+      this.sendApprovals.delete(chatId);
+      const hold = this.sendHolds.get(chatId);
+      if (hold?.decisionId === decisionId && hold.answer?.eventId === eventId) delete hold.answer;
       this.emitChange(chatId, "decision");
       this.emitChange(chatId, "draftAttachments");
     }
@@ -11507,9 +11552,10 @@ export class ChatEngine extends EventEmitter {
       effectiveAnswer = attachmentAnchor(ordered);
     }
     if (!effectiveAnswer.trim()) effectiveAnswer = refsAnchor(refs);
+    const closedAt = new Date().toISOString();
     this.db
       .prepare("UPDATE decisions SET state='answered',answer=?,closed_at=? WHERE id=?")
-      .run(effectiveAnswer, new Date().toISOString(), decision.id);
+      .run(effectiveAnswer, closedAt, decision.id);
     // A schedule card saves its change on the click, in this transaction.
     this.schedules.decided(decision.id, effectiveAnswer, picked);
     // A skill card writes its file on Save, in this transaction; the model is told what happened, and the turn shows why nothing was.
@@ -11534,6 +11580,25 @@ export class ChatEngine extends EventEmitter {
     });
     if (attachmentIds.length) {
       this.validateAndBindDraftAttachments(chatId, attachmentIds, { eventId });
+    }
+    const sendHold = this.sendHolds.get(chatId);
+    if (sendHold && sendHold.decisionId === decision.id) {
+      const event = this.db
+        .prepare("SELECT rowid,json_remove(payload,'$.steered') AS payload FROM events WHERE id=?")
+        .get(eventId)!;
+      const latestMessage = this.db
+        .prepare(
+          "SELECT coalesce(max(rowid),0) AS rowid FROM messages WHERE chat_id=? AND role='user'",
+        )
+        .get(chatId)!;
+      sendHold.answer = {
+        eventId,
+        eventRowid: Number(event.rowid),
+        userMessageRowid: Number(latestMessage.rowid),
+        closedAt,
+        answer: effectiveAnswer,
+        payload: String(event.payload),
+      };
     }
     return eventId;
   }
@@ -12032,49 +12097,60 @@ export class ChatEngine extends EventEmitter {
     chatId: string,
     role: string,
     { tab, url, control }: { tab: string; url: string; control: string },
+    signal?: AbortSignal,
   ): SendVerdict {
-    void control; // Page data: it is matched in the page and never shown to the user or put in the card.
+    // A new gate call supersedes the previous spent approval; failed pre-press checks never refund it.
+    this.sendApprovals.delete(chatId);
     if (role !== "chat")
       return {
         held: "an agent can't send a message or email. Report what it would send, to whom, to the chat that asked: that chat asks the user",
       };
+    if (
+      signal?.aborted ||
+      this.closed ||
+      this.shuttingDown ||
+      this.deletingChats.has(chatId) ||
+      this.stopping.has(chatId)
+    )
+      return { held: "the chat has stopped" };
     let host = "";
     let hostname = "";
     try {
       ({ host, hostname } = new URL(url));
     } catch {}
+    if (!host) return { held: "the page has no identifiable host" };
     const hold = this.sendHolds.get(chatId);
     if (hold) {
       const decision = this.db
-        .prepare(
-          "SELECT state,answer,closed_at AS closedAt FROM decisions WHERE id=? AND chat_id=?",
-        )
+        .prepare("SELECT state FROM decisions WHERE id=? AND chat_id=?")
         .get(hold.decisionId, chatId);
       if (decision?.state === "open")
         return {
           held: "the user is being asked already. End your turn: their answer comes as their next message",
         };
       this.sendHolds.delete(chatId);
-      if (decision?.state === "answered") {
-        const answered = this.db
-          .prepare(
-            "SELECT id,payload FROM events WHERE chat_id=? AND kind='decision_answered' AND source_id=?",
-          )
-          .get(chatId, hold.decisionId);
-        const picked = parse(answered?.payload)?.picked === true;
-        const answer = String(decision.answer ?? "").trim();
-        const yes = picked ? answer === SEND_YES : /^(send|yes)[.!]?$/i.test(answer);
-        // Only for the turn the answer started: anything that reached the chat since (a message, an agent's report) is a new turn.
-        const since =
-          this.db
-            .prepare("SELECT 1 FROM events WHERE chat_id=? AND created_at>? AND id<>?")
-            .get(chatId, decision.closedAt, answered?.id ?? "") ??
-          this.db
-            .prepare(
-              "SELECT 1 FROM messages WHERE chat_id=? AND role='user' AND created_at>? AND coalesce(event_id,'')<>?",
-            )
-            .get(chatId, decision.closedAt, answered?.id ?? "");
-        if (yes && !since && hold.tab === tab && hold.host === host) return { allowed: true };
+      const answer = hold.answer;
+      if (
+        answer &&
+        hold.tab === tab &&
+        hold.host === host &&
+        this.sendAnswerCurrent(chatId, hold, answer)
+      ) {
+        const picked = parse(answer.payload)?.picked === true;
+        const content = answer.answer.trim();
+        const yes = picked ? content === SEND_YES : /^(send|yes)[.!]?$/i.test(content);
+        if (yes) {
+          const approvalId = randomUUID();
+          this.sendApprovals.set(chatId, {
+            ...hold,
+            answer,
+            approvalId,
+            control,
+            run: this.runs.get(chatId),
+            signal,
+          });
+          return { allowed: true, approvalId };
+        }
       }
     }
     if (this.db.prepare("SELECT 1 FROM decisions WHERE chat_id=? AND state='open'").get(chatId))
@@ -12093,6 +12169,77 @@ export class ChatEngine extends EventEmitter {
     return {
       held: `the user is asked on a card (${SEND_YES} or ${SEND_NO}). In your reply now, show them what it sends (to, subject, text, attachments), then end your turn. Their answer comes as their next message; on ${SEND_YES}, do this again on the same page`,
     };
+  }
+  /** The answering event may become a user message. Count every other arrival by insertion order, even at the same timestamp. */
+  sendAnswerCurrent(chatId: string, hold: SendHold, answer: SendAnswer): boolean {
+    const decision = this.db
+      .prepare("SELECT state,answer,closed_at AS closedAt FROM decisions WHERE id=? AND chat_id=?")
+      .get(hold.decisionId, chatId);
+    if (
+      decision?.state !== "answered" ||
+      decision.answer !== answer.answer ||
+      decision.closedAt !== answer.closedAt
+    )
+      return false;
+    // Steering records delivery on the event without changing what the user answered.
+    const event = this.db
+      .prepare(
+        "SELECT rowid,json_remove(payload,'$.steered') AS payload,cancelled_at AS cancelledAt FROM events WHERE id=? AND chat_id=? AND kind='decision_answered' AND source_id=?",
+      )
+      .get(answer.eventId, chatId, hold.decisionId);
+    if (
+      Number(event?.rowid) !== answer.eventRowid ||
+      event?.payload !== answer.payload ||
+      event?.cancelledAt
+    )
+      return false;
+    return !(
+      this.db
+        .prepare("SELECT 1 FROM decisions WHERE chat_id=? AND state='open' LIMIT 1")
+        .get(chatId) ??
+      this.db
+        .prepare("SELECT 1 FROM events WHERE chat_id=? AND rowid>? LIMIT 1")
+        .get(chatId, answer.eventRowid) ??
+      this.db
+        .prepare(
+          "SELECT 1 FROM messages WHERE chat_id=? AND role='user' AND rowid>? AND coalesce(event_id,'')<>? LIMIT 1",
+        )
+        .get(chatId, answer.userMessageRowid, answer.eventId)
+    );
+  }
+  /** A browser may recheck the same grant while preparing its one action. Never call the gate here. */
+  validateSendApproval(
+    chatId: string,
+    { approvalId, tab, url, control }: Parameters<SendApprovalCheck>[0],
+    signal?: AbortSignal,
+  ): boolean {
+    if (
+      this.closed ||
+      this.shuttingDown ||
+      this.deletingChats.has(chatId) ||
+      this.stopping.has(chatId)
+    )
+      return false;
+    const approval = this.sendApprovals.get(chatId);
+    if (!approval || approval.approvalId !== approvalId) return false;
+    let host: string;
+    try {
+      host = new URL(url).host;
+    } catch {
+      this.sendApprovals.delete(chatId);
+      return false;
+    }
+    const valid =
+      approval.signal === signal &&
+      !signal?.aborted &&
+      approval.run === this.runs.get(chatId) &&
+      !approval.run?.signal.aborted &&
+      approval.tab === tab &&
+      approval.host === host &&
+      approval.control === control &&
+      this.sendAnswerCurrent(chatId, approval, approval.answer);
+    if (!valid) this.sendApprovals.delete(chatId);
+    return valid;
   }
   /**
    * The learning capability for one chat turn: memory_write against the learned store, following docs/learning-memory-plan.md, section 3.

@@ -20,7 +20,8 @@ const createHarness = require(path.join(process.env.JAI_FIXTURES, "browser-drive
 background.background();
 
 // The send gate a chat has once the user said Send (the engine's, src/index.ts sendGate): the form's Send is clicked.
-const ALLOW_SENDS = () => ({ allowed: true });
+const ALLOW_SENDS = () => ({ allowed: true, approvalId: "fixture" });
+const VALIDATE_SENDS = ({ approvalId }) => approvalId === "fixture";
 const browser = require("./browser.cjs");
 const host = require("./host.cjs");
 const ipcModule = require("./ipc.cjs");
@@ -780,6 +781,7 @@ app.whenReady().then(async () => {
       role: "agent",
       signal: abort.signal,
       sendGate: ALLOW_SENDS,
+      validateSendApproval: VALIDATE_SENDS,
     });
     const opened = await api.open({ url: `${site.origin}/form.html` });
     await settle();
@@ -891,6 +893,7 @@ app.whenReady().then(async () => {
       role: "agent",
       signal: stopAbort.signal,
       sendGate: ALLOW_SENDS,
+      validateSendApproval: VALIDATE_SENDS,
     });
     working.add(CHAT);
     const beforeStop = (await states()).length;
@@ -926,6 +929,7 @@ app.whenReady().then(async () => {
       role: "agent",
       signal: new AbortController().signal,
       sendGate: ALLOW_SENDS,
+      validateSendApproval: VALIDATE_SENDS,
     });
     await next.read({});
     await settle();
@@ -955,6 +959,7 @@ app.whenReady().then(async () => {
         role: "chat",
         signal: new AbortController().signal,
         sendGate: ALLOW_SENDS,
+        validateSendApproval: VALIDATE_SENDS,
       });
       const mainOpened = await mainApi.open({ url: `${site.origin}/form.html` });
       await settle();
@@ -976,7 +981,13 @@ app.whenReady().then(async () => {
       // That turn then calls the tool, and is stopped with the call in flight.
       const mainStop = new AbortController();
       const slowOutcome = engine
-        .browser({ chatId: MAIN, role: "chat", signal: mainStop.signal, sendGate: ALLOW_SENDS })
+        .browser({
+          chatId: MAIN,
+          role: "chat",
+          signal: mainStop.signal,
+          sendGate: ALLOW_SENDS,
+          validateSendApproval: VALIDATE_SENDS,
+        })
         .open({ url: `${site.origin}/beacon.html` })
         .then(
           (value) => ({ value }),

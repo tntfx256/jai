@@ -185,8 +185,11 @@ module.exports = function createHarness({
       /** The tool-side API of this tab, as the engine's tool calls it. */
       // The send gate a chat has once the user said Send (the engine's, src/index.ts sendGate): every send goes on. A scenario of the
       // gate itself passes its own.
-      call: (signal = new AbortController().signal, sendGate = () => ({ allowed: true })) =>
-        manager.agent(chat, signal, sendGate),
+      call: (
+        signal = new AbortController().signal,
+        sendGate = () => ({ allowed: true, approvalId: "fixture" }),
+        validateSendApproval = ({ approvalId }) => approvalId === "fixture",
+      ) => manager.agent(chat, signal, sendGate, validateSendApproval),
       /** The way a call ends a tab: what the engine's removal of the chat does through the manager. */
       release: () => manager.releaseChats([chat]),
       port: {

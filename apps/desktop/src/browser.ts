@@ -110,13 +110,21 @@ import type {
   BrowserPort,
   DebuggerLike,
   GoneReason,
+  InputTurn,
+  MovePoint,
+  MoveObservation,
   NavigateResult,
   PersonEvent,
   PortEvents,
   PortNotice,
 } from "./browser-port.ts";
 import { BROWSER_KEYS } from "@jai/plugin-api/browser";
-import type { BrowserApi, BrowserResult, SendGate } from "@jai/plugin-api/browser";
+import type {
+  BrowserApi,
+  BrowserResult,
+  SendGate,
+  SendApprovalCheck,
+} from "@jai/plugin-api/browser";
 
 /** What a send is told when no gate was given (a caller other than the engine): it is not done. */
 const NO_SEND_GATE = "sending needs the user's yes, and this browser has no way to ask them";
@@ -887,6 +895,7 @@ type Agent = {
   input: boolean;
   /** The key and mouse events the agent's debugger has sent and the page has not answered yet: an input event the page reports that is one of these is the agent's. */
   dispatched: Dispatched[];
+  moveObservation: NativeMoveObservation | null;
   /** Whether a file chooser in this tab is the person's, and the sheet for it (browser-chooser.ts); null without `Deps.chooseFiles`. */
   chooser: ReturnType<typeof createChooser> | null;
   /** A page began loading while a call was running, and has not stopped loading: its events are still the agent's. */
@@ -1270,6 +1279,33 @@ export function mouseInFlight(
       button === event.button
     );
   });
+}
+
+type NativeMoveObservation = {
+  point: MovePoint;
+  started: boolean;
+  observed: boolean;
+  ambiguous: boolean;
+};
+
+/** Accept at most the first native move at one of its mapped coordinates. Electron may omit
+ * native events, so the driver must always obtain the separate trusted isolated-world receipt. */
+function observeNativeInput(probe: NativeMoveObservation, input: PageInput): boolean {
+  const { event } = input;
+  const { x, y, localX, localY, sessionX, sessionY } = probe.point;
+  const near = (a: unknown, b: number) => typeof a === "number" && Math.abs(a - b) <= 1;
+  const expected =
+    input.kind === "mouse" &&
+    event.type === "mouseMove" &&
+    ((near(event.x, x) && near(event.y, y)) ||
+      (near(event.x, localX) && near(event.y, localY)) ||
+      (near(event.x, sessionX) && near(event.y, sessionY)));
+  if (probe.started && !probe.observed && !probe.ambiguous && expected) {
+    probe.observed = true;
+    return true;
+  }
+  probe.ambiguous = true;
+  return false;
 }
 
 /** Keys that are a modifier alone: pressing one is not working in the page. */
@@ -1992,8 +2028,8 @@ export function createBrowserManager(deps: Deps) {
     if (tab.agent) armIdle(tab.agent);
   }
   function tellPerson(agent: Agent, event: PersonEvent) {
-    personUsed(agent.tab);
-    if (event.kind !== "used") {
+    if (event.kind !== "input") personUsed(agent.tab);
+    if (event.kind !== "used" && event.kind !== "input") {
       agent.moves++;
       agent.moved = personSaid(event);
     }
@@ -2737,6 +2773,7 @@ export function createBrowserManager(deps: Deps) {
       held: false,
       input: false,
       dispatched: [],
+      moveObservation: null,
       chooser: null,
       loading: false,
       moves: 0,
@@ -2893,9 +2930,17 @@ export function createBrowserManager(deps: Deps) {
    * page reports it before the command is answered, so it is still in `dispatched`): an event that differs from every one of those in
    * what it is, where it is or which key it is, is the person's, even while the agent is sending.
    */
-  function used(agent: Agent, input: PageInput) {
-    if (!isDispatched(agent.dispatched, input) && !mouseInFlight(agent.dispatched, input, now())) {
+  function inputIsOurs(agent: Agent, input: PageInput): boolean {
+    return agent.moveObservation
+      ? observeNativeInput(agent.moveObservation, input)
+      : isDispatched(agent.dispatched, input) || mouseInFlight(agent.dispatched, input, now());
+  }
+  function used(agent: Agent, input: PageInput, ours = inputIsOurs(agent, input)) {
+    if (!ours) {
       agent.input = true;
+      // All independently observed person input fences a pending pointer-routing proof, even
+      // when a move or wheel is not otherwise described as using the page.
+      tellPerson(agent, { kind: "input" });
       // Their press, or their key: that is working in the page. Moving the mouse over it, scrolling it, letting go and a modifier key
       // alone are not.
       const press = input.kind === "mouse" ? "mouseDown" : "keyDown";
@@ -3080,7 +3125,57 @@ export function createBrowserManager(deps: Deps) {
       send("DOM.disable");
       send("Page.disable");
     };
+    let turn: InputTurn | null = null;
+    let observation: MoveObservation | null = null;
     return {
+      beginInputTurn: () => {
+        if (turn) throw new Error("a browser input turn is already running");
+        const pointer = tab.pointer;
+        let released = false;
+        let ready = !pointer;
+        const held: InputTurn = {
+          ready: pointer
+            ? pointer.pause().then(() => {
+                ready = true;
+              })
+            : Promise.resolve(),
+          current: () =>
+            ready &&
+            !released &&
+            !agent.closed &&
+            tab.agent === agent &&
+            !contents.isDestroyed() &&
+            tab.view?.webContents === contents &&
+            tab.pointer === pointer,
+          release: () => {
+            if (released) return;
+            released = true;
+            if (turn === held) turn = null;
+            pointer?.resume();
+          },
+        };
+        turn = held;
+        return held;
+      },
+      observeMove: (point): MoveObservation => {
+        if (agent.moveObservation) throw new Error("a browser move is already being observed");
+        const probe: NativeMoveObservation = {
+          point,
+          started: false,
+          observed: false,
+          ambiguous: false,
+        };
+        agent.moveObservation = probe;
+        const observed: MoveObservation = {
+          current: () => agent.moveObservation === probe && !probe.ambiguous,
+          release: () => {
+            if (agent.moveObservation === probe) agent.moveObservation = null;
+            if (observation === observed) observation = null;
+          },
+        };
+        observation = observed;
+        return observed;
+      },
       attach: (version) => {
         // The frames the pointer attached itself go first, so the agent's auto-attach announces them to it.
         tab.pointer?.yieldFrames();
@@ -3089,6 +3184,8 @@ export function createBrowserManager(deps: Deps) {
         real.on("message", frames);
       },
       detach: () => {
+        turn?.release();
+        observation?.release();
         real.removeListener("message", frames);
         tab.agentFrames = null;
         if (contents.isDestroyed()) return;
@@ -3105,6 +3202,10 @@ export function createBrowserManager(deps: Deps) {
       isAttached: () => !contents.isDestroyed() && share.isAttached(),
       // Electron rejects an empty or undefined session id ("Empty session id is not allowed") and reports the page's own session as "".
       sendCommand: (method, params, sessionId) => {
+        const pointerInput = POINTER_TAKES.test(method);
+        // A prepared turn must never wait for a different inspector after its final validity check.
+        if (pointerInput && turn && !turn.current())
+          return Promise.reject(new Error("the browser input turn changed"));
         // Noted before it is sent: the page reports the event while the command is still being answered.
         const dispatch: Dispatched | null =
           method === "Input.dispatchKeyEvent" || method === "Input.dispatchMouseEvent"
@@ -3113,8 +3214,14 @@ export function createBrowserManager(deps: Deps) {
         if (dispatch) agent.dispatched.push(dispatch);
         const input = method.startsWith("Input.");
         if (input) agent.chooser?.agent();
-        const send = () =>
-          sizing(
+        const send = () => {
+          if (
+            method === "Input.dispatchMouseEvent" &&
+            (params as { type?: string })?.type === "mouseMoved" &&
+            agent.moveObservation
+          )
+            agent.moveObservation.started = true;
+          return sizing(
             contents,
             method,
             sessionId,
@@ -3122,8 +3229,9 @@ export function createBrowserManager(deps: Deps) {
               ? real.sendCommand(method, params)
               : real.sendCommand(method, params, sessionId),
           );
-        // The person is pointing: the engine's inspector would take the agent's mouse as the person's pick, so it lets go of it meanwhile.
-        const pointer = POINTER_TAKES.test(method) ? tab.pointer : null;
+        };
+        // A driver turn has already paused the inspector. Other debugger users retain the one-command pause.
+        const pointer = pointerInput && !turn ? tab.pointer : null;
         const sent = pointer
           ? pointer
               .pause()
@@ -3954,10 +4062,7 @@ export function createBrowserManager(deps: Deps) {
       "before-mouse-event",
       (event: { preventDefault(): void }, mouse: Record<string, unknown>) => {
         const input: PageInput = { kind: "mouse", event: mouse };
-        const theirs =
-          !tab.agent ||
-          (!isDispatched(tab.agent.dispatched, input) &&
-            !mouseInFlight(tab.agent.dispatched, input, now()));
+        const theirs = !tab.agent || !inputIsOurs(tab.agent, input);
         // They are pointing, and the inspector has let go of the mouse for the agent: a press meant as a pick would press what is under
         // it instead, so it is dropped. Their moves and the wheel still reach the page.
         if (theirs && tab.pointer?.paused && PRESSES.has(String(mouse.type))) {
@@ -3965,7 +4070,7 @@ export function createBrowserManager(deps: Deps) {
           return;
         }
         // Counted first: a page that takes the keyboard on its focus is not handed it back after a press the person made in it.
-        if (tab.agent) used(tab.agent, input);
+        if (tab.agent) used(tab.agent, input, !theirs);
         else if (mouse.type === "mouseDown") tab.used = true;
         // A press the inspector takes as a pick is not one in the page.
         if (theirs && mouse.type === "mouseDown" && !tab.pointer) tab.personAt = now();
@@ -4355,7 +4460,12 @@ export function createBrowserManager(deps: Deps) {
   }
 
   /** The tools' side: the browser an agent's call acts on. Calls on one tab are counted, so the tab is not given up or closed while one is in flight. */
-  function agentApi(chatId: string, signal: AbortSignal, sendGate?: SendGate): BrowserApi {
+  function agentApi(
+    chatId: string,
+    signal: AbortSignal,
+    sendGate?: SendGate,
+    validateSendApproval?: SendApprovalCheck,
+  ): BrowserApi {
     const track = (
       action: string,
       request: { tab?: string } & Record<string, unknown>,
@@ -4426,8 +4536,11 @@ export function createBrowserManager(deps: Deps) {
           syncAgent(tab);
           // The engine's send gate, for this tab: the driver asks it before an action that would send.
           return run(
-            agent.driver.forCall(signal, (request) =>
-              sendGate ? sendGate({ tab: tab.id, ...request }) : { held: NO_SEND_GATE },
+            agent.driver.forCall(
+              signal,
+              (request) =>
+                sendGate ? sendGate({ tab: tab.id, ...request }) : { held: NO_SEND_GATE },
+              (request) => validateSendApproval?.({ tab: tab.id, ...request }) ?? false,
             ),
             tab,
           );

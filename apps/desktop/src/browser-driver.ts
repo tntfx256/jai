@@ -62,6 +62,8 @@ import {
   ACTIVE_IS_SELECT,
   ACTIVE_SENDS,
   ARM_CLICK,
+  ARM_MOVE,
+  MOVE_RECEIVED,
   CHECK_CLICK,
   CLICK_RECEIVED,
   FILE_FIELDS,
@@ -136,6 +138,11 @@ export type DriverSendGate = (request: {
   url: string;
   control: string;
 }) => SendVerdict | Promise<SendVerdict>;
+export type DriverSendApprovalCheck = (request: {
+  approvalId: string;
+  url: string;
+  control: string;
+}) => boolean;
 export interface DriverOptions {
   port: BrowserPort;
   clock?: Clock;
@@ -189,6 +196,8 @@ export function createBrowserDriver(options: DriverOptions) {
   let personMoves = 0;
   /** How many times the person has used the page (a press or a key of theirs): with `personMoves`, what a call tells is told only if no more came while it read the page. */
   let personUses = 0;
+  let personInput = 0;
+  let lastMoveStamp = 0;
   /**
    * What the person did to the tab that the agent has not been told: where they took it (the sentence for it), and whether they used its
    * page. A call that starts after it is told it once (a read says it; an action that acts is not done and shows the page as it is now);
@@ -277,8 +286,13 @@ export function createBrowserDriver(options: DriverOptions) {
       if (!inPage) pageMoved = true;
     }),
     port.on("person", (event) => {
+      if (event.kind === "input") {
+        personInput++;
+        return;
+      }
       if (event.kind === "used") {
         personUses++;
+        personInput++;
         person.used = true;
         return;
       }
@@ -311,7 +325,7 @@ export function createBrowserDriver(options: DriverOptions) {
     /** Throws the reason the call stopped. */
     check(): void;
     /** The page the action is worked out on: the main document when the action began, and how often the person had moved the tab. */
-    began?: { token: string; moves: number };
+    began?: { token: string; moves: number; input: number };
     /** Some input of this action has been sent to the page: what stops it later is not "before its input was sent". */
     sent?: boolean;
     /** Resolves with `promise`, or rejects at once when the call is stopped or the tab goes. */
@@ -735,7 +749,7 @@ export function createBrowserDriver(options: DriverOptions) {
     verb: string,
     body: () => Promise<BrowserResult>,
   ): Promise<BrowserResult> {
-    call.began = { token: c.documentToken(), moves: personMoves };
+    call.began = { token: c.documentToken(), moves: personMoves, input: personInput };
     try {
       return (await heldBack(call, c, verb)) ?? (await body());
     } catch (error) {
@@ -773,6 +787,9 @@ export function createBrowserDriver(options: DriverOptions) {
         (!node?.scope || c.isCurrent(node.scope)))
     );
   };
+
+  const onSameAction = (call: Call, c: CdpSession, node?: NodeHandle) =>
+    onSamePage(call, c, node) && (!call.began || call.began.input === personInput);
 
   /** Why a page is not the one an action was worked out on: the person took the tab elsewhere, or the page went on by itself. */
   const strandedBy = (call: Call) =>
@@ -909,10 +926,15 @@ export function createBrowserDriver(options: DriverOptions) {
     text.length > max ? text.slice(0, Math.max(0, max - CUT_POINTER.length)) + CUT_POINTER : text;
 
   /** A press, a move and a release: one gesture, at a point of the page's layout (the page is shown unscaled). */
-  const mouseClick = (x: number, y: number) => () => {
+  const mouseMove = (x: number, y: number, stamp: number) => () => [
+    {
+      method: "Input.dispatchMouseEvent",
+      params: { type: "mouseMoved", x, y, timestamp: stamp / 1000 },
+    },
+  ];
+  const mousePress = (x: number, y: number) => () => {
     const at = { x, y };
     return [
-      { method: "Input.dispatchMouseEvent", params: { type: "mouseMoved", ...at } },
       {
         method: "Input.dispatchMouseEvent",
         params: { type: "mousePressed", ...at, button: "left", clickCount: 1 },
@@ -994,7 +1016,10 @@ export function createBrowserDriver(options: DriverOptions) {
       covered: `${label} is covered by ${quoteBrowserText(String(prep.by), 70)}; close what is in the way (press Escape, or click its close button), then click again`,
       transformed: `${label} is in a frame that is scaled, rotated or flipped, and a click cannot be placed inside one; use another element, or open the frame's own address`,
       moving: `${label} kept moving while it was scrolled into view (the frames around it were still scrolling); click again`,
-      moved: `${label} moved just before the click was to be sent (the frames around it were still scrolling); click again`,
+      moved: `${label} moved just before the click was to be sent; read the page and try again`,
+      routing: `the browser did not confirm that its pointer reached ${label}; no press was sent; read the page and try again`,
+      changed: `${label} or its page changed after the pointer moved; no press was sent; read the page and try again`,
+      consent: `the send approval or control changed; no press was sent; read the page and try again`,
     };
     return next[prep.reason] ?? `${label} cannot be clicked (${prep.reason})`;
   }
@@ -1011,78 +1036,184 @@ export function createBrowserDriver(options: DriverOptions) {
    * its own frame's world (JUDGE_HIT): the element itself, or inside it, is a click that lands; anything else (an element in another
    * frame or process included) covers it.
    */
-  async function prepareFrameClick(call: Call, c: CdpSession, target: NodeHandle): Promise<any> {
+  type ClickPoint = {
+    x: number;
+    y: number;
+    localX: number;
+    localY: number;
+    sessionX: number;
+    sessionY: number;
+  };
+  type ClickRefusal = { ok: false; reason: string; [more: string]: unknown };
+  type PreparedClick =
+    | (ClickPoint & { ok: true; recheck: () => Promise<PreparedClick> })
+    | ClickRefusal;
+  type ClickPin = { readSends: () => Promise<unknown>; sends: unknown; current: () => boolean };
+  const samePoint = (a: ClickPoint, b: ClickPoint) =>
+    Math.abs(a.x - b.x) < 0.5 &&
+    Math.abs(a.y - b.y) < 0.5 &&
+    Math.abs(a.localX - b.localX) < 0.5 &&
+    Math.abs(a.localY - b.localY) < 0.5 &&
+    Math.abs(a.sessionX - b.sessionX) < 0.5 &&
+    Math.abs(a.sessionY - b.sessionY) < 0.5;
+
+  async function prepareFrameClick(
+    call: Call,
+    c: CdpSession,
+    target: NodeHandle,
+  ): Promise<PreparedClick> {
     const checked = await onNode(call, c, target, CHECK_CLICK);
     if (checked === "gone") return { ok: false, reason: "gone" };
     if (!checked.ok) return checked;
     const point = await call.until(c.framePoint(target, call.stopped));
     call.check();
-    if (!point.ok) return point;
-    const hit = await call.until(c.nodeAt(point.x, point.y, call.stopped));
-    call.check();
-    if (hit === "gone") return { ok: false, reason: "gone" };
-    if (!hit) return { ok: false, reason: "covered", by: "nothing" };
-    const top = await call.until(
-      c.resolveIn(hit.sessionId, hit.frameId, hit.backendNodeId, OBJECT_GROUP),
-    );
-    call.check();
-    if (!top) return { ok: false, reason: "gone" };
-    // The element itself is handed over only when what is on top is in its world (the same frame, in the same session).
-    const sameWorld = hit.frameId === target.frameId && hit.sessionId === target.sessionId;
-    const verdict = await onNode(call, c, top, JUDGE_HIT, [], sameWorld ? [target.objectId] : []);
-    if (verdict === "gone") return { ok: false, reason: "gone" };
-    if (!verdict.ok) return verdict;
-    // Around a frame of another process the scrolling goes on after it was measured, and what was on top was asked at that point: it is
-    // measured once more (no scrolling), and a point that is somewhere else now is not clicked.
-    if (point.cross) {
+    const check = async (
+      point: Awaited<ReturnType<CdpSession["framePoint"]>>,
+    ): Promise<PreparedClick> => {
+      if (!point.ok) return point;
+      const hit = await call.until(c.nodeAt(point.x, point.y, call.stopped));
+      call.check();
+      if (hit === "gone") return { ok: false, reason: "gone" };
+      if (!hit) return { ok: false, reason: "covered", by: "nothing" };
+      const top = await call.until(
+        c.resolveIn(hit.sessionId, hit.frameId, hit.backendNodeId, OBJECT_GROUP),
+      );
+      call.check();
+      if (!top) return { ok: false, reason: "gone" };
+      const sameWorld = hit.frameId === target.frameId && hit.sessionId === target.sessionId;
+      const verdict = await onNode(call, c, top, JUDGE_HIT, [], sameWorld ? [target.objectId] : []);
+      if (verdict === "gone") return { ok: false, reason: "gone" };
+      if (!verdict.ok) return verdict;
       const again = await call.until(point.recheck());
       call.check();
       if (!again.ok) return again;
-      if (Math.abs(again.x - point.x) >= 0.5 || Math.abs(again.y - point.y) >= 0.5)
-        return { ok: false, reason: "moved" };
-    }
-    return { ok: true, x: point.x, y: point.y };
+      if (!samePoint(again, point)) return { ok: false, reason: "moved" };
+      return {
+        ...point,
+        recheck: async () => {
+          const checked = await onNode(call, c, target, CHECK_CLICK);
+          if (checked === "gone") return { ok: false, reason: "gone" };
+          if (!checked.ok) return checked;
+          return check(await call.until(point.recheck()));
+        },
+      };
+    };
+    return check(point);
   }
 
-  /**
-   * Places a click on `target` and sends it, and says whether the element got it. The place is worked out (`prepare`: scrolls the
-   * element into view, measures it, judges what is on top, and refuses what cannot be clicked), the click armed and its events sent in
-   * one turn of the session's input queue: the pane cannot be resized between measuring the element and clicking where it was, so the
-   * point is a point of the layout it is sent in. `begin` runs once `prepare` said yes, before the click is armed. The page is not
-   * asked to be trusted: a listener in the driver's own world (ARM_CLICK) hears the real press, and what came of it is read back
-   * (CLICK_RECEIVED). `refused`: `prepare` said no (`prep` is its answer, `{ ok: false, reason }`). `unarmed`: the element is not on the
-   * page, and nothing was sent. `gone`: the element's world went away as it was clicked (the page navigated, or the frame was
-   * removed), so it could not be asked.
-   */
+  async function prepareClick(
+    call: Call,
+    c: CdpSession,
+    target: NodeHandle,
+  ): Promise<PreparedClick> {
+    if (target.frameId !== c.mainFrameId()) return prepareFrameClick(call, c, target);
+    const measure = async (scroll: boolean): Promise<PreparedClick> => {
+      const point = await onNode(call, c, target, PREPARE_CLICK, [scroll]);
+      if (point === "gone") return { ok: false, reason: "gone" };
+      if (!point.ok) return point;
+      return {
+        ...point,
+        localX: point.x,
+        localY: point.y,
+        sessionX: point.x,
+        sessionY: point.y,
+        recheck: () => measure(false),
+      };
+    };
+    return measure(true);
+  }
+
+  /** A click requires a trusted move receipt, a fresh geometry and control check, and one press/release. */
   async function clickElement(
     call: Call,
     c: CdpSession,
     target: NodeHandle,
-    prepare: () => Promise<any>,
+    pin: ClickPin,
     begin?: () => void,
+    beforePress?: () => boolean,
   ): Promise<
-    | { landed: "refused"; prep: { ok: false; reason: string; [more: string]: unknown } }
+    | { landed: "refused"; prep: ClickRefusal; phase: "initial" | "prepress" }
     | { landed: "unarmed" | "received" | "missed" | "gone" }
   > {
+    const current = () => onSameAction(call, c, target) && pin.current();
     const sent = await call.until(
-      c.turn(call.stopped, async (dispatch, ended) => {
-        const prep = await prepare();
-        // The turn ended while the page was being measured (its failure is told already): nothing of the next call's is touched.
+      c.turn(call.stopped, async (dispatch, ended, observeMove) => {
+        const operation: Call = {
+          ...call,
+          stopped: ended,
+          check() {
+            call.check();
+            if (ended()) throw new Error("stopped");
+          },
+        };
+        const refuse = (reason: string) => ({
+          landed: "refused" as const,
+          prep: { ok: false as const, reason },
+          phase: "prepress" as const,
+        });
+        const prep = await prepareClick(operation, c, target);
         if (ended()) throw new Error("stopped");
-        if (prep === "gone")
-          return { landed: "refused" as const, prep: { ok: false, reason: "gone" } };
-        if (!prep.ok) return { landed: "refused" as const, prep };
+        if (!onSamePage(call, c, target)) throw new PageChangedError();
+        if (!prep.ok) return { landed: "refused" as const, prep, phase: "initial" as const };
+        if (!current()) return refuse("changed");
         begin?.();
-        const armed = await onNode(call, c, target, ARM_CLICK);
+        // Chromium preserves the supplied event timestamp. A future, unique stamp distinguishes
+        // this move from physical input and prior calls at the same coordinates.
+        const stamp = Math.max(Date.now() + 1000, lastMoveStamp + 5);
+        lastMoveStamp = stamp;
+        const routing = observeMove(prep);
+        const armed = await onNode(operation, c, target, ARM_MOVE, [
+          stamp,
+          prep.localX,
+          prep.localY,
+        ]);
         if (armed === "gone" || armed === false) return { landed: "unarmed" as const };
-        await dispatch(mouseClick(prep.x, prep.y), () => onSamePage(call, c, target));
+        await dispatch(mouseMove(prep.x, prep.y, stamp), current, true);
         call.sent = true;
-        return { landed: "sent" as const };
+        const started = clock.now();
+        while (true) {
+          if (ended()) throw new Error("stopped");
+          const receipt = await onNode(operation, c, target, MOVE_RECEIVED, [stamp, false]);
+          if (receipt === "gone" || receipt.ambiguous || !current() || !routing())
+            return refuse("routing");
+          if (receipt.received) break;
+          if (clock.now() - started >= 250) return refuse("routing");
+          await sleep(operation, POLL_MS);
+        }
+        if (ended()) throw new Error("stopped");
+        const again = await prep.recheck();
+        if (ended() || !current() || !routing() || !again.ok || !samePoint(prep, again))
+          return refuse("changed");
+        if ((await pin.readSends()) !== pin.sends || !pin.current()) return refuse("consent");
+        if (ended()) throw new Error("stopped");
+        const clickArmed = await onNode(operation, c, target, ARM_CLICK, [stamp]);
+        if (ended()) throw new Error("stopped");
+        if (clickArmed === "gone" || clickArmed === false) return refuse("changed");
+        const receipt = await onNode(operation, c, target, MOVE_RECEIVED, [stamp, true]);
+        if (
+          receipt === "gone" ||
+          !receipt.received ||
+          receipt.ambiguous ||
+          !current() ||
+          !routing() ||
+          ended()
+        )
+          return refuse("routing");
+        try {
+          await dispatch(
+            mousePress(prep.x, prep.y),
+            () => current() && routing() && (beforePress?.() ?? true),
+          );
+        } catch (error) {
+          if (error instanceof PageChangedError) return refuse("changed");
+          throw error;
+        }
+        return { landed: "sent" as const, stamp };
       }),
     );
     if (sent.landed !== "sent") return sent;
     c.markAction();
-    const heard = await onNode(call, c, target, CLICK_RECEIVED);
+    const heard = await onNode(call, c, target, CLICK_RECEIVED, [sent.stamp]);
     if (heard === "gone") return { landed: "gone" };
     return { landed: heard.received ? "received" : "missed" };
   }
@@ -1103,62 +1234,82 @@ export function createBrowserDriver(options: DriverOptions) {
     n: number,
     files: string[],
     gate?: DriverSendGate,
+    validate?: DriverSendApprovalCheck,
   ): Promise<BrowserResult> {
-    const uses = personUses;
-    const target = await locate(call, c, verb, n);
-    if (!target.ok) return target.result;
-    const { label } = target;
-    const gone = () => goneResult(call, c, goneLead(verb, label));
-    const count = await onNode(call, c, target, FILE_FIELDS);
-    if (count === "gone" || count < 0) return gone();
-    if (count > 1)
-      return failed(
-        `${verb} failed: there are ${count} file fields in ${label}; use the number of the one to use, or of the button that opens it`,
-      );
-    let started = clock.now();
-    let clicked = false;
-    const end = (outcome: string, isError = true) =>
-      clicked ? finish(call, c, { outcome, started, isError }) : failed(outcome);
-    let field: string | null;
-    let over: string | null = null;
-    if (count === 1) {
-      field = await call.until(
-        c.nodeFrom(target.objectId, FILE_FIELD_OF, target.sessionId, OBJECT_GROUP),
-      );
-      call.check();
-      c.beginCall();
-      started = clock.now();
-    } else {
-      // No file field: the element is clicked to open a chooser, and a click that would send waits for the user's yes as any click.
-      const held = await clickHeld(call, c, gate, verb, n, target);
-      if (held === "gone") return gone();
-      if (held) return held;
-      let chooser: ChooserOpened | null = null;
-      let foreign = false;
-      let stop: (() => void) | null = null;
-      try {
-        const prepare = () =>
-          target.frameId === c.mainFrameId()
-            ? onNode(call, c, target, PREPARE_CLICK)
-            : prepareFrameClick(call, c, target);
-        const click = await clickElement(call, c, target, prepare, () => {
-          c.beginCall();
-          started = clock.now();
-          // Armed before the press goes out: a handler of the page asks while the click is being sent.
-          stop = c.takeChooser((asked) => {
-            // Once the person has used the page, what it asks for may be theirs: it is noted, as any chooser during a call, and given nothing.
-            if (chooser || asked.backendNodeId === undefined || personUses !== uses) return false;
-            if (asked.sessionId !== target.sessionId || asked.frameId !== target.frameId) {
-              foreign = true;
-              return false;
-            }
-            chooser = asked;
+    const uses = personInput;
+    let chooserTarget: NodeHandle | null = null;
+    let chooser: ChooserOpened | null = null;
+    let foreign = false;
+    let ambiguous = false;
+    let pressArmed = false;
+    let pin: ClickPin | undefined;
+    const stop = c.takeChooser((asked) => {
+      if (
+        !pressArmed ||
+        !chooserTarget ||
+        chooser ||
+        asked.backendNodeId === undefined ||
+        personInput !== uses
+      ) {
+        ambiguous = true;
+        return false;
+      }
+      if (asked.sessionId !== chooserTarget.sessionId || asked.frameId !== chooserTarget.frameId) {
+        foreign = true;
+        return false;
+      }
+      chooser = asked;
+      return true;
+    });
+    try {
+      const target = await locate(call, c, verb, n);
+      if (!target.ok) return target.result;
+      chooserTarget = target;
+      const { label } = target;
+      const gone = () => goneResult(call, c, goneLead(verb, label));
+      const count = await onNode(call, c, target, FILE_FIELDS);
+      if (count === "gone" || count < 0) return gone();
+      if (count > 1)
+        return failed(
+          `${verb} failed: there are ${count} file fields in ${label}; use the number of the one to use, or of the button that opens it`,
+        );
+      let started = clock.now();
+      let clicked = false;
+      const end = (outcome: string, isError = true) =>
+        clicked ? finish(call, c, { outcome, started, isError }) : failed(outcome);
+      let field: string | null;
+      let over: string | null = null;
+      if (count === 1) {
+        field = await call.until(
+          c.nodeFrom(target.objectId, FILE_FIELD_OF, target.sessionId, OBJECT_GROUP),
+        );
+        call.check();
+        c.beginCall();
+        started = clock.now();
+      } else {
+        // No file field: the element is clicked to open a chooser, and a click that would send waits for the user's yes as any click.
+        const approval = await authorizeClick(call, c, gate, validate, verb, n, target);
+        if (approval === "gone") return gone();
+        if ("blocked" in approval) return approval.blocked;
+        pin = approval.pin;
+        const click = await clickElement(
+          call,
+          c,
+          target,
+          pin,
+          () => {
+            c.beginCall();
+            started = clock.now();
+          },
+          () => {
+            if (ambiguous || foreign) return false;
+            pressArmed = true;
             return true;
-          });
-        });
+          },
+        );
         if (click.landed === "refused") {
           if (click.prep.reason === "gone") return gone();
-          if (click.prep.reason !== "file")
+          if (click.phase !== "initial" || click.prep.reason !== "file")
             return failed(`${verb} failed: ${clickRefusal(label, click.prep)}`);
           // A file field lies over the element (a see-through one over a button): it is what a click there would open.
           over = await call.until(
@@ -1184,67 +1335,86 @@ export function createBrowserDriver(options: DriverOptions) {
         while (
           !over &&
           !chooser &&
-          personUses === uses &&
+          !ambiguous &&
+          !foreign &&
+          pin.current() &&
+          personInput === uses &&
           clock.now() - started < CHOOSER_WAIT_MS
         ) {
           call.check();
           if (!onSamePage(call, c, target)) break;
           await sleep(call, POLL_MS);
         }
-      } finally {
-        (stop as (() => void) | null)?.();
+        const asked = chooser as ChooserOpened | null;
+        if (over) field = over;
+        else if (!asked || ambiguous || foreign || !pin.current())
+          return end(
+            personInput !== uses
+              ? `${verb} failed: clicked ${label}, and the user used the page before it asked for files; nothing was uploaded; read the page and try again`
+              : foreign
+                ? `${verb} failed: clicked ${label}, and another frame of the page asked for files; it was given none`
+                : ambiguous || !pin.current()
+                  ? `${verb} failed: the file chooser or send approval changed; nothing was uploaded`
+                  : `${verb} failed: clicked ${label}, and the page asked for no file; if it opened a menu, upload with the number of the item that chooses a file`,
+          );
+        else {
+          const node = await call.until(
+            c.resolveIn(asked.sessionId, asked.frameId, asked.backendNodeId!, OBJECT_GROUP),
+          );
+          call.check();
+          field = node?.objectId ?? null;
+        }
       }
-      const asked = chooser as ChooserOpened | null;
-      if (over) field = over;
-      else if (!asked)
+      const lost = `${verb} failed: the file field of ${label} went away; nothing was uploaded`;
+      if (!field) return end(lost);
+      const input = {
+        objectId: field,
+        ...(target.sessionId ? { sessionId: target.sessionId } : {}),
+      };
+      const state = await onNode(call, c, input, FILE_FIELD_STATE);
+      if (state === "gone" || !state?.file) return end(lost);
+      if (state.directory)
+        return end(`${verb} failed: ${label} takes a folder, which cannot be uploaded`);
+      if (state.disabled) return end(`${verb} failed: the file field of ${label} is disabled`);
+      if (files.length > 1 && !state.multiple)
+        return end(`${verb} failed: ${label} takes one file; nothing was uploaded`);
+      call.check();
+      if (!onSameAction(call, c, target) || personInput !== uses)
+        return end(`${verb} failed: the page or user input changed; nothing was uploaded`);
+      if (pin && over && (await pin.readSends()) !== pin.sends)
         return end(
-          personUses !== uses
-            ? `${verb} failed: clicked ${label}, and the user used the page before it asked for files; nothing was uploaded; read the page and try again`
-            : foreign
-              ? `${verb} failed: clicked ${label}, and another frame of the page asked for files; it was given none`
-              : `${verb} failed: clicked ${label}, and the page asked for no file; if it opened a menu, upload with the number of the item that chooses a file`,
+          `${verb} failed: the file chooser or send approval changed; nothing was uploaded`,
         );
-      else {
-        const node = await call.until(
-          c.resolveIn(asked.sessionId, asked.frameId, asked.backendNodeId!, OBJECT_GROUP),
+      if (ambiguous || foreign || (pin && !pin.current()) || !onSameAction(call, c, target))
+        return end(
+          `${verb} failed: the file chooser or send approval changed; nothing was uploaded`,
         );
-        call.check();
-        field = node?.objectId ?? null;
-      }
+      call.sent = true;
+      if (!(await call.until(c.setFiles(field, files, input.sessionId)))) return end(lost);
+      c.markAction();
+      const names = files.map((file) => basename(file));
+      const listed = (all: string[]) =>
+        all
+          .slice(0, 5)
+          // Marks that turn the direction of the line, or that are not seen, are not part of how a name is shown (the half-space of Persian is).
+          .map((name) =>
+            quoteBrowserText(name.replace(/(?![\u200c\u200d])[\p{Cc}\p{Cf}]/gu, ""), 80),
+          )
+          .join(", ") + (all.length > 5 ? ` and ${all.length - 5} more` : "");
+      const held = await onNode(call, c, input, FILE_FIELD_NAMES);
+      const now =
+        !Array.isArray(held) || held.join("\n") === names.join("\n")
+          ? []
+          : held.length
+            ? [`the field now holds ${listed(held.map(String))}`]
+            : ["the field is empty again: the page took the files, or turned them down"];
+      return finish(call, c, {
+        outcome: [`put ${listed(names)} in ${label}`, ...now].join(" · "),
+        started,
+      });
+    } finally {
+      stop();
     }
-    const lost = `${verb} failed: the file field of ${label} went away; nothing was uploaded`;
-    if (!field) return end(lost);
-    const input = { objectId: field, ...(target.sessionId ? { sessionId: target.sessionId } : {}) };
-    const state = await onNode(call, c, input, FILE_FIELD_STATE);
-    if (state === "gone" || !state?.file) return end(lost);
-    if (state.directory)
-      return end(`${verb} failed: ${label} takes a folder, which cannot be uploaded`);
-    if (state.disabled) return end(`${verb} failed: the file field of ${label} is disabled`);
-    if (files.length > 1 && !state.multiple)
-      return end(`${verb} failed: ${label} takes one file; nothing was uploaded`);
-    call.check();
-    if (!onSamePage(call, c, target)) throw new PageChangedError();
-    call.sent = true;
-    if (!(await call.until(c.setFiles(field, files, input.sessionId)))) return end(lost);
-    c.markAction();
-    const names = files.map((file) => basename(file));
-    const listed = (all: string[]) =>
-      all
-        .slice(0, 5)
-        // Marks that turn the direction of the line, or that are not seen, are not part of how a name is shown (the half-space of Persian is).
-        .map((name) => quoteBrowserText(name.replace(/(?![\u200c\u200d])[\p{Cc}\p{Cf}]/gu, ""), 80))
-        .join(", ") + (all.length > 5 ? ` and ${all.length - 5} more` : "");
-    const held = await onNode(call, c, input, FILE_FIELD_NAMES);
-    const now =
-      !Array.isArray(held) || held.join("\n") === names.join("\n")
-        ? []
-        : held.length
-          ? [`the field now holds ${listed(held.map(String))}`]
-          : ["the field is empty again: the page took the files, or turned them down"];
-    return finish(call, c, {
-      outcome: [`put ${listed(names)} in ${label}`, ...now].join(" · "),
-      started,
-    });
   }
 
   /* ---------- press with an element number: scroll the box around it ---------- */
@@ -1446,7 +1616,15 @@ export function createBrowserDriver(options: DriverOptions) {
         (await call.until(c.focusStoppedAbove(active, node, call.stopped)));
       call.check();
       if (!stoppedAbove) return { ok: false, label, reason: focusMoved };
-      const clicked = await clickElement(call, c, node, () => prepareFrameClick(call, c, node));
+      const readSends = () => clickSends(call, c, node, n);
+      const sends = await readSends();
+      if (sends !== null)
+        return {
+          ok: false,
+          label,
+          reason: `${label} cannot safely be clicked to move focus; click it explicitly first`,
+        };
+      const clicked = await clickElement(call, c, node, { readSends, sends, current: () => true });
       if (clicked.landed === "refused") {
         if (clicked.prep.reason === "gone")
           return { ok: false, label, reason: `${label} is gone`, gone: true };
@@ -1462,13 +1640,29 @@ export function createBrowserDriver(options: DriverOptions) {
           reason: `the click that was to move the focus into ${label} was not received by it; read the page, then click ${label} first and type again`,
         };
       // The click is done, whatever comes of the rest: what it did to the page is part of the answer.
+      if (!onSamePage(call, c, node)) throw new PageChangedError();
+      if (!onSameAction(call, c, node) || (await readSends()) !== sends)
+        return { ok: false, label, reason: focusMoved, touched: true };
       const again = await prepare();
       if (again) return again.ok ? again : { ...again, touched: true };
       active = await focusNow(call, c);
       if (!isOn(active, node)) return { ok: false, label, reason: focusMoved, touched: true };
     }
     // The element has the focus and its text is selected: the typed text replaces it.
-    await call.until(send(call, c, () => [{ method: "Input.insertText", params: { text } }], node));
+    const inserted = await call.until(
+      c.turn(call.stopped, async (dispatch, ended) => {
+        if (!onSamePage(call, c, node)) throw new PageChangedError();
+        if (ended() || !onSameAction(call, c, node) || !isOn(await focusNow(call, c), node))
+          return false;
+        await dispatch(
+          () => [{ method: "Input.insertText", params: { text } }],
+          () => onSameAction(call, c, node),
+        );
+        return true;
+      }),
+    );
+    if (!inserted) return { ok: false, label, reason: focusMoved };
+    call.sent = true;
     const field = await onNode(call, c, node, READ_FIELD);
     const notes: string[] = [];
     if (field !== "gone" && field.secret) {
@@ -1496,20 +1690,29 @@ export function createBrowserDriver(options: DriverOptions) {
    * The send gate. `sends` is the page's name for what would send, or
    * null: null when the action goes on, or the held result, which says what the engine did about it (it asks the user on a card).
    */
-  async function sendHeld(
+  async function authorizeSend(
     call: Call,
     gate: DriverSendGate | undefined,
+    validate: DriverSendApprovalCheck | undefined,
     verb: string,
     label: string,
     sends: unknown,
-  ): Promise<BrowserResult | null> {
-    if (!gate || typeof sends !== "string" || !sends) return null;
-    const verdict = await gate({ url: port.url(), control: sends });
+  ): Promise<{ blocked: BrowserResult } | { current: () => boolean }> {
+    if (!gate || typeof sends !== "string" || !sends) return { current: () => true };
+    const url = port.url();
+    const verdict = await gate({ url, control: sends });
     call.check();
-    if ("allowed" in verdict && verdict.allowed === true) return null;
-    return failed(
-      `${verb} held: ${label} would send a message or email; ${"held" in verdict ? verdict.held : "it was not done"}`,
-    );
+    if ("allowed" in verdict && verdict.allowed === true) {
+      const current = () =>
+        port.url() === url &&
+        Boolean(validate?.({ approvalId: verdict.approvalId, url, control: sends }));
+      if (current()) return { current };
+    }
+    return {
+      blocked: failed(
+        `${verb} held: ${label} would send a message or email; ${"held" in verdict ? verdict.held : "send approval is no longer valid"}`,
+      ),
+    };
   }
 
   /**
@@ -1547,13 +1750,14 @@ export function createBrowserDriver(options: DriverOptions) {
     call: Call,
     c: CdpSession,
     gate: DriverSendGate | undefined,
+    validate: DriverSendApprovalCheck | undefined,
     verb: string,
     label: string,
     node?: NodeHandle,
   ): Promise<{ blocked?: BrowserResult; pin?: EnterPin }> {
     if (!gate) return {};
     if (!onSamePage(call, c, node)) return { blocked: failed(ENTER_FOCUS_CHANGED) };
-    const uses = personUses;
+    const uses = personInput;
     const focus = await focusNow(call, c);
     if (
       focus.kind === "unknown" ||
@@ -1563,7 +1767,8 @@ export function createBrowserDriver(options: DriverOptions) {
       return { blocked: failed(ENTER_FOCUS_CHANGED) };
     const epoch = focus.kind === "element" ? c.epochOf(focus.sessionId, focus.frameId) : null;
     const current = () =>
-      personUses === uses &&
+      personInput === uses &&
+      onSameAction(call, c, node) &&
       (focus.kind !== "element" || c.epochOf(focus.sessionId, focus.frameId) === epoch);
     const readSends = () =>
       node
@@ -1582,37 +1787,50 @@ export function createBrowserDriver(options: DriverOptions) {
     const checkedFocus = await focusNow(call, c);
     if (!current() || !onSamePage(call, c, node) || !sameFocus(focus, checkedFocus))
       return { blocked: failed(ENTER_FOCUS_CHANGED) };
-    const held = await sendHeld(call, gate, verb, label, sends);
-    if (held) return { blocked: held };
-    return { pin: { focus, sends, readSends, current } };
+    const approval = await authorizeSend(call, gate, validate, verb, label, sends);
+    if ("blocked" in approval) return approval;
+    return { pin: { focus, sends, readSends, current: () => current() && approval.current() } };
   }
 
   /**
    * Whether a click on `target` would send (the page's check, or the name the snapshot showed): the held result, "gone", or null to go
    * on. For every action that clicks: click, and upload when the element has no file field.
    */
-  async function clickHeld(
+  async function clickSends(
+    call: Call,
+    c: CdpSession,
+    target: NodeHandle,
+    n: number,
+  ): Promise<string | null> {
+    const sends = await onNode(call, c, target, SEND_CHECK, ["click"]);
+    if (typeof sends === "string") return sends;
+    if (sends !== null) return "gone";
+    const shown = names.get(n);
+    return shown && SEND_WORD.test(shown) ? shown : null;
+  }
+
+  async function authorizeClick(
     call: Call,
     c: CdpSession,
     gate: DriverSendGate | undefined,
+    validate: DriverSendApprovalCheck | undefined,
     verb: string,
     n: number,
     target: { label: string } & NodeHandle,
-  ): Promise<BrowserResult | "gone" | null> {
-    if (!gate) return null;
-    const sends = await onNode(call, c, target, SEND_CHECK, ["click"]);
+  ): Promise<{ blocked: BrowserResult } | { pin: ClickPin } | "gone"> {
+    const readSends = () => clickSends(call, c, target, n);
+    const sends = await readSends();
     if (sends === "gone") return "gone";
-    const shown = names.get(n);
-    return sendHeld(
-      call,
-      gate,
-      verb,
-      target.label,
-      typeof sends === "string" ? sends : shown && SEND_WORD.test(shown) ? shown : null,
-    );
+    const approval = await authorizeSend(call, gate, validate, verb, target.label, sends);
+    if ("blocked" in approval) return approval;
+    return { pin: { readSends, sends, current: approval.current } };
   }
 
-  const api = (signal: AbortSignal, gate?: DriverSendGate): DriverApi => ({
+  const api = (
+    signal: AbortSignal,
+    gate?: DriverSendGate,
+    validate?: DriverSendApprovalCheck,
+  ): DriverApi => ({
     open: ({ url }) =>
       run(signal, async (call) => {
         let href: string;
@@ -1693,17 +1911,12 @@ export function createBrowserDriver(options: DriverOptions) {
           if (!target.ok) return target.result;
           const { label } = target;
           // A control named for sending waits for the user's yes (its page name, or the name the snapshot showed).
-          const held = await clickHeld(call, c, gate, verb, n, target);
-          if (held === "gone") return goneResult(call, c, goneLead(verb, label));
-          if (held) return held;
-          // An element of the page's own document is placed by the page; one in a frame, by the browser (see prepareFrameClick).
-          const prepare = () =>
-            target.frameId === c.mainFrameId()
-              ? onNode(call, c, target, PREPARE_CLICK)
-              : prepareFrameClick(call, c, target);
+          const approval = await authorizeClick(call, c, gate, validate, verb, n, target);
+          if (approval === "gone") return goneResult(call, c, goneLead(verb, label));
+          if ("blocked" in approval) return approval.blocked;
           let started = 0;
           let epoch = 0;
-          const clicked = await clickElement(call, c, target, prepare, () => {
+          const clicked = await clickElement(call, c, target, approval.pin, () => {
             c.beginCall();
             started = clock.now();
             epoch = c.epochOf(target.sessionId, target.frameId);
@@ -1746,7 +1959,7 @@ export function createBrowserDriver(options: DriverOptions) {
         const c = await session(call, false);
         if (!("collectAx" in c)) return c;
         const verb = `upload ${n}`;
-        return acting(call, c, verb, () => uploadTo(call, c, verb, n, files, gate));
+        return acting(call, c, verb, () => uploadTo(call, c, verb, n, files, gate, validate));
       }),
 
     type: ({ n, text, submit }) =>
@@ -1776,7 +1989,15 @@ export function createBrowserDriver(options: DriverOptions) {
           // Enter that would send waits for the user's yes: the text stays typed, Enter is not sent.
           const approval =
             submit && !stranded && !selectBlocked
-              ? await authorizeEnter(call, c, gate, `${verb}: Enter`, typed.label, typed.node)
+              ? await authorizeEnter(
+                  call,
+                  c,
+                  gate,
+                  validate,
+                  `${verb}: Enter`,
+                  typed.label,
+                  typed.node,
+                )
               : {};
           const blocked = selectBlocked ?? approval.blocked?.outcome;
           const entered =
@@ -1871,6 +2092,7 @@ export function createBrowserDriver(options: DriverOptions) {
                   call,
                   c,
                   gate,
+                  validate,
                   "fill: Enter",
                   `the field ${fields[fields.length - 1].n}`,
                   last,
@@ -1935,7 +2157,7 @@ export function createBrowserDriver(options: DriverOptions) {
           // Enter that would send (a focused send control, a message box, a send form) waits for the user's yes.
           const approval =
             key === "Enter"
-              ? await authorizeEnter(call, c, gate, "press Enter", "the focused element")
+              ? await authorizeEnter(call, c, gate, validate, "press Enter", "the focused element")
               : {};
           if (approval.blocked) return approval.blocked;
           c.beginCall();

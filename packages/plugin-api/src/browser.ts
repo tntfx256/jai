@@ -132,9 +132,9 @@ export type BrowserCapability = BrowserApi & {
 
 /**
  * The send gate's answer for an action that would send a message or email: go on (the user said yes to this send), or held, with
- * what the model is told besides "held" (the user is being asked; end the turn).
+ * what the model is told besides "held" (the user is being asked; end the turn). The approval ID is private to the native host.
  */
-export type SendVerdict = { allowed: true } | { held: string };
+export type SendVerdict = { allowed: true; approvalId: string } | { held: string };
 
 /**
  * Asked by the host before an action that would send (a click on a control named for sending, Enter in a message box or a send form).
@@ -147,13 +147,23 @@ export type SendGate = (request: {
   control: string;
 }) => SendVerdict | Promise<SendVerdict>;
 
+/** Recheck a spent approval immediately before sending, without opening a question or spending another approval. Host-private. */
+export type SendApprovalCheck = (request: {
+  approvalId: string;
+  tab: string;
+  url: string;
+  control: string;
+}) => boolean;
+
 /**
  * What the host gives the engine: a browser for one chat's turn. `signal` aborts when the call ends, whether it finished, failed or was
  * stopped. `sendGate` is the engine's: the host asks it before every action that would send, and holds the action unless it allows.
+ * `validateSendApproval` checks the spent approval before dispatch and during any continuation of that same action.
  */
 export type BrowserFactory = (context: {
   chatId: string;
   role: ToolRole;
   signal: AbortSignal;
   sendGate: SendGate;
+  validateSendApproval: SendApprovalCheck;
 }) => BrowserApi | Promise<BrowserApi>;

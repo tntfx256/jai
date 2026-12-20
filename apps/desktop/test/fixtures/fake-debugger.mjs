@@ -201,6 +201,8 @@ export function fakeDebugger({
       // does; a test sets `fake.click.received` to false (the press went elsewhere) or "gone" (the element's world went away).
       case "Runtime.callFunctionOn": {
         const fn = params.functionDeclaration ?? "";
+        if (fn.includes("jai:armMove")) return { result: { value: true } };
+        if (fn.includes("jai:moveReceived")) return { result: { value: fake.move } };
         if (fn.includes("jai:armClick")) {
           if (fake.click.arm === "gone") throw new Error("Cannot find context with specified id");
           fake.click.armedAt = commands.length;
@@ -225,6 +227,7 @@ export function fakeDebugger({
     }
   };
   const fake = {
+    move: { received: true, ambiguous: false },
     click: { arm: true, received: "auto", armedAt: undefined },
     commands,
     methods: () => commands.map((c) => c.method),

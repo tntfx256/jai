@@ -175,6 +175,51 @@ test("the agent's mouse is the page's while the person points: the inspector let
   assert.equal(dropped("mouseDown"), false, "and a press of the person's is a pick again");
 });
 
+test("a prepared mouse turn pauses once, sends synchronously, and refuses a changed inspector", async () => {
+  const { env, port } = agentEnv();
+  const { tabId, view } = await pageTab(env);
+  await env.manager.agent("chat", new AbortController().signal).read({ tab: tabId });
+  await port().ready({ page: true });
+  const session = port().debugger();
+  session.attach("1.3");
+  await env.manager.point("chat", tabId, true);
+  const log = view.webContents.debugger.commands;
+  const before = log.length;
+  const lease = session.beginInputTurn();
+  await lease.ready;
+  assert.equal(lease.current(), true);
+  const move = session.sendCommand("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+  assert.equal(log.at(-1)[1].type, "mouseMoved", "no extra inspector await at dispatch");
+  await move;
+  const press = session.sendCommand("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    x: 5,
+    y: 5,
+  });
+  const release = session.sendCommand("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    x: 5,
+    y: 5,
+  });
+  assert.deepEqual(
+    log.slice(before).map(([m, p]) => p?.type ?? m),
+    ["Overlay.disable", "mouseMoved", "mousePressed", "mouseReleased"],
+  );
+  await Promise.all([press, release]);
+  env.manager.pointKey("chat", tabId, "escape");
+  await flush();
+  assert.equal(lease.current(), false);
+  const count = log.length;
+  await assert.rejects(
+    session.sendCommand("Input.dispatchMouseEvent", { type: "mousePressed", x: 5, y: 5 }),
+    /input turn changed/,
+  );
+  assert.equal(log.length, count);
+  lease.release();
+  lease.release();
+  session.detach();
+});
+
 test("an agent letting go while the person points undoes what its session set on the page; the debugger stays", async () => {
   const { env, port } = agentEnv();
   const { tabId, view } = await pageTab(env);

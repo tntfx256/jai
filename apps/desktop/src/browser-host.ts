@@ -309,10 +309,10 @@ export function engineBrowserOptions(
   hostNotes: NonNullable<ChatEngineOptions["hostNotes"]>;
 } {
   return {
-    browser: ({ chatId, signal, sendGate }) => {
+    browser: ({ chatId, signal, sendGate, validateSendApproval }) => {
       const current = manager();
       if (!current) throw new Error("The browser is not ready.");
-      return current.agent(chatId, signal, sendGate);
+      return current.agent(chatId, signal, sendGate, validateSendApproval);
     },
     onChatsStopped: (ids, reason) => manager()?.chatsStopped(ids, reason),
     hostNotes: (chatId) => manager()?.hostNotes(chatId) ?? [],

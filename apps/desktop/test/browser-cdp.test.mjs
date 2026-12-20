@@ -884,3 +884,95 @@ test("a device is told in the input queue, mouse points go to where the scaled p
     ],
   );
 });
+
+test("a pending inspector pause cannot outlive its turn or bypass the final input guard", async () => {
+  const { dbg, session } = await attached({ timeoutMs: 50 }, { capture: loadCapture("form") });
+  let ready;
+  let releases = 0;
+  let allowed = true;
+  dbg.beginInputTurn = () => ({
+    ready: new Promise((resolve) => (ready = resolve)),
+    current: () => true,
+    release: () => releases++,
+  });
+  const press = () => [
+    { method: "Input.dispatchMouseEvent", params: { type: "mousePressed", x: 5, y: 5 } },
+  ];
+  const expired = session.input(
+    () => false,
+    press,
+    () => allowed,
+  );
+  await assert.rejects(expired, /nothing was sent/);
+  assert.equal(releases, 1);
+  ready();
+  await flush();
+  assert.equal(dbg.methods().includes("Input.dispatchMouseEvent"), false);
+  const denied = session.input(
+    () => false,
+    press,
+    () => allowed,
+  );
+  await flush();
+  allowed = false;
+  ready();
+  await assert.rejects(denied, /page changed/);
+  assert.equal(releases, 2);
+  assert.equal(dbg.methods().includes("Input.dispatchMouseEvent"), false);
+  allowed = true;
+  const sent = session.input(
+    () => false,
+    press,
+    () => allowed,
+  );
+  await flush();
+  ready();
+  await sent;
+  assert.equal(releases, 3);
+  assert.equal(dbg.methods().filter((m) => m === "Input.dispatchMouseEvent").length, 1);
+});
+
+test("a mouse turn retains the inspector lease through proof and refuses newly ambiguous input", async () => {
+  const { dbg, session } = await attached({}, { capture: loadCapture("form") });
+  let leases = 0;
+  let releases = 0;
+  let observedReleases = 0;
+  let valid = true;
+  dbg.beginInputTurn = () => {
+    leases++;
+    return { ready: Promise.resolve(), current: () => true, release: () => releases++ };
+  };
+  dbg.observeMove = () => ({ current: () => valid, release: () => observedReleases++ });
+  const mouse = (type) => ({ method: "Input.dispatchMouseEvent", params: { type, x: 10, y: 15 } });
+  const clicking = session.turn(
+    () => false,
+    async (dispatch, _ended, observeMove) => {
+      const current = observeMove({
+        x: 10,
+        y: 15,
+        localX: 10,
+        localY: 15,
+        sessionX: 10,
+        sessionY: 15,
+      });
+      await dispatch(
+        () => [mouse("mouseMoved")],
+        () => true,
+        true,
+      );
+      assert.equal(current(), true);
+      assert.equal(releases, 0);
+      valid = false;
+      assert.equal(current(), false);
+      await dispatch(() => [mouse("mousePressed"), mouse("mouseReleased")]);
+    },
+  );
+  await assert.rejects(clicking, /page changed/);
+  assert.deepEqual(
+    dbg.commands.filter((c) => c.method.startsWith("Input.")).map((c) => c.params.type),
+    ["mouseMoved"],
+  );
+  assert.equal(leases, 1);
+  assert.equal(releases, 1);
+  assert.equal(observedReleases, 1);
+});
