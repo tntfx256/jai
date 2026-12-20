@@ -53,12 +53,24 @@ const workspacePackages = [
   "@jai/files-plugin",
   "@jai/bash-plugin",
 ];
+// Inventory reads package metadata even when the package does not export package.json.
+function dependencyDirectory(fromDir, name) {
+  const resolver = createRequire(path.join(fromDir, "package.json"));
+  for (const lookup of resolver.resolve.paths(name) ?? []) {
+    const manifest = path.join(lookup, name, "package.json");
+    if (!existsSync(manifest)) continue;
+    if (JSON.parse(readFileSync(manifest, "utf8")).name !== name)
+      throw new Error(`Unexpected package metadata for ${name}`);
+    return realpathSync(path.dirname(manifest));
+  }
+  throw new Error(`Cannot locate dependency ${name}`);
+}
 const packageDir = (name) =>
   name === "memory-retrieval"
     ? path.join(root, "packages/memory-retrieval")
     : name === "@jai/account-auth"
       ? path.join(root, "packages/account-auth")
-      : path.dirname(require.resolve(`${name}/package.json`));
+      : dependencyDirectory(desktop, name);
 
 // Files in src/ that are not TypeScript (embedding.swift) are read next to the compiled modules.
 function copyAssets(source, dest) {
@@ -91,11 +103,7 @@ function copyDependencies(fromDir, target, copied = new Set()) {
   for (const name of Object.keys(manifest.dependencies ?? {})) {
     if (workspacePackages.includes(name) || copied.has(name)) continue;
     copied.add(name);
-    const source = realpathSync(
-      path.dirname(
-        createRequire(path.join(fromDir, "package.json")).resolve(`${name}/package.json`),
-      ),
-    );
+    const source = dependencyDirectory(fromDir, name);
     cpSync(source, path.join(target, "node_modules", name), {
       recursive: true,
       filter: (file) => !/(^|\/)(test|tests|\.github)(\/|$)/.test(path.relative(source, file)),
