@@ -117,3 +117,49 @@ test("the real bootstrap imports a plugin entry and binds its reverse capability
     await rm(cwd, { recursive: true, force: true });
   }
 });
+
+test("a Node plugin with active timers exits when its parent disconnects", async (t) => {
+  const { fork } = await import("node:child_process");
+  const { writeFile, access } = await import("node:fs/promises");
+  const { once } = await import("node:events");
+  const { setTimeout: wait } = await import("node:timers/promises");
+  const cwd = await mkdtemp(join(tmpdir(), "jai-plugin-parent-loss-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const entry = join(cwd, "plugin.mjs");
+  await writeFile(
+    entry,
+    'import {writeFileSync} from "node:fs";writeFileSync("ready","1");setInterval(()=>{},1000);export function activate(){return {version:1,hostMethods:[],methods:{}}}',
+  );
+  const child = fork(
+    fileURLToPath(new URL("../src/node-bootstrap.ts", import.meta.url)),
+    [JSON.stringify({ entry, identity: { session: "fixture", generation: 1 } })],
+    {
+      cwd,
+      env: { HOME: cwd, TMPDIR: cwd, PATH: "/usr/bin:/bin" },
+      stdio: ["ignore", "ignore", "ignore", "ipc"],
+    },
+  );
+  const exited = once(child, "exit");
+  t.after(() => {
+    if (child.exitCode === null) child.kill("SIGKILL");
+  });
+  const until = Date.now() + 3000;
+  for (;;) {
+    try {
+      await access(join(cwd, "ready"));
+      break;
+    } catch {
+      if (Date.now() > until) assert.fail("plugin never loaded");
+      await wait(10);
+    }
+  }
+  child.disconnect();
+  const [code, signal] = await Promise.race([
+    exited,
+    wait(1000, undefined, { ref: false }).then(() =>
+      assert.fail("plugin survived parent disconnect"),
+    ),
+  ]);
+  assert.equal(code, 0);
+  assert.equal(signal, null);
+});

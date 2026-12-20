@@ -1,7 +1,7 @@
 import type { Transport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
-import { ClaimRegistry } from "@jai/plugin-host/claims";
+import { ClaimRegistry, type ClaimBinding } from "@jai/plugin-host/claims";
 import { PluginStorage, type PluginSecretStore } from "@jai/plugin-host/storage";
 import {
   InstalledProviders,
@@ -61,7 +61,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
     ...options,
     policy(engine, manifestFor, ledger, supervisor, providerTransport) {
       transport = providerTransport;
-      const current = (binding: InstalledBinding) => {
+      const current = (binding: ClaimBinding) => {
         try {
           manifestFor(binding);
           return true;
@@ -86,7 +86,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           ownsChat: (chatId, ownerChatId) =>
             providers.ownsHostScope(chatId, ownerChatId) ||
             (ownerChatId === chatId && Boolean(engine.agentIdentity(chatId))) ||
-            engine.agentIdentity(ownerChatId)?.parent === chatId,
+            engine.agentIdentity(chatId)?.parent === ownerChatId,
         },
         options.secrets,
       );

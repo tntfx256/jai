@@ -343,7 +343,7 @@ export class PlannerHostServices {
     ]);
   }
 }
-interface PlannerCall {
+export interface PlannerCall {
   chatId: string;
   role: "chat" | "agent";
   signal: AbortSignal;

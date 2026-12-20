@@ -24,6 +24,7 @@ import { ownProfile } from "./profile-ownership.ts";
 import { PluginMarketplace } from "./plugin-marketplace.ts";
 import { InstallIntents } from "./plugin-install-intents.ts";
 import type { Value } from "@jai/plugin-host/wire";
+import type { ClaimBinding } from "@jai/plugin-host/claims";
 
 type EngineHostOptions = Omit<
   ChatEngineOptions,
@@ -73,7 +74,7 @@ export interface InstalledCoreOptions extends Pick<
   ): Promise<PluginContribution>;
   policy(
     engine: ChatEngine,
-    manifestFor: (binding: InstalledBinding) => JaiPluginManifest,
+    manifestFor: (binding: ClaimBinding) => JaiPluginManifest,
     ledger: InstalledLedger,
     supervisor: () => PluginSupervisor,
     transport: Transport,
@@ -148,12 +149,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       (binding) => runtime!.markUnavailable(binding),
       managedTools,
     );
-    const manifestFor = (binding: InstalledBinding) => {
+    const manifestFor = (binding: ClaimBinding) => {
       const lineage = store.read().lineages.find((item) => item.lineage === binding.principal);
       if (
         !lineage?.current ||
         lineage.id !== binding.id ||
-        lineage.current.version !== binding.version ||
         lineage.current.sha256 !== binding.sha256 ||
         lineage.approvalHash !== binding.sha256 ||
         lineage.desired !== "on"
