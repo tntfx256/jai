@@ -345,6 +345,8 @@ export type Chat = {
   preferredRoute: string;
   preferredEffort: string | null;
   taskClass?: string | null;
+  /** The schedule that started this run, as returned by getChat(). */
+  scheduleId?: string | null;
   role?: string;
   parentChatId?: string | null;
   folderId?: string | null;
