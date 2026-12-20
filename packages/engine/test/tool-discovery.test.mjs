@@ -162,14 +162,17 @@ function fixture({ consumer = legacy("consumer"), withProvides = true, memorySlo
       context: { chatId: "chat", role: "chat" },
       signal,
       available: (b) => b.roles.includes("chat") && !b.capability,
-      execution: (_binding, selected, childSignal) => ({
-        chatId: "chat",
-        role: "chat",
-        workspaceFolder: selected.workspace,
-        turnId: "turn",
-        toolCallId: "call",
-        signal: childSignal,
-      }),
+      execution: async (binding, selected, childSignal) => {
+        await state.beforeExecution?.(binding, selected, childSignal);
+        return {
+          chatId: "chat",
+          role: "chat",
+          workspaceFolder: selected.workspace,
+          turnId: "turn",
+          toolCallId: "call",
+          signal: childSignal,
+        };
+      },
     });
   return { host, clock, state, audit, registry, grant, revoke, begin, binding, permission, search };
 }
@@ -299,6 +302,96 @@ test("grant revocation, access revisions and selected provider changes fence pen
     assert.deepEqual(await discovered(root, "search"), []);
   });
   root.close();
+});
+
+test("a revoked grant cannot dispatch after asynchronous execution preparation", async () => {
+  const f = fixture();
+  ok(await f.grant("one"));
+  const root = f.begin();
+  try {
+    await root.run(async () => {
+      const [one] = await discovered(root, "search");
+      const started = Promise.withResolvers(),
+        finish = Promise.withResolvers();
+      f.state.beforeExecution = async () => {
+        started.resolve();
+        await finish.promise;
+      };
+      const request = root.tools.search(one.handle, { query });
+      await started.promise;
+      ok(await f.revoke("one"));
+      // A subsequent grant does not revive the pending call or its handle.
+      ok(await f.grant("one"));
+      finish.resolve();
+      assert.equal((await request).status, "denied");
+      assert.deepEqual(f.state.accessed, []);
+    });
+  } finally {
+    root.close();
+  }
+});
+
+test("a read cannot dispatch after the producing search loses access during execution preparation", async () => {
+  const f = fixture();
+  ok(await f.grant("one"));
+  ok(await f.grant("reader", "read"));
+  const root = f.begin();
+  try {
+    await root.run(async () => {
+      const [one] = await discovered(root, "search");
+      const found = await root.tools.search(one.handle, { query });
+      ok(found);
+      const ref = found.hits[0].readRef;
+      assert.ok(ref);
+      const started = Promise.withResolvers(),
+        finish = Promise.withResolvers();
+      f.state.beforeExecution = async () => {
+        started.resolve();
+        await finish.promise;
+      };
+      const request = root.tools.read(ref.readerHandle, ref.itemRef);
+      await started.promise;
+      ok(await f.revoke("one"));
+      finish.resolve();
+      assert.equal((await request).status, "denied");
+      assert.deepEqual(
+        f.state.accessed.map((call) => call.name),
+        ["one"],
+      );
+    });
+  } finally {
+    root.close();
+  }
+});
+
+test("a timed-out or cancelled call waiting for execution preparation cannot dispatch later", async () => {
+  for (const reason of ["timed_out", "cancelled"]) {
+    const f = fixture();
+    ok(await f.grant("one"));
+    const stop = new AbortController();
+    const root = f.begin("consumer", stop.signal);
+    try {
+      await root.run(async () => {
+        const [one] = await discovered(root, "search");
+        const started = Promise.withResolvers(),
+          finish = Promise.withResolvers();
+        f.state.beforeExecution = async () => {
+          started.resolve();
+          await finish.promise;
+        };
+        const request = root.tools.search(one.handle, { query });
+        await started.promise;
+        if (reason === "timed_out") f.clock.advance(2000);
+        else stop.abort();
+        assert.equal((await request).status, reason);
+        finish.resolve();
+        await new Promise((resolve) => setImmediate(resolve));
+        assert.deepEqual(f.state.accessed, []);
+      });
+    } finally {
+      root.close();
+    }
+  }
 });
 
 test("post-read audit cannot release evidence after revocation; failed audit cannot block revoke", async () => {

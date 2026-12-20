@@ -2051,7 +2051,14 @@ export class ToolRegistry {
     const lifecycle =
       typeof implementation.shutdown === "function" ||
       typeof implementation.stopChats === "function" ||
-      typeof implementation.stopOwners === "function";
+      typeof implementation.stopOwners === "function" ||
+      typeof implementation.listJobs === "function" ||
+      typeof implementation.jobOutput === "function" ||
+      typeof implementation.stopJob === "function" ||
+      typeof implementation.archiveJob === "function" ||
+      typeof implementation.onJobs === "function" ||
+      typeof implementation.onJobEnded === "function" ||
+      typeof implementation.jobEndSeen === "function";
     const key = id + "@" + version;
     if (slot.implementations.has(key)) throw Error("Duplicate " + name + " implementation: " + key);
     const requested = implementation.contractVersion;
@@ -2226,20 +2233,46 @@ export class ToolRegistry {
     );
   }
 
-  /** The background jobs still running under one provider, in these chats. */
+  /** The background jobs still running under one provider, in these chats (sync implementations only). */
   #running(family: ToolFamily, key: string, chatIds: readonly string[]) {
     const implementations = this.#providers.get(family)?.get(key)?.implementations ?? [];
     return implementations.flatMap((implementation) =>
-      chatIds.flatMap((chatId) =>
-        (implementation.listJobs?.(chatId) ?? [])
+      chatIds.flatMap((chatId) => {
+        const listed = implementation.listJobs?.(chatId);
+        if (!Array.isArray(listed)) return [];
+        return listed
           .filter((job) => job.state === "running")
-          .map((job) => ({ implementation, chatId, jobId: job.id })),
-      ),
+          .map((job) => ({ implementation, chatId, jobId: job.id }));
+      }),
     );
+  }
+
+  /** Async version of `#running` covering both sync and out-of-process tool implementations. */
+  async #runningAsync(family: ToolFamily, key: string, chatIds: readonly string[]) {
+    const implementations = this.#providers.get(family)?.get(key)?.implementations ?? [];
+    const out: { implementation: ToolImplementation; chatId: string; jobId: string }[] = [];
+    for (const implementation of implementations) {
+      if (!implementation.listJobs) continue;
+      for (const chatId of chatIds) {
+        const listed = (await implementation.listJobs(chatId)) ?? [];
+        for (const job of listed) {
+          if (job.state === "running") out.push({ implementation, chatId, jobId: job.id });
+        }
+      }
+    }
+    return out;
   }
 
   runningJobs(family: ToolFamily, key: string, chatIds: readonly string[]): number {
     return this.#running(family, key, chatIds).length;
+  }
+
+  async runningJobsAsync(
+    family: ToolFamily,
+    key: string,
+    chatIds: readonly string[],
+  ): Promise<number> {
+    return (await this.#runningAsync(family, key, chatIds)).length;
   }
 
   /**
@@ -2251,10 +2284,9 @@ export class ToolRegistry {
     key: string,
     chatIds: readonly string[],
   ): Promise<void> {
+    const running = await this.#runningAsync(family, key, chatIds);
     await Promise.all(
-      this.#running(family, key, chatIds).map(({ implementation, chatId, jobId }) =>
-        implementation.stopJob?.(chatId, jobId),
-      ),
+      running.map(({ implementation, chatId, jobId }) => implementation.stopJob?.(chatId, jobId)),
     );
   }
 
@@ -2267,14 +2299,30 @@ export class ToolRegistry {
   }
 
   listJobs(chatId: string): JobInfo[] {
-    return [...this.#lifecycle].flatMap(
-      (implementation) => implementation.listJobs?.(chatId) ?? [],
+    return [...this.#lifecycle].flatMap((implementation) => {
+      const listed = implementation.listJobs?.(chatId);
+      return Array.isArray(listed) ? listed : [];
+    });
+  }
+
+  async listJobsAsync(chatId: string): Promise<JobInfo[]> {
+    const parts = await Promise.all(
+      [...this.#lifecycle].map((implementation) => implementation.listJobs?.(chatId) ?? []),
     );
+    return parts.flat();
   }
 
   jobOutput(chatId: string, jobId: string): JobOutput | null {
     for (const implementation of this.#lifecycle) {
       const output = implementation.jobOutput?.(chatId, jobId);
+      if (output && !(output instanceof Promise)) return output;
+    }
+    return null;
+  }
+
+  async jobOutputAsync(chatId: string, jobId: string): Promise<JobOutput | null> {
+    for (const implementation of this.#lifecycle) {
+      const output = await implementation.jobOutput?.(chatId, jobId);
       if (output) return output;
     }
     return null;
@@ -2289,8 +2337,18 @@ export class ToolRegistry {
 
   archiveJob(chatId: string, jobId: string): boolean {
     return [...this.#lifecycle]
-      .map((implementation) => implementation.archiveJob?.(chatId, jobId))
+      .map((implementation) => {
+        const result = implementation.archiveJob?.(chatId, jobId);
+        return result instanceof Promise ? false : result;
+      })
       .includes(true);
+  }
+
+  async archiveJobAsync(chatId: string, jobId: string): Promise<boolean> {
+    const results = await Promise.all(
+      [...this.#lifecycle].map((implementation) => implementation.archiveJob?.(chatId, jobId)),
+    );
+    return results.includes(true);
   }
 
   /** Calls `listener` for each job that ends by itself (implementations with `wakeOnEnd`); the result stops it. */
@@ -2303,9 +2361,17 @@ export class ToolRegistry {
 
   /** Whether the owner of a chat's job was shown that it ended. */
   jobEndSeen(chatId: string, jobId: string): boolean {
-    return [...this.#lifecycle].some((implementation) =>
-      implementation.jobEndSeen?.(chatId, jobId),
+    return [...this.#lifecycle].some((implementation) => {
+      const result = implementation.jobEndSeen?.(chatId, jobId);
+      return !(result instanceof Promise) && result === true;
+    });
+  }
+
+  async jobEndSeenAsync(chatId: string, jobId: string): Promise<boolean> {
+    const results = await Promise.all(
+      [...this.#lifecycle].map((implementation) => implementation.jobEndSeen?.(chatId, jobId)),
     );
+    return results.includes(true);
   }
 
   /** Calls `listener` with the chat whose jobs changed; the result stops it. */

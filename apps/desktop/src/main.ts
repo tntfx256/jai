@@ -893,10 +893,12 @@ async function start() {
   ipcMain.handle("jai:chat-delete-schedule", (_event, id) => chat.scheduleChatDelete(id));
   ipcMain.handle("jai:chat-delete-undo", (_event, id) => chat.undoChatDelete(id));
   ipcMain.handle("jai:agents", (_event, id) => engine.listAgents(id));
-  ipcMain.handle("jai:jobs", (_event, chatId) => engine.listJobs(chatId));
-  ipcMain.handle("jai:job-output", (_event, chatId, jobId) => engine.jobOutput(chatId, jobId));
+  ipcMain.handle("jai:jobs", (_event, chatId) => engine.listJobsAsync(chatId));
+  ipcMain.handle("jai:job-output", (_event, chatId, jobId) => engine.jobOutputAsync(chatId, jobId));
   ipcMain.handle("jai:stop-job", (_event, chatId, jobId) => engine.stopJob(chatId, jobId));
-  ipcMain.handle("jai:archive-job", (_event, chatId, jobId) => engine.archiveJob(chatId, jobId));
+  ipcMain.handle("jai:archive-job", (_event, chatId, jobId) =>
+    engine.archiveJobAsync(chatId, jobId),
+  );
   ipcMain.handle("jai:stop-agent", (_event, id) => engine.stopAgent(id));
   ipcMain.handle("jai:archive-agent", (_event, id) => engine.archiveAgent(id));
   // The Browser strip's Stop: any chat's tab, the chat's own or an agent's.

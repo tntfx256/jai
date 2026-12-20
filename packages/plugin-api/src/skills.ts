@@ -17,9 +17,9 @@ export interface SkillSystem {
   readonly version: number;
   /**
    * The skills the turn has, in order; the first of a name is its default. The model's list, skill_read and the composer's list hold
-   * these and no others. Returns entries of `found` itself, not copies.
+   * these and no others. Entries are matched back by `source` so structured-cloned results from out-of-process plugins work cleanly.
    */
-  select(found: readonly FoundSkill[]): readonly FoundSkill[];
+  select(found: readonly FoundSkill[]): readonly FoundSkill[] | Promise<readonly FoundSkill[]>;
   /**
    * How much of the selection the model's list shows, in its order: past either limit the list stops and says how many it left out.
    * Every selected skill can still be read and searched. Absent, the list has them all.

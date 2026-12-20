@@ -74,6 +74,8 @@ export interface ContextBatch {
   callId?: string;
   spill?: SpillMeta;
   onSpill?: (meta: SpillMeta) => void;
+  /** Already-shaped text from batched `contextBudget.shapeResults()`; `whole` still carries the unshaped output for spilling. */
+  preShapedText?: string;
 }
 
 export interface ContextBudget {
@@ -484,7 +486,12 @@ export function createContextBudget(
         return spillMeta;
       };
       // The choice's own cut of a result as it arrives, which may write the whole of it to a file.
-      const text = choice ? choice.shapeResult(whole, () => ensureSpill()?.path) : whole;
+      const text =
+        batch?.preShapedText !== undefined
+          ? batch.preShapedText
+          : choice
+            ? choice.shapeResult(whole, () => ensureSpill()?.path)
+            : whole;
       const batchSize = batch?.size ?? 1;
       const remaining = Math.max(0, batch?.remaining ?? 0);
       const batchCount = Math.max(batchSize, remaining + 1);
@@ -972,6 +979,7 @@ export async function runRounds(
           held = "";
           visible = shown = true;
         };
+        signal?.throwIfAborted();
         try {
           outcome = await session.send({
             final,
@@ -1129,13 +1137,38 @@ export async function runRounds(
         at = end;
       }
       await tryMask();
+      // When the context choice supplies batched async `shapeResults`, shape the whole round in one RPC before bounding.
+      const preSpills: (SpillMeta | undefined)[] = outcome.calls.map((_, i) => answers[i].spill);
+      let preShaped: readonly string[] | null = null;
+      if (contextBudget?.shapeResults && outcome.calls.length > 0) {
+        const shapeLimit = contextBudget.resultChars ?? maxResultChars;
+        const items = outcome.calls.map((call, i) => {
+          let meta = preSpills[i];
+          if (!meta && spillFn && answers[i].content.length > shapeLimit) {
+            try {
+              const written = spillFn(call.name, answers[i].content, call.id);
+              if (written?.path) {
+                meta = written;
+                preSpills[i] = written;
+              }
+            } catch {}
+          }
+          return {
+            text: answers[i].content,
+            ...(meta?.path ? { spillPath: meta.path } : {}),
+          };
+        });
+        preShaped = await contextBudget.shapeResults(items);
+      }
       // Results go back in call order, each bounded once against the room left.
       const results: RoundResult[] = outcome.calls.map((call, i) => {
-        let spillMeta = answers[i].spill;
+        let spillMeta = preSpills[i];
+        const shapedText = preShaped ? (preShaped[i] ?? answers[i].content) : undefined;
         const content = context.bound(call.name, answers[i].content, {
           size: outcome.calls.length,
           remaining: outcome.calls.length - 1 - i,
           callId: call.id,
+          ...(shapedText !== undefined ? { preShapedText: shapedText } : {}),
           ...(spillMeta ? { spill: spillMeta } : {}),
           onSpill: (meta) => {
             spillMeta = meta;

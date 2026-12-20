@@ -171,6 +171,20 @@ export interface SpillMeta {
   capped?: boolean;
 }
 
+/**
+ * A generic confirmation/proposal card requested by an organizer or tool plugin (Apply / Don't Apply),
+ * replacing hardcoded planner-specific write-tool lists in Core.
+ */
+export interface ToolProposalCard {
+  id?: string;
+  kind: string;
+  title: string;
+  summary?: string;
+  detail?: Record<string, unknown>;
+  applyLabel?: string;
+  dismissLabel?: string;
+}
+
 export interface ToolResult {
   content: string;
   isError?: boolean;
@@ -180,8 +194,10 @@ export interface ToolResult {
    * history, the log or a later turn. A failed call carries none.
    */
   images?: readonly ImagePart[];
-  /** What tool history keeps instead of `content`, when the content holds workspace text the history must not. Never sent to the model. */
+  /** What tool history keeps instead of `content`, when the content holds workspace text or other people's data the history must not. Never sent to the model. */
   record?: string;
+  /** Optional confirmation/proposal card emitted by an organizer or write-proposing tool plugin. */
+  proposalCard?: ToolProposalCard;
 }
 
 /** The engine's side of tool use for one turn: what it offers and how it runs a call. */

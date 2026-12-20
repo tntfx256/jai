@@ -48,8 +48,12 @@ export type ToolCapabilityContext = Pick<
 export interface ToolCapabilityAccess {
   /** Change on every access change, including loss and restoration. Never reuse a revision. */
   revision: string;
-  /** An authoritative membership check within the exact approved scope. */
-  contains(itemKey: string): boolean;
+  /** An authoritative membership check within the exact approved scope (sync or async). */
+  contains?(itemKey: string): boolean | Promise<boolean>;
+  /** Batched membership check for out-of-process plugins, avoiding N+1 IPC round trips. */
+  checkAccess?(
+    itemKeys: readonly string[],
+  ): Readonly<Record<string, boolean>> | Promise<Readonly<Record<string, boolean>>>;
 }
 export interface ToolSearchRequest {
   query: string;
@@ -104,7 +108,10 @@ export interface ToolProvides<E extends ToolCallContext> {
   search?: {
     apiVersion: 1;
     /** Return null when this handler cannot restrict the native operation to the approved scope. */
-    access(scope: Readonly<ToolScope>, context: ToolCapabilityContext): ToolCapabilityAccess | null;
+    access(
+      scope: Readonly<ToolScope>,
+      context: ToolCapabilityContext,
+    ): ToolCapabilityAccess | null | Promise<ToolCapabilityAccess | null>;
     run(
       request: ToolSearchRequest & { limit: number },
       scope: Readonly<ToolScope>,
@@ -114,7 +121,10 @@ export interface ToolProvides<E extends ToolCallContext> {
   read?: {
     apiVersion: 1;
     /** Return null when this handler cannot restrict the native operation to the approved scope. */
-    access(scope: Readonly<ToolScope>, context: ToolCapabilityContext): ToolCapabilityAccess | null;
+    access(
+      scope: Readonly<ToolScope>,
+      context: ToolCapabilityContext,
+    ): ToolCapabilityAccess | null | Promise<ToolCapabilityAccess | null>;
     run(
       itemKey: string,
       scope: Readonly<ToolScope>,
@@ -137,16 +147,16 @@ export interface ToolImplementation<E extends ToolCallContext = ToolCallContext>
   shutdown?(): unknown;
   stopChats?(ids: readonly string[]): unknown;
   stopOwners?(ids: readonly string[]): unknown;
-  /** The app's side of background jobs (bash-jobs.ts). */
-  listJobs?(chatId: string): JobInfo[];
-  jobOutput?(chatId: string, jobId: string): JobOutput | null;
-  stopJob?(chatId: string, jobId: string): Promise<boolean>;
-  archiveJob?(chatId: string, jobId: string): boolean;
+  /** The app's side of background jobs (bash-jobs.ts). Methods accept sync or Promise returns for out-of-process tool plugins. */
+  listJobs?(chatId: string): JobInfo[] | Promise<JobInfo[]>;
+  jobOutput?(chatId: string, jobId: string): JobOutput | null | Promise<JobOutput | null>;
+  stopJob?(chatId: string, jobId: string): boolean | Promise<boolean>;
+  archiveJob?(chatId: string, jobId: string): boolean | Promise<boolean>;
   onJobs?(listener: (chatId: string) => void): () => void;
   /** A job bash that reports jobs ending by themselves (bash-jobs.ts `wakeOnEnd`); its definition says the chat is woken. */
   wakeOnEnd?: boolean;
   onJobEnded?(listener: (end: JobEnd) => void): () => void;
-  jobEndSeen?(chatId: string, jobId: string): boolean;
+  jobEndSeen?(chatId: string, jobId: string): boolean | Promise<boolean>;
 }
 
 /**
@@ -200,4 +210,29 @@ export interface ToolPlugin<E extends ToolCallContext = ToolCallContext> {
   where?: ToolPlace;
   /** One implementation for each tool of the family, by tool name. */
   create(host: ToolPluginHost): Record<string, ToolImplementation<E>>;
+}
+
+/** Progress event emitted by an organizer plugin (e.g. `jai/planner`) during sync or refresh. */
+export interface OrganizerProgressEvent {
+  phase: string;
+  message?: string;
+  done?: number;
+  total?: number;
+}
+
+/** Generic contract for an organizer plugin (such as `jai/planner`) that provides tools, views, and proposal actions. */
+export interface OrganizerPlugin<E extends ToolCallContext = ToolCallContext> {
+  id: string;
+  version: string;
+  label: string;
+  tools(
+    host: ToolPluginHost,
+  ): Record<string, ToolImplementation<E>> | Promise<Record<string, ToolImplementation<E>>>;
+  applyProposal?(
+    proposalId: string,
+  ): Promise<{ ok: boolean; error?: string; detail?: Record<string, unknown> }>;
+  dismissProposal?(proposalId: string): Promise<{ ok: boolean }>;
+  refresh?(options?: { force?: boolean }): Promise<void>;
+  onProgress?(listener: (event: OrganizerProgressEvent) => void): () => void;
+  dispose?(): void | Promise<void>;
 }

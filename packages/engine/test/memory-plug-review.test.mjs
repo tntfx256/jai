@@ -153,6 +153,49 @@ test("memory_write runs in one transaction with its receipt: a failing second st
   );
 });
 
+test("an async Memory receipt stays uncommitted while its write is pending and is discarded on failure", async (t) => {
+  const f = await fixture(t);
+  let receiptCalled, releaseWrite;
+  const called = new Promise((resolve) => (receiptCalled = resolve));
+  const gate = new Promise((resolve) => (releaseWrite = resolve));
+  const engine = f.open((env) => ({
+    ...createLearnedMemory(env),
+    id: "async-receipt",
+    async write(_request, ctx) {
+      await Promise.resolve();
+      ctx.receipt("premature receipt");
+      receiptCalled();
+      await gate;
+      throw Error("write failed");
+    },
+  }));
+  const chat = engine.createChat("Chat");
+  let result;
+  f.scripts.set("Save it.", async (tools) => {
+    result = await call(tools, "memory_write", "w", {
+      op: "add",
+      text: "A fact.",
+      reason: "Asked.",
+    });
+    return "ok";
+  });
+  const sent = engine.send(chat.id, "Save it.", route.id);
+  await called;
+  try {
+    const row = engine.db.prepare("SELECT status,result FROM tool_calls WHERE call_id='w'").get();
+    assert.notEqual(row.status, "complete");
+    assert.notEqual(row.result, "premature receipt");
+  } finally {
+    releaseWrite();
+  }
+  await sent;
+  assert.equal(result.isError, true);
+  assert.notEqual(
+    engine.db.prepare("SELECT result FROM tool_calls WHERE call_id='w'").get().result,
+    "premature receipt",
+  );
+});
+
 test("only the lessons the block actually carries are recorded as shown", async (t) => {
   const f = await fixture(t);
   const engine = f.open((env) => {

@@ -315,12 +315,13 @@ export class ToolDiscoveryHost {
       binding: ToolBinding,
       scope: Readonly<ToolScope>,
       signal: AbortSignal,
-    ) => ToolExecution;
+    ) => ToolExecution | Promise<ToolExecution>;
   }): {
     tools: ToolDiscoveryService;
     run<T>(fn: () => T): T;
     close(): void;
     selectItem(readerHandle: string, itemKey: string): ToolReadRef | null;
+    selectItemAsync(readerHandle: string, itemKey: string): Promise<ToolReadRef | null>;
   } {
     const root = {};
     const leaf = {};
@@ -334,31 +335,61 @@ export class ToolDiscoveryHost {
     let active = 0;
     const closeListeners = new Set<() => void>();
     const byBinding = new Map<string, string>();
-    const providerAccess = (binding: ToolBinding, grant: Grant): ToolCapabilityAccess | null =>
+    const normalizeAccess = (
+      value: ToolCapabilityAccess | null | undefined,
+    ): ToolCapabilityAccess | null => {
+      if (!value) return null;
+      const { revision, contains, checkAccess } = value;
+      if (
+        typeof revision !== "string" ||
+        (typeof contains !== "function" && typeof checkAccess !== "function")
+      )
+        return null;
+      return {
+        revision,
+        ...(typeof contains === "function"
+          ? { contains: (item: string) => contains.call(value, item) }
+          : {}),
+        ...(typeof checkAccess === "function"
+          ? { checkAccess: (items: readonly string[]) => checkAccess.call(value, items) }
+          : {}),
+      };
+    };
+    const providerAccessSync = (binding: ToolBinding, grant: Grant): ToolCapabilityAccess | null =>
       this.origin.run(leaf, () => {
-        const value = binding.provides?.[grant.operation]?.access(grant.scope, input.context);
-        if (!value) return null;
-        const { revision, contains } = value;
-        if (typeof revision !== "string" || typeof contains !== "function") return null;
-        return { revision, contains: (item) => contains.call(value, item) };
+        const raw = binding.provides?.[grant.operation]?.access(grant.scope, input.context);
+        if (!raw || raw instanceof Promise) return null;
+        return normalizeAccess(raw);
       });
-    const access = (h: Handle): ToolCapabilityAccess | null => {
+    const providerAccess = (
+      binding: ToolBinding,
+      grant: Grant,
+    ): Promise<ToolCapabilityAccess | null> =>
+      this.origin.run(leaf, async () =>
+        normalizeAccess(
+          await binding.provides?.[grant.operation]?.access(grant.scope, input.context),
+        ),
+      );
+    const isHandleValidSync = (h: Handle): boolean => {
+      if (invalidHandles.has(h)) return false;
+      if (
+        closed ||
+        input.signal.aborted ||
+        this.grants.get(key(consumer, identity(h.binding), h.operation)) !== h.grant ||
+        !input.currentBindings().includes(h.binding) ||
+        !input.currentBindings().includes(input.consumer) ||
+        !input.available(h.binding, h.grant.scope)
+      ) {
+        invalidHandles.add(h);
+        return false;
+      }
+      return true;
+    };
+    const accessSync = (h: Handle): ToolCapabilityAccess | null => {
       try {
-        if (invalidHandles.has(h)) return null;
-        if (
-          closed ||
-          input.signal.aborted ||
-          this.grants.get(key(consumer, identity(h.binding), h.operation)) !== h.grant ||
-          !input.currentBindings().includes(h.binding) ||
-          !input.currentBindings().includes(input.consumer) ||
-          !input.available(h.binding, h.grant.scope)
-        ) {
-          invalidHandles.add(h);
-          return null;
-        }
-        // Revisions must be monotonic and never reused after access changes or restoration.
-        const a = providerAccess(h.binding, h.grant);
-        if (!a || a.revision !== h.revision) {
+        if (!isHandleValidSync(h)) return null;
+        const a = providerAccessSync(h.binding, h.grant);
+        if (!a || a.revision !== h.revision || !isHandleValidSync(h)) {
           invalidHandles.add(h);
           return null;
         }
@@ -368,23 +399,113 @@ export class ToolDiscoveryHost {
         return null;
       }
     };
-    const contains = (h: Handle, item: string) => {
+    const access = async (h: Handle): Promise<ToolCapabilityAccess | null> => {
       try {
-        return this.origin.run(leaf, () => access(h)?.contains(item) === true);
+        if (!isHandleValidSync(h)) return null;
+        // Revisions must be monotonic and never reused after access changes or restoration.
+        const a = await providerAccess(h.binding, h.grant);
+        // Re-check all revocation/close/abort/binding invariants after the async hop.
+        if (!a || a.revision !== h.revision || !isHandleValidSync(h)) {
+          invalidHandles.add(h);
+          return null;
+        }
+        return a;
+      } catch {
+        invalidHandles.add(h);
+        return null;
+      }
+    };
+    const containsSync = (h: Handle, item: string): boolean => {
+      try {
+        return this.origin.run(leaf, () => {
+          const a = accessSync(h);
+          if (!a) return false;
+          if (a.contains) {
+            const r = a.contains(item);
+            return !(r instanceof Promise) && r === true;
+          }
+          if (a.checkAccess) {
+            const r = a.checkAccess([item]);
+            return !(r instanceof Promise) && r?.[item] === true;
+          }
+          return false;
+        });
       } catch {
         return false;
       }
     };
-    const issueHandle = (binding: ToolBinding, operation: ToolOperation): string | null => {
-      if (same(identity(binding), consumer)) return null;
-      const grant = this.grants.get(key(consumer, identity(binding), operation));
-      if (!grant || !binding.provides?.[operation] || !input.currentBindings().includes(binding))
+    const contains = async (h: Handle, item: string): Promise<boolean> => {
+      try {
+        return await this.origin.run(leaf, async () => {
+          const a = await access(h);
+          if (!a) return false;
+          let allowed = false;
+          if (a.contains) allowed = (await a.contains(item)) === true;
+          else if (a.checkAccess) allowed = (await a.checkAccess([item]))?.[item] === true;
+          return allowed && isHandleValidSync(h);
+        });
+      } catch {
+        return false;
+      }
+    };
+    const containsBatch = async (
+      h: Handle,
+      items: readonly string[],
+    ): Promise<Readonly<Record<string, boolean>>> => {
+      const out: Record<string, boolean> = Object.create(null);
+      if (items.length === 0) return out;
+      try {
+        return await this.origin.run(leaf, async () => {
+          const a = await access(h);
+          if (!a) return out;
+          if (a.checkAccess) {
+            const checked = await a.checkAccess(items);
+            if (!isHandleValidSync(h)) return out;
+            for (const item of items) out[item] = checked?.[item] === true;
+            return out;
+          }
+          if (a.contains) {
+            for (const item of items) {
+              const allowed = (await a.contains(item)) === true;
+              if (!isHandleValidSync(h)) return Object.create(null);
+              out[item] = allowed;
+            }
+          }
+          return out;
+        });
+      } catch {
+        return out;
+      }
+    };
+    const issueHandle = async (
+      binding: ToolBinding,
+      operation: ToolOperation,
+    ): Promise<string | null> => {
+      if (closed || input.signal.aborted || same(identity(binding), consumer)) return null;
+      const k = key(consumer, identity(binding), operation);
+      const grant = this.grants.get(k);
+      if (
+        !grant ||
+        !binding.provides?.[operation] ||
+        !input.currentBindings().includes(binding) ||
+        !input.currentBindings().includes(input.consumer)
+      )
         return null;
       try {
         if (!input.available(binding, grant.scope)) return null;
-        const a = providerAccess(binding, grant);
-        if (!a) return null;
-        const existing = byBinding.get(key(consumer, identity(binding), operation));
+        const a = await providerAccess(binding, grant);
+        // Re-check close/abort/grant/binding/availability after the async hop so a closed session is never repopulated.
+        if (
+          !a ||
+          closed ||
+          input.signal.aborted ||
+          this.grants.get(k) !== grant ||
+          !input.currentBindings().includes(binding) ||
+          !input.currentBindings().includes(input.consumer) ||
+          !input.available(binding, grant.scope)
+        )
+          return null;
+        const existing = byBinding.get(k);
         if (existing) {
           const old = handles.get(existing);
           if (
@@ -398,13 +519,13 @@ export class ToolDiscoveryHost {
         }
         const id = token();
         handles.set(id, { binding, grant, revision: a.revision, operation });
-        byBinding.set(key(consumer, identity(binding), operation), id);
+        byBinding.set(k, id);
         return id;
       } catch {
         return null;
       }
     };
-    const issueRef = (
+    const issueRefSync = (
       h: Handle,
       item: string,
       producer?: Handle,
@@ -413,11 +534,42 @@ export class ToolDiscoveryHost {
       if (
         h.operation !== "read" ||
         !validKey(item) ||
-        !contains(h, item) ||
+        !containsSync(h, item) ||
         (producer &&
           (!producerKey ||
             !sameScope(h.grant.scope, producer.grant.scope) ||
-            !contains(producer, producerKey)))
+            !containsSync(producer, producerKey)))
+      )
+        return null;
+      const handle = [...handles].find(([, v]) => v === h)?.[0];
+      if (!handle) return null;
+      const ref = token();
+      refs.set(ref, { handle: h, key: item, producer, producerKey });
+      return { readerHandle: handle, itemRef: ref };
+    };
+    const issueRef = async (
+      h: Handle,
+      item: string,
+      producer?: Handle,
+      producerKey?: string,
+    ): Promise<ToolReadRef | null> => {
+      if (
+        closed ||
+        input.signal.aborted ||
+        h.operation !== "read" ||
+        !validKey(item) ||
+        !(await contains(h, item)) ||
+        (producer &&
+          (!producerKey ||
+            !sameScope(h.grant.scope, producer.grant.scope) ||
+            !(await contains(producer, producerKey))))
+      )
+        return null;
+      if (
+        closed ||
+        input.signal.aborted ||
+        !isHandleValidSync(h) ||
+        (producer && !isHandleValidSync(producer))
       )
         return null;
       const handle = [...handles].find(([, v]) => v === h)?.[0];
@@ -433,12 +585,13 @@ export class ToolDiscoveryHost {
     >(
       operation: ToolOperation,
       h: Handle,
-      validate: () => boolean,
-      work: (signal: AbortSignal) => Promise<T>,
-      build: (value: T) => R | null,
+      validate: () => boolean | Promise<boolean>,
+      validateLive: () => boolean,
+      work: (execution: ToolExecution) => T | Promise<T>,
+      build: (value: T) => (R | null) | Promise<R | null>,
     ): Promise<R | ToolFailure> => {
       const start = this.clock.now();
-      if (!isRoot() || !access(h) || !validate())
+      if (!isRoot() || !isHandleValidSync(h))
         return auditFailure(
           operation,
           input.signal.aborted || closed ? "cancelled" : "denied",
@@ -470,18 +623,40 @@ export class ToolDiscoveryHost {
           resolve(failure("timed_out"));
         });
       });
-      const task = (async () => {
+      const liveFailure = (): ToolFailure | null => {
+        if (closed || input.signal.aborted) return failure("cancelled");
+        if (this.clock.now() - start >= 2000) return failure("timed_out");
+        if (controller.signal.aborted) return failure("cancelled");
+        return isHandleValidSync(h) && validateLive() ? null : failure("denied");
+      };
+      const preflight = async (): Promise<ToolFailure | null> => {
+        const before = liveFailure();
+        if (before) return before;
+        if (!(await access(h))) return liveFailure() ?? failure("denied");
+        const afterAccess = liveFailure();
+        if (afterAccess) return afterAccess;
+        if (!(await validate())) return liveFailure() ?? failure("denied");
+        return liveFailure();
+      };
+      const task = (async (): Promise<R | ToolFailure> => {
         try {
           // The consumer may have queued this call just before returning. Give its completion
           // handler a chance to close the root before beginning any native work.
           await Promise.resolve();
-          if (controller.signal.aborted || closed || input.signal.aborted)
-            return failure("cancelled");
-          if (!access(h) || !validate()) return failure("denied");
-          const value = await this.origin.run(leaf, () => work(controller.signal));
+          const initial = (await preflight()) ?? liveFailure();
+          if (initial) return initial;
+          const execution = await this.origin.run(leaf, () =>
+            input.execution(h.binding, h.grant.scope, controller.signal),
+          );
+          delete execution.tools;
+          // Execution preparation and access checks may both await. Renew the scope checks,
+          // then check live handles and the deadline without another await before dispatch.
+          const ready = (await preflight()) ?? liveFailure();
+          if (ready) return ready;
+          const value = await this.origin.run(leaf, () => work(execution));
           const copy = this.origin.run(leaf, () => snapshot(value));
           if (copy === undefined || bytes(copy) > 65536) return failure("unavailable");
-          const result = this.origin.run(leaf, () => build(copy));
+          const result = await this.origin.run(leaf, () => build(copy));
           if (!result) return failure("denied");
           await this.origin.run(leaf, () =>
             this.audit({
@@ -491,22 +666,7 @@ export class ToolDiscoveryHost {
               count: "hits" in result ? result.hits.length : 1,
             }),
           );
-          if (
-            closed ||
-            input.signal.aborted ||
-            controller.signal.aborted ||
-            this.clock.now() - start >= 2000 ||
-            !access(h) ||
-            !validate()
-          )
-            return failure(
-              input.signal.aborted || closed
-                ? "cancelled"
-                : this.clock.now() - start >= 2000
-                  ? "timed_out"
-                  : "denied",
-            );
-          return result;
+          return (await preflight()) ?? liveFailure() ?? result;
         } catch {
           return failure("unavailable");
         }
@@ -518,23 +678,7 @@ export class ToolDiscoveryHost {
         this.active--;
       });
       let result = await Promise.race([task, interrupted]);
-      if (
-        result.status === "ok" &&
-        (closed ||
-          input.signal.aborted ||
-          controller.signal.aborted ||
-          this.clock.now() - start >= 2000 ||
-          !access(h) ||
-          !validate())
-      ) {
-        result = failure(
-          closed || input.signal.aborted
-            ? "cancelled"
-            : this.clock.now() - start >= 2000
-              ? "timed_out"
-              : "denied",
-        );
-      }
+      if (result.status === "ok") result = liveFailure() ?? result;
       cancelWait();
       stopTimer();
       if (!finished && result.status !== "ok") controller.abort();
@@ -565,10 +709,13 @@ export class ToolDiscoveryHost {
         if (operation !== "search" && operation !== "read") return failure("invalid_request");
         const list: ToolDescriptor[] = [];
         for (const binding of input.bindings) {
-          const handle = issueHandle(binding, operation);
+          if (closed || input.signal.aborted) return failure("cancelled");
+          const handle = await issueHandle(binding, operation);
           const issued = handle && handles.get(handle);
           if (handle && issued) list.push({ ...issued.grant.descriptor, handle });
         }
+        if (closed || input.signal.aborted) return failure("cancelled");
+        if (!input.currentBindings().includes(input.consumer)) return failure("denied");
         if (list.length > 32 || bytes({ status: "ok", tools: list }) > 8192)
           return failure("capacity");
         return { status: "ok", tools: list };
@@ -598,13 +745,24 @@ export class ToolDiscoveryHost {
         return dispatch(
           "search",
           h,
-          () => checked.every((v) => contains(v.h, v.item)),
-          async (signal) => {
-            const execution = input.execution(h.binding, h.grant.scope, signal);
-            delete execution.tools;
-            return h.binding.provides!.search!.run({ query, limit }, h.grant.scope, execution);
+          async () => {
+            if (checked.length === 0) return true;
+            const byHandle = new Map<Handle, string[]>();
+            for (const v of checked) {
+              const list = byHandle.get(v.h);
+              if (list) list.push(v.item);
+              else byHandle.set(v.h, [v.item]);
+            }
+            for (const [targetHandle, items] of byHandle) {
+              const allowed = await containsBatch(targetHandle, items);
+              if (!items.every((item) => allowed[item] === true)) return false;
+            }
+            return true;
           },
-          (value) => {
+          () => checked.every(({ h }) => isHandleValidSync(h)),
+          (execution) =>
+            h.binding.provides!.search!.run({ query, limit }, h.grant.scope, execution),
+          async (value) => {
             if (
               !shape(value, ["hits", "hasMore"]) ||
               !Array.isArray(value.hits) ||
@@ -612,18 +770,14 @@ export class ToolDiscoveryHost {
               value.hits.length > 10
             )
               return null;
-            const hits: Array<{ excerpt: string; attribution: string; readRef?: ToolReadRef }> = [];
-            let truncated = value.hasMore || value.hits.length > limit;
             for (const hit of value.hits) {
               if (
                 !shape(hit, ["itemKey", "excerpt", "attribution", "reader"]) ||
                 !validKey(hit.itemKey) ||
                 typeof hit.excerpt !== "string" ||
-                typeof hit.attribution !== "string" ||
-                !contains(h, hit.itemKey)
+                typeof hit.attribution !== "string"
               )
                 return null;
-              checked.push({ h, item: hit.itemKey });
               if (
                 hit.reader !== undefined &&
                 (!shape(hit.reader, ["name", "itemKey"]) ||
@@ -632,6 +786,16 @@ export class ToolDiscoveryHost {
               )
                 return null;
             }
+            const allowedHits = await containsBatch(
+              h,
+              value.hits.map((hit) => hit.itemKey),
+            );
+            for (const hit of value.hits) {
+              if (allowedHits[hit.itemKey] !== true) return null;
+              checked.push({ h, item: hit.itemKey });
+            }
+            const hits: Array<{ excerpt: string; attribution: string; readRef?: ToolReadRef }> = [];
+            let truncated = value.hasMore || value.hits.length > limit;
             for (const hit of value.hits.slice(0, limit)) {
               const excerpt = clip(hit.excerpt, 2048);
               if (excerpt !== hit.excerpt) truncated = true;
@@ -641,15 +805,15 @@ export class ToolDiscoveryHost {
               };
               if (hit.reader) {
                 const binding = input.bindings.find((b) => b.definition.name === hit.reader!.name);
-                const id = binding && issueHandle(binding, "read");
+                const id = binding && (await issueHandle(binding, "read"));
                 const reader = id && handles.get(id);
                 if (
                   reader &&
                   sameScope(h.grant.scope, reader.grant.scope) &&
-                  contains(reader, hit.reader.itemKey)
+                  (await contains(reader, hit.reader.itemKey))
                 ) {
                   checked.push({ h: reader, item: hit.reader.itemKey });
-                  const ref = issueRef(reader, hit.reader.itemKey, h, hit.itemKey);
+                  const ref = await issueRef(reader, hit.reader.itemKey, h, hit.itemKey);
                   if (ref) entry.readRef = ref;
                 }
               }
@@ -681,11 +845,12 @@ export class ToolDiscoveryHost {
         const ref = refs.get(itemRef);
         if (!h || h.operation !== "read" || !ref || ref.handle !== h)
           return auditFailure("read", "denied", started);
-        const validate = () => {
+        const validate = async () => {
           if (invalidRefs.has(ref)) return false;
           const allowed =
-            contains(h, ref.key) &&
-            (!ref.producer || (!!ref.producerKey && contains(ref.producer, ref.producerKey)));
+            (await contains(h, ref.key)) &&
+            (!ref.producer ||
+              (!!ref.producerKey && (await contains(ref.producer, ref.producerKey))));
           if (!allowed) invalidRefs.add(ref);
           return allowed;
         };
@@ -693,11 +858,8 @@ export class ToolDiscoveryHost {
           "read",
           h,
           validate,
-          async (signal) => {
-            const execution = input.execution(h.binding, h.grant.scope, signal);
-            delete execution.tools;
-            return h.binding.provides!.read!.run(ref.key, h.grant.scope, execution);
-          },
+          () => !invalidRefs.has(ref) && (!ref.producer || isHandleValidSync(ref.producer)),
+          (execution) => h.binding.provides!.read!.run(ref.key, h.grant.scope, execution),
           (value) => {
             if (
               !shape(value, ["itemKey", "text", "attribution", "truncated"]) ||
@@ -749,6 +911,11 @@ export class ToolDiscoveryHost {
         refs.clear();
       },
       selectItem: (readerHandle, itemKey) => {
+        if (closed || input.signal.aborted) return null;
+        const h = handles.get(readerHandle);
+        return h ? issueRefSync(h, itemKey) : null;
+      },
+      selectItemAsync: async (readerHandle, itemKey) => {
         if (closed || input.signal.aborted) return null;
         const h = handles.get(readerHandle);
         return h ? issueRef(h, itemKey) : null;

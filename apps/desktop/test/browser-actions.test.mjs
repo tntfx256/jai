@@ -3770,6 +3770,7 @@ test("send gate: fill's Enter in a send form is held after the fields are filled
 test("send gate: press Enter on a focused send control or message box is held; in a frame it is refused; elsewhere it is pressed", async () => {
   const { gated, page, open, timed, input } = setup();
   await open();
+  page.focusNode = "node-9";
   page.activeSends = "Send";
   const held = (await timed(gated().press({ key: "Enter" }))).result;
   assert.equal(
@@ -3783,6 +3784,76 @@ test("send gate: press Enter on a focused send control or message box is held; i
   page.activeSends = null;
   const pressed = (await timed(gated().press({ key: "Enter" }))).result;
   assert.equal(pressed.outcome.split(" · ")[0], "pressed Enter");
+});
+
+test("send gate: an async Enter approval is only for the focused control on the same page", async () => {
+  for (const changed of ["focus", "send", "document", "none"]) {
+    const { gated, page, open, timed, input, clock, dbg, asked } = setup();
+    await open();
+    page.focusNode = "node-9";
+    page.activeSends = "Send";
+    const { result } = await timed(
+      gated(async () => {
+        await clock.sleep(1);
+        if (changed === "focus") page.focusNode = "node-1";
+        if (changed === "send") page.activeSends = "Send to a different recipient";
+        if (changed === "document") dbg.emit("Page.frameNavigated", { frame: { id: "MAIN" } });
+        return { allowed: true };
+      }).press({ key: "Enter" }),
+    );
+    assert.equal(asked.length, 1);
+    if (changed === "none") {
+      assert.equal(result.isError, undefined);
+      assert.equal(input().filter((c) => c.params.key === "Enter").length, 2);
+    } else {
+      assert.equal(result.isError, true, changed);
+      assert.match(result.outcome, /Enter was not sent/);
+      assert.deepEqual(input(), [], changed);
+    }
+  }
+});
+
+test("send gate: async approval after typing or filling cannot submit another field", async () => {
+  for (const action of ["type", "fill"]) {
+    const { gated, page, open, timed, input, clock, asked } = setup();
+    await open();
+    page.sends = "Send";
+    const gate = gated(async () => {
+      await clock.sleep(1);
+      page.focusNode = "node-9";
+      return { allowed: true };
+    });
+    const { result } = await timed(
+      action === "type"
+        ? gate.type({ n: NAME, text: "Hello", submit: true })
+        : gate.fill({ fields: [{ n: NAME, text: "Hello" }], submit: true }),
+    );
+    assert.equal(asked.length, 1);
+    assert.equal(result.isError, true);
+    assert.match(result.outcome, /Enter was not sent/);
+    assert.deepEqual(
+      input().map((c) => c.method),
+      ["Input.insertText"],
+    );
+  }
+});
+
+test("send gate: async approval of the unchanged typed field still submits exactly once", async () => {
+  const { gated, page, open, timed, input, clock, asked } = setup();
+  await open();
+  page.sends = "Send";
+  const { result } = await timed(
+    gated(async () => {
+      await clock.sleep(1);
+      return { allowed: true };
+    }).type({ n: NAME, text: "Hello", submit: true }),
+  );
+  assert.equal(asked.length, 1);
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(
+    input().map((c) => c.method),
+    ["Input.insertText", "Input.dispatchKeyEvent", "Input.dispatchKeyEvent"],
+  );
 });
 
 test("send gate: an upload aimed at a control named for sending is held before the click that would open a chooser", async () => {

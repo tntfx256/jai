@@ -982,6 +982,28 @@ test("tiered client-side observation masking reclaims budget from rounds older t
   assert.match(roundsStored[3][0].content, /^payload-4:x+/);
 });
 
+test("abort during asynchronous context masking cannot start a further provider request", async () => {
+  const controller = new AbortController();
+  const base = scripted([{ calls: [call("only-one")] }, { text: ["should not run"] }], {
+    size: 24_500,
+    contextWindow: 10_000,
+  });
+  let sendsAtAbort;
+  base.maskObservations = async () => {
+    sendsAtAbort ??= base.log.sends.length;
+    controller.abort();
+    return 0;
+  };
+  await assert.rejects(
+    runRounds(base, {
+      signal: controller.signal,
+      tools: host(async () => ({ content: "x".repeat(2000), isError: false })),
+    }),
+  );
+  assert.notEqual(sendsAtAbort, undefined);
+  assert.equal(base.log.sends.length, sendsAtAbort);
+});
+
 test("when fewer than K rounds exist or masking cannot reclaim enough room, runRounds still escalates to CHECKPOINT_PROMPT", async () => {
   let maskCalls = 0;
   const base = scripted([{ calls: [call("only-one")] }, { text: ["Checkpoint: still full."] }], {

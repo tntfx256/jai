@@ -138,6 +138,76 @@ export function exchangeOf(
   return out;
 }
 
+/**
+ * Async version of `exchangeOf` for out-of-process Context plugins: when `context.shapeResults` is provided,
+ * shapes all stored tool results for this reply in one batched RPC call instead of N per-call calls.
+ */
+export async function exchangeOfAsync(
+  calls: readonly StoredCall[],
+  window: number | undefined,
+  held: (callId: string) => string | undefined = () => undefined,
+  context: ContextSlot = contextSystems[APP_CONTEXT],
+): Promise<ToolExchange[]> {
+  if (!context.shapeResults) return exchangeOf(calls, window, held, context);
+  const { share, keepLabels } = context.records;
+  const room = Number.isFinite(share)
+    ? Math.floor((window || UNKNOWN_WINDOW) * share) * CHARS_PER_TOKEN
+    : Infinity;
+  const reversed = [...calls].reverse();
+  const toShapeIndices: number[] = [];
+  const toShapeItems: { text: string; spillPath?: string }[] = [];
+  for (let i = 0; i < reversed.length; i++) {
+    const call = reversed[i];
+    const stored = call.result;
+    if (
+      stored === null ||
+      call.status === "interrupted" ||
+      call.status === "running" ||
+      (stored === "" && call.status === "error") ||
+      READ_LABELS.has(stored)
+    )
+      continue;
+    const path = spillPath(call.spill);
+    toShapeIndices.push(i);
+    toShapeItems.push({ text: stored, ...(path ? { spillPath: path } : {}) });
+  }
+  const shapedByIndex = new Map<number, string>();
+  if (toShapeItems.length > 0) {
+    const shaped = await context.shapeResults(toShapeItems);
+    for (let j = 0; j < toShapeIndices.length; j++) {
+      shapedByIndex.set(toShapeIndices[j], shaped[j] ?? toShapeItems[j].text);
+    }
+  }
+  const out: ToolExchange[] = [];
+  let used = 0;
+  for (let i = 0; i < reversed.length; i++) {
+    const call = reversed[i];
+    const stored = call.result;
+    const shapedText = shapedByIndex.get(i);
+    const entry: ToolExchange = {
+      id: call.id,
+      name: call.name,
+      arguments: argumentsOf(call.arguments),
+      result:
+        stored === null || call.status === "interrupted" || call.status === "running"
+          ? NO_RESULT
+          : stored === "" && call.status === "error"
+            ? FAILED
+            : READ_LABELS.has(stored)
+              ? (held(call.id) ?? NOT_KEPT)
+              : (shapedText ?? stored) +
+                spillOf(call.spill, shapedText ?? stored) +
+                (call.status === "complete" && ID_READS.has(call.name) ? IDS_ONLY : ""),
+      ...(call.status === "complete" ? {} : { isError: true as const }),
+      ...(keepLabels && stored !== null && READ_LABELS.has(stored) ? { label: stored } : {}),
+    };
+    used += exchangeChars([entry]);
+    if (used > room) break;
+    out.unshift(entry);
+  }
+  return out;
+}
+
 /** The providers whose turns share their tools' results when a chat moves between them: the user's own subscriptions. */
 const SUBSCRIPTIONS = new Set(["codex", "claude"]);
 /** Whether results a reply of provider `from` got may be sent to provider `to`. */

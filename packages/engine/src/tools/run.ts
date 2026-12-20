@@ -50,7 +50,7 @@ export interface TurnToolsOptions {
   currentBindings?: () => readonly ToolBinding[];
   maxCalls?: number;
   /** The context choice's own rule for a long result; the core's own limit and preview when absent. */
-  resultRule?: { chars: number; shape: ContextSlot["shapeResult"] };
+  resultRule?: { chars: number; shape?: ContextSlot["shapeResult"] };
   onActivity?: () => void;
   /** The text of a skill or memory a call read, by the stored call's ID: tool history keeps only a label of it. */
   onServed?: (callId: string, text: string) => void;
@@ -433,12 +433,12 @@ export class TurnTools {
     );
   }
 
-  #managedExecution(
+  async #managedExecution(
     binding: ToolBinding,
     route: Route,
     scope: Readonly<ToolScope>,
     signal: AbortSignal,
-  ): ToolExecution {
+  ): Promise<ToolExecution> {
     if (!this.#managedAvailable(binding, route, scope) || signal.aborted)
       throw Error("This tool is unavailable here.");
     const toolCallId = randomUUID();
@@ -454,7 +454,7 @@ export class TurnTools {
     };
     if (binding.capability)
       Object.assign(execution, {
-        [binding.capability]: this.capabilities[binding.capability]({
+        [binding.capability]: await this.capabilities[binding.capability]({
           route,
           toolCallId,
           signal,
@@ -513,7 +513,7 @@ export class TurnTools {
       signal.throwIfAborted();
       if (capabilityScope) {
         Object.assign(execution, {
-          [binding.capability!]: capability!({
+          [binding.capability!]: await capability!({
             route,
             toolCallId: localId,
             signal: AbortSignal.any([signal, capabilityScope.signal]),
@@ -571,12 +571,12 @@ export class TurnTools {
             spill = undefined;
           }
         }
-        if (this.resultRule) {
+        if (this.resultRule?.shape) {
           content = this.resultRule.shape(content, () => spill?.path);
           // A choice's preview calls the file the whole output, which it is not past the file's own cap.
           if (spill?.capped && content.includes(spill.path))
             content += `\n[That file holds only the first ${MAX_SPILL_BYTES} bytes.]`;
-        } else {
+        } else if (!this.resultRule) {
           content = spill
             ? formatSpillPreview(binding.definition.name, content, spill, maxResultChars)
             : bounded(content);
@@ -587,6 +587,9 @@ export class TurnTools {
         isError: result.isError === true,
         ...(spill ? { spill } : {}),
         ...(result.isError !== true && result.images?.length ? { images: result.images } : {}),
+        ...(result.isError !== true && result.proposalCard
+          ? { proposalCard: result.proposalCard }
+          : {}),
       };
       return {
         status: response.isError ? "error" : "complete",

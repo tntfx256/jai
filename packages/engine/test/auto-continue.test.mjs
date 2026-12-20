@@ -62,7 +62,7 @@ function fixture(t, { chat, check }, { autoContinue = true, limits, remember = f
     await tools.shutdown();
     rmSync(dir, { recursive: true, force: true });
   });
-  return { engine, requests, checks, turns };
+  return { engine, tools, requests, checks, turns };
 }
 /** A chat turn that runs one quick command, so it is checked. */
 const usesTool = async ({ tools }, label = "t") => {
@@ -712,4 +712,40 @@ test("after the user switches a Claude chat to Automatic, no check goes onto the
   assert.deepEqual(onPicked, [], "no work or loop check on the route no longer picked");
   const first = engine.getChat(chat.id).messages.find((m) => m.role === "assistant");
   assert.equal(first.metrics.work.state, "unknown");
+});
+
+test("shutdown during asynchronous work-check job inspection never persists a continuation", async (t) => {
+  let checkReturned = false;
+  let entered, release;
+  const inspection = new Promise((resolve) => (entered = resolve));
+  const gate = new Promise((resolve) => (release = resolve));
+  const { engine, tools } = fixture(t, {
+    chat: usesTool,
+    check: () => {
+      checkReturned = true;
+      return verdict("open");
+    },
+  });
+  const original = tools.listJobsAsync.bind(tools);
+  tools.listJobsAsync = async (id) => {
+    if (!checkReturned) return original(id);
+    entered();
+    await gate;
+    return [];
+  };
+  const chat = engine.createChat();
+  const sent = engine.send(chat.id, "Do the work", route.id).catch(() => {});
+  await inspection;
+  try {
+    await engine.shutdown();
+    await sent;
+    assert.equal(
+      engine.db
+        .prepare("SELECT count(*) AS n FROM events WHERE chat_id=? AND kind='continue'")
+        .get(chat.id).n,
+      0,
+    );
+  } finally {
+    release();
+  }
 });

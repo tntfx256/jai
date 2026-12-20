@@ -61,7 +61,11 @@ export const questionTools = {
 
 /** The engine's learning capability for one chat turn: memory_write against the learned store. */
 export interface LearningCapability {
-  write(request: MemoryWriteRequest): { content: string; isError?: boolean };
+  write(
+    request: MemoryWriteRequest,
+  ):
+    | { content: string; isError?: boolean; record?: string }
+    | Promise<{ content: string; isError?: boolean; record?: string }>;
 }
 export const learningTools = {
   memory_write: {
