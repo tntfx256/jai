@@ -533,7 +533,7 @@ test("the packaging step sets the usage descriptions, reads each back, and does 
     assert.ok(index >= 0, `${text} is in package-mac.mjs`);
     return index;
   };
-  assert.ok(at("setUsageDescriptions(plist)") < at("signApp(destination, identity)"));
+  assert.ok(at("setUsageDescriptions(plist)") < at("signApp(destination, identity,"));
   assert.ok(at('"CFBundleDisplayName"') < at("setUsageDescriptions(plist)"));
 });
 

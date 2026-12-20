@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  CODESIGN,
   SECURITY,
   checkSignature,
   execRunner,
@@ -9,9 +8,20 @@ import {
   parseIdentities,
   pinsCertificateName,
   signApp,
-  signHelper,
+  nestedCode,
+  findReleaseIdentity,
 } from "../scripts/mac-signing.mjs";
 import { readFileSync } from "node:fs";
+import { link, rm, symlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  appFixture,
+  fakeSigner,
+  OFFICIAL_ID,
+  DEVELOPMENT,
+  DEVELOPER_ID,
+  requirementFor,
+} from "./fixtures/mac-signing.mjs";
 
 // The signing helpers of package-mac.mjs against fake `security` and `codesign`: nothing here runs either, reads the Keychain or signs
 // anything. Every branch of the plan (identity choice, the build that fails rather than falls back, the checks after signing) has one.
@@ -235,182 +245,251 @@ test("a security command that fails is an error, never a quiet ad-hoc build", as
 
 /* ---------- Signing ---------- */
 
-const REQUIREMENT = (name = NICK) =>
-  `designated => anchor apple generic and certificate leaf[subject.CN] = "${name}" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */`;
-/** `codesign`, as the real one answers after a good signature, with parts replaced to break it. */
-function codesign({
-  requirement = REQUIREMENT(),
-  team = "TeamIdentifier=ABCDE12345",
-  fail = {},
-} = {}) {
-  return (file, args) => {
-    assert.equal(file, CODESIGN);
-    const step = args.includes("--sign")
-      ? "sign"
-      : args.includes("-r-")
-        ? "requirement"
-        : args.includes("-dv")
-          ? "info"
-          : "verify";
-    if (fail[step]) throw new Error(`codesign failed: ${fail[step]}`);
-    // The requirement goes to stdout and the rest of -d to stderr, as codesign does it.
-    if (step === "requirement")
-      return { stdout: requirement, stderr: `Executable=${APP}/Contents/MacOS/Electron\n` };
-    if (step === "info")
-      return {
-        stderr: `Identifier=io.tntfx.jai.desktop\n${team}\nSealed Resources version=2\n`,
-      };
-    return {};
-  };
-}
-
-test("it signs by SHA-1 with no hardened runtime and no entitlements, then checks the result", async () => {
-  const { run, calls } = fake(codesign());
-  const logged = [];
-  const result = await signApp(
-    APP,
-    { sha1: A, name: NICK },
-    { run, log: { log: (m) => logged.push(m), warn: () => {} } },
-  );
+test("development signs inside-out by SHA-1, with hardened runtime and narrowly assigned entitlements", async (t) => {
+  const { app, standalone, primary } = await appFixture(t);
+  const { run, calls, signed } = fakeSigner({ app });
+  const result = await signApp(app, DEVELOPMENT, { bundleId: OFFICIAL_ID, run, log: silent });
   assert.deepEqual(result, { adhoc: false, team: "ABCDE12345" });
-  assert.deepEqual(calls, [
-    [CODESIGN, "--force", "--deep", "--timestamp=none", "--sign", A, APP],
-    [CODESIGN, "-d", "-r-", APP],
-    [CODESIGN, "-dv", APP],
-    [CODESIGN, "--verify", "--deep", "--strict", APP],
-  ]);
-  for (const flag of ["-o", "--options", "--entitlements", "runtime"])
-    assert.equal(
-      calls[0].some((arg) => arg.includes(flag)),
-      false,
-      flag,
-    );
-  assert.ok(logged.some((m) => m.includes(NICK)));
+  const signs = calls.filter((call) => call.includes("--sign"));
+  const targets = signs.map((call) => call.at(-1));
+  assert.deepEqual(targets, [...(await nestedCode(app)), app]);
+  assert.equal(new Set(targets).size, targets.length);
+  for (const file of standalone) assert.ok(targets.includes(file));
+  for (const file of primary)
+    assert.ok(!targets.includes(file), "bundle signs its primary executable exactly once");
+  for (const call of signs) {
+    assert.ok(call.includes("runtime"));
+    assert.ok(call.includes("--timestamp=none"));
+    assert.ok(call.includes(DEVELOPMENT.sha1));
+    assert.ok(!call.includes("--deep"));
+  }
+  const entitlement = (file) => signed.get(file);
+  const jit = /com\.apple\.security\.cs\.allow-jit/;
+  const audio = /com\.apple\.security\.device\.audio-input/;
+  const events = /com\.apple\.security\.automation\.apple-events/;
+  for (const pattern of [jit, audio, events]) assert.match(entitlement(app), pattern);
+  for (const name of ["Electron Helper.app", "Electron Helper (Renderer).app"]) {
+    const xml = entitlement(path.join(app, "Contents/Frameworks", name));
+    assert.match(xml, jit);
+    assert.doesNotMatch(xml, audio);
+    assert.doesNotMatch(xml, events);
+  }
+  for (const name of ["Electron Helper (Plugin).app", "Electron Helper (GPU).app"])
+    assert.equal(entitlement(path.join(app, "Contents/Frameworks", name)), "");
+  assert.match(entitlement(path.join(app, "Contents/Resources/app/dist/speech-helper")), audio);
+  assert.doesNotMatch(
+    entitlement(path.join(app, "Contents/Resources/app/dist/speech-helper")),
+    jit,
+  );
+  for (const xml of signed.values())
+    assert.doesNotMatch(xml, /disable-library-validation|allow-unsigned-executable-memory/);
+  for (const file of standalone.filter((name) => !name.endsWith("speech-helper")))
+    assert.equal(entitlement(file), "");
+  for (const file of targets) {
+    const sign = calls.findIndex((call) => call.includes("--sign") && call.at(-1) === file);
+    const verify = calls.findIndex((call) => call.includes("--verify") && call.at(-1) === file);
+    assert.ok(sign < verify && calls[verify].includes("--strict"));
+    assert.equal(calls[verify].includes("--deep"), file === app);
+    for (const child of targets.filter((other) => other.startsWith(`${file}/`)))
+      assert.ok(targets.indexOf(child) < targets.indexOf(file));
+  }
 });
 
-test("a codesign failure fails the build and never falls back to ad hoc", async () => {
-  const { run, calls } = fake(codesign({ fail: { sign: "errSecInternalComponent" } }));
-  await assert.rejects(
-    signApp(APP, { sha1: A, name: NICK }, { run, log: silent }),
-    /errSecInternalComponent/,
-  );
-  assert.equal(calls.length, 1, "nothing after the failure");
-  assert.equal(
-    calls.some((call) => call.includes("-")),
-    false,
-    "no ad-hoc sign",
-  );
-});
-
-test("the requirement must be anchored at Apple, name the certificate and hold no cdhash", async () => {
-  const cases = [
-    ["a cdhash", `designated => cdhash H"0123456789abcdef0123456789abcdef01234567"`],
-    ["a cdhash beside the certificate", `${REQUIREMENT()} and cdhash H"01"`],
-    ["another certificate", REQUIREMENT(OTHER)],
-    ["no Apple anchor", `designated => certificate leaf[subject.CN] = "${NICK}"`],
-  ];
-  for (const [label, requirement] of cases) {
-    const { run } = fake(codesign({ requirement }));
+test("unexpected native code, missing expected code and symlinks fail before signing", async (t) => {
+  for (const mutate of [
+    async ({ code }) => code("Contents/Resources/unexpected.node"),
+    async ({ app }) => rm(path.join(app, "Contents/MacOS/Electron")),
+    async ({ app }) => symlink("/tmp", path.join(app, "Contents/Resources/untrusted")),
+    async ({ app }) => {
+      const alias = path.join(
+        app,
+        "Contents/Frameworks/Electron Framework.framework/Versions/Current",
+      );
+      await rm(alias);
+      await symlink("/tmp", alias);
+    },
+    async ({ app, standalone }) => {
+      const original = standalone[0];
+      await link(original, path.join(app, "unexpected-link"));
+    },
+    async ({ standalone }) => writeFile(standalone[0], "not Mach-O"),
+    async ({ app }) =>
+      rm(
+        path.join(
+          app,
+          "Contents/Resources/app/node_modules/node-pty/prebuilds/darwin-arm64/pty.node",
+        ),
+      ),
+  ]) {
+    const fixture = await appFixture(t);
+    await mutate(fixture);
+    const { run, calls } = fakeSigner({ app: fixture.app });
     await assert.rejects(
-      signApp(APP, { sha1: A, name: NICK }, { run, log: silent }),
+      signApp(fixture.app, DEVELOPMENT, { bundleId: OFFICIAL_ID, run, log: silent }),
+      /Unexpected|Missing|Expected|Incomplete/,
+    );
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("codesign failures and entitlement mismatches fail without a fallback", async (t) => {
+  const { app } = await appFixture(t);
+  for (const replies of [
+    {
+      sign: () => {
+        throw Error("errSecInternalComponent");
+      },
+    },
+    {
+      entitlements: () => ({
+        stdout:
+          "<plist><dict><key>com.apple.security.cs.disable-library-validation</key><true/></dict></plist>",
+      }),
+    },
+    {
+      verify: () => {
+        throw Error("a sealed resource is missing or invalid");
+      },
+    },
+  ]) {
+    const { run, calls } = fakeSigner({ app, replies });
+    await assert.rejects(
+      signApp(app, DEVELOPMENT, { bundleId: OFFICIAL_ID, run, log: silent }),
+      /errSecInternalComponent|Unexpected entitlements|sealed resource/,
+    );
+    assert.ok(!calls.some((call) => call.includes("--sign") && call.includes("-")));
+    assert.equal(calls.filter((call) => call.includes("--sign")).length, 1);
+  }
+});
+
+test("the development app requirement pins the certificate name and exact bundle ID with an Apple anchor", async () => {
+  const good = requirementFor(DEVELOPMENT, OFFICIAL_ID);
+  const cases = [
+    good.replace("anchor apple generic and ", ""),
+    `${good} and cdhash H"01"`,
+    good.replace(NICK, OTHER),
+    good.replace(OFFICIAL_ID, "com.example.other"),
+  ];
+  for (const requirement of cases) {
+    const { run } = fakeSigner({
+      app: APP,
+      replies: { requirement: () => ({ stdout: requirement }) },
+    });
+    await assert.rejects(
+      checkSignature(APP, DEVELOPMENT, { bundleId: OFFICIAL_ID, run }),
       /not the stable one/,
-      label,
     );
   }
-  const nothing = fake(codesign({ requirement: "Executable=/x\n" }));
+  const nothing = fakeSigner({ app: APP, replies: { requirement: () => ({ stdout: "" }) } });
   await assert.rejects(
-    signApp(APP, { sha1: A, name: NICK }, { run: nothing.run, log: silent }),
+    checkSignature(APP, DEVELOPMENT, { bundleId: OFFICIAL_ID, run: nothing.run }),
     /no designated requirement/,
   );
-  // A name with a quote in it is written escaped in a requirement.
-  const quirky = 'Apple Development: A "Quoted" Name (ABC)';
-  const ok = fake(
-    codesign({ requirement: REQUIREMENT('Apple Development: A \\"Quoted\\" Name (ABC)') }),
-  );
-  await signApp(APP, { sha1: A, name: quirky }, { run: ok.run, log: silent });
 });
 
-test("a name with non-ASCII characters is pinned as a quoted string or as the hex of its UTF-8 bytes", async () => {
+test("certificate CN pinning accepts quotes and non-ASCII names in quoted or hex form", async () => {
+  for (const name of [
+    'Apple Development: A "Quoted" Name (ABC)',
+    "Apple Development: Nikoo Çağ (ABCDE12345)",
+  ]) {
+    const identity = { sha1: A, name };
+    const { run } = fakeSigner({ app: APP, identity });
+    assert.equal(await checkSignature(APP, identity, { bundleId: OFFICIAL_ID, run }), "ABCDE12345");
+  }
   const name = "Apple Development: Nikoo Çağ (ABCDE12345)";
   const hex = Buffer.from(name, "utf8").toString("hex");
-  const quotedForm = `designated => anchor apple generic and certificate leaf[subject.CN] = "${name}" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */`;
-  const hexForm = `designated => anchor apple generic and certificate leaf[subject.CN] = 0x${hex} and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */`;
-  for (const [label, requirement] of [
-    ["quoted", quotedForm],
-    ["hex", hexForm],
-    ["hex, in capitals", hexForm.replace(hex, hex.toUpperCase())],
-    [
-      "hex, last in the requirement",
-      `designated => anchor apple generic and certificate leaf[subject.CN] = 0x${hex}`,
-    ],
+  assert.ok(pinsCertificateName(`certificate leaf[subject.CN] = 0x${hex}`, name));
+  assert.ok(pinsCertificateName(`certificate leaf[subject.CN] = 0x${hex.toUpperCase()}`, name));
+  assert.ok(!pinsCertificateName(`certificate leaf[subject.CN] = 0x${hex}41`, name));
+  assert.ok(
+    !pinsCertificateName(
+      `certificate leaf[subject.CN] = 0x${Buffer.from(NICK).toString("hex")}`,
+      NICK,
+    ),
+  );
+});
+
+test("signature checks require team, hardening, and exact signed identity", async () => {
+  const good = `Identifier=${OFFICIAL_ID}\nTeamIdentifier=ABCDE12345\nAuthority=${DEVELOPMENT.name}\nCodeDirectory v=20500 size=669 flags=0x10000(runtime) hashes=1+1 location=embedded\n`;
+  for (const [info, pattern] of [
+    [good.replace("ABCDE12345\n", "not set\n"), /no Team ID/],
+    [good.replace(OFFICIAL_ID, "com.example.other"), /Wrong signed bundle identifier/],
+    [good.replace("runtime", "none"), /Hardened runtime is missing/],
+    [good.replace(DEVELOPMENT.name, OTHER), /Wrong signing certificate/],
   ]) {
-    const { run } = fake(codesign({ requirement }));
-    const result = await signApp(APP, { sha1: A, name }, { run, log: silent });
-    assert.equal(result.team, "ABCDE12345", label);
+    const { run } = fakeSigner({ app: APP, replies: { info: () => ({ stderr: info }) } });
+    await assert.rejects(checkSignature(APP, DEVELOPMENT, { bundleId: OFFICIAL_ID, run }), pattern);
   }
-  // Another name, a longer name that starts with these bytes, and the wrong form of a non-ASCII name all fail.
-  const wrong = [
-    [
-      "another name's hex",
-      hexForm.replace(hex, Buffer.from(`${name}x`.replace("Ç", "C"), "utf8").toString("hex")),
-    ],
-    ["a longer name", hexForm.replace(hex, `${hex}41`)],
-    ["a cdhash beside it", `${hexForm} and cdhash H"01"`],
-    ["no hex digits", `designated => anchor apple generic and certificate leaf[subject.CN] = 0x`],
-  ];
-  for (const [label, requirement] of wrong) {
-    const { run } = fake(codesign({ requirement }));
+});
+
+test("release requires Developer ID category, team, and secure timestamp", async () => {
+  const good = requirementFor(DEVELOPER_ID, OFFICIAL_ID);
+  for (const requirement of [
+    good.replace("QWERTY1234", "OTHERTEAM1"),
+    good.replace("6.1.13", "6.1.12"),
+    good.replace("6.2.6", "6.2.1"),
+  ]) {
+    const { run } = fakeSigner({
+      app: APP,
+      identity: DEVELOPER_ID,
+      replies: { requirement: () => ({ stdout: requirement }) },
+    });
     await assert.rejects(
-      signApp(APP, { sha1: A, name }, { run, log: silent }),
+      checkSignature(APP, DEVELOPER_ID, { bundleId: OFFICIAL_ID, release: true, run }),
       /not the stable one/,
-      label,
     );
   }
-  // The hex form is for names that need it: an ASCII name is never printed as hex, so it is not accepted.
-  const ascii = "Apple Development: Nick Example (ABCDE12345)";
-  const asciiHex = Buffer.from(ascii, "utf8").toString("hex");
-  assert.equal(pinsCertificateName(`certificate leaf[subject.CN] = 0x${asciiHex}`, ascii), false);
-  assert.equal(pinsCertificateName(`certificate leaf[subject.CN] = "${ascii}"`, ascii), true);
-  assert.equal(pinsCertificateName(`certificate leaf[subject.CN] = 0x${hex}`, name), true);
-});
-
-test("the signed app must have a Team ID, and the bundle must verify", async () => {
-  for (const team of ["TeamIdentifier=not set", "Authority=nobody"]) {
-    const { run } = fake(codesign({ team }));
-    await assert.rejects(
-      signApp(APP, { sha1: A, name: NICK }, { run, log: silent }),
-      /has no Team ID/,
-      team,
-    );
-  }
-  const broken = fake(codesign({ fail: { verify: "a sealed resource is missing or invalid" } }));
-  await assert.rejects(
-    signApp(APP, { sha1: A, name: NICK }, { run: broken.run, log: silent }),
-    /a sealed resource is missing/,
-  );
-  // checkSignature stands alone too, and returns the team.
+  const { run } = fakeSigner({ app: APP, identity: DEVELOPER_ID });
   assert.equal(
-    await checkSignature(APP, { sha1: A, name: NICK }, { run: fake(codesign()).run }),
-    "ABCDE12345",
+    await checkSignature(APP, DEVELOPER_ID, { bundleId: OFFICIAL_ID, release: true, run }),
+    "QWERTY1234",
+  );
+  assert.deepEqual(await findReleaseIdentity(DEVELOPER_ID.name, { run }), DEVELOPER_ID);
+  const duplicate = fake(
+    security(valid(line(1, B, DEVELOPER_ID.name), line(2, C, DEVELOPER_ID.name))),
+  );
+  await assert.rejects(
+    findReleaseIdentity(DEVELOPER_ID.name, { run: duplicate.run }),
+    /unambiguous/,
+  );
+  await assert.rejects(findReleaseIdentity(NICK, { run }), /Developer ID/);
+  const missingTimestamp = fakeSigner({
+    app: APP,
+    identity: DEVELOPER_ID,
+    replies: {
+      info: () => ({
+        stderr: `Identifier=${OFFICIAL_ID}\nTeamIdentifier=QWERTY1234\nAuthority=${DEVELOPER_ID.name}\nCodeDirectory v=20500 size=669 flags=0x10000(runtime) hashes=1+1`,
+      }),
+    },
+  });
+  await assert.rejects(
+    checkSignature(APP, DEVELOPER_ID, {
+      bundleId: OFFICIAL_ID,
+      release: true,
+      run: missingTimestamp.run,
+    }),
+    /Secure timestamp/,
   );
 });
 
-test("with no identity it signs ad hoc, as before, with a loud warning, and verifies the bundle", async () => {
-  const { run, calls } = fake(codesign());
-  const warned = [];
-  const result = await signApp(APP, null, {
+test("ad hoc is marked as local development and release cannot select it", async (t) => {
+  const { app } = await appFixture(t);
+  const { run, calls } = fakeSigner({ app });
+  const warnings = [];
+  const result = await signApp(app, null, {
+    bundleId: OFFICIAL_ID,
     run,
-    log: { log: () => {}, warn: (m) => warned.push(m) },
+    log: { log: () => {}, warn: (m) => warnings.push(m) },
   });
   assert.deepEqual(result, { adhoc: true });
-  assert.deepEqual(calls, [
-    [CODESIGN, "--force", "--deep", "--sign", "-", APP],
-    [CODESIGN, "--verify", "--deep", "--strict", APP],
-  ]);
-  assert.equal(warned.length, 1);
-  assert.match(warned[0], /AD HOC/);
-  assert.match(warned[0], /Safe Storage Keychain item again/);
-  assert.match(warned[0], /Apple Development/);
+  assert.match(warnings[0], /AD HOC for local development/);
+  assert.match(warnings[0], /Safe Storage Keychain item/);
+  for (const call of calls.filter((item) => item.includes("--sign")))
+    assert.ok(call.includes("-") && !call.includes("--deep"));
+  await assert.rejects(
+    signApp(app, null, { bundleId: OFFICIAL_ID, release: true, run, log: silent }),
+    /Developer ID/,
+  );
 });
 
 test("the real runner returns stdout and stderr, and rejects with the tool's own words", async () => {
@@ -423,22 +502,6 @@ test("the real runner returns stdout and stderr, and rejects with the tool's own
 });
 
 /* ---------- Helpers inside the app ---------- */
-
-test("dictation's helper is signed on its own with the app's identity (or ad hoc), and verified", async () => {
-  const HELPER = `${APP}/Contents/Resources/app/dist/speech-helper`;
-  const signed = fake(codesign());
-  await signHelper(HELPER, { sha1: A, name: NICK }, { run: signed.run });
-  assert.deepEqual(signed.calls, [
-    [CODESIGN, "--force", "--timestamp=none", "--sign", A, HELPER],
-    [CODESIGN, "--verify", "--strict", HELPER],
-  ]);
-  const adhoc = fake(codesign());
-  await signHelper(HELPER, null, { run: adhoc.run });
-  assert.deepEqual(adhoc.calls, [
-    [CODESIGN, "--force", "--sign", "-", HELPER],
-    [CODESIGN, "--verify", "--strict", HELPER],
-  ]);
-});
 
 test("the package requires the built helper and signs it before the app", () => {
   const source = readFileSync(
@@ -456,8 +519,11 @@ test("the package requires the built helper and signs it before the app", () => 
     ["file-move", "build-file-helper"],
   ]) {
     assert.ok(requirements.includes(`path.join(desktop, "dist/${name}")`));
-    const helper = source.indexOf(`signHelper(path.join(target, "dist/${name}"), identity)`);
-    assert.ok(helper > 0 && helper < source.indexOf("signApp(destination, identity)"));
+    assert.ok(source.includes("signApp(destination, identity,"));
+    assert.match(
+      readFileSync(new URL("../scripts/mac-signing.mjs", import.meta.url), "utf8"),
+      new RegExp(`"${name}"`),
+    );
     assert.ok(build.includes(`node scripts/${script}.mjs`));
   }
 });

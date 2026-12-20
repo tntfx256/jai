@@ -15,7 +15,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artifactInventory } from "./artifact-inventory.mjs";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
-import { findIdentity, signApp, signHelper } from "./mac-signing.mjs";
+import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
 
 // Run by `pnpm package:mac` after `pnpm build`, which compiles the TypeScript to dist/ and builds the renderer there.
 const desktop = path.resolve(import.meta.dirname, "..");
@@ -98,8 +98,8 @@ function copyDependencies(fromDir, target, copied = new Set()) {
 /**
  * The Terminal's pty (docs/terminal-plan.md): `node-pty`, which the main process imports, so it must be in the app's own node_modules. The
  * package is 64 MB unpacked, most of it for Windows; what the app needs is its `lib`, its package.json and the macOS prebuilds, which are
- * N-API (one binary for any Electron). The tarball ships `spawn-helper` without the executable bit, so it is set here. Returns the two
- * programs to sign: `pty.node` and `spawn-helper` (each in Resources, where the app's --deep signature does not reach).
+ * N-API (one binary for any Electron). The tarball ships `spawn-helper` without the executable bit, so it is set here. Returns the native
+ * code paths for inspection; the shared signer inventories and signs them in Resources.
  */
 export function copyNodePty(target, fromDir = desktop) {
   const source = realpathSync(
@@ -229,7 +229,7 @@ async function packageMac() {
       }),
     );
   }
-  const ptyPrograms = copyNodePty(target);
+  copyNodePty(target);
   writeFileSync(
     path.join(target, "package.json"),
     JSON.stringify({
@@ -267,12 +267,6 @@ async function packageMac() {
     plist,
   ]);
   const frameworks = path.join(destination, "Contents/Frameworks");
-  const helperSuffixes = new Map([
-    ["Electron Helper.app", "helper"],
-    ["Electron Helper (GPU).app", "helper.gpu"],
-    ["Electron Helper (Plugin).app", "helper.plugin"],
-    ["Electron Helper (Renderer).app", "helper.renderer"],
-  ]);
   for (const [helper, suffix] of helperSuffixes) {
     const helperPlist = path.join(frameworks, helper, "Contents/Info.plist");
     if (existsSync(helperPlist))
@@ -288,12 +282,6 @@ async function packageMac() {
   cpSync(path.join(root, "NOTICE"), path.join(destination, "Contents/Resources/NOTICE.jai"));
   // Before the signature: the signature covers Info.plist.
   setUsageDescriptions(plist);
-  if (!rehearsal) {
-    await signHelper(path.join(target, "dist/speech-helper"), identity);
-    await signHelper(path.join(target, "dist/reminders-helper"), identity);
-    await signHelper(path.join(target, "dist/file-move"), identity);
-    for (const program of ptyPrograms) await signHelper(program, identity);
-  }
   if (process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
     const inventory = await artifactInventory(destination, { requireRenderer: true });
     writeFileSync(
@@ -301,7 +289,7 @@ async function packageMac() {
       JSON.stringify(inventory, null, 2) + "\n",
     );
   }
-  if (!rehearsal) await signApp(destination, identity);
+  if (!rehearsal) await signApp(destination, identity, { bundleId: appIdentity.bundle });
   console.log(destination);
 }
 

@@ -1,82 +1,41 @@
 import { createHash } from "node:crypto";
-import {
-  readFile,
-  readdir,
-  open,
-  writeFile,
-  access,
-  mkdtemp,
-  rm,
-  copyFile,
-} from "node:fs/promises";
+import { readFile, writeFile, access, mkdtemp, rm, copyFile } from "node:fs/promises";
 import { constants } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { execRunner } from "./mac-signing.mjs";
+import { execRunner, findReleaseIdentity, nestedCode, signApp } from "./mac-signing.mjs";
+import { packageIdentity } from "./app-identity.mjs";
 import { artifactInventory } from "./artifact-inventory.mjs";
 
-const CODESIGN = "/usr/bin/codesign";
 const XCRUN = "/usr/bin/xcrun";
 const SPCTL = "/usr/sbin/spctl";
+const releaseIdentitySelection = (identity) =>
+  typeof identity === "string" &&
+  (identity.startsWith("Developer ID Application:") || /^[A-Fa-f0-9]{40}$/.test(identity));
 
-/** Sign already-built nested code in caller-supplied inside-out order, then notarize and verify the app. */
-export async function releaseMac({
-  app,
-  nestedCode,
-  identity,
-  notaryProfile,
-  archive,
-  entitlements,
-  run = execRunner,
-}) {
+/** Sign already-built code using the shared inventory, then notarize and verify the app. */
+export async function releaseMac({ app, identity, notaryProfile, archive, run = execRunner }) {
   if (
     typeof app !== "string" ||
     !app.endsWith(".app") ||
-    !Array.isArray(nestedCode) ||
-    nestedCode.length === 0 ||
-    nestedCode.some(
-      (entry) =>
-        typeof entry !== "string" ||
-        !entry.startsWith(`${app}/`) ||
-        path.normalize(entry) !== entry,
-    ) ||
-    new Set(nestedCode).size !== nestedCode.length ||
     typeof identity !== "string" ||
-    !identity.startsWith("Developer ID Application:") ||
+    !releaseIdentitySelection(identity) ||
     typeof notaryProfile !== "string" ||
     !notaryProfile.trim() ||
     typeof archive !== "string" ||
     !archive.endsWith(".zip")
   )
     throw new Error(
-      "Release requires an app, its nested code, a Developer ID identity, notary profile and ZIP path.",
+      "Release requires an app, a Developer ID identity, notary profile and ZIP path.",
     );
-  for (const file of nestedCode) {
-    await run(CODESIGN, [
-      "--force",
-      "--options",
-      "runtime",
-      "--timestamp",
-      "--sign",
-      identity,
-      ...(entitlements && file.endsWith(".app") ? ["--entitlements", entitlements] : []),
-      file,
-    ]);
-    await run(CODESIGN, ["--verify", "--strict", file]);
-  }
-  await run(CODESIGN, [
-    "--force",
-    "--options",
-    "runtime",
-    "--timestamp",
-    "--sign",
-    identity,
-    ...(entitlements ? ["--entitlements", entitlements] : []),
-    app,
-  ]);
-  await run(CODESIGN, ["--verify", "--deep", "--strict", app]);
+  const certificate = await findReleaseIdentity(identity, { run });
+  await signApp(app, certificate, {
+    bundleId: packageIdentity("", { official: true }).bundle,
+    release: true,
+    run,
+  });
   await run("/usr/bin/ditto", ["-c", "-k", "--keepParent", app, archive]);
   const submission = await run(XCRUN, [
     "notarytool",
@@ -108,42 +67,6 @@ export async function sha256(file) {
     .digest("hex");
 }
 
-/** Discover Mach-O files and nested bundles without following symlinks. Sign children first. */
-export async function nestedCode(app) {
-  const found = [];
-  const magic = new Set([
-    "feedface",
-    "cefaedfe",
-    "feedfacf",
-    "cffaedfe",
-    "cafebabe",
-    "bebafeca",
-    "cafebabf",
-    "bfbafeca",
-  ]);
-  async function walk(directory) {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const file = path.join(directory, entry.name);
-      if (entry.isSymbolicLink()) continue;
-      if (entry.isDirectory()) {
-        await walk(file);
-        if (/\.(?:app|framework|xpc|bundle|plugin)$/.test(entry.name)) found.push(file);
-      } else if (entry.isFile()) {
-        const handle = await open(file, "r");
-        try {
-          const bytes = Buffer.alloc(4);
-          const { bytesRead } = await handle.read(bytes, 0, 4, 0);
-          if (bytesRead === 4 && magic.has(bytes.toString("hex"))) found.push(file);
-        } finally {
-          await handle.close();
-        }
-      }
-    }
-  }
-  await walk(path.join(app, "Contents"));
-  return found;
-}
-
 async function main() {
   const [mode, arg] = process.argv.slice(2);
   if (!arg || process.argv.length !== 4 || (mode !== "--rehearse" && mode !== "--release"))
@@ -159,11 +82,7 @@ async function main() {
   const identity = process.env.JAI_RELEASE_SIGN_IDENTITY;
   const notaryProfile = process.env.JAI_NOTARY_PROFILE;
   const source = process.env.JAI_SOURCE_SHA;
-  if (
-    !identity?.startsWith("Developer ID Application:") ||
-    !notaryProfile ||
-    !/^[a-f0-9]{40}$/.test(source ?? "")
-  )
+  if (!releaseIdentitySelection(identity) || !notaryProfile || !/^[a-f0-9]{40}$/.test(source ?? ""))
     throw Error(
       "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
     );
@@ -210,15 +129,11 @@ async function main() {
     const app = path.join(checkout, "release", "JAI.app");
     const stagedArchive = path.join(scratch, "JAI.zip");
     const inventory = await artifactInventory(app, { requireRenderer: true });
-    const code = await nestedCode(app);
-    const entitlements = path.join(checkout, "apps/desktop/scripts/release-entitlements.plist");
     await releaseMac({
       app,
-      nestedCode: code,
       identity,
       notaryProfile,
       archive: stagedArchive,
-      entitlements,
     });
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);

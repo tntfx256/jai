@@ -1,47 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { releaseMac } from "../scripts/release-mac.mjs";
+import { nestedCode } from "../scripts/mac-signing.mjs";
+import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
-import { releaseMac, nestedCode } from "../scripts/release-mac.mjs";
 
-const app = "/tmp/JAI.app";
-const options = {
-  app,
-  nestedCode: [`${app}/Contents/MacOS/helper`],
-  identity: "Developer ID Application: Example (ABCDEFGHIJ)",
-  notaryProfile: "fixture",
-  archive: "/tmp/JAI.zip",
-};
+async function setup(t, options = {}) {
+  const { app, root } = await appFixture(t);
+  const { run, calls } = fakeSigner({ app, identity: DEVELOPER_ID, ...options });
+  return {
+    app,
+    identity: DEVELOPER_ID.name,
+    notaryProfile: "fixture",
+    archive: path.join(root, "JAI.zip"),
+    run,
+    calls,
+  };
+}
 
-test("release signing rejects invalid inputs before executing commands", async () => {
-  const calls = [];
-  await assert.rejects(
-    releaseMac({
-      ...options,
-      identity: "Apple Development: Example",
-      run: (...args) => calls.push(args),
-    }),
-  );
-  assert.equal(calls.length, 0);
+test("release signing rejects invalid inputs before executing commands", async (t) => {
+  const options = await setup(t);
+  await assert.rejects(releaseMac({ ...options, identity: "Apple Development: Example" }));
+  assert.equal(options.calls.length, 0);
 });
 
-test("release signing verifies nested code and staples before making the final ZIP", async () => {
-  const calls = [];
-  await releaseMac({
-    ...options,
-    run: async (file, args) => {
-      calls.push([file, ...args]);
-      return { stdout: JSON.stringify({ status: "Accepted" }) };
-    },
-  });
-  assert.deepEqual(calls[0].slice(1, 6), [
-    "--force",
-    "--options",
-    "runtime",
-    "--timestamp",
-    "--sign",
-  ]);
+test("release shares the development signing inventory with secure timestamps, then notarizes and staples before making the final ZIP", async (t) => {
+  const options = await setup(t);
+  await releaseMac(options);
+  const { calls, app } = options;
+  const signs = calls.filter((call) => call.includes("--sign"));
+  assert.deepEqual(
+    signs.map((call) => call.at(-1)),
+    [...(await nestedCode(app)), app],
+  );
+  for (const call of signs) {
+    assert.deepEqual(call.slice(1, 7), [
+      "--force",
+      "--options",
+      "runtime",
+      "--timestamp",
+      "--sign",
+      DEVELOPER_ID.sha1,
+    ]);
+    assert.ok(!call.includes("--deep"));
+  }
   const submit = calls.findIndex((call) => call.includes("submit"));
   const staple = calls.findIndex((call) => call.includes("staple"));
   const validate = calls.findIndex((call) => call.includes("validate"));
@@ -49,44 +51,23 @@ test("release signing verifies nested code and staples before making the final Z
   assert.equal(calls.at(-1)[0], "/usr/bin/ditto");
 });
 
-test("notary failure stops release before stapling", async () => {
-  const calls = [];
+test("notary failure stops release before stapling", async (t) => {
+  const options = await setup(t);
   await assert.rejects(
     releaseMac({
       ...options,
-      run: async (file, args) => {
-        calls.push([file, ...args]);
+      run: async (file, args, config) => {
         if (args.includes("submit")) throw Error("notary failed");
+        return options.run(file, args, config);
       },
     }),
     /notary failed/,
   );
-  assert.ok(!calls.some((call) => call.includes("staple")));
+  assert.ok(!options.calls.some((call) => call.includes("staple")));
 });
 
-test("a completed but rejected notary submission never staples", async () => {
-  const calls = [];
-  await assert.rejects(
-    releaseMac({
-      ...options,
-      run: async (file, args) => {
-        calls.push([file, ...args]);
-        return { stdout: JSON.stringify({ status: "Invalid" }) };
-      },
-    }),
-    /did not accept/,
-  );
-  assert.ok(!calls.some((call) => call.includes("staple")));
-});
-
-test("nested code enumeration finds Mach-O and signs bundles after their contents", async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "jai-code-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const app = path.join(root, "JAI.app");
-  const helper = path.join(app, "Contents", "Frameworks", "Helper.app");
-  await mkdir(path.join(helper, "Contents", "MacOS"), { recursive: true });
-  const executable = path.join(helper, "Contents", "MacOS", "helper");
-  await writeFile(executable, Buffer.from("cffaedfe00000000", "hex"));
-  await symlink("/tmp", path.join(helper, "Contents", "external"));
-  assert.deepEqual(await nestedCode(app), [executable, helper]);
+test("a completed but rejected notary submission never staples", async (t) => {
+  const options = await setup(t, { notaryStatus: "Invalid" });
+  await assert.rejects(releaseMac(options), /did not accept/);
+  assert.ok(!options.calls.some((call) => call.includes("staple")));
 });
