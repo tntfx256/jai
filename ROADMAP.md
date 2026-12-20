@@ -1,16 +1,16 @@
 # Roadmap
 
-## Developer preview
+## First developer release
 
 - Portable JAI Core (`@tntfx/jai-core`, `@tntfx/jai-core-client`) and theme package (`@tntfx/jai-theme`), with independent Node, Python and Tauri UI examples.
-- Signed and notarized Apple silicon (arm64) macOS desktop preview with local workspace tools, attachments, chat history, Planner, schedules and connected accounts.
+- Apple silicon (arm64) macOS desktop with local workspace tools, attachments, chat history, Planner, schedules and connected accounts. Public download requires Developer ID signing and notarization.
 - ChatGPT account sign-in or user-provided OpenRouter/OrcaRouter API keys, local tool permissions, and separate desktop consent for background plan usage.
 - Versioned search and read capability contracts, scoped tool discovery, and standalone Memory retrieval with user-approved sources.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages. Native app-store distribution is a separate release.
 
 ## Plugin architecture
 
-The next release builds on the portable Core and theme packages. It will introduce separately installable plugins and guided setup using a fresh, separately owned profile and the versioned Core client interface. Previous local profiles remain available for compatible builds.
+The installed-plugin desktop builds on the portable Core and theme packages. It uses guided setup, separately installable plugins, a fresh profile and the versioned Core client interface. Local signed catalogs support development and verification. Previous local profiles remain available for compatible builds.
 
 1. **Engine contracts.** Asynchronous provider, slot and tool interfaces, explicit host composition, and an engine that can open with no installed plugins. Models and Context are required for sending. Optional slots can be empty.
 2. **Plugin store.** Signed plugin and pack formats, verified installation and updates, revocation, and recovery from interrupted installs.
