@@ -29,6 +29,7 @@ interface ModelsOptions {
   ): ReviewedProvider | undefined;
   consent: InstalledProvidersOptions["consent"];
   settingsAllowed: InstalledProvidersOptions["settingsAllowed"];
+  nativeKey?: InstalledProvidersOptions["nativeKey"];
   chatgptBackend?(binding: InstalledBinding): Promise<ChatGPTAccountBackend>;
   native?(policy: {
     allowed(binding: InstalledBinding, authority: Authority, method: string): boolean;
@@ -104,6 +105,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
         review,
         chatgpt: (binding) => accountBackends.get(binding.principal),
         native,
+        nativeKey: options.models.nativeKey,
         consent: options.models.consent,
         settingsAllowed: options.models.settingsAllowed,
       });

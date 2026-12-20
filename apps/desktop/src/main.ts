@@ -741,12 +741,29 @@ async function start() {
       },
       planner: installedPlanner?.planner,
       onUnavailable: (id) => console.warn(`Installed plugin unavailable: ${id}`),
+      onChanged: () => publish("jai:marketplace-changed"),
+      askNativePermission: async (request) => {
+        if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
+          return false;
+        const answer = await dialog.showMessageBox(window, {
+          type: "question",
+          message: request.title,
+          detail: `${request.detail}\n\nWorking folder: ${request.cwd}`,
+          buttons: ["Deny", "Allow Once"],
+          defaultId: 0,
+          cancelId: 0,
+        });
+        return answer.response === 1 && !request.signal.aborted;
+      },
     });
     engine = installedHost.engine;
     transport = installedHost.transport;
     marketplacePoll = setInterval(
       () => {
-        void installedHost?.marketplace.refresh().catch(() => {});
+        void installedHost?.marketplace
+          .refresh()
+          .then((result) => publish("jai:marketplace-changed", { catalog: result.catalog }))
+          .catch(() => publish("jai:marketplace-changed"));
       },
       3 * 60 * 60 * 1000,
     );

@@ -60,6 +60,7 @@ export function registerMarketplaceIpc(options: {
     const setting = input.setting;
     const kind = setting.kind;
     if (
+      kind === "connection" ||
       kind === "status" ||
       kind === "listAccounts" ||
       kind === "removeKey" ||

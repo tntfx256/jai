@@ -169,6 +169,7 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
     },
     modelSetting: async ({ lineage, setting }) => {
       calls.push(["model", lineage, setting.kind, setting.key]);
+      if (setting.kind === "connection") return { mode: "key" };
       if (setting.kind === "status")
         return [{ id: "openrouter", status: modelReady ? "connected" : "signed-out" }];
       if (setting.kind === "listAccounts") return [];

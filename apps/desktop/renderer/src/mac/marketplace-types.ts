@@ -52,6 +52,7 @@ export interface MarketplaceReview {
 }
 export type ModelSetting = {
   kind:
+    | "connection"
     | "status"
     | "listAccounts"
     | "saveKey"

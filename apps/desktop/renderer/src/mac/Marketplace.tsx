@@ -284,6 +284,9 @@ function ProviderConnection({
   market: MarketplaceController;
   onClose: () => void;
 }) {
+  const [connectionMode, setConnectionMode] = React.useState<"key" | "sign-in" | "external" | null>(
+    null,
+  );
   const [statuses, setStatuses] = React.useState<ProviderStatusSummary[]>([]),
     [accounts, setAccounts] = React.useState<ProviderAccountSummary[]>([]);
   const [key, setKey] = React.useState(""),
@@ -295,10 +298,22 @@ function ProviderConnection({
     [market.api, lineage],
   );
   const load = React.useCallback(async () => {
-    const [statusResult, accountResult] = await Promise.allSettled([
+    const [modeResult, statusResult, accountResult] = await Promise.allSettled([
+      invoke({ kind: "connection" }),
       invoke({ kind: "status" }),
       invoke({ kind: "listAccounts" }),
     ]);
+    if (
+      modeResult.status === "fulfilled" &&
+      modeResult.value &&
+      typeof modeResult.value === "object" &&
+      "mode" in modeResult.value &&
+      (modeResult.value.mode === "key" ||
+        modeResult.value.mode === "sign-in" ||
+        modeResult.value.mode === "external")
+    )
+      setConnectionMode(modeResult.value.mode);
+    else setError(true);
     if (statusResult.status === "fulfilled" && Array.isArray(statusResult.value))
       setStatuses(statusResult.value as ProviderStatusSummary[]);
     else setError(true);
@@ -324,8 +339,8 @@ function ProviderConnection({
       setBusy(null);
     }
   };
-  const keyProvider = plugin.id === "jai/openrouter" || plugin.id === "jai/orcarouter";
-  const signInProvider = plugin.id === "jai/chatgpt";
+  const keyProvider = connectionMode === "key";
+  const signInProvider = connectionMode === "sign-in";
   const connected = statuses.some((item) => item.status === "connected");
   return (
     <Dialog
@@ -399,7 +414,7 @@ function ProviderConnection({
                 Sign In
               </Action>
             )}
-            {!signInProvider && (
+            {connectionMode === "external" && (
               <p className="text-xs text-muted-foreground">
                 Connect in the installed provider’s supported sign-in mode, then refresh.
               </p>

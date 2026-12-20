@@ -5,6 +5,11 @@ import { createNativeShellRunner } from "@jai/native-shell/bash-jobs";
 import { toolImage } from "@jai/plugin-api/media";
 import { createChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-backend";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
+import {
+  NativeModelServices,
+  type NativeModelPermission,
+} from "@jai/plugin-host/native-model-services";
+import { providerReviews } from "./provider-reviews.ts";
 import type { PathRequest } from "@jai/plugin-host/native-tool-services";
 import type { AsyncSafeStorage } from "./router-key-store.ts";
 import { pluginSecretStore } from "./plugin-secret-store.ts";
@@ -28,6 +33,8 @@ interface Options {
   allowOutsidePath(request: PathRequest): Promise<boolean>;
   planner?: ReviewedInstalledCoreOptions["planner"];
   onUnavailable(id: string): void;
+  onChanged?(): void;
+  askNativePermission(request: NativeModelPermission): Promise<boolean>;
 }
 const inside = (root: string, target: string) => {
   const rel = relative(root, target);
@@ -51,6 +58,9 @@ export async function startInstalledDesktop(options: Options) {
   const check = (binding: InstalledBinding) => {
     if (!host.runtime.isApproved(binding)) throw new Error("Plugin approval changed");
   };
+  const reviews = providerReviews(options.profile, (binding) =>
+    secrets.get(keyFor(binding, "native-api-key"), () => check(binding)),
+  );
   const protection = {
     seal: async (plaintext: string) => {
       if (!(await options.safeStorage.isAsyncEncryptionAvailable()))
@@ -74,6 +84,7 @@ export async function startInstalledDesktop(options: Options) {
     admission: { apiVersion: "1.0.0" },
     authorizeJournal() {},
     onUnavailable: options.onUnavailable,
+    onChanged: options.onChanged,
     secrets,
     planner: options.planner,
     models: {
@@ -82,15 +93,23 @@ export async function startInstalledDesktop(options: Options) {
           version.source !== "marketplace" ||
           !version.entry ||
           !isOfficialPublisher(options.config, version.entry.identity, version.publisherAnchors)
-        )
-          return undefined;
+        ) {
+          const reviewed = reviews.review(binding, version);
+          if (reviewed?.kind === "native") {
+            mkdirSync(reviewed.configuration.tmp, { recursive: true, mode: 0o700 });
+            const state = lstatSync(reviewed.configuration.tmp);
+            if (!state.isDirectory() || state.isSymbolicLink() || state.mode & 0o077)
+              throw new Error("Unsafe native provider temporary directory");
+          }
+          return reviewed;
+        }
         if (binding.id === "jai/chatgpt") return { kind: "chatgpt" };
         if (binding.id === "jai/openrouter" || binding.id === "jai/orcarouter")
           return {
             kind: "keyed",
             provider: binding.id === "jai/openrouter" ? "openrouter" : "orcarouter",
           };
-        return undefined;
+        return reviews.review(binding, version);
       },
       consent(_binding, invocation) {
         const email = host?.engine.externalEmailContext(invocation.chatId) ?? true;
@@ -104,6 +123,17 @@ export async function startInstalledDesktop(options: Options) {
         };
       },
       settingsAllowed: () => true,
+      native: (policy) =>
+        new NativeModelServices({
+          ...policy,
+          configuration: reviews.configuration,
+          askPermission: (_binding, _authority, request) => options.askNativePermission(request),
+        }),
+      nativeKey: async (binding, value) => {
+        if (value === null)
+          await secrets.delete(keyFor(binding, "native-api-key"), () => check(binding));
+        else await secrets.set(keyFor(binding, "native-api-key"), value, () => check(binding));
+      },
       chatgptBackend: (binding) =>
         createChatGPTAccountBackend({
           profile: options.profile,
@@ -149,8 +179,10 @@ export async function startInstalledDesktop(options: Options) {
       try {
         return await host.modelSettings(lineage, setting);
       } finally {
-        if (setting.kind !== "status" && setting.kind !== "listAccounts")
+        if (!["connection", "status", "listAccounts"].includes(setting.kind)) {
           void host.engine.accountChanged();
+          options.onChanged?.();
+        }
       }
     },
     async readiness() {

@@ -38,7 +38,7 @@ export interface ProviderConsent {
   incomingEmail: boolean;
 }
 export type ProviderSetting =
-  | { kind: "status" | "listAccounts" | "removeKey" | "cancelSignIn" }
+  | { kind: "connection" | "status" | "listAccounts" | "removeKey" | "cancelSignIn" }
   | { kind: "saveKey"; key: string }
   | { kind: "useAccount" | "signOut"; accountId: string }
   | { kind: "signIn"; accountId?: string };
@@ -54,6 +54,7 @@ export interface InstalledProvidersOptions {
   /** The host's verified, lineage-specific protected backend. Must return the same instance while authorized. */
   chatgpt?(binding: InstalledBinding): ChatGPTAccountBackend | undefined;
   native?: NativeModelServices;
+  nativeKey?(binding: InstalledBinding, value: string | null): Promise<void>;
   /** A current user/host grant for this particular Core invocation; absent or false denies all model work. */
   consent(
     binding: InstalledBinding,
@@ -674,6 +675,16 @@ export class InstalledProviders {
     )
       throw denied();
     const { proxy, review } = prepared;
+    const nativeKey = review.kind === "native" && review.configuration.mode === "api-key";
+    if (setting.kind === "connection")
+      return {
+        mode:
+          review.kind === "keyed" || nativeKey
+            ? "key"
+            : review.kind === "chatgpt"
+              ? "sign-in"
+              : "external",
+      };
     if (setting.kind === "cancelSignIn") {
       if (!proxy.cancelSignIn) throw denied();
       await proxy.cancelSignIn();
@@ -681,7 +692,7 @@ export class InstalledProviders {
     }
     const mutation = setting.kind !== "status" && setting.kind !== "listAccounts";
     if (
-      (["saveKey", "removeKey"].includes(setting.kind) && review.kind !== "keyed") ||
+      (["saveKey", "removeKey"].includes(setting.kind) && review.kind !== "keyed" && !nativeKey) ||
       (["useAccount", "signIn", "signOut"].includes(setting.kind) && review.kind !== "chatgpt") ||
       (setting.kind === "saveKey" &&
         (!setting.key.trim() || Buffer.byteLength(setting.key) > 16_384))
@@ -694,6 +705,14 @@ export class InstalledProviders {
         for (const a of this.#scopes.values()) if (a.prepared === prepared) this.#retire(a);
         this.#replaceAccounts(prepared, []);
         this.#options.claims.refresh(binding, []);
+      }
+      if (nativeKey && (setting.kind === "saveKey" || setting.kind === "removeKey")) {
+        if (!this.#options.nativeKey) throw denied();
+        await this.#options.native?.stopBinding(binding);
+        if (!this.#options.current(binding)) throw denied();
+        if (setting.kind === "saveKey" && !/^[!-~]{1,512}$/.test(setting.key)) throw denied();
+        await this.#options.nativeKey(binding, setting.kind === "saveKey" ? setting.key : null);
+        return;
       }
       return await this.#withHost(
         prepared,

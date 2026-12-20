@@ -78,6 +78,12 @@ JAI_MARKETPLACE_CONFIG=/absolute/path/public-marketplace.json JAI_UNSIGNED_PACKA
 
 A packaged app uses its embedded root configuration. The source entry accepts explicitly configured local loopback fixtures. Never point a test launch at an existing JAI profile.
 
+### Developer-reviewed providers
+
+The desktop host gives the three JAI catalog providers their reviewed credential and billing adapters. For other providers, a developer can add `provider-reviews.json` to their new profile before starting JAI, then install the exact reviewed plugin through Marketplace or local import. Set the file's permissions to `0600`. The file is an array of reviews. A generic provider review contains `id`, `sha256` (the package digest), `kind` (`generic`), `billing` (`api-key` or `subscription`), `accounts` (objects containing `id` and `identity`) and `routes` (objects containing `id`, `model` and `accountId`). Account and route IDs start with the provider's declared route name followed by `:`. The host admits only the listed models and accounts, for an explicit user pick, and gives no official provider credentials or automatic paid routing access. Updating the package requires review of its new digest.
+
+The local-only Claude and Antigravity packages use `kind: "native"` with their exact `id` and `sha256`, `mode` (`native-login` or `api-key`), `accountId`, `command` (the absolute real path of the installed CLI), `home`, `path` (absolute executable search directories), and `models` (the reviewed model IDs). Native login uses the explicitly selected CLI home. API-key mode uses separate temporary homes and a protected key entered in JAI. JAI does not extract CLI tokens or choose an authentication mode automatically. No secret belongs in this file. Public listing of these adapters remains subject to provider distribution approval.
+
 ## Independent Core and themes
 
 Use [Build a UI](core-api.md) for the local package build, SDK and private pipe examples, and [Make a theme](themes.md) for theme authoring. Run `pnpm test:core-contract` for the focused Core transport checks. Build the four local tarballs from the root:

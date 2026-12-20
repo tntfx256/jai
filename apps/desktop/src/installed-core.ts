@@ -79,6 +79,7 @@ export interface InstalledCoreOptions extends Pick<
     supervisor: () => PluginSupervisor,
     transport: Transport,
   ): InstalledRuntimeOptions["policy"];
+  onChanged?(): void;
   beforeClose?(engine: ChatEngine): void | Promise<void>;
   withdraw(engine: ChatEngine, bindings: readonly InstalledBinding[]): void | Promise<void>;
 }
@@ -312,13 +313,19 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         return { HOME: cwd, TMPDIR: temporary };
       },
       holdAdmission: (held) => core.holdPluginAdmission(held),
-      publish: (state, values, ready) => registry.publish(state, values, ready),
+      publish: async (state, values, ready) => {
+        await registry.publish(state, values, ready);
+        options.onChanged?.();
+      },
       withdraw: async (affected) => {
         await managedTools?.withdraw(affected);
         await options.withdraw(core, affected);
       },
       authorizeJournal: options.authorizeJournal,
-      onUnavailable: options.onUnavailable,
+      onUnavailable: (id, status) => {
+        options.onUnavailable(id, status);
+        options.onChanged?.();
+      },
     }));
     marketplace = new PluginMarketplace({
       ledger: store,
