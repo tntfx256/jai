@@ -605,3 +605,24 @@
 .sl-web-starter .sl-web-wallpaper {
   --page-h: 1420px !important;
 }
+/* The existing accent/white pair is below 4.5:1 for small action text. Keep the JAI palette and reuse its accessible link and page roles. */
+.sl-primary {
+  background: var(--link);
+  color: var(--on);
+}
+.sl-primary:not(:disabled):hover {
+  background: var(--t-accent);
+  color: var(--on);
+}
+[data-theme="dark"] .sl-primary {
+  background: var(--accent);
+  color: var(--page);
+}
+[data-theme="dark"] .sl-primary:not(:disabled):hover {
+  background: var(--link);
+  color: var(--page);
+}
+.sl-phone button,
+.sl-site-mobile button {
+  min-height: 44px;
+}
