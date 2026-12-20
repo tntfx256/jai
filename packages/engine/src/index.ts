@@ -4814,6 +4814,34 @@ export class ChatEngine extends EventEmitter {
     this.skillSlots = pools.skills;
     this.loggerSlots = pools.logger;
     this.instructionSlots = pools.instructions;
+    if (this.planner !== planner || !this.#managedPluginSlots) {
+      // A pending proposal is an approval of the organizer generation that produced it. Do not transfer it to a replacement.
+      // Interrupted writes retain their own native receipt and outcome; never relabel them as a declined proposal.
+      for (const pending of this.plannerApplying.values()) pending.abort("cancelled");
+      const asking = this.db
+        .prepare(
+          "SELECT p.decision_id AS decisionId, p.chat_id AS chatId FROM planner_proposals p JOIN decisions d ON d.id=p.decision_id WHERE p.state='asking' AND d.state='open'",
+        )
+        .all() as { decisionId: string; chatId: string }[];
+      this.transaction(() => {
+        const close = this.db.prepare(
+          "UPDATE decisions SET state='cancelled',closed_at=? WHERE id=? AND state='open'",
+        );
+        for (const { decisionId } of asking) {
+          const proposal = this.plannerStore.byDecision(decisionId);
+          if (!proposal) continue;
+          this.plannerStore.set(proposal.id, "failed", {
+            ...proposal.change,
+            state: "failed",
+            reason: "The Planner plugin changed before approval. Nothing was changed.",
+            undoable: false,
+          });
+          close.run(new Date().toISOString(), decisionId);
+        }
+      });
+      for (const chatId of new Set(asking.map((item) => item.chatId)))
+        this.emitChange(chatId, "decision");
+    }
     this.planner = planner;
     this.defaultRouter = "none@1";
     this.defaultMemory = NONE_MEMORY;

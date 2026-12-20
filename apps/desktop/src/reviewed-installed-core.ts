@@ -36,6 +36,21 @@ interface ModelsOptions {
     modelAllowed(binding: InstalledBinding, authority: Authority, model: string): boolean;
   }): NativeModelServices;
 }
+/** The installed Planner adapter exposes a fixed read and approved-write contract. Its manifest must declare both. */
+function reviewedOrganizer(manifest: JaiPluginManifest): boolean {
+  if (!manifest.kinds.includes("organizer")) return false;
+  const read = manifest.operations.find((operation) => operation.id === "planner.read");
+  const change = manifest.operations.find((operation) => operation.id === "planner.change");
+  return (
+    manifest.operations.length === 2 &&
+    read?.effect === "read" &&
+    change?.effect === "change" &&
+    read.default === "ask" &&
+    change.default === "ask" &&
+    Object.keys(read.overrides).length === 0 &&
+    Object.keys(change.overrides).length === 0
+  );
+}
 interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approve" | "onProgress"> {
   services: PlannerHostServices;
 }
@@ -116,7 +131,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           return new Map([
             ...slots.outbound(manifest),
             ...providers.outbound(binding, manifest),
-            ...(manifest.kinds.includes("organizer") && options.planner ? plannerMethods : []),
+            ...(reviewedOrganizer(manifest) && options.planner ? plannerMethods : []),
           ]);
         },
         services(binding) {
@@ -124,7 +139,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           return new Map([
             ...slots.services(manifest),
             ...providers.services(binding, manifest),
-            ...(manifest.kinds.includes("organizer") && options.planner
+            ...(reviewedOrganizer(manifest) && options.planner
               ? options.planner.services.services()
               : []),
           ]);
@@ -156,6 +171,10 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
         return { ...standard, ...models };
       }
       if (manifest.kinds.includes("organizer")) {
+        if (!reviewedOrganizer(manifest))
+          throw new Error(
+            "Organizer operation declarations were not approved for the Planner adapter",
+          );
         if (!options.planner) throw new Error("Planner host services are unavailable");
         const organizer = plannerProxy({ supervisor, binding, ...options.planner });
         organizers.set(binding.principal, organizer);
