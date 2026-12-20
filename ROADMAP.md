@@ -10,12 +10,12 @@
 
 ## Plugin architecture
 
-The next release builds on the portable Core and theme packages. It will introduce separately installable plugins and guided setup while preserving the local chat database and the versioned Core client interface.
+The next release builds on the portable Core and theme packages. It will introduce separately installable plugins and guided setup using a fresh, separately owned profile and the versioned Core client interface. Previous local profiles remain available for compatible builds.
 
 1. **Engine contracts.** Asynchronous provider, slot and tool interfaces, explicit host composition, and an engine that can open with no installed plugins. Models and Context are required for sending. Optional slots can be empty.
 2. **Plugin store.** Signed plugin and pack formats, verified installation and updates, revocation, and recovery from interrupted installs.
 3. **Plugin host.** Isolated plugin processes, scoped host services, lifecycle and permission management.
-4. **Official plugins.** Package and test the supported model, context, memory, skill, tool, instruction and logging plugins. Preserve chats while onboarding existing users to the new connection flow.
+4. **Official plugins.** Package and test the supported model, context, memory, skill, tool, instruction and logging plugins. Use a fresh connection flow in the new profile.
 5. **Marketplace.** A catalog of available plugins and packs, with publisher, compatibility and trust information.
 6. **Desktop setup.** First-run plugin selection and setup, installed-plugin settings, and an empty installation before the user selects plugins.
 7. **Release.** Verify signed artifacts, security and recovery, provider requirements, licensing, independent Core clients and the Marketplace before public distribution.

@@ -59,6 +59,10 @@ The unsigned bundle is for inspecting files and license inventory. Generate the 
 
 Mobile is development source only. Use a unique app ID in `apps/mobile/mobile.config.local.json` before generating native projects. The mobile build does not embed OAuth client credentials. Native SDK and device support will be verified before a mobile release.
 
+## Plugin packages
+
+See [Plugin packages](plugins.md) for local packaging, signed metadata, capability declarations and recovery. No production signing key or live account is needed to exercise the package fixtures.
+
 ## Independent Core and themes
 
 Use [Build a UI](core-api.md) for the local package build, SDK and private pipe examples, and [Make a theme](themes.md) for theme authoring. Run `pnpm test:core-contract` for the focused Core transport checks. Build the four local tarballs from the root:

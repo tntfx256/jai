@@ -24,6 +24,7 @@ JAI stores chats locally. Agents can use tools with your operating-system permis
 - [Architecture](docs/public/architecture.md)
 - [Build a UI](docs/public/core-api.md)
 - [Make a theme](docs/public/themes.md)
+- [Plugin packages](docs/public/plugins.md)
 - [Development](docs/public/development.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
@@ -34,4 +35,4 @@ JAI stores chats locally. Agents can use tools with your operating-system permis
 
 JAI’s concept, architecture, design and ecosystem are by Nick Babaei. Its original implementation code was generated with AI under his direction. Nick maintains the project and is accountable for its review and releases. See [NOTICE](NOTICE) for attribution.
 
-JAI was developed privately before this initial public source snapshot. Future changes are tracked in this repository. Mobile store distribution, an external plugin marketplace, and standalone Memory are in development. Tool capability discovery currently has fixture coverage and no live adapters.
+JAI was developed privately before this initial public source snapshot. Future changes are tracked in this repository. Mobile store distribution, an external plugin marketplace, and standalone Memory are in development. The installed-plugin architecture has local package and isolated process fixtures, including separately granted Web search and read capabilities.
