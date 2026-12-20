@@ -98,27 +98,64 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
   let marketplace: PluginMarketplace | undefined;
   let managedTools: ManagedTools | undefined;
   let closing: Promise<void> | undefined;
-  const close = () =>
-    (closing ??= (async () => {
-      marketplace?.close();
-      try {
-        engine?.holdPluginAdmission(true);
-        await managedTools?.close();
-        await engine?.shutdown();
-        if (engine) await options.beforeClose?.(engine);
-      } finally {
+  let ownershipReleased = false;
+  let ledgerClosed = false;
+  const close = () => {
+    if (closing) return closing;
+    closing = (async () => {
+      const failures: unknown[] = [];
+      const attempt = async (operation: () => void | Promise<unknown>) => {
         try {
+          await operation();
+        } catch (error) {
+          failures.push(error);
+        }
+      };
+      marketplace?.close();
+      engine?.holdPluginAdmission(true);
+      // Each independent cleanup runs even if another reported an error.
+      await attempt(() => managedTools?.close());
+      await attempt(() => engine?.shutdown());
+      if (engine) await attempt(() => options.beforeClose?.(engine!));
+      if (!ledgerClosed)
+        await attempt(async () => {
           if (runtime) await runtime.close();
           else ledger?.close();
-        } finally {
+          ledgerClosed = true;
+        });
+      if (engine?.db.isOpen) {
+        await attempt(async () => {
+          let timer: ReturnType<typeof setTimeout> | undefined;
           try {
-            engine?.close();
+            await Promise.race([
+              engine!.whenIdle(),
+              new Promise<never>((_, reject) => {
+                timer = setTimeout(
+                  () => reject(new Error("Core shutdown is waiting for active work")),
+                  10_000,
+                );
+                timer.unref();
+              }),
+            ]);
+            if (engine!.runs.size) throw new Error("Core still has active turns");
+            await engine!.close();
           } finally {
-            unlock();
+            if (timer) clearTimeout(timer);
           }
-        }
+        });
       }
-    })());
+      if (ledgerClosed && !engine?.db.isOpen && !ownershipReleased) {
+        unlock();
+        ownershipReleased = true;
+      }
+      if (failures.length)
+        throw new AggregateError(failures, "Installed Core shutdown needs attention");
+    })();
+    void closing.catch(() => {
+      if (!ownershipReleased) closing = undefined;
+    });
+    return closing;
+  };
   try {
     const transport = createTransport();
     const toolRegistry = new ToolRegistry();
@@ -181,23 +218,39 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       "memory.selectLessons",
       "memory.write",
       "tool.execute",
+      "tool.search",
+      "tool.read",
       "planner.calendar",
       "planner.todos",
       "planner.mailRead",
       "planner.mailSearch",
+    ]);
+    const semanticMethods = new Set([
+      "context.prepare",
+      "router.route",
+      "skills.select",
+      "instructions.place",
+      "logger.close",
+      "memory.recall",
+      "memory.write",
+      "tool.execute",
+      "tool.search",
+      "tool.read",
     ]);
     const observe = (
       binding: InstalledBinding,
       authority: Authority,
       method: string,
       result: Value,
+      qualified = false,
     ) => {
       const scope = core.currentPluginInvocation();
       if (
         !scope ||
         scope.purpose !== "turn" ||
         scope.turnId !== authority.turnId ||
-        !qualifyingMethods.has(method)
+        !qualifyingMethods.has(method) ||
+        (semanticMethods.has(method) && !qualified)
       )
         return;
       if (
@@ -243,9 +296,9 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
             ...policy.services(binding),
             ...(managedTools?.services(binding, manifestFor(binding)) ?? []),
           ]),
-        onUse(binding, authority, method, result) {
-          policy.onUse?.(binding, authority, method, result);
-          observe(binding, authority, method, result);
+        onUse(binding, authority, method, result, qualified) {
+          observe(binding, authority, method, result, qualified);
+          policy.onUse?.(binding, authority, method, result, qualified);
         },
       },
       environment: (cwd) => {
@@ -284,7 +337,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       close,
     };
   } catch (error) {
-    await close();
+    try {
+      await close();
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], "Installed Core startup and cleanup failed");
+    }
     throw error;
   }
 }

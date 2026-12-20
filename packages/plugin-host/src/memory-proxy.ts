@@ -181,6 +181,7 @@ export async function memoryProxy({
       () => lookup(operationId, allowed),
     );
     if (!memoryMethods.get(method)?.result(result)) throw new PluginRpcError("OUTCOME_UNKNOWN");
+    if (method === "memory.write") supervisor.recordUse(binding, allowed.authority, method, result);
     return result as unknown as T;
   }
   const status = async (operationId: string): Promise<MemoryMutationStatus> => {
@@ -218,12 +219,14 @@ export async function memoryProxy({
       )) as unknown as (RecallCandidate & { score: number })[];
       const originals = new Map(memories.map((m) => [m.source, m]));
       const seen = new Set<string>();
-      return values.map((hit) => {
+      const hits = values.map((hit) => {
         const original = originals.get(hit.source);
         if (!original || seen.has(hit.source)) throw new PluginRpcError("INVALID_ARGUMENT");
         seen.add(hit.source);
         return { ...original, score: hit.score };
       });
+      supervisor.recordUse(binding, allowed.authority, method, toWire(hits));
+      return hits;
     } finally {
       close?.();
     }

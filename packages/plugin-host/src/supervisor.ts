@@ -49,7 +49,13 @@ export interface PluginPolicy {
   services(binding: InstalledBinding): ReadonlyMap<string, Service>;
   onStatus(binding: InstalledBinding, status: PluginStatus): void;
   /** Observe only a validated actual method result. Host lifecycle accounting must not change its outcome. */
-  onUse?(binding: InstalledBinding, authority: Authority, method: string, result: Value): void;
+  onUse?(
+    binding: InstalledBinding,
+    authority: Authority,
+    method: string,
+    result: Value,
+    qualified?: boolean,
+  ): void;
 }
 interface Active {
   binding: InstalledBinding;
@@ -274,6 +280,25 @@ export class PluginSupervisor {
     };
   }
 
+  /** Host adapters call this only after semantic result checks succeed. */
+  recordUse(
+    binding: Pick<InstalledBinding, "id" | "principal" | "sha256">,
+    authority: Authority,
+    method: string,
+    result: Value,
+  ): void {
+    const active = this.#active.get(binding.id);
+    if (
+      !active ||
+      active.binding.principal !== binding.principal ||
+      active.binding.sha256 !== binding.sha256 ||
+      !this.#usable(active, true)
+    )
+      return;
+    try {
+      this.#policy.onUse?.(active.binding, authority, method, result, true);
+    } catch {}
+  }
   /** Close admission first, then let pinned work finish within its bounded grace period. */
   stop(id: string, graceMs = 20_000): Promise<void> {
     if (!Number.isSafeInteger(graceMs) || graceMs < 0 || graceMs > 20_000)

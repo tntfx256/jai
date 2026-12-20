@@ -123,7 +123,14 @@ export function loggerProxy(options: {
           closed = true;
           closing = serial(async () => {
             try {
-              update(await lease.call("logger.close", session, authority));
+              const result = await lease.call("logger.close", session, authority);
+              update(result);
+              if (
+                logPaths(result) &&
+                Array.isArray(result) &&
+                (result as string[]).every((path) => path.startsWith(turn.chatId + "/"))
+              )
+                supervisor.recordUse(binding, authority, "logger.close", result);
             } finally {
               lease.release();
             }

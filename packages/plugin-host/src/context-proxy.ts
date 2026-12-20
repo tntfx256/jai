@@ -432,6 +432,7 @@ export async function contextProxy(options: {
         for (const key of ["compactedThrough", "recordsFrom"])
           if (result[key] != null && !scoped.scope.messages.has(String(result[key])))
             throw denied();
+        supervisor.recordUse(binding, scoped.authority, "context.prepare", result);
         return result;
       } catch (error) {
         if (scoped.scope.failureCode) throw scoped.scope.failure;

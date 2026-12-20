@@ -69,6 +69,7 @@ export interface SlotInvocation {
   signal?: AbortSignal;
   /** The router, skills and instruction calls may share a turn-owned lease. */
   releaseAfterCall?: boolean;
+  qualify?(method: string, result: Value, authority?: Authority): void;
 }
 export type SlotInvocationSource = SlotInvocation | ((method: string) => SlotInvocation);
 
@@ -79,7 +80,13 @@ export function acquireSlotInvocation(
   authority: Authority,
   signal?: AbortSignal,
 ): SlotInvocation {
-  return { lease: supervisor.acquire(binding.id, binding), authority, signal };
+  return {
+    lease: supervisor.acquire(binding.id, binding),
+    authority,
+    signal,
+    qualify: (method, result, scope) =>
+      supervisor.recordUse(binding, scope ?? authority, method, result),
+  };
 }
 
 async function call(
@@ -93,6 +100,24 @@ async function call(
     return await invocation.lease.call(method, args, authority ?? invocation.authority, {
       signal: invocation.signal,
     });
+  } finally {
+    if (typeof source === "function" && invocation.releaseAfterCall !== false)
+      invocation.lease.release();
+  }
+}
+
+async function checkedUse<T>(
+  source: SlotInvocationSource,
+  method: string,
+  args: Value,
+  verify: (result: Value) => T,
+): Promise<T> {
+  const invocation = typeof source === "function" ? source(method) : source;
+  try {
+    const raw = await call(invocation, method, args);
+    const result = verify(raw);
+    invocation.qualify?.(method, raw);
+    return result;
   } finally {
     if (typeof source === "function" && invocation.releaseAfterCall !== false)
       invocation.lease.release();
@@ -230,21 +255,23 @@ export function createRouterProxy(selected: string, invocation: SlotInvocationSo
         plan: input.plan ? encodePlan(input.plan) : undefined,
         keys: input.keys,
       });
-      const choice = routerRouteResult(await call(invocation, "router.route", requested));
-      const route = byId.get(choice.id);
-      if (!route || route.exhausted) throw new PluginRpcError("PERMISSION_DENIED");
-      if (input.preferred && input.preferred !== "automatic") {
-        if (!input.routes.includes(route) || !matchesModelSelection(route, input.preferred))
+      return checkedUse(invocation, "router.route", requested, (raw) => {
+        const choice = routerRouteResult(raw);
+        const route = byId.get(choice.id);
+        if (!route || route.exhausted) throw new PluginRpcError("PERMISSION_DENIED");
+        if (input.preferred && input.preferred !== "automatic") {
+          if (!input.routes.includes(route) || !matchesModelSelection(route, input.preferred))
+            throw new PluginRpcError("PERMISSION_DENIED");
+        } else if (
+          (input.keys ? route.billing !== "key" : route.billing === "key") ||
+          route.managedSession ||
+          route.userTurnOnly ||
+          route.chatPickOnly
+        ) {
           throw new PluginRpcError("PERMISSION_DENIED");
-      } else if (
-        (input.keys ? route.billing !== "key" : route.billing === "key") ||
-        route.managedSession ||
-        route.userTurnOnly ||
-        route.chatPickOnly
-      ) {
-        throw new PluginRpcError("PERMISSION_DENIED");
-      }
-      return { route, reason: choice.reason };
+        }
+        return { route, reason: choice.reason };
+      });
     },
     async record(plan) {
       const result = routerRecordResult(
@@ -283,15 +310,21 @@ export async function createSkillsProxy(
     async select(found) {
       const bySource = new Map(found.map((entry) => [entry.source, entry]));
       if (bySource.size !== found.length) throw new PluginRpcError("INVALID_ARGUMENT");
-      const sources = skillResult(
-        await call(invocation, "skills.select", { tag, found: found.map(encodeSkill) }),
+      return checkedUse(
+        invocation,
+        "skills.select",
+        { tag, found: found.map(encodeSkill) },
+        (raw) => {
+          const sources = skillResult(raw);
+          if (new Set(sources).size !== sources.length)
+            throw new PluginRpcError("PERMISSION_DENIED");
+          return sources.map((source) => {
+            const entry = bySource.get(source);
+            if (!entry) throw new PluginRpcError("PERMISSION_DENIED");
+            return entry;
+          });
+        },
       );
-      if (new Set(sources).size !== sources.length) throw new PluginRpcError("PERMISSION_DENIED");
-      return sources.map((source) => {
-        const entry = bySource.get(source);
-        if (!entry) throw new PluginRpcError("PERMISSION_DENIED");
-        return entry;
-      });
     },
   };
 }
@@ -312,13 +345,18 @@ export function createInstructionsProxy(
   const tag = instructionTag(selected);
   const id = tag.split("@")[0];
   const place: Instructions["place"] = async (input) => {
-    const result = placed(
-      await call(invocation, "instructions.place", { tag, input: encodePlace(input) }),
+    return checkedUse(
+      invocation,
+      "instructions.place",
+      { tag, input: encodePlace(input) },
+      (raw) => {
+        const result = placed(raw);
+        const sources = placementSources(input);
+        if (result.some((item) => item.sources.some((source) => !sources.has(source))))
+          throw new PluginRpcError("PERMISSION_DENIED");
+        return result;
+      },
     );
-    const sources = placementSources(input);
-    if (result.some((item) => item.sources.some((source) => !sources.has(source))))
-      throw new PluginRpcError("PERMISSION_DENIED");
-    return result;
   };
   return {
     id,

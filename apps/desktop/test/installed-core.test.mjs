@@ -313,3 +313,98 @@ test("the reviewed desktop composition admits a generic Context but does not tru
     await host.close();
   }
 });
+
+test("profile ownership remains held until a stopped turn's delayed finalizer actually completes", async (t) => {
+  const { TestContextSlot } =
+    await import("../../../packages/engine/test/fixtures/test-context.mjs");
+  const directory = await realpath(await mkdtemp(join(tmpdir(), "jai-shutdown-ownership-")));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const options = {
+    profile: join(directory, "profile"),
+    root: generateKeyPairSync("ed25519").publicKey,
+    marketplaceOrigin: new URL("https://marketplace.example"),
+    fetch: async () => assert.fail("offline"),
+    launcher: nodeLauncher(
+      fileURLToPath(
+        new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
+      ),
+    ),
+    admission: { apiVersion: "1.0.0" },
+    prepare: async () => assert.fail("no installed packages"),
+    policy: () => ({ outbound: () => new Map(), services: () => new Map(), onStatus() {} }),
+    withdraw() {},
+    authorizeJournal() {},
+    onUnavailable() {},
+  };
+  const host = await startInstalledCore(options);
+  let releaseLog, enteredLog, enteredProvider;
+  const providerStarted = new Promise((resolve) => {
+    enteredProvider = resolve;
+  });
+  const loggerClosing = new Promise((resolve) => {
+    enteredLog = resolve;
+  });
+  const loggerReleased = new Promise((resolve) => {
+    releaseLog = resolve;
+  });
+  const logger = {
+    id: "delayed",
+    version: 1,
+    open: () => ({
+      paths: [],
+      write() {},
+      async close() {
+        enteredLog();
+        await loggerReleased;
+      },
+    }),
+  };
+  const route = {
+    id: "fixture:one",
+    provider: "fixture",
+    model: "one",
+    account: "synthetic",
+    efforts: ["low"],
+  };
+  host.engine.holdPluginAdmission(true);
+  host.engine.publishPluginSlots(
+    { contextSlots: { "test-context@1": TestContextSlot }, loggerSlots: { "delayed@1": logger } },
+    {
+      context: "test-context@1",
+      router: null,
+      memory: null,
+      skills: null,
+      logger: "delayed@1",
+      instructions: null,
+    },
+  );
+  host.transport.replaceProviders([
+    {
+      ids: ["fixture"],
+      routes: async () => [route],
+      run: async ({ signal }) => {
+        enteredProvider();
+        return new Promise((_, reject) =>
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
+        );
+      },
+    },
+  ]);
+  host.engine.holdPluginAdmission(false);
+  const turn = host.engine.send(host.engine.createChat().id, "wait");
+  void turn.catch(() => {});
+  await providerStarted;
+  const closing = host.close();
+  try {
+    await loggerClosing;
+    assert.equal(host.engine.db.isOpen, true);
+    await assert.rejects(startInstalledCore(options), /Close the app using this profile/);
+  } finally {
+    releaseLog();
+    await closing;
+    await Promise.allSettled([turn]);
+  }
+  assert.equal(host.engine.db.isOpen, false);
+  const reopened = await startInstalledCore(options);
+  await reopened.close();
+});
