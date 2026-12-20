@@ -151,8 +151,15 @@ export function providerProxy(
       lease.release();
     }
   };
-  const live = (request: RunRequest) =>
-    claims.authorizeRoute(binding, request.route.id, options.intent(request));
+  const live = (request: RunRequest) => {
+    const route = claims.authorizeRoute(binding, request.route.id, options.intent(request));
+    if (
+      request.route.identity !== route.identity ||
+      (request.route.profileId !== undefined && request.route.profileId !== route.accountId)
+    )
+      throw deny();
+    return route;
+  };
   const sanitizedRoute = (route: Route, authorized: AuthorizedRoute): Route => {
     if (
       route.identity !== authorized.identity ||
@@ -348,7 +355,9 @@ export function providerProxy(
                   (await invoke(
                     "provider.send",
                     { final: send.final, trace: !!send.trace },
-                    send.signal ?? request.signal,
+                    send.signal && request.signal
+                      ? AbortSignal.any([send.signal, request.signal])
+                      : (send.signal ?? request.signal),
                     send,
                   )) as unknown as RoundOutcome,
                 results: async (results: RoundResult[], { checkpoint }) => {
