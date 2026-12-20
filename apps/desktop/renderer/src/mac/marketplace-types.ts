@@ -71,6 +71,7 @@ export interface MarketplaceIntent {
 }
 export interface MarketplaceAPI {
   readiness(): Promise<MarketplaceReadiness>;
+  onChange?(callback: (update?: { catalog?: CatalogEntry[] }) => void): () => void;
   list(): Promise<InstalledMarketplace>;
   refresh(
     manual?: boolean,

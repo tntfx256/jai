@@ -16,7 +16,11 @@ try {
   const metafiles = [];
   const onMetafile = (metafile) => metafiles.push(metafile);
   const [renderer, chunks, appearance, worklet] = await Promise.all([
-    bundle(rendererEntry, { split: true, onMetafile }),
+    bundle(rendererEntry, {
+      split: true,
+      cleanSlate: Boolean(process.env.JAI_MARKETPLACE_CONFIG),
+      onMetafile,
+    }),
     buildChunks({ onMetafile }),
     bundle(
       'import { bootstrapThemeAppearance } from "./src/mac/themeAppearance"; bootstrapThemeAppearance();',
@@ -34,6 +38,10 @@ try {
       ["renderer.css", css],
       ["renderer.html", shell],
       ["dictation-worklet.js", worklet],
+      [
+        "renderer-mode.json",
+        JSON.stringify({ cleanSlate: Boolean(process.env.JAI_MARKETPLACE_CONFIG) }),
+      ],
     ].map(([name, body]) => writeFile(join(desktop, name), body)),
     ...Object.entries(chunks).map(([name, body]) =>
       writeFile(join(desktop, "chunks", `${name}.js`), body),

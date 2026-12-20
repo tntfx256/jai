@@ -43,6 +43,11 @@ const ipcRenderer = {
 contextBridge.exposeInMainWorld("jai", {
   marketplace: {
     readiness: () => ipcRenderer.invoke("jai:marketplace-readiness"),
+    onChange: (callback: (update?: unknown) => void) => {
+      const listener = (_event: unknown, update?: unknown) => callback(update);
+      ipcRenderer.on("jai:marketplace-changed", listener);
+      return () => ipcRenderer.removeListener("jai:marketplace-changed", listener);
+    },
     list: () => ipcRenderer.invoke("jai:marketplace-list"),
     refresh: (manual?: boolean) => ipcRenderer.invoke("jai:marketplace-refresh", manual),
     prepare: (entry: unknown) => ipcRenderer.invoke("jai:marketplace-prepare", entry),

@@ -260,7 +260,7 @@ export function pinnedCompatibilityWarning({
   modelDisplayName: string;
   turnNeeds: MediaCapabilities;
   turnPdfPages: number;
-  onSwitchToAutomatic: () => void;
+  onSwitchToAutomatic?: () => void;
   automaticCandidates?: readonly Route[];
   cooldowns?: readonly RouteCooldown[];
   effort?: string;
@@ -288,9 +288,10 @@ export function pinnedCompatibilityWarning({
     }) &&
     (!turnNeeds.pdf || pdfFitsRoute(r, turnPdfPages));
   const canSwitchToAutomatic =
-    automaticCandidates === undefined
+    Boolean(onSwitchToAutomatic) &&
+    (automaticCandidates === undefined
       ? true
-      : automaticCandidates.some(automaticEligible) || (cooldowns ?? []).some(automaticEligible);
+      : automaticCandidates.some(automaticEligible) || (cooldowns ?? []).some(automaticEligible));
 
   const capabilityCompatible = pinnedRoutes.filter((r) =>
     routeSupports(r, turnNeeds, {

@@ -5,6 +5,12 @@ import { availableEfforts, resolveEffort } from "@jai/plugin-api/effort";
 import type { Route } from "@jai/plugin-api/contracts";
 import { automaticRouteAdmission, classifyTask } from "@jai/router-plugin/model-catalog";
 import {
+  cleanRenderer,
+  installedEffortDisplay,
+  singleModel,
+  useInstalledCapabilities,
+} from "./InstalledCapabilities";
+import {
   automaticModelRoutes,
   isRemovedPickerModel,
   legacySelectionEffort,
@@ -31,6 +37,8 @@ import type { SessionShell } from "./SessionShell";
  * person can type, and sending waits for the draft's attachments, which only the full copy has.
  */
 export function useComposer(chat: Chat | undefined, shell: SessionShell, ready = true) {
+  const capabilities = useInstalledCapabilities();
+  const installed = cleanRenderer || capabilities.installed;
   const {
     routes,
     cooldowns,
@@ -102,26 +110,53 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
   const chatMessages = chat?.messages;
   const kind = React.useMemo(
     () =>
-      classifyTask(
-        { messages: [...(chatMessages ?? []), { role: "user", content: draft, sender: "user" }] },
-        chat?.taskClass ?? undefined,
-      ),
-    [chatMessages, draft, chat?.taskClass],
+      installed
+        ? undefined
+        : classifyTask(
+            {
+              messages: [...(chatMessages ?? []), { role: "user", content: draft, sender: "user" }],
+            },
+            chat?.taskClass ?? undefined,
+          ),
+    [chatMessages, draft, chat?.taskClass, installed],
   );
   const automaticDefault =
-    kind === "quick" ? settings?.automaticQuick : settings?.automaticReasoning;
+    kind === undefined
+      ? undefined
+      : kind === "quick"
+        ? settings?.automaticQuick
+        : settings?.automaticReasoning;
   // Effort is a chat preference. Attachments affect whether a turn can be sent, not the picker's options.
   const automatic = React.useMemo(
     () =>
       preferred === "automatic"
-        ? automaticRouteAdmission(
-            currentAutomatic,
-            savedAutomatic,
-            automaticDefault,
-            chat?.preferredEffort ?? undefined,
-          )
+        ? installed
+          ? installedEffortDisplay(
+              capabilities.router
+                ? allAutomatic
+                : singleModel(latestRoutes)
+                  ? [singleModel(latestRoutes)!]
+                  : [],
+              chat?.preferredEffort ?? undefined,
+            )
+          : automaticRouteAdmission(
+              currentAutomatic,
+              savedAutomatic,
+              automaticDefault,
+              chat?.preferredEffort ?? undefined,
+            )
         : undefined,
-    [preferred, currentAutomatic, savedAutomatic, automaticDefault, chat?.preferredEffort],
+    [
+      preferred,
+      currentAutomatic,
+      savedAutomatic,
+      automaticDefault,
+      chat?.preferredEffort,
+      installed,
+      capabilities.router,
+      allAutomatic,
+      latestRoutes,
+    ],
   );
   const effortLevels = React.useMemo(
     () => automatic?.effortLevels ?? availableEfforts(pinnedCandidates),
@@ -147,8 +182,29 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
   const setPreferred = (route: string) => {
     if (chat) setPreferredForChat(chat.id, route);
   };
+  const needsPick =
+    installed && !capabilities.router && preferred === "automatic" && !singleModel(latestRoutes);
   const compatibilityWarning = React.useMemo(() => {
     if (!chat) return null;
+    if (installed && !capabilities.requiredReady)
+      return {
+        message: !capabilities.modelsConnected
+          ? "Connect a provider before sending."
+          : !capabilities.contextReady
+            ? "Install and activate Context before sending."
+            : "Plugin setup is unavailable.",
+        actionLabel: "Marketplace",
+        onAction: capabilities.openMarketplace,
+        blocksSend: true,
+      };
+    if (needsPick) return { message: "Choose a model to continue.", blocksSend: true };
+    if (installed && preferred !== "automatic" && !pinned && !coolingPin)
+      return {
+        message: "The saved model is unavailable. Connect its provider or choose another model.",
+        actionLabel: "Marketplace",
+        onAction: capabilities.openMarketplace,
+        blocksSend: true,
+      };
     if (preferred !== "automatic") {
       if (!pinned) return null;
       return pinnedCompatibilityWarning({
@@ -156,7 +212,10 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
         modelDisplayName: modelLabel(pinned),
         turnNeeds: currentTurnNeeds,
         turnPdfPages: currentTurnPdfPages,
-        onSwitchToAutomatic: () => setPreferredForChat(chat.id, "automatic"),
+        onSwitchToAutomatic:
+          capabilities.router || !installed
+            ? () => setPreferredForChat(chat.id, "automatic")
+            : undefined,
         automaticCandidates: allAutomatic,
         cooldowns,
         effort,
@@ -183,9 +242,15 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
     cooldowns,
     effort,
     automatic,
+    installed,
+    capabilities,
+    needsPick,
+    coolingPin,
   ]);
   const sendReady =
     ready &&
+    capabilities.requiredReady &&
+    !needsPick &&
     canSend(
       chat,
       draft,

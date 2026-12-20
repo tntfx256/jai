@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { CatalogEntry } from "@jai/plugin-api/marketplace";
 import { catalogLabel } from "./marketplace-types";
+import { cleanRenderer } from "./InstalledCapabilities";
 import type {
   InstalledMarketplace,
   MarketplaceAPI,
@@ -19,7 +20,7 @@ type ReviewRequest = {
   offline?: boolean;
 };
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
-  const [enabled, setEnabled] = React.useState(false);
+  const [enabled, setEnabled] = React.useState(cleanRenderer);
   const [readiness, setReadiness] = React.useState<MarketplaceReadiness | null>(null);
   const [setupOpen, setSetupOpen] = React.useState(false);
   const [installed, setInstalled] = React.useState(empty);
@@ -45,9 +46,11 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     if (!api) return;
     const generation = ++installedLoad.current;
     try {
-      const [next, ready] = await Promise.all([api.list(), api.readiness()]);
+      const next = await api.list();
       if (generation !== installedLoad.current) return;
       setInstalled(next);
+      const ready = await api.readiness();
+      if (generation !== installedLoad.current) return;
       setReadiness(ready);
       setInstalledError(false);
       callback.current?.();
@@ -104,6 +107,13 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
       live = false;
     };
   }, [api, refreshCatalog]);
+  React.useEffect(() => {
+    if (!enabled || typeof api?.onChange !== "function") return;
+    return api.onChange((update) => {
+      if (Array.isArray(update?.catalog)) setCatalog(update.catalog);
+      void refreshInstalled();
+    });
+  }, [api, enabled, refreshInstalled]);
   React.useEffect(() => {
     if (!enabled || !api) return;
     let live = true,

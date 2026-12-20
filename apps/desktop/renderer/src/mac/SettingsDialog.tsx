@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { MarketplacePanel } from "./Marketplace";
+import { useInstalledCapabilities } from "./InstalledCapabilities";
 import type { MarketplaceController } from "./useMarketplace";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
 import { Button } from "@jai/ui/components/ui/button";
@@ -1449,6 +1450,10 @@ export function SettingsDialog({
   marketplace?: MarketplaceController;
 }) {
   const [section, setSection] = React.useState<SettingsSection>(initialSection ?? "appearance");
+  const capabilities = useInstalledCapabilities();
+  React.useEffect(() => {
+    if (!capabilities.router && section === "automatic") setSection("plugins");
+  }, [capabilities.router, section]);
   React.useEffect(() => {
     if (open && initialSection) setSection(initialSection);
   }, [open, initialSection]);
@@ -1587,16 +1592,18 @@ export function SettingsDialog({
                     <span>Providers</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "automatic" ? "page" : undefined}
-                    isActive={section === "automatic"}
-                    onClick={() => setSection("automatic")}
-                  >
-                    <Shuffle aria-hidden="true" />
-                    <span>Automatic</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                {capabilities.router && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      aria-current={section === "automatic" ? "page" : undefined}
+                      isActive={section === "automatic"}
+                      onClick={() => setSection("automatic")}
+                    >
+                      <Shuffle aria-hidden="true" />
+                      <span>Automatic</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     aria-current={section === "plugins" ? "page" : undefined}

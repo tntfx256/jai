@@ -64,9 +64,27 @@ const splitChunksPlugin = {
 };
 
 /** Bundles `source` for the browser. `bench` turns the benchmark hooks on (`__JAI_BENCH__`); `split` externalises heavy pane chunks. */
-export async function bundle(source, { bench = false, split = false, onMetafile } = {}) {
+export async function bundle(
+  source,
+  { bench = false, split = false, cleanSlate = false, onMetafile } = {},
+) {
   const plugins = [reactCompilerPlugin];
   if (split) plugins.push(splitChunksPlugin);
+  if (cleanSlate)
+    plugins.push({
+      name: "no-preview-router",
+      setup(b) {
+        b.onResolve({ filter: /^@jai\/router-plugin\/model-catalog$/ }, () => ({
+          path: "preview-router",
+          namespace: "jai-clean-renderer",
+        }));
+        b.onLoad({ filter: /.*/, namespace: "jai-clean-renderer" }, () => ({
+          contents:
+            "export function classifyTask(){ throw new Error('Preview Router is unavailable') }; export function automaticRouteAdmission(){ throw new Error('Preview Router is unavailable') }",
+          loader: "js",
+        }));
+      },
+    });
   const result = await build({
     absWorkingDir: design,
     stdin: { contents: source, resolveDir: design, loader: "tsx" },
@@ -81,11 +99,19 @@ export async function bundle(source, { bench = false, split = false, onMetafile 
       "process.env.NODE_ENV": '"production"',
       __JAI_BENCH__: String(bench),
       __JAI_SPLIT__: String(split),
+      __JAI_CLEAN_SLATE_RENDERER__: String(cleanSlate),
     },
     plugins,
     target: ["chrome120", "safari17"],
     tsconfig: join(design, "tsconfig.json"),
   });
+  if (
+    cleanSlate &&
+    Object.keys(result.metafile?.inputs ?? {}).some((input) =>
+      /(?:^|\/)packages\/plugins\//.test(input),
+    )
+  )
+    throw new Error("Clean renderer bundles an optional plugin implementation");
   onMetafile?.(result.metafile);
   return result.outputFiles[0].text.replace(/^[ \t]+$/gm, "");
 }

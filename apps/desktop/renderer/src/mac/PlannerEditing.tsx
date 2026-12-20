@@ -322,6 +322,14 @@ export function PlannerEditing({
   const parent = React.useContext(PlannerActionsContext);
   const [editor, setEditor] = React.useState<Editor | null>(null);
   const [asked, setAsked] = React.useState<Asked | null>(null);
+  const plannerEpoch = React.useRef(0);
+  React.useEffect(() => {
+    plannerEpoch.current++;
+    if (parent.available === false) {
+      setEditor(null);
+      setAsked(null);
+    }
+  }, [parent.available]);
   // What went wrong, and whether it may have been saved all the same: then it isn't said that nothing changed.
   const [said, setSaid] = React.useState({ text: "", unsure: false });
   const setMessage = React.useCallback(
@@ -353,9 +361,11 @@ export function PlannerEditing({
   const actions: PlannerEditActions = {
     todoToggles,
     edit(key) {
+      const epoch = plannerEpoch.current;
       void api()
         ?.item(key)
         .then((out) => {
+          if (epoch !== plannerEpoch.current) return;
           if (!out.ok) return setMessage(out.message);
           const e = out.event;
           const draft: EventDraft = {
@@ -377,9 +387,11 @@ export function PlannerEditing({
         .catch((error: unknown) => setMessage(String((error as Error)?.message ?? error)));
     },
     add(day, start = 9 * 60) {
+      const epoch = plannerEpoch.current;
       void api()
         ?.choices()
         .then(({ calendars, unavailable }) => {
+          if (epoch !== plannerEpoch.current) return;
           if (!calendars.length)
             return setMessage("No calendar of your own is connected to add to.");
           const preset = calendars.findIndex((c) => c.preselect);
@@ -526,14 +538,17 @@ export function PlannerEditing({
   };
 
   const value = React.useMemo(
-    () => ({ ...parent, editing: actions }),
+    () => ({ ...parent, editing: parent.available === false ? undefined : actions }),
     [parent, onAsk, write, todoToggles],
   );
 
   return (
     <PlannerActionsContext.Provider value={value}>
       {children}
-      <Dialog open={editor !== null} onOpenChange={(open) => !open && setEditor(null)}>
+      <Dialog
+        open={parent.available !== false && editor !== null}
+        onOpenChange={(open) => !open && setEditor(null)}
+      >
         <DialogContent className="flex max-h-[calc(100%-24px)] flex-col">
           {editor && (
             <EventEditor

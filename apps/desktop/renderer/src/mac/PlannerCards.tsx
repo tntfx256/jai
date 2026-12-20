@@ -121,6 +121,7 @@ export const NO_PREFS: PlannerPrefs = { hidden: [], calendarTones: {}, accountTo
  * and Todos panes, and read and keep the calendars menu's choices.
  */
 export const PlannerActionsContext = React.createContext<{
+  available?: boolean;
   openAccounts?: () => void;
   /** The Planner's page with the Calendar pane on this range. */
   openFull?: (view: PlannerView, day: string) => void;
@@ -956,7 +957,12 @@ export function PlannerChanges({
   entries: readonly ToolActivityEntry[];
   chatId: string;
 }) {
-  const { prefs = NO_PREFS, openFull, openTodos } = React.useContext(PlannerActionsContext);
+  const {
+    prefs = NO_PREFS,
+    openFull,
+    openTodos,
+    available,
+  } = React.useContext(PlannerActionsContext);
   const [rows, setRows] = React.useState<Record<string, { busy?: boolean; error?: string }>>({});
   const changes = entries.filter((entry) => entry.plannerChange);
   if (!changes.length) return null;
@@ -977,13 +983,16 @@ export function PlannerChanges({
           key: id,
           change: changeCardOf(change, prefs.accountTones[change.account] ?? "accent"),
           ...rows[id],
-          onUndo: () => run(id, () => jai?.planner?.undo?.(chatId, id)),
-          onApply: decisionId
-            ? () => run(id, () => jai?.answerDecision?.(decisionId, 0))
-            : undefined,
-          onDecline: decisionId
-            ? () => run(id, () => jai?.answerDecision?.(decisionId, 1))
-            : undefined,
+          onUndo:
+            available === false ? undefined : () => run(id, () => jai?.planner?.undo?.(chatId, id)),
+          onApply:
+            available !== false && decisionId
+              ? () => run(id, () => jai?.answerDecision?.(decisionId, 0))
+              : undefined,
+          onDecline:
+            available !== false && decisionId
+              ? () => run(id, () => jai?.answerDecision?.(decisionId, 1))
+              : undefined,
           // A todo is in the Todos pane, whatever its day; mail has no pane here.
           onOpen:
             change.kind === "todo"
