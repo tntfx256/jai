@@ -5,22 +5,26 @@
 - Portable JAI Core (`@tntfx/jai-core`, `@tntfx/jai-core-client`) and theme package (`@tntfx/jai-theme`), with independent Node, Python and Tauri UI examples.
 - Signed and notarized Apple silicon (arm64) macOS desktop preview with local workspace tools, attachments, chat history, Planner, schedules and connected accounts.
 - ChatGPT account sign-in or user-provided OpenRouter/OrcaRouter API keys, local tool permissions, and separate desktop consent for background plan usage.
-- Versioned search and read capability contracts with fixture tests. Live cross-tool discovery and settings are still in development.
+- Versioned search and read capability contracts, scoped tool discovery, and standalone Memory retrieval with user-approved sources.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages. Native app-store distribution is a separate release.
 
-## Next
+## Plugin architecture
+
+The next release builds on the portable Core and theme packages. It will introduce separately installable plugins and guided setup while preserving the local chat database and the versioned Core client interface.
+
+1. **Engine contracts.** Asynchronous provider, slot and tool interfaces, explicit host composition, and an engine that can open with no installed plugins. Models and Context are required for sending. Optional slots can be empty.
+2. **Plugin store.** Signed plugin and pack formats, verified installation and updates, revocation, and recovery from interrupted installs.
+3. **Plugin host.** Isolated plugin processes, scoped host services, lifecycle and permission management.
+4. **Official plugins.** Package and test the supported model, context, memory, skill, tool, instruction and logging plugins. Preserve chats while onboarding existing users to the new connection flow.
+5. **Marketplace.** A catalog of available plugins and packs, with publisher, compatibility and trust information.
+6. **Desktop setup.** First-run plugin selection and setup, installed-plugin settings, and an empty installation before the user selects plugins.
+7. **Release.** Verify signed artifacts, security and recovery, provider requirements, licensing, independent Core clients and the Marketplace before public distribution.
+
+## Other planned work
 
 - Enable automatic system wake for schedules after signed macOS helper registration and wake scheduling are verified.
-- Expand and verify supported operating systems, architectures, and accessibility matrices beyond Apple silicon macOS.
-- Complete provider compliance reviews and account connection requirements before enabling additional model providers.
-- Extend the tool discovery fixture into user-managed scoped grants and verified live search/read adapters under a clear trust policy.
+- Expand verified operating systems, architectures, and accessibility coverage beyond Apple silicon macOS.
 - Improve Help, troubleshooting and recovery documentation based on clean installations and contributor feedback.
-- Continue simplifying engine turn admission, lifecycle boundaries, browser/tool ownership, and shared provider-round logic while keeping tests at host and engine entry points.
-
-## Later
-
-- Standalone Memory with user-approved sources and capability discovery.
-- Plugin marketplace with a separate review of installation, trust and update permissions.
-- Mobile distribution with verified physical-device testing, native account configuration and app-store releases.
+- Verify mobile distribution on physical devices, including native account configuration and app-store releases.
 
 The roadmap changes as tests, contributor feedback and provider requirements evolve. Release dates and additional supported platforms will be announced when verified.
