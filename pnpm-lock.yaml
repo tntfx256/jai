@@ -508,6 +508,15 @@ importers:
         specifier: 4.3.5
         version: 4.3.5
 
+  apps/web:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../../packages/plugin-api
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../../packages/plugin-store
+
   packages/accounts:
     dependencies:
       '@jai/engine':

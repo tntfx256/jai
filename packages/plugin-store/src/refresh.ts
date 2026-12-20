@@ -1,6 +1,7 @@
 import type { KeyObject } from "node:crypto";
 import semver from "semver";
 import type { CatalogEntry, MarketplaceIndex, SignedDocument } from "@jai/plugin-api/marketplace";
+import { metadataPath } from "@jai/plugin-api/marketplace-paths";
 import { InstalledLedger, type MarketplacePollState } from "./ledger.ts";
 import { sameIdentity } from "./pack.ts";
 import { assertNotRevoked, type TrustState } from "./trust.ts";
@@ -80,8 +81,8 @@ async function fetchSigned(
   name: "delegation" | "index" | "revocations",
 ): Promise<SignedDocument> {
   const [bytes, signature] = await Promise.all([
-    fetchBytes(options, "/" + name + ".json", METADATA_LIMIT),
-    fetchBytes(options, "/" + name + ".sig", 64),
+    fetchBytes(options, metadataPath(name, "json"), METADATA_LIMIT),
+    fetchBytes(options, metadataPath(name, "sig"), 64),
   ]);
   if (signature.length !== 64) throw new Error("Invalid detached metadata signature");
   return { bytes, signature };

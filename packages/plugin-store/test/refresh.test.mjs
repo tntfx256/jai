@@ -87,7 +87,7 @@ test("poll schedule, persisted first-observed update delay and independent revoc
   const fetch = async (url) => {
     assert.equal(url.origin, origin.origin);
     calls.push(url.pathname);
-    const [name, extension] = url.pathname.slice(1).split(".");
+    const [name, extension] = url.pathname.split("/").at(-1).split(".");
     if (name === "index" && indexUnavailable) return new Response(null, { status: 503 });
     const doc = { delegation: deleg, revocations, index }[name];
     return new Response(extension === "json" ? doc.bytes : doc.signature);
@@ -157,14 +157,14 @@ test("poll schedule, persisted first-observed update delay and independent revoc
     let result = await service.refresh();
     assert.equal(result.updates[0].badge, false);
     assert.equal(result.updates[0].firstObserved, start);
-    assert.equal(calls.filter((path) => path.startsWith("/index")).length, 2);
+    assert.equal(calls.filter((path) => path.startsWith("/store/v1/index")).length, 2);
     now += 60 * 60 * 1000;
     await service.refresh();
     assert.equal(calls.length, 6);
     now += 10 * 60 * 60 * 1000;
     result = await service.refresh();
     assert.equal(result.updates[0].badge, false);
-    assert.equal(calls.filter((path) => path.startsWith("/index")).length, 2);
+    assert.equal(calls.filter((path) => path.startsWith("/store/v1/index")).length, 2);
     now += 60 * 60 * 1000;
     service = new MarketplaceRefresh(ledger, config); // restart preserves first-observed time
     result = await service.refresh();
