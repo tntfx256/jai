@@ -41,7 +41,7 @@ async function write(path, bytes) {
 async function main([command, input, output, extra, ...rest]) {
   if (rest.length > (command === "continuity" ? 1 : 0) || !input || !output)
     throw new Error(
-      "Usage: plugin-pack <plugin|pack|publisher|continuity|delegation|index|revocations> <input> <new output directory> [API version or signing key]",
+      "Usage: plugin-pack <plugin|pack|official|official-packs|publisher|continuity|delegation|index|revocations> <input> <new output directory> [API version or signing key]",
     );
   let files;
   if (command === "plugin") {
@@ -66,6 +66,56 @@ async function main([command, input, output, extra, ...rest]) {
         ) + "\n",
       ],
     ];
+  } else if (command === "official") {
+    if (!extra || !["public", "local-models"].includes(input))
+      throw new Error("Official packaging requires public or local-models and an API version");
+    const admission = { apiVersion: extra };
+    const artifacts =
+      input === "public"
+        ? await (
+            await import("../plugins/jai/build-public-plugins.mjs")
+          ).buildPublicPlugins(admission)
+        : await Promise.all(
+            ["claude", "antigravity"].map(async (name) =>
+              (await import("../plugins/jai/build-native-models.mjs")).buildNativeModel(
+                name,
+                admission,
+              ),
+            ),
+          );
+    files = [];
+    const inventory = [];
+    for (const { bytes, inspected } of artifacts) {
+      const { id, version } = inspected.manifest;
+      const name = id.replace("/", "-") + "-" + version + ".jaiplugin";
+      files.push([name, bytes]);
+      inventory.push({
+        name,
+        id,
+        version,
+        sha256: inspected.sha256,
+        manifestSha256: inspected.manifestSha256,
+        files: inspected.inventory,
+      });
+    }
+    files.push(["inventory.json", JSON.stringify(inventory, null, 2) + "\n"]);
+  } else if (command === "official-packs") {
+    const listings = parseJson(await readBounded(input, 4 * 1024 * 1024));
+    if (!Array.isArray(listings)) throw new Error("Verified plugin listings required");
+    const { officialPacks } = await import("../plugins/jai/official-packs.mjs");
+    const packs = officialPacks(listings, extra ?? "1.0.0");
+    files = packs.map(({ pack, bytes }) => [
+      pack.id.replace("/", "-") + "-" + pack.version + ".jaipack",
+      bytes,
+    ]);
+    files.push([
+      "inventory.json",
+      JSON.stringify(
+        files.map(([name, bytes]) => ({ name, sha256: digest(bytes), size: bytes.length })),
+        null,
+        2,
+      ) + "\n",
+    ]);
   } else if (command === "pack") {
     if (extra) throw new Error("Pack is data only");
     const bytes = await readBounded(input, 256 * 1024);
