@@ -3002,7 +3002,10 @@ export class ChatEngine extends EventEmitter {
   /** External email context persists on the schedule run, including agents, retries and Run Again. */
   private planBackgroundAllowed(chatId?: string) {
     if (!this.#chatGPTBackgroundConsent) return false;
-    if (!chatId) return true;
+    return !chatId || !this.externalEmailContext(chatId);
+  }
+  /** Host provider policy shares the exact durable incoming-email ancestry check. */
+  externalEmailContext(chatId: string): boolean {
     const external = this.db
       .prepare(`WITH RECURSIVE ancestors(id, parent_chat_id, schedule_id) AS (
       SELECT id, parent_chat_id, schedule_id FROM chats WHERE id=?
@@ -3012,7 +3015,7 @@ export class ChatEngine extends EventEmitter {
       AND NOT EXISTS (SELECT 1 FROM schedules s WHERE s.chat_id=a.id)
       AND (r.id IS NULL OR r.cause='email' OR r.email IS NOT NULL) LIMIT 1`)
       .get(chatId);
-    return !external;
+    return Boolean(external);
   }
   /** Routes used for automatic work must be permitted before discovery and dispatch. */
   private backgroundDiscoveryOptions(allowPlan = this.planBackgroundAllowed()) {

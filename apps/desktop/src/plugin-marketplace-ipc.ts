@@ -3,6 +3,7 @@ import { parseInstallLink } from "@jai/plugin-api/marketplace-links";
 import type { protectIpc } from "./trusted-ipc.ts";
 import type { PluginMarketplace } from "./plugin-marketplace.ts";
 import type { InstallIntents } from "./plugin-install-intents.ts";
+import type { ProviderSetting } from "@jai/plugin-host/installed-providers";
 
 const uuid = (value: unknown): value is string =>
   typeof value === "string" &&
@@ -30,6 +31,14 @@ export function registerMarketplaceIpc(options: {
   intents: InstallIntents;
   sessionFor(event: IpcMainInvokeEvent): string | undefined;
   pickLocal(mode: "archive" | "folder"): Promise<string | null>;
+  readiness?(): Promise<{
+    modelsConnected: boolean;
+    contextReady: boolean;
+    requiredReady: boolean;
+    settingsRevision: string;
+  }>;
+  modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
+  toolSetting?(lineage: string, key: string, value: string | null): Promise<void>;
 }) {
   const { ipc, marketplace, intents } = options;
   const channels: string[] = [];
@@ -41,6 +50,57 @@ export function registerMarketplaceIpc(options: {
       return listener(session, input);
     });
   };
+  bind("jai:marketplace-readiness", () => {
+    if (!options.readiness) throw new Error("Installed Core is unavailable");
+    return options.readiness();
+  });
+  bind("jai:marketplace-model-setting", (_session, input) => {
+    if (!options.modelSetting || !object(input) || !uuid(input.lineage) || !object(input.setting))
+      throw new Error("Invalid provider setting");
+    const setting = input.setting;
+    const kind = setting.kind;
+    if (
+      kind === "status" ||
+      kind === "listAccounts" ||
+      kind === "removeKey" ||
+      kind === "cancelSignIn"
+    )
+      return options.modelSetting(input.lineage, { kind });
+    if (kind === "saveKey" && text(setting.key, 1024) && /^[!-~]+$/.test(setting.key))
+      return options.modelSetting(input.lineage, { kind, key: setting.key });
+    if ((kind === "useAccount" || kind === "signOut") && text(setting.accountId, 512))
+      return options.modelSetting(input.lineage, { kind, accountId: setting.accountId });
+    if (kind === "signIn" && (setting.accountId === undefined || text(setting.accountId, 512)))
+      return options.modelSetting(input.lineage, { kind, accountId: setting.accountId });
+    throw new Error("Invalid provider setting");
+  });
+  bind("jai:marketplace-choice", (_session, input) => {
+    if (
+      !object(input) ||
+      !uuid(input.lineage) ||
+      !text(input.kind, 32) ||
+      (input.tag !== null && !text(input.tag, 128)) ||
+      (input.revision !== undefined && !text(input.revision, 128))
+    )
+      throw new Error("Invalid plugin choice");
+    return marketplace.changeChoice({
+      lineage: input.lineage,
+      kind: input.kind,
+      tag: input.tag,
+      revision: input.revision,
+    });
+  });
+  bind("jai:marketplace-tool-setting", (_session, input) => {
+    if (
+      !options.toolSetting ||
+      !object(input) ||
+      !uuid(input.lineage) ||
+      !text(input.key, 128) ||
+      (input.value !== null && (!text(input.value, 16384) || input.value.includes("\0")))
+    )
+      throw new Error("Invalid tool setting");
+    return options.toolSetting(input.lineage, input.key, input.value);
+  });
   bind("jai:marketplace-list", () => marketplace.listInstalled());
   bind("jai:marketplace-refresh", (_session, input) => {
     if (input !== undefined && typeof input !== "boolean")

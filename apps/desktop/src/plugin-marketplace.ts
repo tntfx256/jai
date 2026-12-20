@@ -254,6 +254,28 @@ export class PluginMarketplace {
     );
     return this.#remember(renderer, generation, plan);
   }
+  async changeChoice(request: {
+    revision?: string;
+    lineage: string;
+    kind: string;
+    tag: string | null;
+  }) {
+    if (
+      !["context", "memory", "router", "skills", "instructions", "logs", "tool"].includes(
+        request.kind,
+      )
+    )
+      throw new Error("Invalid plugin choice kind");
+    const settings = await this.#options.runtime.settings();
+    if (request.revision !== undefined && request.revision !== settings.revision)
+      throw new Error("Plugin settings changed. Review again.");
+    const key = `choice:${request.kind}${request.kind === "tool" && request.tag ? ":" + request.tag : ""}`;
+    return this.#options.runtime.changeSetting(settings.revision, {
+      key,
+      before: settings.values[key] ?? null,
+      after: request.tag === null ? null : `${request.lineage}:${request.tag}`,
+    });
+  }
   async prepareLifecycle(
     renderer: string,
     operation:

@@ -175,6 +175,8 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         ...options.tools,
         registry: toolRegistry,
         current: (binding) => runtime?.isApproved(binding) === true,
+        onQualifiedUse: (binding, authority, method) =>
+          observe(binding, authority, method, null, true),
       });
     const registry = new CorePluginRegistry(
       core,
