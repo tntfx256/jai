@@ -1805,7 +1805,7 @@ export class ChatEngine extends EventEmitter {
     this.routes = routes;
     this.routers = routerSlots;
     this.contextSlots = contextSlots ?? {};
-    this.memorySlots = { "none@1": () => NONE_MEMORY, ...memorySlots };
+    this.memorySlots = { ...memorySlots, "none@1": memorySlots["none@1"] ?? (() => NONE_MEMORY) };
     this.skillSlots = { "none@1": NONE_SKILLS, ...skillSlots };
     this.loggerSlots = { [DEFAULT_LOGGER]: NONE_LOGGER, ...loggerSlots };
     this.instructionSlots = { [DEFAULT_INSTRUCTIONS]: NONE_INSTRUCTIONS, ...instructionSlots };
