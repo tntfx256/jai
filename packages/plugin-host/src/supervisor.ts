@@ -1,0 +1,348 @@
+import { randomUUID } from "node:crypto";
+import { type Identity, type Value, PluginRpcError } from "./wire.ts";
+import { type CallOptions, type Handler, type Invocation, type Method, RpcPeer } from "./rpc.ts";
+import type { LaunchedPlugin, LaunchPlugin, PluginLauncher } from "./node-launcher.ts";
+
+export type PluginStatus =
+  | "off"
+  | "starting"
+  | "ready"
+  | "stopping"
+  | "unavailable"
+  | "revoked"
+  | "quarantined";
+/** Constructed by the verified store, never accepted from a plugin message. */
+export interface InstalledBinding extends Omit<LaunchPlugin, "identity"> {
+  id: string;
+  version: string;
+  principal: string;
+  sha256: string;
+}
+export interface Authority {
+  chatId: string;
+  turnId: string;
+  ownerChatId: string;
+  permissions: ReadonlySet<string>;
+  accountId?: string;
+}
+export interface ServiceInvocation extends Invocation {
+  /** Must be called at the actual host mutation boundary after asynchronous preparation. */
+  check(): void;
+}
+export interface Service extends Method {
+  /** Check current host grants and authoritative scope immediately before invoking the service. */
+  allowed(binding: InstalledBinding, authority: Authority, args: Value): boolean;
+  run(
+    args: Value,
+    invocation: ServiceInvocation,
+    authority: Authority,
+    binding: InstalledBinding,
+  ): Value | Promise<Value>;
+}
+export interface PluginPolicy {
+  /** Re-read verified store/trust state before starting and throughout the lifetime. */
+  current(binding: InstalledBinding): boolean;
+  /** The host selects allowed methods for the manifest and approved claims. */
+  outbound(binding: InstalledBinding): ReadonlyMap<string, Method>;
+  services(binding: InstalledBinding): ReadonlyMap<string, Service>;
+  onStatus(binding: InstalledBinding, status: PluginStatus): void;
+}
+interface Active {
+  binding: InstalledBinding;
+  identity: Identity;
+  process: LaunchedPlugin;
+  peer: RpcPeer;
+  status: PluginStatus;
+  scopes: Map<string, { authority: Authority; controller: AbortController }>;
+  leases: Set<AbortController>;
+  idleListeners: Set<() => void>;
+}
+export interface PluginLease {
+  call(
+    method: string,
+    args: Value,
+    authority: Authority,
+    options?: Omit<CallOptions, "handle">,
+  ): Promise<Value>;
+  release(): void;
+}
+const readyMethod: Method = {
+  args: (value) => value === null,
+  result: (value) => value === true,
+  timeoutMs: 10_000,
+};
+
+/** A verified generation is pinned until its leases end. Trust revocation immediately closes admission and aborts work. */
+export class PluginSupervisor {
+  readonly #launcher: PluginLauncher;
+  readonly #policy: PluginPolicy;
+  readonly #active = new Map<string, Active>();
+  readonly #generation = new Map<string, number>();
+  readonly #status = new Map<string, PluginStatus>();
+  readonly #operations = new Map<string, Promise<unknown>>();
+  readonly #lifecycleRevision = new Map<string, number>();
+  #closed = false;
+
+  constructor(launcher: PluginLauncher, policy: PluginPolicy) {
+    this.#launcher = launcher;
+    this.#policy = policy;
+  }
+  status(id: string): PluginStatus {
+    return this.#status.get(id) ?? "off";
+  }
+
+  activate(binding: InstalledBinding): Promise<void> {
+    const revision = this.#lifecycleRevision.get(binding.id) ?? 0;
+    return this.#serial(binding.id, async () => {
+      if (
+        this.#closed ||
+        (this.#lifecycleRevision.get(binding.id) ?? 0) !== revision ||
+        this.status(binding.id) === "quarantined"
+      )
+        throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+      const running = this.#active.get(binding.id);
+      if (running) {
+        if (
+          running.status === "ready" &&
+          running.binding.sha256 === binding.sha256 &&
+          running.binding.principal === binding.principal &&
+          this.#policy.current(running.binding)
+        )
+          return;
+        throw new PluginRpcError("BUSY");
+      }
+      if (!this.#policy.current(binding)) {
+        this.#set(binding, "unavailable");
+        throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+      }
+      this.#set(binding, "starting");
+      const generation = (this.#generation.get(binding.id) ?? 0) + 1;
+      this.#generation.set(binding.id, generation);
+      const identity = { generation, session: randomUUID() };
+      let process: LaunchedPlugin;
+      try {
+        process = this.#launcher.launch({ ...binding, identity });
+      } catch (error) {
+        this.#set(binding, "unavailable");
+        throw error;
+      }
+      const scopes = new Map<string, { authority: Authority; controller: AbortController }>();
+      const outbound = new Map(this.#policy.outbound(binding));
+      outbound.set("runtime.ready", readyMethod);
+      let active: Active;
+      const services = new Map<string, Handler>();
+      for (const [name, service] of this.#policy.services(binding)) {
+        services.set(name, {
+          ...service,
+          run: async (args, invocation) => {
+            const scope = invocation.handle ? scopes.get(invocation.handle) : undefined;
+            const check = () => {
+              if (
+                !scope ||
+                !invocation.handle ||
+                scopes.get(invocation.handle) !== scope ||
+                scope.controller.signal.aborted ||
+                invocation.signal.aborted ||
+                !this.#usable(active, true) ||
+                !scope.authority.permissions.has(name) ||
+                !service.allowed(binding, scope.authority, args)
+              ) {
+                throw new PluginRpcError("PERMISSION_DENIED");
+              }
+            };
+            check();
+            const signal = AbortSignal.any([invocation.signal, scope!.controller.signal]);
+            return service.run(args, { ...invocation, signal, check }, scope!.authority, binding);
+          },
+        });
+      }
+      const peer = new RpcPeer({
+        transport: process.transport,
+        identity,
+        outbound,
+        inbound: services,
+        onProtocolFault: () => this.#quarantine(active),
+      });
+      active = {
+        binding,
+        identity,
+        process,
+        peer,
+        status: "starting",
+        scopes,
+        leases: new Set(),
+        idleListeners: new Set(),
+      };
+      this.#active.set(binding.id, active);
+      void process.exited.then(() => {
+        if (active.status === "ready" || active.status === "starting") this.#quarantine(active);
+      });
+      try {
+        await peer.call("runtime.ready", null);
+        if (active.status !== "starting" || !this.#policy.current(binding) || this.#closed)
+          throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+        active.status = "ready";
+        this.#set(binding, "ready");
+      } catch (error) {
+        this.#quarantine(active);
+        await process.stop();
+        throw error;
+      }
+    });
+  }
+
+  acquire(id: string): PluginLease {
+    const active = this.#active.get(id);
+    if (!active || !this.#usable(active)) throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+    const lease = new AbortController();
+    active.leases.add(lease);
+    let released = false;
+    return {
+      call: async (method, args, authority, options = {}) => {
+        if (released || lease.signal.aborted || !this.#usable(active, true))
+          throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
+        if (method === "runtime.ready") throw new PluginRpcError("PERMISSION_DENIED");
+        const handle = randomUUID();
+        // Snapshot the permitted host claims for this invocation and bind the handle to this exact peer.
+        const signal = options.signal
+          ? AbortSignal.any([options.signal, lease.signal])
+          : lease.signal;
+        const controller = new AbortController();
+        const scopeSignal = AbortSignal.any([signal, controller.signal]);
+        const scope = {
+          authority: { ...authority, permissions: new Set(authority.permissions) },
+          controller,
+        };
+        active.scopes.set(handle, scope);
+        const abortScope = () => controller.abort();
+        signal.addEventListener("abort", abortScope, { once: true });
+        try {
+          return await active.peer.call(method, args, { ...options, signal: scopeSignal, handle });
+        } finally {
+          signal.removeEventListener("abort", abortScope);
+          controller.abort();
+          active.scopes.delete(handle);
+        }
+      },
+      release: () => {
+        if (released) return;
+        released = true;
+        lease.abort();
+        active.leases.delete(lease);
+        if (!active.leases.size) for (const listener of [...active.idleListeners]) listener();
+      },
+    };
+  }
+
+  /** Close admission first, then let pinned work finish within its bounded grace period. */
+  stop(id: string, graceMs = 20_000): Promise<void> {
+    if (!Number.isSafeInteger(graceMs) || graceMs < 0 || graceMs > 20_000)
+      throw new Error("Invalid drain limit");
+    this.#lifecycleRevision.set(id, (this.#lifecycleRevision.get(id) ?? 0) + 1);
+    const active = this.#active.get(id);
+    if (active?.status === "ready") {
+      active.status = "stopping";
+      this.#set(active.binding, "stopping");
+    }
+    return this.#serial(id, async () => {
+      const running = this.#active.get(id);
+      if (!running) return;
+      if (running.status !== "revoked" && running.status !== "quarantined")
+        running.status = "stopping";
+      await this.#drain(running, graceMs);
+      await this.#stop(running, "off");
+    });
+  }
+
+  revoke(id: string): Promise<void> {
+    this.#lifecycleRevision.set(id, (this.#lifecycleRevision.get(id) ?? 0) + 1);
+    const active = this.#active.get(id);
+    if (!active) {
+      this.#status.set(id, "revoked");
+      return Promise.resolve();
+    }
+    // No wait for the queue or a voluntary plugin acknowledgment on revocation.
+    active.status = "revoked";
+    this.#set(active.binding, "revoked");
+    this.#abort(active);
+    active.peer.close();
+    return this.#serial(id, () => this.#stop(active, "revoked"));
+  }
+
+  async close(): Promise<void> {
+    this.#closed = true;
+    await Promise.all([...this.#active.keys()].map((id) => this.stop(id, 0)));
+  }
+
+  #serial<T>(id: string, work: () => Promise<T>): Promise<T> {
+    const previous = this.#operations.get(id) ?? Promise.resolve();
+    const result = previous.catch(() => {}).then(work);
+    this.#operations.set(id, result);
+    void result
+      .finally(() => {
+        if (this.#operations.get(id) === result) this.#operations.delete(id);
+      })
+      .catch(() => {});
+    return result;
+  }
+  #set(binding: InstalledBinding, status: PluginStatus): void {
+    this.#status.set(binding.id, status);
+    this.#policy.onStatus(binding, status);
+  }
+  #usable(active: Active, pinned = false): boolean {
+    if (
+      !active ||
+      this.#closed ||
+      (active.status !== "ready" && !(pinned && active.status === "stopping"))
+    )
+      return false;
+    if (!this.#policy.current(active.binding)) {
+      void this.revoke(active.binding.id);
+      return false;
+    }
+    return true;
+  }
+  #abort(active: Active): void {
+    for (const lease of active.leases) lease.abort();
+    active.leases.clear();
+    for (const { controller } of active.scopes.values()) controller.abort();
+    active.scopes.clear();
+    for (const listener of [...active.idleListeners]) listener();
+  }
+  #quarantine(active: Active): void {
+    if (
+      !active ||
+      active.status === "revoked" ||
+      active.status === "off" ||
+      active.status === "quarantined"
+    )
+      return;
+    active.status = "quarantined";
+    this.#set(active.binding, "quarantined");
+    this.#abort(active);
+    active.peer.close();
+    void active.process.stop();
+  }
+  async #stop(active: Active, status: PluginStatus): Promise<void> {
+    this.#abort(active);
+    active.peer.close();
+    await active.process.stop();
+    if (this.#active.get(active.binding.id) === active) this.#active.delete(active.binding.id);
+    if (active.status === "revoked") status = "revoked";
+    if (active.status === "quarantined") status = "quarantined";
+    active.status = status;
+    this.#set(active.binding, status);
+  }
+  #drain(active: Active, graceMs: number): Promise<void> {
+    if (!active.leases.size || !graceMs) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        active.idleListeners.delete(done);
+        resolve();
+      };
+      const timer = setTimeout(done, graceMs);
+      active.idleListeners.add(done);
+    });
+  }
+}

@@ -677,6 +677,12 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
+  packages/plugin-host:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
   packages/plugin-store:
     dependencies:
       '@jai/plugin-api':
