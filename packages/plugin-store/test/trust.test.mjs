@@ -8,6 +8,7 @@ import {
   acceptIndex,
   acceptRevocations,
   assertNotRevoked,
+  assertLocalArtifact,
   initializeTrust,
   keyId,
   signDocument,
@@ -372,4 +373,52 @@ test("selected Ed25519 policy verifies complete offline signed artifact", async 
     options,
   );
   assert.equal(result.entry.identity.keyId, entry.identity.keyId);
+});
+
+test("exact revocation blocks a local hash without an index and a different hash restore cannot erase it", async () => {
+  const { root, delegate, entry, proof } = await fixtureProof();
+  let state = acceptDelegation(
+    root.publicKey,
+    initializeTrust(root.publicKey),
+    proof.delegation,
+    now,
+  ).state;
+  const target = { kind: "version", id: entry.id, version: entry.version, sha256: entry.sha256 };
+  const other = { ...target, sha256: "f".repeat(64) };
+  state = acceptRevocations(
+    root.publicKey,
+    state,
+    proof.delegation,
+    revocations(root, delegate, 1, [{ target, action: "revoke", reason: "exact" }]),
+    now,
+  ).state;
+  assert.deepEqual(state.versions, {});
+  assert.throws(
+    () => assertLocalArtifact(state, target.id, target.version, target.sha256),
+    /exact/,
+  );
+  // Older persisted ledgers used the version only as a key. A subsequent different hash must not overwrite that exact decision.
+  const [decision] = Object.values(state.decisions);
+  state.decisions = { [`version:${target.id}@${target.version}`]: decision };
+  state = acceptRevocations(
+    root.publicKey,
+    state,
+    proof.delegation,
+    revocations(root, delegate, 2, [{ target: other, action: "restore", reason: "other hash" }]),
+    now,
+  ).state;
+  assert.throws(
+    () => assertLocalArtifact(state, target.id, target.version, target.sha256),
+    /exact/,
+  );
+  assert.throws(() => assertNotRevoked(state, entry), /exact/);
+  assert.doesNotThrow(() => assertLocalArtifact(state, target.id, target.version, other.sha256));
+  state = acceptRevocations(
+    root.publicKey,
+    state,
+    proof.delegation,
+    revocations(root, delegate, 3, [{ target, action: "restore", reason: "exact restored" }]),
+    now,
+  ).state;
+  assert.doesNotThrow(() => assertLocalArtifact(state, target.id, target.version, target.sha256));
 });

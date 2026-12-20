@@ -164,7 +164,7 @@ export class OwnedDataBackup {
   private readonly backups: string;
 
   constructor(profile: string) {
-    this.data = join(profile, "plugin-data");
+    this.data = join(profile, "plugins-data");
     this.backups = join(profile, "plugin-backups");
   }
 

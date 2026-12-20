@@ -10,6 +10,7 @@ import { ARCHIVE_LIMIT, buildPlugin, inspectPlugin, readPluginFolder } from "./a
 import { digest } from "./json.ts";
 import {
   newLineage,
+  retiredVersions,
   type DurableSettings,
   type InstalledState,
   type InstalledVersion,
@@ -30,6 +31,8 @@ interface MarketplaceInput {
   version: string;
   proof: OfflineMarketplaceProof;
   continuity?: Uint8Array;
+  /** Explicit approval of a previously revoked member hash in a pack. */
+  reapprove?: boolean;
 }
 interface LocalInput {
   source: "local-copy" | "local-link";
@@ -37,6 +40,7 @@ interface LocalInput {
   linkedSource?: string;
   /** Explicitly confirmed local lineage. Assumed identity based on an ID alone is forbidden. */
   reuseLineage?: string;
+  reapprove?: boolean;
 }
 type PluginInput = MarketplaceInput | LocalInput;
 
@@ -53,19 +57,9 @@ interface PackInput {
   proof?: OfflineMarketplaceProof;
 }
 
-function retireVersion(
-  plan: InstallPlan,
-  lineage: PluginLineage,
-  version: InstalledVersion | null,
-) {
-  if (version) plan.retire.push({ lineage: lineage.lineage, sha256: version.sha256 });
-}
-
-function removeOwner(plan: InstallPlan, lineage: PluginLineage, owner: string) {
+function removeOwner(lineage: PluginLineage, owner: string) {
   lineage.owners = lineage.owners.filter((item) => item !== owner);
   if (!lineage.owners.length) {
-    retireVersion(plan, lineage, lineage.current);
-    retireVersion(plan, lineage, lineage.previous);
     lineage.current = null;
     lineage.previous = null;
     lineage.approvalHash = null;
@@ -75,7 +69,9 @@ function removeOwner(plan: InstallPlan, lineage: PluginLineage, owner: string) {
   }
 }
 
-function basePlan(context: PrepareContext): InstallPlan {
+type ExistingContext = Pick<PrepareContext, "installed" | "trust" | "settings">;
+
+function basePlan(context: ExistingContext): InstallPlan {
   return {
     oldRevision: context.installed.revision,
     trustRevision: trustRevision(context.trust),
@@ -205,7 +201,7 @@ async function installMember(
     if (!replacements.has(active.lineage))
       throw new Error("Explicit publisher/local replacement required");
     for (const owner of active.owners) {
-      removeOwner(plan, active, owner);
+      removeOwner(active, owner);
       const pack = plan.next.packs.find((item) => item.key === owner);
       if (pack) pack.status = "changed";
     }
@@ -231,23 +227,32 @@ async function installMember(
     if (owner === "user") throw new Error("Downgrade requires explicit rollback");
     return { lineage, changed: true };
   }
-  if (current?.sha256 === artifact.sha256) return { lineage, changed: false };
+  if (current?.sha256 === artifact.sha256) {
+    const missing = lineage.approvalHash !== artifact.sha256;
+    if ((owner === "user" && !selectable(lineage)) || (missing && input.reapprove)) {
+      lineage.approvalHash = artifact.sha256;
+      lineage.desired = "on";
+      lineage.status = "inactive";
+    }
+    return { lineage, changed: !selectable(lineage) };
+  }
   if (current && current.version === artifact.version && artifact.source === "marketplace")
     throw new Error("Immutable package version changed");
   if (lineage.previous) throw new Error("Complete or roll back the previous update first");
   if (current && artifact.manifest.migrations.includes(current.version))
     throw new Error("Plugin data migration requires a verified reversible host backup");
+  const manuallyOff = owner !== "user" && current && lineage.desired === "off";
   lineage.previous = current;
   lineage.current = artifact;
   lineage.approvalHash = artifact.sha256;
-  lineage.desired = "on";
+  lineage.desired = manuallyOff ? "off" : "on";
   lineage.status = "inactive";
   plan.artifacts.push({
     lineage: lineage.lineage,
     bytes: Buffer.from(input.bytes),
     sha256: artifact.sha256,
   });
-  return { lineage, changed: false };
+  return { lineage, changed: Boolean(manuallyOff) };
 }
 
 /** The result contains the precise declarations, settings diff and immutable hashes to show in the consent sheet. */
@@ -340,6 +345,7 @@ export async function prepareInstallation(
       const lineage = members.get(choice.member)!;
       // A retained newer version may no longer declare the old pinned choice.
       if (
+        !selectable(lineage) ||
         !lineage.current!.manifest.choices.some(
           (item) => item.kind === choice.kind && item.tag === choice.tag,
         )
@@ -354,6 +360,10 @@ export async function prepareInstallation(
     }
     for (const setting of pack.settings) {
       const lineage = members.get(setting.member)!;
+      if (!selectable(lineage)) {
+        changed = true;
+        continue;
+      }
       const declaration = lineage.current!.manifest.settings.find(
         (item) => item.id === setting.setting,
       );
@@ -367,7 +377,7 @@ export async function prepareInstallation(
       for (const lineage of plan.next.lineages.filter(
         (item) => item.owners.includes(owner) && !members.has(item.id),
       ))
-        removeOwner(plan, lineage, owner);
+        removeOwner(lineage, owner);
       for (const [key, before] of Object.entries(oldPack.baseline)) {
         if (!Object.hasOwn(baseline, key) && (context.settings.values[key] ?? null) === before)
           change(plan, key, oldPack.prior[key] ?? null);
@@ -388,27 +398,39 @@ export async function prepareInstallation(
         : {}),
     });
   }
-  if (
-    plan.next.lineages.some(
-      (lineage) =>
-        lineage.previous &&
-        lineage.current?.sha256 !==
-          context.installed.lineages.find((item) => item.lineage === lineage.lineage)?.current
-            ?.sha256,
-    )
-  ) {
+  const updated = plan.next.lineages.some(
+    (lineage) =>
+      lineage.previous &&
+      lineage.current?.sha256 !==
+        context.installed.lineages.find((item) => item.lineage === lineage.lineage)?.current
+          ?.sha256,
+  );
+  const packChanged = Boolean(
+    oldPack && oldPack.pack.version !== pack?.version && plan.artifacts.length,
+  );
+  if (updated || packChanged) {
     if (context.installed.rollback) throw new Error("Finish or roll back the pending update first");
-    plan.next.rollback = {
-      prior: {
-        lineages: structuredClone(context.installed.lineages),
-        packs: structuredClone(context.installed.packs),
-      },
-      settings: structuredClone(plan.settings),
-      waiting: plan.artifacts.map((artifact) => artifact.lineage),
-      expectedRevision: plan.next.revision,
-    };
+    const waiting = plan.artifacts
+      .filter((artifact) =>
+        selectable(plan.next.lineages.find((item) => item.lineage === artifact.lineage)!),
+      )
+      .map((artifact) => artifact.lineage);
+    if (waiting.length) {
+      plan.next.rollback = {
+        prior: {
+          lineages: structuredClone(context.installed.lineages),
+          packs: structuredClone(context.installed.packs),
+        },
+        settings: structuredClone(plan.settings),
+        waiting,
+        expectedRevision: plan.next.revision,
+      };
+    } else {
+      for (const item of plan.next.lineages) item.previous = null;
+    }
   }
-  return plan;
+
+  return finishPlan(context, plan);
 }
 
 export function prepareRemoval(context: PrepareContext, lineageId: string): InstallPlan {
@@ -418,7 +440,7 @@ export function prepareRemoval(context: PrepareContext, lineageId: string): Inst
   for (const owner of lineage.owners) {
     const pack = plan.next.packs.find((item) => item.key === owner);
     if (pack) pack.status = "changed";
-    removeOwner(plan, lineage, owner);
+    removeOwner(lineage, owner);
   }
   for (const [key, value] of Object.entries(context.settings.values)) {
     if (
@@ -431,14 +453,11 @@ export function prepareRemoval(context: PrepareContext, lineageId: string): Inst
   if (plan.next.rollback?.waiting.includes(lineageId)) {
     plan.next.rollback.waiting = plan.next.rollback.waiting.filter((item) => item !== lineageId);
     if (!plan.next.rollback.waiting.length) {
-      for (const item of plan.next.lineages) {
-        retireVersion(plan, item, item.previous);
-        item.previous = null;
-      }
+      for (const item of plan.next.lineages) item.previous = null;
       delete plan.next.rollback;
     }
   }
-  return plan;
+  return finishPlan(context, plan);
 }
 
 /** Bind a user-approved sheet to exact state, declarations, hash, revision and effects. */
@@ -453,12 +472,71 @@ export function approvalDigest(plan: InstallPlan): string {
   );
 }
 
+function selectable(lineage: PluginLineage) {
+  return Boolean(
+    lineage.current &&
+    lineage.desired === "on" &&
+    ["active", "inactive"].includes(lineage.status) &&
+    lineage.approvalHash === lineage.current.sha256,
+  );
+}
+
+/** Claims are checked before a verified plan can change settings or publish an installed registry. */
+export function assertManifestClaims(state: InstalledState) {
+  const claims = new Map<string, string>();
+  const claim = (key: string, lineage: PluginLineage) => {
+    if (claims.has(key) && claims.get(key) !== lineage.lineage)
+      throw new Error(`Conflicting installed plugin claim: ${key}`);
+    claims.set(key, lineage.lineage);
+  };
+  for (const lineage of state.lineages) {
+    if (
+      !lineage.current ||
+      lineage.desired !== "on" ||
+      lineage.approvalHash !== lineage.current.sha256 ||
+      lineage.status === "revoked"
+    )
+      continue;
+    const manifest = lineage.current!.manifest;
+    for (const route of manifest.routes) claim(`provider:${route}`, lineage);
+    if (manifest.accountPrefix) claim(`account:${manifest.accountPrefix}`, lineage);
+    for (const choice of manifest.choices) {
+      if (choice.kind !== "tool" && choice.tag === "none@1")
+        throw new Error("Built-in none choice cannot be claimed");
+      claim(`choice:${choice.kind}:${choice.tag}`, lineage);
+    }
+  }
+}
+function finishPlan(context: ExistingContext, plan: InstallPlan) {
+  // A removed or disabled member must never remain selected, even after manual settings edits.
+  const values = {
+    ...context.settings.values,
+    ...Object.fromEntries(plan.settings.map((item) => [item.key, item.after])),
+  };
+  for (const [key, value] of Object.entries(values)) {
+    if (
+      key.startsWith("choice:") &&
+      typeof value === "string" &&
+      [...context.installed.lineages, ...plan.next.lineages].some((item) =>
+        value.startsWith(item.lineage + ":"),
+      )
+    ) {
+      const next = validPriorChoice(plan, key, value);
+      if (next !== value) change(plan, key, next);
+    }
+  }
+  if (plan.next.rollback && !context.installed.rollback)
+    plan.next.rollback.settings = structuredClone(plan.settings);
+  assertManifestClaims(plan.next);
+  plan.retire = retiredVersions(context.installed, plan.next);
+  return plan;
+}
 function fallbackChoice(plan: InstallPlan, key: string): string | null {
   const kind = key.split(":")[1];
   const tag = key.split(":")[2];
   for (const lineage of plan.next.lineages) {
-    if (!lineage.current || lineage.desired !== "on" || lineage.status === "revoked") continue;
-    const choice = lineage.current.manifest.choices.find(
+    if (!selectable(lineage)) continue;
+    const choice = lineage.current!.manifest.choices.find(
       (choice) => choice.kind === kind && (!tag || choice.tag === tag),
     );
     if (choice) return lineage.lineage + ":" + choice.tag;
@@ -475,10 +553,13 @@ function validPriorChoice(
     typeof prior === "string" &&
     plan.next.lineages.some(
       (item) =>
-        item.current &&
-        item.desired === "on" &&
-        item.status !== "revoked" &&
-        item.current.manifest.choices.some((choice) => prior === item.lineage + ":" + choice.tag),
+        selectable(item) &&
+        item.current!.manifest.choices.some(
+          (choice) =>
+            prior === item.lineage + ":" + choice.tag &&
+            choice.kind === key.split(":")[1] &&
+            (!key.split(":")[2] || choice.tag === key.split(":")[2]),
+        ),
     )
   )
     return prior;
@@ -490,7 +571,7 @@ export function preparePackRemoval(context: PrepareContext, key: string): Instal
   const pack = plan.next.packs.find((item) => item.key === key);
   if (!pack) throw new Error("Pack not installed");
   for (const lineage of plan.next.lineages.filter((item) => item.owners.includes(key)))
-    removeOwner(plan, lineage, key);
+    removeOwner(lineage, key);
   for (const [key, value] of Object.entries(pack.baseline)) {
     if ((context.settings.values[key] ?? null) === value)
       change(
@@ -502,11 +583,11 @@ export function preparePackRemoval(context: PrepareContext, key: string): Instal
       );
   }
   plan.next.packs = plan.next.packs.filter((item) => item.key !== key);
-  return plan;
+  return finishPlan(context, plan);
 }
 
 export function prepareSuccessfulTurn(
-  context: PrepareContext,
+  context: ExistingContext,
   lineageId: string,
   hash: string,
 ): InstallPlan {
@@ -521,13 +602,10 @@ export function prepareSuccessfulTurn(
   if (rollback.expectedRevision === context.installed.revision)
     rollback.expectedRevision = plan.next.revision;
   if (!rollback.waiting.length) {
-    for (const item of plan.next.lineages) {
-      retireVersion(plan, item, item.previous);
-      item.previous = null;
-    }
+    for (const item of plan.next.lineages) item.previous = null;
     delete plan.next.rollback;
   }
-  return plan;
+  return finishPlan(context, plan);
 }
 
 export function prepareRollback(context: PrepareContext): InstallPlan {
@@ -543,14 +621,11 @@ export function prepareRollback(context: PrepareContext): InstallPlan {
   }
   for (const old of rollback.prior.lineages) {
     if (old.current?.entry) assertNotRevoked(context.trust, old.current.entry);
-    const current = plan.next.lineages.find((item) => item.lineage === old.lineage);
-    if (current?.current && current.current.sha256 !== old.current?.sha256)
-      retireVersion(plan, current, current.current);
+    else if (old.current)
+      assertLocalArtifact(context.trust, old.id, old.current.version, old.current.sha256);
   }
   for (const current of plan.next.lineages) {
     if (!rollback.prior.lineages.some((item) => item.lineage === current.lineage)) {
-      retireVersion(plan, current, current.current);
-      retireVersion(plan, current, current.previous);
       current.current = null;
       current.previous = null;
       current.owners = [];
@@ -567,7 +642,7 @@ export function prepareRollback(context: PrepareContext): InstallPlan {
   ];
   plan.next.packs = rollback.prior.packs;
   delete plan.next.rollback;
-  return plan;
+  return finishPlan(context, plan);
 }
 
 /** Reconcile known signed revocations without silently activating restored versions. */
@@ -620,7 +695,7 @@ export function prepareRevocationReconciliation(context: PrepareContext): Instal
       changed = true;
     }
   }
-  return changed ? plan : null;
+  return changed ? finishPlan(context, plan) : null;
 }
 
 export async function prepareLocalFolder(
@@ -678,5 +753,5 @@ export function prepareDesiredState(
         change(plan, key, fallbackChoice(plan, key));
     }
   }
-  return plan;
+  return finishPlan(context, plan);
 }

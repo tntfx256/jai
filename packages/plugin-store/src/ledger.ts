@@ -58,6 +58,27 @@ export interface InstalledState {
     expectedRevision: number;
   };
 }
+/** Version files referenced by both the current state and any pending rollback snapshot. */
+export function referencedVersions(state: InstalledState) {
+  const references = new Map<string, { lineage: string; version: InstalledVersion }>();
+  for (const lineage of [...state.lineages, ...(state.rollback?.prior.lineages ?? [])]) {
+    for (const version of [lineage.current, lineage.previous]) {
+      if (!version) continue;
+      const key = `${lineage.lineage}:${version.sha256}`;
+      const prior = references.get(key);
+      if (prior && JSON.stringify(prior.version) !== JSON.stringify(version))
+        throw new Error("Conflicting metadata for retained version");
+      references.set(key, { lineage: lineage.lineage, version });
+    }
+  }
+  return references;
+}
+export function retiredVersions(old: InstalledState, next: InstalledState) {
+  const retained = referencedVersions(next);
+  return [...referencedVersions(old)]
+    .filter(([key]) => !retained.has(key))
+    .map(([, { lineage, version }]) => ({ lineage, sha256: version.sha256 }));
+}
 export interface MarketplacePollState {
   indexCheckedAt: number | null;
   revocationsCheckedAt: number | null;

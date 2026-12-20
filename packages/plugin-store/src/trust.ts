@@ -202,7 +202,7 @@ function parseTarget(raw: unknown): RevocationTarget {
 function targetKey(target: RevocationTarget): string {
   if (target.kind === "key") return "key:" + target.keyId;
   if (target.kind === "publisher") return "publisher:" + target.lineageId;
-  return "version:" + versionKey(target);
+  return "version:" + versionKey(target) + ":" + target.sha256;
 }
 function versionKey(entry: { id: string; version: string }): string {
   return entry.id + "@" + entry.version;
@@ -367,7 +367,10 @@ export function acceptRevocations(
     digest(document.bytes),
     revocations.expiresAt,
   );
-  const decisions = { ...state.decisions };
+  // Normalize older ledgers that keyed version decisions without their hash. Retain every known exact decision.
+  const decisions = Object.fromEntries(
+    Object.values(state.decisions).map((decision) => [targetKey(decision.target), decision]),
+  );
   if (state.revocations?.sha256 !== mark.sha256) {
     for (const decision of revocations.decisions) decisions[targetKey(decision.target)] = decision;
   }
@@ -427,7 +430,7 @@ export function assertNotRevoked(
     { kind: "version", id: entry.id, version: entry.version, sha256: entry.sha256 },
   ];
   const revoked = targets
-    .map((target) => state.decisions[targetKey(target)])
+    .map((target) => decisionFor(state, target))
     .find((decision) => decision?.action === "revoke");
   if (revoked) throw new Error("Package revoked: " + revoked.reason);
 }
@@ -459,7 +462,18 @@ export function assertKnownArtifact(state: TrustState, entry: CatalogEntry, now?
   assertNotRevoked(state, entry);
 }
 
+function decisionFor(state: TrustState, target: RevocationTarget) {
+  const exact = state.decisions[targetKey(target)];
+  if (exact || target.kind !== "version") return exact;
+  const legacy = state.decisions["version:" + versionKey(target)];
+  return legacy?.target.kind === "version" && legacy.target.sha256 === target.sha256
+    ? legacy
+    : undefined;
+}
+
 export function assertLocalArtifact(state: TrustState, id: string, version: string, hash: string) {
+  const exact = decisionFor(state, { kind: "version", id, version, sha256: hash });
+  if (exact?.action === "revoke") throw new Error("Package revoked: " + exact.reason);
   const known = state.versions[versionKey({ id, version })];
   if (known?.sha256 === hash)
     assertNotRevoked(state, { id, version, sha256: hash, identity: known.identity });

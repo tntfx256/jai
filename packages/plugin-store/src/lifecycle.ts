@@ -10,6 +10,8 @@ import {
 import type { AdmissionOptions } from "./manifest.ts";
 import {
   InstalledLedger,
+  referencedVersions,
+  retiredVersions,
   type DurableSettings,
   type InstalledState,
   type InstallJournal,
@@ -19,7 +21,7 @@ import {
 import { ManagedFiles } from "./managed-files.ts";
 import { assertKnownArtifact, assertLocalArtifact, trustRevision } from "./trust.ts";
 import { ed25519PublisherVerifier } from "./publisher.ts";
-import { approvalDigest } from "./planner.ts";
+import { approvalDigest, assertManifestClaims } from "./planner.ts";
 import { sameIdentity } from "./pack.ts";
 
 export interface SettingsCommit {
@@ -114,6 +116,7 @@ export class InstallerLifecycle {
 
   private async checkAuthorization(journal: InstallJournal) {
     const trust = this.ledger.trust();
+    assertManifestClaims(journal.next);
     for (const lineage of journal.next.lineages) {
       const version = lineage.current;
       if (
@@ -122,9 +125,9 @@ export class InstallerLifecycle {
         ["revoked", "quarantined", "unavailable", "recovery"].includes(lineage.status)
       )
         continue;
+      const prior = journal.old.lineages.find((old) => old.lineage === lineage.lineage);
       const changed =
-        journal.old.lineages.find((old) => old.lineage === lineage.lineage)?.current?.sha256 !==
-        version.sha256;
+        prior?.current?.sha256 !== version.sha256 || prior.approvalHash !== lineage.approvalHash;
       if (version.source === "marketplace") {
         if (
           !version.entry ||
@@ -176,6 +179,16 @@ export class InstallerLifecycle {
         trustRevision(this.ledger.trust()) !== plan.trustRevision
       )
         throw new Error("Install plan no longer matches installed state");
+      assertManifestClaims(plan.next);
+      const oldReferences = referencedVersions(old);
+      const retire = retiredVersions(old, plan.next);
+      if (JSON.stringify(retire) !== JSON.stringify(plan.retire))
+        throw new Error("Retirement does not match referenced versions");
+      for (const [key, reference] of referencedVersions(plan.next)) {
+        const prior = oldReferences.get(key);
+        if (prior && JSON.stringify(prior.version) !== JSON.stringify(reference.version))
+          throw new Error("Retained version metadata changed");
+      }
       const staged: StagedVersion[] = [];
       // Snapshot mutable input bytes now. Both inspection and extraction use these exact bytes.
       const inputs = plan.artifacts.map(({ lineage, bytes, sha256 }) => ({
@@ -183,6 +196,13 @@ export class InstallerLifecycle {
         bytes: Buffer.from(bytes),
         sha256,
       }));
+      for (const [key] of referencedVersions(plan.next)) {
+        if (
+          !oldReferences.has(key) &&
+          !inputs.some((input) => `${input.lineage}:${input.sha256}` === key)
+        )
+          throw new Error("New referenced version was not prepared from an artifact");
+      }
       for (const input of inputs) {
         const inspected = await inspectPlugin(input.bytes, this.admission);
         if (!inspected.compatible || inspected.sha256 !== input.sha256)
@@ -192,13 +212,11 @@ export class InstallerLifecycle {
           !target?.current ||
           target.current.sha256 !== inspected.sha256 ||
           target.current.manifest.id !== inspected.manifest.id ||
-          target.current.version !== inspected.manifest.version
+          target.current.version !== inspected.manifest.version ||
+          JSON.stringify(target.current.manifest) !== JSON.stringify(inspected.manifest)
         )
           throw new Error("Prepared artifact does not match ledger install");
-        const retained = old.lineages.find((lineage) => lineage.lineage === input.lineage);
-        const created = ![retained?.current?.sha256, retained?.previous?.sha256].includes(
-          input.sha256,
-        );
+        const created = !oldReferences.has(`${input.lineage}:${input.sha256}`);
         if (created && (await this.files.hasVersion(input.lineage, input.sha256)))
           throw new Error("Unreferenced version blocks installation; preserve its files");
         if (JSON.stringify(target.current.inventory) !== JSON.stringify(inspected.inventory))
@@ -221,7 +239,7 @@ export class InstallerLifecycle {
         oldSettings: structuredClone(plan.oldSettings),
         settings: structuredClone(plan.settings),
         staged,
-        retire: structuredClone(plan.retire),
+        retire,
       };
       this.ledger.begin(journal);
       try {
@@ -263,6 +281,7 @@ export class InstallerLifecycle {
       this.fault?.("member-renamed");
     }
     await this.checkpoint(journal, "renamed");
+    await this.verifyReferences(journal.next);
     await this.host.deactivate(journal.id, this.affected(journal));
     const commit = await this.host.applySettings(
       journal.id,
@@ -277,6 +296,8 @@ export class InstallerLifecycle {
     // No async work between the final trust CAS and durable commit.
     this.assertTrust(journal);
     await this.checkAuthorization(journal);
+    await this.verifyReferences(journal.next);
+    this.assertTrust(journal);
     this.ledger.commit(journal);
     this.fault?.("committed");
     await this.finishCommitted(this.ledger.journal()!);
@@ -300,6 +321,11 @@ export class InstallerLifecycle {
     ];
   }
 
+  private async verifyReferences(state: InstalledState) {
+    for (const { lineage, version } of referencedVersions(state).values()) {
+      await this.files.verify(this.files.version(lineage, version.sha256), version);
+    }
+  }
   private async finishCommitted(journal: InstallJournal): Promise<void> {
     if (
       this.ledger.read().revision !== journal.next.revision ||
@@ -309,13 +335,7 @@ export class InstallerLifecycle {
       throw new Error("Committed transaction settings or ledger changed");
     this.assertTrust(journal);
     await this.checkAuthorization(journal);
-    for (const lineage of journal.next.lineages) {
-      if (lineage.current)
-        await this.files.verify(
-          this.files.version(lineage.lineage, lineage.current.sha256),
-          lineage.current,
-        );
-    }
+    await this.verifyReferences(journal.next);
     journal.completedEffects ??= [];
     for (const effect of journal.effects ?? []) {
       if (journal.completedEffects.includes(effect)) continue;
@@ -327,9 +347,7 @@ export class InstallerLifecycle {
     await this.checkpoint(journal, "effects");
     for (const retired of journal.retire) {
       // Never delete a version still referenced in the committed ledger.
-      const lineage = journal.next.lineages.find((item) => item.lineage === retired.lineage);
-      if ([lineage?.current?.sha256, lineage?.previous?.sha256].includes(retired.sha256))
-        throw new Error("Retirement still referenced");
+      if (referencedVersions(journal.next).has(`${retired.lineage}:${retired.sha256}`)) continue;
       await this.files.removeVersion(retired.lineage, retired.sha256);
       this.fault?.("retired");
     }

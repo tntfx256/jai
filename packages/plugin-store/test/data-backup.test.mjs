@@ -13,8 +13,8 @@ test("per-lineage migration backup verifies exact data, refuses later edits and 
   const other = randomUUID();
   try {
     await backups.initialize();
-    const path = join(profile, "plugin-data", lineage);
-    const otherPath = join(profile, "plugin-data", other);
+    const path = join(profile, "plugins-data", lineage);
+    const otherPath = join(profile, "plugins-data", other);
     await mkdir(path, { mode: 0o700 });
     await mkdir(otherPath, { mode: 0o700 });
     await writeFile(join(path, "data.json"), "old", { mode: 0o600 });
@@ -42,7 +42,7 @@ test("migration backup refuses linked data without touching outside file", async
   const lineage = randomUUID();
   try {
     await backups.initialize();
-    const path = join(profile, "plugin-data", lineage);
+    const path = join(profile, "plugins-data", lineage);
     await mkdir(path, { mode: 0o700 });
     const outside = join(profile, "outside.txt");
     await writeFile(outside, "keep", { mode: 0o600 });
