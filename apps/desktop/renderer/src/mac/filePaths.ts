@@ -79,7 +79,7 @@ export function linkPath(href: string | null | undefined, relative = false): str
     raw = url.pathname;
   } else if (/^(?:\/(?!\/)|~\/)/.test(href)) raw = href.replace(/[?#].*$/, "");
   else if (relative && !/^[a-z][a-z0-9+.-]*:|^[\\/#?]/i.test(href)) {
-    const path = decodePath(href.replace(/[?#].*$/, ""));
+    const path = decodePath(href.replace(/[?#].*$/, "")).trim();
     // Don't reinterpret an encoded scheme or rooted path as a workspace link.
     return /^[a-z][a-z0-9+.-]*:|^[~\\/]/i.test(path) ? null : pathCandidate(path);
   } else return null;

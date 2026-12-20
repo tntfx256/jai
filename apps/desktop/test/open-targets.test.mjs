@@ -357,6 +357,10 @@ test("sent Markdown allows intended relative links without interpreting encoded 
     "javascript%3aalert(1)",
     "https%3a%2f%2fexample.com/a.md",
     "%5cserver/a.md",
+    "%20%2fetc/passwd",
+    "%20%7e/secret",
+    "%20%5cserver/a.md",
+    "%20javascript%3aalert(1)",
   ])
     assert.equal(linkPath(href, true), null, href);
 });
