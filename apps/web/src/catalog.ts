@@ -18,6 +18,7 @@ import type { AdmissionOptions } from "@jai/plugin-store/manifest";
 import { validatePackMembers } from "@jai/plugin-store/pack";
 import { initializeTrust } from "@jai/plugin-store/trust";
 import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
+import { siteHeaders, siteRobots } from "./site-headers.ts";
 
 export type Listing =
   | { kind: "plugin"; entry: CatalogEntry; manifest: JaiPluginManifest }
@@ -126,6 +127,8 @@ export async function buildCatalog(options: {
       await mkdir(dirname(destination), { recursive: true });
       await writeFile(destination, body, { flag: "wx" });
     }
+    await writeFile(join(target, "_headers"), siteHeaders(options.mode), { flag: "wx" });
+    await writeFile(join(target, "robots.txt"), siteRobots(options.mode), { flag: "wx" });
   } catch (error) {
     await rm(target, { recursive: true, force: true });
     throw error;

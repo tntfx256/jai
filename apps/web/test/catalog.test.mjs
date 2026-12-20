@@ -145,3 +145,74 @@ test("tampered package or publisher proof fails before the site output is create
   await assert.rejects(buildCatalog(fixture), /hash|size/);
   await assert.rejects(access(fixture.output));
 });
+
+test("the built static header rules serve metadata, immutable packages and private robots policy", async (t) => {
+  const { createServer } = await import("node:http");
+  const fixture = await signedFixture(t);
+  await buildCatalog(fixture);
+  const rules = (await readFile(join(fixture.output, "_headers"), "utf8"))
+    .trim()
+    .split(/\n\n+/)
+    .map((block) => {
+      const [path, ...lines] = block.split("\n");
+      return {
+        path,
+        headers: Object.fromEntries(
+          lines.map((line) => {
+            const colon = line.indexOf(":");
+            return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+          }),
+        ),
+      };
+    });
+  const paths = new Set([
+    metadataPath("index", "json"),
+    metadataPath("index", "sig"),
+    artifactPath(fixture.entry),
+    publisherProofPath(fixture.entry),
+    "/robots.txt",
+  ]);
+  const server = createServer(async (req, res) => {
+    if (!paths.has(req.url)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    const headers = Object.assign(
+      {},
+      ...rules
+        .filter(({ path }) =>
+          path.endsWith("*") ? req.url.startsWith(path.slice(0, -1)) : req.url === path,
+        )
+        .map(({ headers }) => headers),
+    );
+    res.writeHead(200, headers);
+    res.end(await readFile(join(fixture.output, req.url.slice(1))));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  for (const path of paths) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-security-policy"), /default-src 'none'/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+    if (path.startsWith("/store/v1/")) {
+      assert.equal(
+        response.headers.get("cache-control"),
+        path.includes("/packages/") || path.includes("/proofs/")
+          ? "public, max-age=31536000, immutable"
+          : "public, max-age=60, must-revalidate",
+      );
+      assert.equal(
+        response.headers.get("content-type"),
+        path.endsWith(".json") ? "application/json; charset=utf-8" : "application/octet-stream",
+      );
+    }
+    const body = await response.arrayBuffer();
+    assert.ok(body.byteLength > 0);
+    if (path === "/robots.txt") assert.match(Buffer.from(body).toString(), /Disallow: \//);
+  }
+  assert.equal((await fetch(origin + "/store/v1/")).status, 404);
+});
