@@ -6766,7 +6766,7 @@ export class ChatEngine extends EventEmitter {
           !this.isScheduleRunContext(id),
         preferred: input.preferred ?? "automatic",
       },
-      () => this.runTurnScoped(id, input, controller, responseId, signal),
+      () => this.runTurnScoped(id, input, controller, responseId, signal, deadline),
     );
   }
   private async runTurnScoped(
@@ -6783,6 +6783,7 @@ export class ChatEngine extends EventEmitter {
     controller: AbortController,
     responseId: string,
     signal: AbortSignal,
+    deadline: AbortSignal | null,
   ) {
     this.assertTurnPlugins();
     const { preferredEffort, role, parentChatId, originMessageId } = this.getChat(id);
