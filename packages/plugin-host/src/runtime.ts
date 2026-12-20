@@ -30,7 +30,8 @@ export async function loadPluginRuntime(
   if (names.length > MAX_METHODS || runtime.hostMethods.length > MAX_METHODS)
     throw new PluginRpcError("INVALID_ARGUMENT");
   const outbound = new Map<string, Method>();
-  for (const name of runtime.hostMethods) {
+  for (const declaration of runtime.hostMethods) {
+    const name = typeof declaration === "string" ? declaration : declaration?.name;
     if (
       typeof name !== "string" ||
       !METHOD.test(name) ||
@@ -38,7 +39,13 @@ export async function loadPluginRuntime(
       name.startsWith("runtime.")
     )
       throw new PluginRpcError("INVALID_ARGUMENT");
-    outbound.set(name, jsonMethod);
+    const timeoutMs = typeof declaration === "string" ? undefined : declaration.timeoutMs;
+    if (
+      timeoutMs !== undefined &&
+      (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 20 * 60_000)
+    )
+      throw new PluginRpcError("INVALID_ARGUMENT");
+    outbound.set(name, { ...jsonMethod, ...(timeoutMs === undefined ? {} : { timeoutMs }) });
   }
   const inbound = new Map<string, Handler>([
     [
@@ -63,6 +70,8 @@ export async function loadPluginRuntime(
       args: method.args,
       result: method.result,
       event: method.event,
+      timeoutMs: method.timeoutMs,
+      mutates: method.mutates,
       run: (args, invocation) =>
         method.run(args, {
           signal: invocation.signal,
