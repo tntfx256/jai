@@ -4563,6 +4563,13 @@ export class ChatEngine extends EventEmitter {
     };
   }
   setSetting(key: string, value: unknown) {
+    if (
+      this.#managedPluginSlots &&
+      typeof key === "string" &&
+      (["context", "router", "memory", "skills", "logger", "instructions"].includes(key) ||
+        key.startsWith("tool."))
+    )
+      throw new Error("Use the installed-plugin settings transaction");
     let switched: ToolChoiceStatus | undefined;
     if (
       key === "learnFromWork" ||
@@ -4660,6 +4667,7 @@ export class ChatEngine extends EventEmitter {
     return settings;
   }
   #pluginAdmissionHeld = false;
+  #managedPluginSlots = false;
   /** The installed-plugin host holds admission while it recovers or publishes a coherent registry. */
   holdPluginAdmission(held: boolean) {
     const changed = this.#pluginAdmissionHeld !== held;
@@ -4673,6 +4681,76 @@ export class ChatEngine extends EventEmitter {
       this.wakeSoon(String(id));
     this.resumeReflections();
     void this.resumeSweep();
+  }
+  /** Atomically publish verified slot choices while admission is held by the installed-plugin host. */
+  publishPluginSlots(
+    slots: Pick<
+      ChatEngineOptions,
+      "contextSlots" | "routers" | "memorySlots" | "skillSlots" | "loggerSlots" | "instructionSlots"
+    >,
+    choices: Readonly<
+      Record<"context" | "router" | "memory" | "skills" | "logger" | "instructions", string | null>
+    >,
+  ) {
+    if (!this.#pluginAdmissionHeld || this.closed || this.shuttingDown)
+      throw new Error("Plugin registry publication requires held admission");
+    if (
+      this.memoryOverride ||
+      this.skillsOverride ||
+      this.routerOverride ||
+      this.loggerOverride ||
+      this.contextOverride ||
+      this.instructionsOverride
+    )
+      throw new Error("Plugin registry is fixed for this launch");
+    const pools: {
+      context: ChatEngine["contextSlots"];
+      router: NonNullable<ChatEngine["routers"]>;
+      memory: ChatEngine["memorySlots"];
+      skills: ChatEngine["skillSlots"];
+      logger: ChatEngine["loggerSlots"];
+      instructions: ChatEngine["instructionSlots"];
+    } = {
+      context: { ...slots.contextSlots },
+      router: { ...slots.routers },
+      memory: { ...slots.memorySlots, "none@1": () => NONE_MEMORY },
+      skills: { ...slots.skillSlots, "none@1": NONE_SKILLS },
+      logger: { ...slots.loggerSlots, [DEFAULT_LOGGER]: NONE_LOGGER },
+      instructions: { ...slots.instructionSlots, [DEFAULT_INSTRUCTIONS]: NONE_INSTRUCTIONS },
+    };
+    for (const key of Object.keys(pools) as (keyof typeof pools)[]) {
+      const selected = choices[key];
+      if (
+        selected !== null &&
+        !(key === "router" && selected === "none@1") &&
+        !Object.hasOwn(pools[key], selected)
+      )
+        throw new Error(`Unknown installed ${key} choice`);
+    }
+    this.transaction(() => {
+      const save = this.db.prepare(
+        "INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      );
+      for (const [key, value] of Object.entries(choices)) save.run(key, JSON.stringify(value));
+    });
+    for (const tag of this.memoryInstances.keys())
+      if (tag !== "none@1" && this.memorySlots[tag] !== pools.memory[tag])
+        this.memoryInstances.delete(tag);
+    for (const tag of this.contextManagers.keys())
+      if (this.contextSlots[tag] !== pools.context[tag]) this.contextManagers.delete(tag);
+    this.contextSlots = pools.context;
+    this.routers = pools.router;
+    this.memorySlots = pools.memory;
+    this.skillSlots = pools.skills;
+    this.loggerSlots = pools.logger;
+    this.instructionSlots = pools.instructions;
+    this.defaultRouter = "none@1";
+    this.defaultMemory = NONE_MEMORY;
+    this.defaultSkills = NONE_SKILLS;
+    this.defaultLogger = NONE_LOGGER;
+    this.defaultInstructions = NONE_INSTRUCTIONS;
+    this.#managedPluginSlots = true;
+    this.emit("settings", this.getSettings());
   }
   private assertTurnPlugins() {
     if (this.#pluginAdmissionHeld)
@@ -6635,6 +6713,12 @@ export class ChatEngine extends EventEmitter {
     // The memory chosen now, likewise: what it recalls, its lessons, memory_write and the reflection it queues are one version's.
     const turnMemory = (turn.memory = this.memory);
     const turnMemoryTag = memoryTagOf(turnMemory);
+    const contextChoice = this.contextStatus().value;
+    const contextSystem = this.contextSlots[contextChoice];
+    const routerTagNow = this.routerStatus().value;
+    const routerSlot =
+      (this.routers && Object.hasOwn(this.routers, routerTagNow) && this.routers[routerTagNow]) ||
+      NONE_ROUTER;
     if (this.runs.has(id)) throw new Error("A run is already active for this chat");
     // Every turn takes the registry's selection as it is now, with the tool providers chosen in Settings over it (and an explicit
     // selection over both); an agent never replays a selection captured when it was started.
@@ -7420,8 +7504,6 @@ export class ChatEngine extends EventEmitter {
       let stalled: { route: Route; error: Error } | undefined;
       const chat = this.getChat(id);
       // The context choice is read once, when the turn starts (Settings > Plugins, @jai/context-plugin/slots).
-      const contextChoice = this.contextStatus().value;
-      const contextSystem = this.contextSlots[contextChoice];
       // A summary belongs to the manager that wrote it (D13): another choice's is not read, and this one starts from the raw history,
       // which is never rewritten. The stored one stays until this manager writes its own. No maker recorded means `jai@1`.
       const maker = this.db
@@ -8147,10 +8229,6 @@ export class ChatEngine extends EventEmitter {
       // Only for Automatic, which makes no plan unless the engine was given routers; a pinned turn is not planned, but its account is placed
       // by the same slot's `route`. A turn's slot comes only from `this.routers` (the module's own `routers` is read for tag checks, never
       // to run a turn): an engine given none uses the empty router slot.
-      const routerTagNow = this.routers ? this.routerStatus().value : "";
-      const routerSlot =
-        (this.routers && Object.hasOwn(this.routers, routerTagNow) && this.routers[routerTagNow]) ||
-        NONE_ROUTER;
       // The chat as the turn found it, without the reply this turn is writing.
       const planned = (chat.messages ?? []).filter((m: { id?: string }) => m.id !== responseId);
       const turnFacts = {
@@ -10908,7 +10986,7 @@ export class ChatEngine extends EventEmitter {
         ),
       }));
       const shown = JSON.parse(row.shown || "[]") as { id: string; name: string; rev: number }[];
-      const lessons = await memory.reflectionLessons(shown);
+      const lessons = await memory.reflectionLessons(shown, row.store_id);
       const proposalIds = lessons.flatMap((l) => l.proposalIds);
       const candidateFocus = [chat.brief, chat.acceptance, row.evidence, reply]
         .filter(Boolean)

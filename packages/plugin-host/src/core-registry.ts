@@ -1,0 +1,123 @@
+import type { ChatEngine, ChatEngineOptions } from "@jai/engine";
+import type { ProviderEntry, Transport } from "@jai/engine/provider-transport";
+import type { JaiPluginManifest, SlotKind } from "@jai/plugin-api/marketplace";
+import type { InstalledState, DurableSettings } from "@jai/plugin-store/ledger";
+import type { InstalledBinding } from "./supervisor.ts";
+
+type SlotPools = {
+  context: NonNullable<ChatEngineOptions["contextSlots"]>;
+  router: NonNullable<ChatEngineOptions["routers"]>;
+  memory: NonNullable<ChatEngineOptions["memorySlots"]>;
+  skills: NonNullable<ChatEngineOptions["skillSlots"]>;
+  logs: NonNullable<ChatEngineOptions["loggerSlots"]>;
+  instructions: NonNullable<ChatEngineOptions["instructionSlots"]>;
+};
+type PrepareContribution = (
+  binding: InstalledBinding,
+  manifest: JaiPluginManifest,
+) => Promise<PluginContribution>;
+
+export interface PluginContribution {
+  slots?: Partial<SlotPools>;
+  providers?: readonly ProviderEntry[];
+}
+const kinds = ["context", "router", "memory", "skills", "logs", "instructions"] as const;
+
+/** Publishes only choices for verified, activated lineages. The caller builds host-reviewed adapters. */
+export class CorePluginRegistry {
+  readonly #engine: ChatEngine;
+  readonly #transport: Transport;
+  readonly #prepare: PrepareContribution;
+  #cached = new Map<string, { hash: string; contribution: PluginContribution }>();
+
+  constructor(engine: ChatEngine, transport: Transport, prepare: PrepareContribution) {
+    this.#engine = engine;
+    this.#transport = transport;
+    this.#prepare = prepare;
+  }
+
+  async publish(
+    state: InstalledState,
+    settings: DurableSettings,
+    ready: readonly InstalledBinding[],
+  ) {
+    const pools: SlotPools = {
+      context: {},
+      router: {},
+      memory: {},
+      skills: {},
+      logs: {},
+      instructions: {},
+    };
+    const declared = new Map<SlotKind, Map<string, string>>(kinds.map((kind) => [kind, new Map()]));
+    const providers: ProviderEntry[] = [];
+    const cached = new Map<string, { hash: string; contribution: PluginContribution }>();
+    for (const binding of ready) {
+      const lineage = state.lineages.find((item) => item.lineage === binding.principal);
+      const version = lineage?.current;
+      if (
+        lineage?.desired !== "on" ||
+        lineage.id !== binding.id ||
+        version?.sha256 !== binding.sha256 ||
+        version.version !== binding.version ||
+        lineage.approvalHash !== binding.sha256
+      )
+        throw new Error("Ready plugin does not match its installed approval");
+      const old = this.#cached.get(binding.principal);
+      const contribution =
+        old?.hash === binding.sha256
+          ? old.contribution
+          : await this.#prepare(binding, version.manifest);
+      for (const kind of kinds) {
+        const slots = contribution.slots?.[kind] ?? {};
+        for (const tag of Object.keys(slots)) {
+          if (
+            tag === "none@1" ||
+            !version.manifest.choices.some((claim) => claim.kind === kind && claim.tag === tag) ||
+            Object.hasOwn(pools[kind], tag)
+          )
+            throw new Error(`Invalid or conflicting ${kind} claim`);
+          declared.get(kind)!.set(`${binding.principal}:${tag}`, tag);
+        }
+        Object.assign(pools[kind], slots);
+      }
+      for (const provider of contribution.providers ?? []) {
+        if (
+          !version.manifest.kinds.includes("provider") ||
+          !provider.ids.length ||
+          provider.ids.some((id) => !version.manifest.routes.includes(id))
+        )
+          throw new Error("Provider contribution does not match its verified claims");
+        providers.push(provider);
+      }
+      cached.set(binding.principal, { hash: binding.sha256, contribution });
+    }
+    const providerIds = providers.flatMap((provider) => [...provider.ids]);
+    if (new Set(providerIds).size !== providerIds.length)
+      throw new Error("Conflicting provider claims");
+    const selected = (kind: SlotKind) => {
+      const value = settings.values[`choice:${kind}`];
+      return typeof value === "string" ? (declared.get(kind)?.get(value) ?? null) : null;
+    };
+    this.#transport.replaceProviders(providers);
+    this.#engine.publishPluginSlots(
+      {
+        contextSlots: pools.context,
+        routers: pools.router,
+        memorySlots: pools.memory,
+        skillSlots: pools.skills,
+        loggerSlots: pools.logs,
+        instructionSlots: pools.instructions,
+      },
+      {
+        context: selected("context"),
+        router: selected("router"),
+        memory: selected("memory"),
+        skills: selected("skills"),
+        logger: selected("logs"),
+        instructions: selected("instructions"),
+      },
+    );
+    this.#cached = cached;
+  }
+}

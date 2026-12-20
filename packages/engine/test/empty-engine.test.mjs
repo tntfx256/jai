@@ -298,3 +298,35 @@ test("installed-plugin admission holds new turns without clearing a draft and re
   await engine.send(chat.id, "held draft");
   assert.equal(runs, 1);
 });
+
+test("managed slot publication is atomic and keeps optional defaults off until selected", async (t) => {
+  const engine = rawEngine(t);
+  const chat = engine.createChat();
+  const choices = {
+    context: "test-context@1",
+    router: null,
+    memory: null,
+    skills: null,
+    logger: null,
+    instructions: null,
+  };
+  const installed = { contextSlots: { "test-context@1": TestContextSlot }, routers };
+  assert.throws(() => engine.publishPluginSlots(installed, choices), /held admission/);
+  engine.holdPluginAdmission(true);
+  assert.throws(
+    () => engine.publishPluginSlots(installed, { ...choices, router: "missing@1" }),
+    /Unknown installed/,
+  );
+  assert.equal(engine.contextStatus().system, undefined);
+  engine.publishPluginSlots(installed, choices);
+  assert.equal(engine.routerStatus().value, "none@1");
+  assert.equal(engine.contextStatus().value, "test-context@1");
+  assert.throws(() => engine.setSetting("router", "cards@1"), /installed-plugin settings/);
+  await assert.rejects(engine.send(chat.id, "held"), { code: "PLUGIN_ADMISSION_HELD" });
+  engine.holdPluginAdmission(false);
+  assert.equal((await engine.send(chat.id, "hello")).messages.at(-1).content, "ok");
+  engine.holdPluginAdmission(true);
+  engine.publishPluginSlots({}, { ...choices, context: null });
+  engine.holdPluginAdmission(false);
+  await assert.rejects(engine.send(chat.id, "removed"), { code: "CONTEXT_PLUGIN_REQUIRED" });
+});

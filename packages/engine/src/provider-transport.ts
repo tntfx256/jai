@@ -1,5 +1,5 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { modelKey, matchesModelSelection } from "@jai/plugin-api/models";
+import { matchesModelSelection } from "@jai/plugin-api/models";
 import type { CodedError, RunRequest, RunResult } from "@jai/plugin-api/contracts";
 import { runRounds, type ModelSession, type RetryOptions } from "./rounds.ts";
 import type {
@@ -282,6 +282,7 @@ export function createTransport({
   const activeAccounts = new Map<string, Set<string>>();
   // Each invalidation starts a new generation. A discovery that began before it must not fill the cache afterwards.
   let generation = 0;
+  let registryRevision = 0;
   const invalidateRoutes = () => {
     generation++;
     discovered.clear();
@@ -465,6 +466,7 @@ export function createTransport({
     // A result made stale by an invalidation is neither cached nor returned: discovery runs again.
     for (let tries = 0; !all; tries++) {
       const started = generation;
+      const registryAtStart = registryRevision;
       const { routes: found, problems: missed } = await discover({
         pinned,
         preferred,
@@ -495,6 +497,8 @@ export function createTransport({
         all = found;
         problems = missed;
       } else if (tries >= 2) {
+        if (registryAtStart !== registryRevision)
+          throw new Error("Models changed during discovery. Try again.");
         all = found.filter((route) => {
           const account = accountRemovalKey(route);
           return (
@@ -699,6 +703,7 @@ export function createTransport({
     knownRoutes = knownRoutes.filter((route) => !removed.has(route.provider));
     for (const provider of removed) activeAccounts.delete(provider);
     registry = [...next];
+    registryRevision++;
     invalidateRoutes();
   }
   return {
