@@ -1,0 +1,194 @@
+import type { Transport } from "@jai/engine/provider-transport";
+import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import type { InstalledVersion } from "@jai/plugin-store/ledger";
+import { ClaimRegistry } from "@jai/plugin-host/claims";
+import { PluginStorage, type PluginSecretStore } from "@jai/plugin-host/storage";
+import {
+  InstalledProviders,
+  type InstalledProvidersOptions,
+  type ProviderSetting,
+  type ReviewedProvider,
+} from "@jai/plugin-host/installed-providers";
+import type { ChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-services";
+import type { NativeModelServices } from "@jai/plugin-host/native-model-services";
+import { StandardSlots } from "@jai/plugin-host/standard-slots";
+import {
+  plannerMethods,
+  plannerProxy,
+  type PlannerHostServices,
+  type PlannerProxyOptions,
+} from "@jai/plugin-host/planner-proxy";
+import type { InstalledBinding, Authority } from "@jai/plugin-host/supervisor";
+import { startInstalledCore, type InstalledCoreOptions } from "./installed-core.ts";
+
+interface ModelsOptions {
+  review(
+    binding: InstalledBinding,
+    version: InstalledVersion,
+    manifest: JaiPluginManifest,
+  ): ReviewedProvider | undefined;
+  consent: InstalledProvidersOptions["consent"];
+  settingsAllowed: InstalledProvidersOptions["settingsAllowed"];
+  chatgptBackend?(binding: InstalledBinding): Promise<ChatGPTAccountBackend>;
+  native?(policy: {
+    allowed(binding: InstalledBinding, authority: Authority, method: string): boolean;
+    modelAllowed(binding: InstalledBinding, authority: Authority, model: string): boolean;
+  }): NativeModelServices;
+}
+interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approve" | "onProgress"> {
+  services: PlannerHostServices;
+}
+export interface ReviewedInstalledCoreOptions extends Omit<
+  InstalledCoreOptions,
+  "policy" | "prepare" | "withdraw"
+> {
+  secrets: PluginSecretStore;
+  models: ModelsOptions;
+  planner?: PlannerOptions;
+}
+
+/** Desktop composition of verified standard slots, Models, native tool host capabilities and optional Planner services. */
+export async function startReviewedInstalledCore(options: ReviewedInstalledCoreOptions) {
+  let slots: StandardSlots;
+  let providers: InstalledProviders;
+  let native: NativeModelServices | undefined;
+  let transport: Transport;
+  const accountBackends = new Map<string, ChatGPTAccountBackend>();
+  const bindings = new Map<string, InstalledBinding>();
+  const organizers = new Map<string, ReturnType<typeof plannerProxy>>();
+  let review: InstalledProvidersOptions["review"];
+  const host = await startInstalledCore({
+    ...options,
+    policy(engine, manifestFor, ledger, supervisor, providerTransport) {
+      transport = providerTransport;
+      const current = (binding: InstalledBinding) => {
+        try {
+          manifestFor(binding);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      review = (binding, manifest) => {
+        if (!current(binding)) return undefined;
+        const version = ledger
+          .read()
+          .lineages.find((item) => item.lineage === binding.principal)?.current;
+        if (!version) return undefined;
+        return options.models.review(binding, version, manifest);
+      };
+      slots = new StandardSlots(engine);
+      const claims = new ClaimRegistry(engine.db, current);
+      const storage = new PluginStorage(
+        engine.db,
+        {
+          allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
+          ownsChat: (chatId, ownerChatId) =>
+            providers.ownsHostScope(chatId, ownerChatId) ||
+            (ownerChatId === chatId && Boolean(engine.agentIdentity(chatId))) ||
+            engine.agentIdentity(ownerChatId)?.parent === chatId,
+        },
+        options.secrets,
+      );
+      native = options.models.native?.({
+        allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
+        modelAllowed: (binding, authority, model) =>
+          providers.modelAllowed(binding, authority, model),
+      });
+      providers = new InstalledProviders({
+        engine,
+        supervisor,
+        claims,
+        storage,
+        current,
+        review,
+        chatgpt: (binding) => accountBackends.get(binding.principal),
+        native,
+        consent: options.models.consent,
+        settingsAllowed: options.models.settingsAllowed,
+      });
+      return {
+        current,
+        outbound(binding) {
+          const manifest = manifestFor(binding);
+          return new Map([
+            ...slots.outbound(manifest),
+            ...providers.outbound(binding, manifest),
+            ...(manifest.kinds.includes("organizer") && options.planner ? plannerMethods : []),
+          ]);
+        },
+        services(binding) {
+          const manifest = manifestFor(binding);
+          return new Map([
+            ...slots.services(manifest),
+            ...providers.services(binding, manifest),
+            ...(manifest.kinds.includes("organizer") && options.planner
+              ? options.planner.services.services()
+              : []),
+          ]);
+        },
+        onStatus(binding, status) {
+          if (
+            status === "off" ||
+            status === "revoked" ||
+            status === "quarantined" ||
+            status === "unavailable"
+          )
+            void native?.stopBinding(binding).catch(() => {});
+        },
+      };
+    },
+    async prepare(_engine, supervisor, binding, manifest) {
+      const standard = await slots.prepare(supervisor, binding, manifest);
+      if (manifest.kinds.includes("provider")) {
+        if (
+          review(binding, manifest)?.kind === "chatgpt" &&
+          !accountBackends.has(binding.principal) &&
+          options.models.chatgptBackend
+        )
+          accountBackends.set(binding.principal, await options.models.chatgptBackend(binding));
+        const models = await providers.prepare(binding, manifest);
+        if (!models.providers.length)
+          throw new Error("No reviewed provider interface is available");
+        bindings.set(binding.principal, binding);
+        return { ...standard, ...models };
+      }
+      if (manifest.kinds.includes("organizer")) {
+        if (!options.planner) throw new Error("Planner host services are unavailable");
+        const organizer = plannerProxy({ supervisor, binding, ...options.planner });
+        organizers.set(binding.principal, organizer);
+        return { ...standard, planner: organizer.factory };
+      }
+      return standard;
+    },
+    async withdraw(_engine, affected) {
+      for (const binding of affected) {
+        bindings.delete(binding.principal);
+        organizers.delete(binding.principal);
+        accountBackends.delete(binding.principal);
+      }
+      await providers.withdraw(affected);
+      transport.invalidateRoutes();
+    },
+    async beforeClose(engine) {
+      if (providers) await providers.withdraw([...bindings.values()]);
+      await native?.close();
+      await options.beforeClose?.(engine);
+    },
+  });
+  return {
+    ...host,
+    async modelSettings(lineage: string, setting: ProviderSetting) {
+      const binding = bindings.get(lineage);
+      if (!binding) throw new Error("Model provider is unavailable");
+      try {
+        return await providers.settings(binding, setting);
+      } finally {
+        host.transport.invalidateRoutes();
+      }
+    },
+    organizer(lineage: string) {
+      return organizers.get(lineage);
+    },
+  };
+}

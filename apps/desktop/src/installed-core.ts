@@ -9,12 +9,12 @@ import type {
   PluginInvocation,
   PluginInvocationState,
 } from "@jai/engine";
-import { createTransport } from "@jai/engine/provider-transport";
+import { createTransport, type Transport } from "@jai/engine/provider-transport";
 import { ToolRegistry } from "@jai/engine/tools/registry";
 import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
-import { initializeTrust } from "@jai/plugin-store/trust";
+import { assertKnownArtifact, assertLocalArtifact, initializeTrust } from "@jai/plugin-store/trust";
 import { CorePluginRegistry, type PluginContribution } from "@jai/plugin-host/core-registry";
 import { InstalledRuntime, type InstalledRuntimeOptions } from "@jai/plugin-host/installed-runtime";
 import { InstallSettings } from "@jai/plugin-host/install-settings";
@@ -74,6 +74,9 @@ export interface InstalledCoreOptions extends Pick<
   policy(
     engine: ChatEngine,
     manifestFor: (binding: InstalledBinding) => JaiPluginManifest,
+    ledger: InstalledLedger,
+    supervisor: () => PluginSupervisor,
+    transport: Transport,
   ): InstalledRuntimeOptions["policy"];
   beforeClose?(engine: ChatEngine): void | Promise<void>;
   withdraw(engine: ChatEngine, bindings: readonly InstalledBinding[]): void | Promise<void>;
@@ -156,9 +159,14 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         lineage.desired !== "on"
       )
         throw new Error("Plugin binding has no current approved manifest");
-      return lineage.current.manifest;
+      const version = lineage.current;
+      if (version.source === "marketplace") {
+        if (!version.entry) throw new Error("Missing verified catalog entry");
+        assertKnownArtifact(store.trust(), version.entry);
+      } else assertLocalArtifact(store.trust(), lineage.id, version.version, version.sha256);
+      return version.manifest;
     };
-    const policy = options.policy(core, manifestFor);
+    const policy = options.policy(core, manifestFor, store, () => runtime!.supervisor, transport);
     const uses = new WeakMap<PluginInvocation, Map<string, string>>();
     const qualifyingMethods = new Set([
       "provider.send",

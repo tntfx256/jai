@@ -248,3 +248,68 @@ test("only a completed Core turn retires the previous installed provider version
     await host.close();
   }
 });
+
+test("the reviewed desktop composition admits a generic Context but does not trust a locally copied provider by name", async (t) => {
+  const { startReviewedInstalledCore } = await import("../src/reviewed-installed-core.ts");
+  const { buildProvider } = await import("../../../plugins/jai/build-provider.mjs");
+  const { buildContextLogger } = await import("../../../plugins/jai/build-context-logger.mjs");
+  const directory = await realpath(await mkdtemp(join(tmpdir(), "jai-reviewed-desktop-")));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const unavailable = [];
+  const host = await startReviewedInstalledCore({
+    profile: join(directory, "profile"),
+    root: generateKeyPairSync("ed25519").publicKey,
+    marketplaceOrigin: new URL("https://marketplace.example"),
+    fetch: async () => assert.fail("offline"),
+    launcher: nodeLauncher(
+      fileURLToPath(
+        new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
+      ),
+    ),
+    admission: { apiVersion: "1.0.0" },
+    authorizeJournal() {},
+    onUnavailable: (id) => unavailable.push(id),
+    secrets: {
+      get: async () => assert.fail("no secret access"),
+      set: async () => assert.fail("no secret mutation"),
+      delete: async () => assert.fail("no secret deletion"),
+    },
+    models: {
+      review: (_binding, version) => {
+        assert.equal(version.source, "local-copy");
+        return undefined;
+      },
+      consent: () => ({
+        allowed: false,
+        backgroundConsent: false,
+        billingConsent: false,
+        automaticKeyBilling: false,
+        incomingEmail: false,
+      }),
+      settingsAllowed: () => false,
+    },
+  });
+  try {
+    for (const artifact of [
+      await buildContextLogger("context"),
+      await buildProvider("openrouter"),
+    ]) {
+      const file = join(directory, artifact.inspected.manifest.id.split("/")[1] + ".jaiplugin");
+      await writeFile(file, artifact.bytes);
+      const review = await host.marketplace.prepareLocalSelection("renderer", file, false);
+      await host.marketplace.approve("renderer", review.token);
+    }
+    assert.equal(host.engine.contextStatus().value, "jai@1");
+    assert.equal(host.transport.hasProviders(), false);
+    assert.deepEqual(unavailable, ["jai/openrouter"]);
+    for (const item of host.marketplace.listInstalled().lineages) {
+      const review = await host.marketplace.prepareLifecycle("renderer", {
+        kind: "remove",
+        target: item.lineage,
+      });
+      await host.marketplace.approve("renderer", review.token);
+    }
+  } finally {
+    await host.close();
+  }
+});
