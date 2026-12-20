@@ -1929,6 +1929,26 @@ interface RegisteredProvider {
   /** Which implementation it put in each of its family's tools. */
   tools: Record<string, string>;
   implementations: ToolImplementation[];
+  bindings: Map<string, ToolBinding>;
+}
+interface PreparedImplementation {
+  key: string;
+  binding: ToolBinding;
+  implementation: ToolImplementation;
+  slot: ToolSlot;
+  lifecycle: boolean;
+}
+interface PreparedProvider {
+  family: ToolFamily;
+  key: string;
+  provider: RegisteredProvider;
+  secrets: Set<string>;
+  prepared: [string, PreparedImplementation][];
+  gate?: { active: boolean };
+}
+export interface InstalledToolRegistration {
+  plugin: ToolPlugin<ToolExecution>;
+  host: ToolPluginHost;
 }
 const nameRule = /^[a-zA-Z0-9._-]{1,80}$/;
 
@@ -1938,6 +1958,9 @@ export class ToolRegistry {
   #selectionGenerations = new Map<string, number>();
   #shutdownPromise: Promise<void> | undefined;
   #lifecycle = new Set<ToolImplementation>();
+  #installed = new Map<ToolPlugin<ToolExecution>, PreparedProvider>();
+  #jobListeners = new Map<(chatId: string) => void, Map<ToolImplementation, () => void>>();
+  #endListeners = new Map<(end: JobEnd) => void, Map<ToolImplementation, () => void>>();
   #providers = new Map<ToolFamily, Map<string, RegisteredProvider>>();
   /** Which provider id declared each secret. */
   #secrets = new Map<string, string>();
@@ -2001,13 +2024,9 @@ export class ToolRegistry {
   #prepare(
     name: string,
     implementation: ToolImplementation,
-  ): {
-    key: string;
-    binding: ToolBinding;
-    implementation: ToolImplementation;
-    slot: ToolSlot;
-    lifecycle: boolean;
-  } {
+    replaceable: ReadonlySet<ToolBinding> = new Set(),
+    gate?: { active: boolean },
+  ): PreparedImplementation {
     if (this.#shutdownPromise) throw Error("Tool registry is shut down.");
     const slot = this.#slots.get(name);
     if (!slot || !implementation) throw Error("Unknown tool slot: " + name);
@@ -2046,7 +2065,21 @@ export class ToolRegistry {
         const { apiVersion, access, run } = value;
         if (apiVersion !== 1 || typeof access !== "function" || typeof run !== "function")
           throw Error("Invalid capability for " + name + ".");
-        return [op, Object.freeze({ apiVersion, access, run })];
+        return [
+          op,
+          Object.freeze({
+            apiVersion,
+            access: gate
+              ? (...args: unknown[]) => (gate.active ? Reflect.apply(access, value, args) : null)
+              : access,
+            run: gate
+              ? (...args: unknown[]) => {
+                  if (!gate.active) throw Error("Tool generation is retired.");
+                  return Reflect.apply(run, value, args);
+                }
+              : run,
+          }),
+        ];
       });
       captured = Object.freeze(Object.fromEntries(entries)) as ToolProvides<ToolExecution>;
     }
@@ -2062,7 +2095,9 @@ export class ToolRegistry {
       typeof implementation.onJobEnded === "function" ||
       typeof implementation.jobEndSeen === "function";
     const key = id + "@" + version;
-    if (slot.implementations.has(key)) throw Error("Duplicate " + name + " implementation: " + key);
+    const prior = slot.implementations.get(key);
+    if (prior && !replaceable.has(prior))
+      throw Error("Duplicate " + name + " implementation: " + key);
     const requested = implementation.contractVersion;
     const versions = Object.hasOwn(versionedContracts, name) ? versionedContracts[name] : undefined;
     if (
@@ -2115,30 +2150,59 @@ export class ToolRegistry {
       id,
       version,
       contractVersion: requested,
-      execute,
+      execute: gate
+        ? (...args: Parameters<typeof execute>) => {
+            if (!gate.active) throw Error("Tool generation is retired.");
+            return execute(...args);
+          }
+        : execute,
       ...(captured === undefined ? {} : { provides: captured }),
     });
     return { key, binding, implementation, slot, lifecycle };
   }
 
+  #attachLifecycle(implementation: ToolImplementation): void {
+    if (this.#lifecycle.has(implementation)) return;
+    try {
+      for (const [listener, stops] of this.#jobListeners) {
+        const stop = implementation.onJobs?.((chatId) => {
+          if (this.#lifecycle.has(implementation)) listener(chatId);
+        });
+        if (stop) stops.set(implementation, stop);
+      }
+      for (const [listener, stops] of this.#endListeners) {
+        const stop = implementation.onJobEnded?.((end) => {
+          if (this.#lifecycle.has(implementation)) listener(end);
+        });
+        if (stop) stops.set(implementation, stop);
+      }
+      this.#lifecycle.add(implementation);
+    } catch (error) {
+      this.#detachLifecycle(implementation);
+      throw error;
+    }
+  }
+
+  #detachLifecycle(implementation: ToolImplementation): void {
+    this.#lifecycle.delete(implementation);
+    for (const stops of [...this.#jobListeners.values(), ...this.#endListeners.values()]) {
+      const stop = stops.get(implementation);
+      stops.delete(implementation);
+      // The failed registration has no published binding. An ill-behaved unsubscribe cannot revive it.
+      try {
+        stop?.();
+      } catch {
+        /* The listener is fenced by #lifecycle membership. */
+      }
+    }
+  }
+
   #publish(
     name: string,
-    {
-      key,
-      binding,
-      implementation,
-      slot,
-      lifecycle,
-    }: {
-      key: string;
-      binding: ToolBinding;
-      implementation: ToolImplementation;
-      slot: ToolSlot;
-      lifecycle: boolean;
-    },
+    { key, binding, implementation, slot, lifecycle }: PreparedImplementation,
   ): void {
+    if (lifecycle) this.#attachLifecycle(implementation);
     slot.implementations.set(key, binding);
-    if (lifecycle) this.#lifecycle.add(implementation);
     if (!this.#selected.has(name)) this.#selected.set(name, binding);
   }
 
@@ -2152,6 +2216,17 @@ export class ToolRegistry {
    * from outside it, a repeated key, and a secret that is not its own. `host.secret` reads only what it declared.
    */
   registerPlugin(plugin: ToolPlugin<ToolExecution>, host: ToolPluginHost): this {
+    this.#publishProvider(this.#prepareProvider(plugin, host));
+    return this;
+  }
+
+  #prepareProvider(
+    plugin: ToolPlugin<ToolExecution>,
+    host: ToolPluginHost,
+    replaceable: ReadonlySet<ToolBinding> = new Set(),
+    replaceableProviders: ReadonlySet<RegisteredProvider> = new Set(),
+    gate?: { active: boolean },
+  ): PreparedProvider {
     const family = toolFamilies.find((entry) => entry.family === plugin?.family);
     if (!family) throw Error("Unknown tool family: " + plugin?.family);
     const { id, version, label, line, settings = [] } = plugin;
@@ -2160,8 +2235,9 @@ export class ToolRegistry {
     if (![label, line].every((value) => typeof value === "string" && value.length > 0))
       throw Error("A tool provider needs a label and a line.");
     const key = id + "@" + version;
-    const providers = this.#providers.get(family.family) ?? new Map<string, RegisteredProvider>();
-    if (providers.has(key)) throw Error("Duplicate " + family.family + " provider: " + key);
+    const previous = this.#providers.get(family.family)?.get(key);
+    if (previous && !replaceableProviders.has(previous))
+      throw Error("Duplicate " + family.family + " provider: " + key);
     const secrets = new Set<string>();
     for (const setting of settings) {
       if (
@@ -2185,17 +2261,103 @@ export class ToolRegistry {
     const names = Object.keys(tools);
     if (names.length !== family.tools.length || !family.tools.every((name) => names.includes(name)))
       throw Error(key + " must supply exactly: " + family.tools.join(", "));
-    const prepared = family.tools.map((name) => this.#prepare(name, tools[name]));
+    const prepared = family.tools.map((name): [string, PreparedImplementation] => [
+      name,
+      this.#prepare(name, tools[name], replaceable, gate),
+    ]);
     const provider = {
       info: Object.freeze({ key, label, line, settings: freezeTree(structuredClone(settings)) }),
-      tools: Object.fromEntries(family.tools.map((name, i) => [name, prepared[i].key])),
-      implementations: prepared.map((entry) => entry.implementation),
+      tools: Object.fromEntries(prepared.map(([name, entry]) => [name, entry.key])),
+      implementations: prepared.map(([, entry]) => entry.implementation),
+      bindings: new Map(prepared.map(([name, entry]) => [name, entry.binding])),
     };
-    for (let i = 0; i < family.tools.length; i++) this.#publish(family.tools[i], prepared[i]);
+    return { family: family.family, key, provider, secrets, prepared, gate };
+  }
+
+  #publishProvider(entry: PreparedProvider): void {
+    const { family, key, provider, secrets, prepared } = entry;
+    if (entry.gate) entry.gate.active = true;
+    for (const [name, implementation] of prepared) this.#publish(name, implementation);
+    const providers = this.#providers.get(family) ?? new Map<string, RegisteredProvider>();
     providers.set(key, provider);
-    this.#providers.set(family.family, providers);
-    for (const secret of secrets) this.#secrets.set(secret, id);
-    return this;
+    this.#providers.set(family, providers);
+    for (const secret of secrets) this.#secrets.set(secret, key.split("@")[0]);
+  }
+
+  /** Replace only the installed-host contributions. Preview/launch registrations are independent.
+   * A retained plugin object retains its exact binding. A new instance, even at the same tag, is a new generation.
+   * The host must fence and shut down retired plugin processes and their native work. Retired job implementations
+   * remain in the lifecycle set so stopped job records and output stay accessible to their original owners.
+   */
+  replaceInstalledPlugins(registrations: readonly InstalledToolRegistration[]): void {
+    if (this.#shutdownPromise) throw Error("Tool registry is shut down.");
+    const nextPlugins = new Set(registrations.map(({ plugin }) => plugin));
+    if (nextPlugins.size !== registrations.length) throw Error("Duplicate installed tool plugin");
+    const retired = [...this.#installed].filter(([plugin]) => !nextPlugins.has(plugin));
+    const replaceableProviders = new Set(retired.map(([, entry]) => entry.provider));
+    const replaceable = new Set(
+      retired.flatMap(([, entry]) => [...entry.provider.bindings.values()]),
+    );
+    const next = new Map<ToolPlugin<ToolExecution>, PreparedProvider>();
+    const providerKeys = new Set<string>();
+    const toolKeys = new Set<string>();
+    for (const { plugin, host } of registrations) {
+      const entry =
+        this.#installed.get(plugin) ??
+        this.#prepareProvider(plugin, host, replaceable, replaceableProviders, { active: false });
+      const key = `${entry.family}/${entry.key}`;
+      if (providerKeys.has(key)) throw Error("Conflicting installed tool provider");
+      providerKeys.add(key);
+      for (const [name, tag] of Object.entries(entry.provider.tools)) {
+        const toolKey = `${name}/${tag}`;
+        if (toolKeys.has(toolKey)) throw Error("Conflicting installed tool implementation");
+        toolKeys.add(toolKey);
+      }
+      next.set(plugin, entry);
+    }
+    // Validate event subscriptions before withdrawing any previous binding. Native jobs use these subscriptions for wake/UI.
+    const attached: ToolImplementation[] = [];
+    try {
+      for (const [plugin, provider] of next) {
+        if (this.#installed.has(plugin)) continue;
+        for (const [, entry] of provider.prepared) {
+          if (!entry.lifecycle || this.#lifecycle.has(entry.implementation)) continue;
+          this.#attachLifecycle(entry.implementation);
+          attached.push(entry.implementation);
+        }
+      }
+    } catch (error) {
+      for (const implementation of attached) this.#detachLifecycle(implementation);
+      throw error;
+    }
+    const before = new Map(this.#selected);
+    const changed = new Set<string>();
+    for (const [, entry] of retired) {
+      if (entry.gate) entry.gate.active = false;
+      this.#providers.get(entry.family)?.delete(entry.key);
+      for (const [name, binding] of entry.provider.bindings) {
+        changed.add(name);
+        this.#slots.get(name)!.implementations.delete(entry.provider.tools[name]);
+        if (this.#selected.get(name) === binding) this.#selected.delete(name);
+      }
+    }
+    for (const [plugin, entry] of next) {
+      if (!this.#installed.has(plugin)) {
+        for (const name of entry.provider.bindings.keys()) changed.add(name);
+        this.#publishProvider(entry);
+      }
+    }
+    for (const [name, previous] of before) {
+      if (!replaceable.has(previous)) continue;
+      const implementations = this.#slots.get(name)!.implementations;
+      const replacement =
+        implementations.get(previous.id + "@" + previous.version) ??
+        implementations.values().next().value;
+      if (replacement) this.#selected.set(name, replacement);
+    }
+    for (const name of changed)
+      this.#selectionGenerations.set(name, this.selectionGeneration(name) + 1);
+    this.#installed = next;
   }
 
   /** A launch profile's selection: a family it names a tool of is fixed for this launch. */
@@ -2229,7 +2391,7 @@ export class ToolRegistry {
     return [...this.#providers].flatMap(([family, providers]) =>
       [...providers]
         .filter(([, provider]) =>
-          bindings.some((b) => provider.tools[b.definition.name] === b.id + "@" + b.version),
+          bindings.some((b) => provider.bindings.get(b.definition.name) === b),
         )
         .map(([key]) => ({ family, key })),
     );
@@ -2355,10 +2517,18 @@ export class ToolRegistry {
 
   /** Calls `listener` for each job that ends by itself (implementations with `wakeOnEnd`); the result stops it. */
   onJobEnded(listener: (end: JobEnd) => void): () => void {
-    const stops = [...this.#lifecycle].map((implementation) =>
-      implementation.onJobEnded?.(listener),
-    );
-    return () => stops.forEach((stop) => stop?.());
+    const notify = (end: JobEnd) => listener(end);
+    const stops = new Map<ToolImplementation, () => void>();
+    this.#endListeners.set(notify, stops);
+    for (const implementation of this.#lifecycle) {
+      const stop = implementation.onJobEnded?.(notify);
+      if (stop) stops.set(implementation, stop);
+    }
+    return () => {
+      this.#endListeners.delete(notify);
+      for (const stop of stops.values()) stop();
+      stops.clear();
+    };
   }
 
   /** Whether the owner of a chat's job was shown that it ended. */
@@ -2378,8 +2548,18 @@ export class ToolRegistry {
 
   /** Calls `listener` with the chat whose jobs changed; the result stops it. */
   onJobs(listener: (chatId: string) => void): () => void {
-    const stops = [...this.#lifecycle].map((implementation) => implementation.onJobs?.(listener));
-    return () => stops.forEach((stop) => stop?.());
+    const notify = (chatId: string) => listener(chatId);
+    const stops = new Map<ToolImplementation, () => void>();
+    this.#jobListeners.set(notify, stops);
+    for (const implementation of this.#lifecycle) {
+      const stop = implementation.onJobs?.(notify);
+      if (stop) stops.set(implementation, stop);
+    }
+    return () => {
+      this.#jobListeners.delete(notify);
+      for (const stop of stops.values()) stop();
+      stops.clear();
+    };
   }
 
   async stopOwners(ids: readonly string[]): Promise<void> {
