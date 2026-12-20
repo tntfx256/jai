@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, lastQuestion } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { lastQuestion } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // rememberApprovals: every turn of a plain chat, typed or woken, is shown the questions the chat asked the user and their answers, so an
 // answer is not asked for again after compaction or in a turn a report or a job started.
@@ -33,7 +34,7 @@ function fixture(t, chat, { remember = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-approvals-"));
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

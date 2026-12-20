@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { OUTCOME_RULE, agentBlocks, eventLabel } from "../../plugin-api/src/agent-text.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { roles } from "../src/tools/registry.ts";
 
 // What a model reads of a chat's and an agent's tools and role, word for word. The texts are those of the build before projects went,
@@ -310,7 +310,7 @@ test("an agent's role text is this, word for word, and a plain chat has none", (
       "started you. You have no tools on this model. Your final",
     ),
   );
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: ":memory:",
     retriever: null,
     transport: { run: async () => "ok" },
@@ -321,7 +321,7 @@ test("an agent's role text is this, word for word, and a plain chat has none", (
 
 test("a plain chat's first request is the user's message alone, in a folder too", async (t) => {
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: ":memory:",
     retriever: null,
     routes: [{ id: "r", provider: "fake", model: "m", contextWindow: 100_000 }],

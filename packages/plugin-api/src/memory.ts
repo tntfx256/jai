@@ -3,7 +3,47 @@
  * memory plugins. All slot methods accept synchronous or Promise returns so both in-process
  * (mobile WASM SQLite, tests) and out-of-process (`packages/plugin-host`) memory plugins conform.
  */
+import type { DatabaseSync } from "node:sqlite";
 import type { LearnedMemoryInput, MemorySearchScorer, RecallScorer } from "./recall.ts";
+
+export const PERSONAL_STORE = "personal";
+export const REFLECTION_ATTEMPTS = 3;
+
+export type LearnedStoreFaults = {
+  beforeRename?: (path: string) => void;
+};
+
+/** What an in-process SQLite memory implementation is built from. */
+export type MemoryEnv = {
+  db: DatabaseSync;
+  root: string | null;
+  faults?: LearnedStoreFaults;
+  embedder?: Embedder;
+};
+
+export type MemoryFactory = (env: MemoryEnv) => MemorySlot;
+
+export const memoryTag = (m: Pick<MemorySlot, "id" | "version">) => `${m.id}@${m.version}`;
+
+/** Core built-in no-op MemorySlot used when no Memory plugin is installed (ADR 0001 D23). */
+export const NONE_MEMORY: MemorySlot = Object.freeze({
+  id: "none",
+  version: 1,
+  capabilities: Object.freeze({ write: false, reflect: false, handWritten: false }),
+  snapshot: null,
+  repair: () => {},
+  recallInputs: () => [],
+  recall: () => [],
+  selectLessons: () => [],
+  lessonBlock: () => ({ text: "", lessons: [] }),
+  write: () => ({ content: "No memory plugin is installed.", isError: true }),
+  reflectionPrompt: () => [],
+  parseReflection: () => ({ verdicts: [], ops: [] }),
+  reflectionLessons: () => [],
+  applyReflection: () => false,
+  verify: () => ({ storeId: null, changed: false }),
+  renderLessons: () => {},
+});
 
 /** memory_write's request, as its contract parses it. */
 export interface MemoryWriteRequest {

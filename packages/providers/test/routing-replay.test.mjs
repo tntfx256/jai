@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine/index";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { PdfExtractor } from "@jai/engine/pdf";
-import { createMacTools } from "@jai/engine/tools/index";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { routers } from "@jai/router-plugin/routers";
 
 // The routing replay: a golden record of what Automatic and pinned turns do, taken through the real ChatEngine with fake routes and a
@@ -226,7 +226,7 @@ async function play(spec, setting) {
             { ...slot, route: traced(spec.router ?? slot.route) },
           ]),
         );
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: () => routesOf(ctx.discoveries++, ctx),
     ...(slots ? { routers: slots } : {}),

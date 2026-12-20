@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { hasFts5 } from "../../plugin-api/src/fts.ts";
-import { ChatEngine, roundTotals } from "../src/index.ts";
+import { roundTotals } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { migrate, migrations, refuseNewer, schemaVersion } from "../src/schema.ts";
 import {
   CLAUDE_SUMMARY_LEAD,
@@ -25,7 +26,7 @@ const named = (db, type) =>
     .map((row) => row.name);
 const route = { id: "r", provider: "fake", model: "m", contextWindow: 100_000 };
 const open = (path, options = {}) =>
-  new ChatEngine({
+  new FixtureChatEngine({
     dbPath: path,
     routes: [route],
     transport: { run: async () => "ok" },
@@ -420,7 +421,12 @@ test("a database from a newer build is refused by the engine before anything is 
   newer.close();
   const before = readFileSync(path);
   assert.throws(
-    () => new ChatEngine({ dbPath: path, transport: { run: async () => "ok" }, retriever: null }),
+    () =>
+      new FixtureChatEngine({
+        dbPath: path,
+        transport: { run: async () => "ok" },
+        retriever: null,
+      }),
     /newer JAI/,
   );
   // Not a byte changed, no journal was left, and the file can be opened again (the refused connection was closed).
@@ -472,7 +478,7 @@ test("every model request of a reply is stored, and the reply reports totals whi
     definitions: [{ name: "bash", description: "", inputSchema: { type: "object" } }],
     call: async () => ({ content: "ok", isError: false }),
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: dbPath(),
     routes: [route],
     retriever: null,
@@ -532,7 +538,7 @@ test("a request that got no answer is stored as failed, with what it sent and it
     },
     results() {},
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: dbPath(),
     routes: [route],
     retriever: null,
@@ -555,7 +561,7 @@ test("a request that got no answer is stored as failed, with what it sent and it
 
 test("output cap diagnostics persist and appear in live and final message snapshots", async () => {
   const changes = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: dbPath(),
     routes: [route],
     retriever: null,

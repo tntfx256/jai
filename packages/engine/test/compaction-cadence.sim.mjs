@@ -4,7 +4,8 @@
 // says how large that block and the sentence in front of it were. Without it the numbers are what they were before the option.
 // Each turn is one user message and one assistant reply of fixed sizes.
 // The fake compactor returns a full 2,000-character summary and counts its calls.
-import { ContextManager, modelHistory } from "../src/index.ts";
+import { modelHistory } from "../src/index.ts";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 
 const kept = process.argv.includes("--kept");
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const key = "secret-test-key";
 const registry = (options) =>

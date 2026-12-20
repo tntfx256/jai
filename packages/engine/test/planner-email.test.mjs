@@ -4,9 +4,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { migrate, migrations } from "../src/schema.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { storedResultForModel } from "../src/planner-changes.ts";
 
 // The engine's side of email (docs/planner-plan.md, part 5): the reading tools for chats and sub-agents, the writes made at once in the
@@ -43,7 +43,7 @@ function setup(t) {
   const host = { writes: [], reads: [] };
   const script = [];
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

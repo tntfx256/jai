@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import {
   createLearnedMemory,
   createNoMemory,
   memorySystems,
 } from "../../plugins/memory/src/memory.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 import { runAgent, scriptFor } from "./memory-fixture.mjs";
 
@@ -35,7 +35,7 @@ async function fixture(t, memory) {
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const scripts = new Map(),
     requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

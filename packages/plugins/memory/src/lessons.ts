@@ -14,7 +14,7 @@ export const LESSON_BUDGET = 2000;
 /** The share of the budget kept for lessons with fewer than three verdicts, so new lessons get tried. */
 export const EXPLORATION_CHARS = 500;
 export const PLAYBOOK_CAP = 60;
-export const REFLECTION_ATTEMPTS = 3;
+export { REFLECTION_ATTEMPTS } from "@jai/plugin-api/memory";
 const LESSON_CHARS = 300,
   MAX_VERDICTS = 20,
   MAX_OPS = 5;

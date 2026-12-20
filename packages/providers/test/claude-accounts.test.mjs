@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chmod, copyFile, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { legacyModelSelection } from "@jai/plugin-api/models";
 import { createClaude } from "../src/claude.ts";
 import { createTransport } from "../src/index.ts";
@@ -234,7 +234,7 @@ test("a chat on a Claude model moves to its other Claude account on a usage limi
     quotaFirst: { status: "rejected", resetsAt: reset },
   });
   await claude.signIn(undefined, signal());
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "store.sqlite"),
     transport,
     routers,
@@ -258,7 +258,7 @@ test("a chat on a Claude model moves to its other Claude account on a usage limi
   // Once text was shown, the same limit ends the turn on its account.
   const late = await setup(t, { loginAs: second, failure: "usage limit reached" });
   await late.claude.signIn(undefined, signal());
-  const lateEngine = new ChatEngine({
+  const lateEngine = new FixtureChatEngine({
     dbPath: join(late.dir, "store.sqlite"),
     transport: late.transport,
     routers,

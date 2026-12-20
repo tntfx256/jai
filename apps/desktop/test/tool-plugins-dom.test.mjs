@@ -11,8 +11,8 @@ import React from "react";
 import dom from "./fixtures/dom.mjs";
 import { load } from "./fixtures/renderer-load.mjs";
 
-const { ChatEngine } = await import("../../../packages/engine/src/index.ts");
-const { createMacTools } = await import("../../../packages/engine/src/tools/index.ts");
+const { FixtureChatEngine } = await import("../../../packages/engine/test/fixtures/engine.mjs");
+const { createMacTools } = await import("../../../packages/core/src/mac-tools.ts");
 const { createToolKeyStore } = await import("../src/router-key-store.ts");
 const { installToolPlugins } = await import("../src/tool-plugins.ts");
 const { SettingsDialog } = await load("SettingsDialog");
@@ -82,7 +82,7 @@ async function setup(t) {
   });
   for (const { providers } of tools.families())
     for (const { settings } of providers) for (const { id } of settings) secrets.add(id);
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [{ id: "one", provider: "test", account: "a", model: "model" }],
     toolRegistry: tools,

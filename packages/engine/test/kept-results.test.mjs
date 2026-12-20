@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { exchangeOf, ServedTexts } from "../src/tool-exchange.ts";
+import { contextSystems } from "@jai/context-plugin/slots";
 import { TOOL_DATA_SENTENCE } from "../../plugin-api/src/exchange.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
@@ -31,7 +32,7 @@ function world(t, script, options = {}) {
   const requests = [];
   let turn = 0;
   const open = () => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes,
       retriever: null,
@@ -367,22 +368,30 @@ test("a reply's record is its newest whole calls that fit, with long arguments c
     ...more,
   });
   // 15% of 100,000 tokens at three characters each.
-  const ids = (calls) => exchangeOf(calls, 100_000).map((c) => c.id);
+  const ids = (calls) =>
+    exchangeOf(calls, 100_000, undefined, contextSystems["jai@1"]).map((c) => c.id);
   assert.deepEqual(ids([call("a", 16_000), call("b", 16_000), call("c", 16_000)]), ["b", "c"]);
   assert.deepEqual(ids([call("a", 10), call("b", 60_000), call("c", 10)]), ["c"]);
   const [long] = exchangeOf(
     [call("a", 1, { arguments: JSON.stringify({ text: "y".repeat(40_000) }) })],
     1e6,
+    undefined,
+    contextSystems["jai@1"],
   );
   assert.ok(long.arguments.length < 9_000);
   assert.match(JSON.parse(long.arguments).cut, /^The first 8000 of 40\d+ characters/);
   const spill = JSON.stringify({ path: "/tmp/out.txt" });
   assert.equal(
-    exchangeOf([call("a", 1, { spill })], 1e6)[0].result,
+    exchangeOf([call("a", 1, { spill })], 1e6, undefined, contextSystems["jai@1"])[0].result,
     "x\n[Full output: /tmp/out.txt]",
   );
   assert.equal(
-    exchangeOf([call("a", 1, { result: "Chat history search" })], 1e6)[0].result,
+    exchangeOf(
+      [call("a", 1, { result: "Chat history search" })],
+      1e6,
+      undefined,
+      contextSystems["jai@1"],
+    )[0].result,
     "[Not kept here. Read it again if you need it.]",
   );
 });

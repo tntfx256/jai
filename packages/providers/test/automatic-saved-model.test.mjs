@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { routers } from "@jai/router-plugin/routers";
 import { selectRoute } from "@jai/router-plugin/select";
 
@@ -23,7 +23,7 @@ test("Automatic keeps a saved default model selectable after a newer release app
   const older = { id: "old", provider: "codex", model: "gpt-5-luna", account: "ChatGPT" },
     newer = { id: "new", provider: "codex", model: "gpt-6-luna", account: "ChatGPT" };
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     routerChoice: "keywords@1",
     dbPath,
     transport: { routes: async () => [older, newer], run: async () => "ok" },
@@ -104,7 +104,7 @@ test("quota retries all accounts of a model before one different model and retai
       });
     },
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     routers,
@@ -176,7 +176,7 @@ test("Antigravity quota is model-scoped and allows a different model on the same
     },
   };
   const transport = createTransport({ antigravity: adapter });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     transport,
     routers,
@@ -255,7 +255,7 @@ test("Automatic reaches Google after both native providers despite competing hig
       efforts: ["medium"],
     },
   ];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     routerChoice: "keywords@1",
     dbPath,
     routers,
@@ -301,7 +301,7 @@ test("Automatic allows Google accounts discovered after the first native failure
     identity: "a",
     efforts: ["medium"],
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     routerChoice: "keywords@1",
     dbPath,
     routers,

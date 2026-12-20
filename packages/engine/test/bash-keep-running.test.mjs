@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { createBashTool } from "@jai/bash-plugin/bash";
 import { createManagedBashTool } from "@jai/bash-plugin/bash-jobs";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { runRounds } from "../src/rounds.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { TurnTools } from "../src/tools/run.ts";
 
 const mac = { skip: process.platform !== "darwin" && "jobs need macOS" };
@@ -274,7 +274,7 @@ test(
     ];
     const route = { id: "r", provider: "p", model: "m", contextWindow: 100_000 };
     const registry = createMacTools({ workspaceRoot: dir, keepRunning: true });
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,

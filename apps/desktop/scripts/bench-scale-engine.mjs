@@ -5,7 +5,7 @@ import { DatabaseSync, StatementSync } from "node:sqlite";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
 import { ToolRegistry } from "@jai/engine/tools/registry";
 
 // The coalescer main.ts puts between the engine's `change` events and the window (packages/chat-state/src/delta-coalescer.ts), when this checkout has the file:
@@ -338,7 +338,7 @@ export async function runEngineHalf({ dir, log = () => {} }) {
     version: "1",
     execute: async () => ({ content: "ok" }),
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "bench.sqlite"),
     routes: [route],
     transport,

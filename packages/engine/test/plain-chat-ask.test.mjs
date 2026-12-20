@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 
 // ask_user in a plain chat: the question is shown, the turn ends, and the user's answer (a click or a typed message) leads the next one.
@@ -40,7 +40,7 @@ function setup(t, run, { dir: given } = {}) {
     selection: { bash: "fixture-bash@1" },
   });
   const changes = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

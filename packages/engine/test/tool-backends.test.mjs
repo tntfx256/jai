@@ -6,10 +6,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { createBashTool } from "@jai/bash-plugin/bash";
 import { createManagedBashTool } from "@jai/bash-plugin/bash-jobs";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { MAX_SPILL_BYTES, cleanupSpillDirs, writeSpill } from "@jai/plugin-api/spill";
 
 function killIfAlive(pid) {
@@ -253,7 +253,7 @@ for (const [way, create] of ways)
         });
         const toolOutputs = [];
         const route = { id: "r1", provider: "test", account: "a", model: "m" };
-        engine = new ChatEngine({
+        engine = new FixtureChatEngine({
           dbPath: path.join(root, "chats.sqlite"),
           routes: [route],
           toolRegistry: tools,

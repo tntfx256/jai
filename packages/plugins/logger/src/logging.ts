@@ -19,10 +19,19 @@ import {
   writeSync,
 } from "node:fs";
 import { join } from "node:path";
-import { LOG_DEFAULTS, LOG_PRESETS, dayOf, isLogPreset, redact } from "@jai/plugin-api/logger";
+import {
+  LOG_DEFAULTS,
+  LOG_PRESETS,
+  dayOf,
+  isLogPreset,
+  redact,
+  DEFAULT_LOGGER,
+  loggerTag,
+  NONE_LOGGER,
+} from "@jai/plugin-api/logger";
 import type { LogCaps, TurnInfo, LogEnv, TurnLog, Logger } from "@jai/plugin-api/logger";
 
-export { LOG_DEFAULTS, LOG_PRESETS, dayOf, isLogPreset, redact };
+export { LOG_DEFAULTS, LOG_PRESETS, dayOf, isLogPreset, redact, DEFAULT_LOGGER, loggerTag };
 
 const logger = (l: Logger) => Object.freeze(l);
 
@@ -319,7 +328,7 @@ function consoleLog(turn: TurnInfo): TurnLog {
 
 export const loggers: Readonly<Record<string, Logger>> = Object.freeze({
   /** Records nothing beyond the reply's own records. The engine's default. */
-  "none@1": logger({ id: "none", version: 1, open: () => null }),
+  "none@1": NONE_LOGGER,
   "console@1": logger({ id: "console", version: 1, open: (turn) => consoleLog(turn) }),
   "file@1": logger({
     id: "file",
@@ -334,8 +343,6 @@ export const loggers: Readonly<Record<string, Logger>> = Object.freeze({
   }),
 });
 
-/** The engine's logger when none is given: tests and evals record nothing. */
-export const DEFAULT_LOGGER = "none@1";
 /** The app's logger when neither `--jai-log` nor Settings > Plugins chooses one. */
 export const APP_LOGGER = "file@1";
 
@@ -346,8 +353,6 @@ export function loggerByTag(tag: string): Logger {
     throw new Error(`Unknown logger ${tag}. Known loggers: ${Object.keys(loggers).join(", ")}.`);
   return found;
 }
-
-export const loggerTag = (l: Logger) => `${l.id}@${l.version}`;
 
 // --- The folder as a whole: usage, retention, removal ------------------------------------------------------------------------------
 

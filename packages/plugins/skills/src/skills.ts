@@ -2,7 +2,7 @@
 // safely and paging stay in workspace-knowledge.ts.
 
 /** Every skill found, in the order discovery gives them. */
-import type { SkillSystem } from "@jai/plugin-api/skills";
+import { NONE_SKILLS, skillsTag, type SkillSystem } from "@jai/plugin-api/skills";
 export const workspaceSkills: SkillSystem = {
   id: "workspace",
   version: 1,
@@ -23,9 +23,8 @@ export const workspaceSkillsV2: SkillSystem = {
 };
 
 /** No skill is listed, read or offered. */
-export const noSkills: SkillSystem = { id: "none", version: 1, select: () => [] };
-
-export const skillsTag = (system: SkillSystem) => `${system.id}@${system.version}`;
+export const noSkills = NONE_SKILLS;
+export { skillsTag };
 
 /** The systems a saved choice or `--jai-skills` can name. */
 export const skillSystems: Readonly<Record<string, SkillSystem>> = Object.freeze(

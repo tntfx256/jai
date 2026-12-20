@@ -9,7 +9,7 @@ import {
   modelGroups,
   pickerModelRoutes,
 } from "@jai/plugin-api/models";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { OutputLimitError, maxMediaChars, runRounds } from "@jai/engine/rounds";
 import { sharesResults } from "@jai/engine/tool-exchange";
 import { createTransport, providerPluginEntry } from "../src/index.ts";
@@ -469,7 +469,7 @@ test("ADR 0001 D15 authorityFor controls sharesResults and ChatEngine dispatches
   assert.equal(sharesResults("acme/sub-a", "acme/keyed", transport.authorityFor), false);
 
   const dir = mkdtempSync(join(tmpdir(), "jai-m1-pr1-"));
-  const engine = new ChatEngine({ dbPath: join(dir, "jai.sqlite"), transport });
+  const engine = new FixtureChatEngine({ dbPath: join(dir, "jai.sqlite"), transport });
   try {
     const chat = engine.createChat("Test");
     const reply = await engine.send(chat.id, "Hi", "acme/sub-a:m1");
@@ -518,7 +518,10 @@ test("ADR 0001 D15 authorityFor controls sharesResults and ChatEngine dispatches
   };
   const qTransport = createTransport({ providers: [providerPluginEntry(quotaPlugin)] });
   const qDir = mkdtempSync(join(tmpdir(), "jai-m1-pr1-quota-"));
-  const qEngine = new ChatEngine({ dbPath: join(qDir, "jai.sqlite"), transport: qTransport });
+  const qEngine = new FixtureChatEngine({
+    dbPath: join(qDir, "jai.sqlite"),
+    transport: qTransport,
+  });
   try {
     const qChat = qEngine.createChat("Quota");
     await assert.rejects(qEngine.send(qChat.id, "Hi", "acme/quota-sub:m1"), /quota/i);

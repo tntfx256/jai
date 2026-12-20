@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createTransport, type Transport } from "@jai/providers";
 import { createKeyedRouters } from "@jai/providers/keyed-routers";
-import { createPhoneTools } from "@jai/engine/tools/phone-tools";
+import { createPhoneTools } from "./phone-tools.ts";
 import { refuseNewer } from "@jai/engine/schema";
 import {
   CORE_METHODS,

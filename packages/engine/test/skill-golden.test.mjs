@@ -4,8 +4,8 @@ import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
 // What a chat gets from skills, compared with a recorded snapshot: the request, the tools, skill_read's results, the composer's list and
@@ -50,7 +50,7 @@ async function record(t, selection) {
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch"), selection });
   const requests = [],
     results = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -118,7 +118,7 @@ async function subset(t, selection) {
     await put(path.join(folder, `.agents/skills/${name}/SKILL.md`), skill(name, name, "body"));
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch"), selection });
   let catalogue, kept, left;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -172,7 +172,7 @@ test("the saved choice applies from the next turn, and the launch switch wins ov
     requests = [];
   const engines = [];
   const open = (options = {}) => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: path.join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,
@@ -244,7 +244,7 @@ test("a turn keeps the skill system it started with when the choice changes whil
   await put(path.join(folder, ".agents/skills/demo/SKILL.md"), skill("demo", "demo", "body"));
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   let read;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

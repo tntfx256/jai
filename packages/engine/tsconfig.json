@@ -6,45 +6,10 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
-      "path": "../plugins/logger"
-    },
-    {
-      "path": "../plugins/instructions"
-    },
-    {
       "path": "../plugin-api"
-    },
-    {
-      "path": "../plugins/skills"
-    },
-    {
-      "path": "../plugins/memory"
-    },
-    {
-      "path": "../plugins/context"
-    },
-    {
-      "path": "../plugins/router"
-    },
-    {
-      "path": "../plugins/bash"
-    },
-    {
-      "path": "../plugins/files"
-    },
-    {
-      "path": "../plugins/browser"
-    },
-    {
-      "path": "../plugins/images"
-    },
-    {
-      "path": "../plugins/web"
     }
   ]
 }

@@ -791,6 +791,7 @@ export function createTransport({
     routesDetailed,
     openSession,
     authorityFor,
+    hasProviders: () => registry.length > 0,
     run,
     subscriptionStatuses,
     signIn,

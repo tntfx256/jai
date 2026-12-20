@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // The Mac's tool set, as the model and the registry see it: each slot, in registration order (the order of the definitions sent to
 // the model), with its implementation, versions, roles, capability, and a digest of its definition. Taken before the phone's

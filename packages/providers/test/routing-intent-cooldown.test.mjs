@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { createTransport } from "../src/index.ts";
 import { routers } from "@jai/router-plugin/routers";
 import { selectRoute } from "@jai/router-plugin/select";
@@ -37,7 +37,7 @@ async function fixture(t, routes, run, now = Date.now) {
       },
     },
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     routerChoice: "keywords@1",
     dbPath: join(directory, "chat.sqlite"),
     transport,

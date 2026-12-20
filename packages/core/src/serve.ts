@@ -11,13 +11,26 @@ import type { CoreChangeEvent } from "@tntfx/jai-core-client";
 import type { openRuntime } from "./runtime.ts";
 
 type Runtime = ReturnType<typeof openRuntime>;
-const safeError = (error: unknown) =>
-  error instanceof CoreError
-    ? error
-    : new CoreError(
-        "INVALID_ARGUMENT",
-        "The operation could not be completed. Check its arguments and current state.",
-      );
+function safeError(error: unknown) {
+  if (error instanceof CoreError) return error;
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "MODEL_PLUGIN_REQUIRED")
+    return new CoreError(
+      "CAPABILITY_UNAVAILABLE",
+      "Install and connect a Models plugin before sending.",
+    );
+  if (code === "CONTEXT_PLUGIN_REQUIRED")
+    return new CoreError("CAPABILITY_UNAVAILABLE", "Install a Context plugin before sending.");
+  if (code === "MODEL_SELECTION_REQUIRED")
+    return new CoreError(
+      "INVALID_ARGUMENT",
+      "Choose a model or install a Router plugin to use Automatic.",
+    );
+  return new CoreError(
+    "INVALID_ARGUMENT",
+    "The operation could not be completed. Check its arguments and current state.",
+  );
+}
 /** JSON lines over inherited pipes only. Input and output are bounded; no automatic mutation retries. */
 export async function serve(open: () => Runtime) {
   let runtime: Runtime | undefined;

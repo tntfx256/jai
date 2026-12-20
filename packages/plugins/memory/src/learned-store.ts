@@ -37,7 +37,7 @@ import type { DatabaseSync } from "node:sqlite";
  * no file is read, written or removed under a root another database owns. Every path below the root is checked to be a
  * real folder or a regular file, never a link, so nothing reaches outside it.
  */
-export const PERSONAL_STORE = "personal";
+export { PERSONAL_STORE } from "@jai/plugin-api/memory";
 export type LearnedKind = "memory" | "lesson";
 export type LearnedAuthor = "user" | "model";
 /**
@@ -101,7 +101,8 @@ export type RepairReport = {
   errors: string[];
 };
 /** Test seams: called after the SQLite commit, before the rename that puts a rendered file in place. */
-export type LearnedStoreFaults = { beforeRename?: (file: string) => void };
+import type { LearnedStoreFaults } from "@jai/plugin-api/memory";
+export type { LearnedStoreFaults } from "@jai/plugin-api/memory";
 
 const KINDS = new Set(["memory", "lesson"]),
   AUTHORS = new Set(["user", "model"]);

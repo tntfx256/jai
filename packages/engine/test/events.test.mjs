@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory } from "../src/index.ts";
+import { modelHistory } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 
 const route = { id: "one", provider: "test", account: "a", model: "model" };
 const agentReply = (title, content, status = "done") => ({
@@ -21,7 +23,7 @@ function fixture(t, options = {}) {
   const dbPath = join(dir, "db.sqlite");
   const engines = [];
   const open = (extra = {}) => {
-    const engine = new ChatEngine({ dbPath, routes: [route], ...options, ...extra });
+    const engine = new FixtureChatEngine({ dbPath, routes: [route], ...options, ...extra });
     engines.push(engine);
     return engine;
   };
@@ -498,9 +500,9 @@ test("a streamed reply reaches the window as deltas with their offset, never as 
   const { mkdtempSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const { ChatEngine } = await import("../src/index.ts");
+  const { FixtureChatEngine } = await import("./fixtures/engine.mjs");
   const parts = ["Hel", "lo", ", wor", "ld"];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(mkdtempSync(join(tmpdir(), "jai-delta-")), "c.sqlite"),
     routes: [{ id: "r", provider: "p", model: "m" }],
     retriever: null,

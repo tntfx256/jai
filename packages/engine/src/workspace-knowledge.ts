@@ -11,8 +11,8 @@ import type {
   DiscoverIO,
   Instructions,
   ReadResult,
-} from "@jai/instructions-plugin/instructions";
-import { workspaceSkills } from "@jai/skills-plugin/skills";
+} from "@jai/plugin-api/instructions";
+import { NONE_SKILLS } from "@jai/plugin-api/skills";
 import type { FoundSkill, SkillSystem } from "@jai/plugin-api/skills";
 import { createSkillIndex, matchingLine } from "./skill-search.ts";
 import type { SkillIndex } from "./skill-search.ts";
@@ -588,7 +588,7 @@ export function createWorkspaceKnowledge({
     includeTimestamps = false,
     handWrittenMemories = true,
     pagedSkills = false,
-    selectSkills = workspaceSkills.select,
+    selectSkills = NONE_SKILLS.select,
     skillSearch = "all",
     scope = "global",
     instructions,

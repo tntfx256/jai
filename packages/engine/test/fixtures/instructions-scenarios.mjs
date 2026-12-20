@@ -2,12 +2,21 @@
 // opens a fresh engine on a fresh home, sends one message, and keeps the messages of the request it made, with the temp folder replaced by
 // a placeholder. They were recorded on the commit before the slot (fixtures/instructions-none.json, with that commit) by
 // record-instructions-none.mjs; record again only when today's requests are meant to change.
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../../src/index.ts";
-import { createMacTools } from "../../src/tools/index.ts";
 import { createWorkspaceKnowledge } from "../../src/workspace-knowledge.ts";
+
+// The recorder also copies this scenario into reference commits predating host composition.
+const hasHostComposition = existsSync(
+  new URL("../../../core/src/engine-defaults.ts", import.meta.url),
+);
+const { ChatEngine } = hasHostComposition
+  ? { ChatEngine: (await import("./engine.mjs")).FixtureChatEngine }
+  : await import("../../src/index.ts");
+const { createMacTools } = hasHostComposition
+  ? await import("../../../core/src/mac-tools.ts")
+  : await import("../../src/tools/index.ts");
 
 const route = { id: "one", provider: "test", account: "A", model: "model", efforts: ["low"] };
 

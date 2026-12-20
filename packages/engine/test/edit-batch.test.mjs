@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createBatchEditTool } from "@jai/files-plugin/files";
 
 test("batch edits validate together, preserve literal bytes, and return indexed receipts", async (t) => {

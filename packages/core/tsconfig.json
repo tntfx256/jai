@@ -5,9 +5,7 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../chat-state"
@@ -41,6 +39,24 @@
     },
     {
       "path": "../accounts"
+    },
+    {
+      "path": "../plugins/bash"
+    },
+    {
+      "path": "../plugins/browser"
+    },
+    {
+      "path": "../plugins/context"
+    },
+    {
+      "path": "../plugins/files"
+    },
+    {
+      "path": "../plugins/images"
+    },
+    {
+      "path": "../plugins/web"
     }
   ]
 }

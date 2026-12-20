@@ -2,6 +2,90 @@
  * The context slot's contract: what the core asks the chosen context manager, so that it never asks which one it is. Each choice
  * (Settings > Plugins) is one of these; the implementations are the context plugin's.
  */
+import type { ChatMessage, MessagePart, Route, RunRequest } from "./contracts.ts";
+import type { IndexOptions, RetrievalMessage, RetrievalResult } from "./retrieval.ts";
+
+export interface Compactor {
+  compact(request: CompactRequest): Promise<string>;
+}
+
+export interface CompactRequest {
+  summary?: string | null;
+  messages: ChatMessage[];
+  relevant?: ChatMessage[];
+  focus?: string;
+  artifacts?: string;
+  route: Route;
+  maxSummaryChars?: number;
+  signal?: AbortSignal;
+  retryRateLimits?: boolean;
+  providerText?: boolean;
+  cancelProviderDiscovery?: boolean;
+  chatPick?: boolean;
+  trace?: RunRequest["trace"];
+  style?: "jai" | "claude-code" | "codex";
+}
+
+/** Tool call metadata used to build a deterministic artifact digest across folded turns (never raw tool results). */
+export interface CompactionToolCall {
+  messageId: string;
+  name: string;
+  arguments?: unknown;
+  status?: string;
+  fields?: {
+    path?: string | null;
+    glob?: string | null;
+    url?: string | null;
+    folder?: string | null;
+    to?: string | null;
+    name?: string | null;
+    action?: string | null;
+    command?: string | null;
+    isCreate?: boolean;
+  };
+}
+
+/** Recalls earlier turns of a chat that relate to the latest message (LocalRetriever in engine). */
+export interface Retriever {
+  index?(
+    chatId: string,
+    messages: RetrievalMessage[],
+    options?: IndexOptions,
+  ): Promise<unknown> | unknown;
+  retrieve?(request: {
+    chatId: string;
+    messages: RetrievalMessage[];
+    focus: string;
+    excludeIds?: string[];
+  }): Promise<RetrievalResult> | RetrievalResult;
+}
+
+export interface Retrieval {
+  messages: (ChatMessage & { id?: string })[];
+  backend: string | null;
+  [key: string]: unknown;
+}
+
+/** Structural contract for an in-process context manager injected into ChatEngine. */
+export interface ContextManagerLike {
+  prepare(request: any): Promise<any>;
+  forgetChat?(chatId: string): void;
+}
+
+const isBinaryPart = (part: MessagePart): part is Extract<MessagePart, { type: "image" | "pdf" }> =>
+  part.type === "image" || part.type === "pdf";
+
+/** What names the pictures and PDFs these messages hold, sorted: a size is comparable only between requests that hold the same ones. */
+export function mediaKeys(messages: readonly Pick<ChatMessage, "parts">[]): string[] {
+  return messages
+    .flatMap((m) => m.parts ?? [])
+    .filter(isBinaryPart)
+    .map((part) => part.attachmentId ?? `${part.type}:${part.byteSize ?? 0}`)
+    .sort();
+}
+
+export const contextTag = (slot: Pick<ContextSlot, "id" | "version">) =>
+  `${slot.id}@${slot.version}`;
 
 /** What a turn's route says about where the limits are. */
 export interface ContextRoute {

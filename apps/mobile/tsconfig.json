@@ -4,14 +4,9 @@
     "rootDir": "src",
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo",
-    "lib": [
-      "es2024",
-      "dom"
-    ]
+    "lib": ["es2024", "dom"]
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../../packages/accounts"
@@ -24,6 +19,9 @@
     },
     {
       "path": "../../packages/plugin-api"
+    },
+    {
+      "path": "../../packages/plugins/context"
     },
     {
       "path": "../../packages/plugins/instructions"
@@ -53,7 +51,5 @@
       "path": "../../packages/theme"
     }
   ],
-  "exclude": [
-    "src/ui"
-  ]
+  "exclude": ["src/ui"]
 }

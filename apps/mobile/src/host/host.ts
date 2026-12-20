@@ -8,12 +8,13 @@ import {
   createCorePlanner,
   createCoreProviders,
 } from "@tntfx/jai-core/services";
-import { createPhoneTools } from "@jai/engine/tools/phone-tools";
+import { createPhoneTools } from "@tntfx/jai-core/phone-tools";
 import { providerStatuses } from "@jai/engine/provider-status";
 import { toolPluginsView } from "@jai/engine/tool-plugins-view";
 import { assertValidId, validatePreviewArgs } from "@jai/engine/ipc-args";
 import { schemaVersion } from "@jai/engine/schema";
 import { acquireSqliteProfile } from "../node/sqlite.ts";
+import { phoneContext } from "./context.ts";
 
 import type { ProviderEntry } from "@jai/providers";
 import {
@@ -231,6 +232,7 @@ async function createOwnedPhoneHost(parts: PhoneHostParts, release: () => void) 
   engine = createEngine({
     dbPath: parts.dbPath,
     transport,
+    ...phoneContext(transport),
     toolRegistry: tools,
     // No folders, no logs and no PDFs on the phone; the attachments' bytes are a table in the engine's own database.
     knowledgeRoot: null,

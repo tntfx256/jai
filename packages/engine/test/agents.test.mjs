@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { roles } from "../src/tools/registry.ts";
 import { AGENT_DEADLINE_MS, AGENT_TOOL_CALLS, TURN_TOOL_CALLS } from "../src/tools/limits.ts";
 import { routers } from "../../plugins/router/src/routers.ts";
@@ -65,7 +65,7 @@ function fixture(t, options = {}) {
       selection: { bash: "fixture-bash@1", web_search: "fixture-web@1" },
     });
   const open = (extra = {}) => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       routes: [route, second],
       toolRegistry: tools,

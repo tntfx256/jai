@@ -1,7 +1,7 @@
 import { isAbsolute, extname } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ToolRegistry } from "./registry.ts";
-import { registerCoreTools } from "./core-tools.ts";
+import { ToolRegistry } from "@jai/engine/tools/registry";
+import { registerCoreTools } from "@jai/engine/tools/core-tools";
 import { createBashTool } from "@jai/bash-plugin/bash";
 import { macBashPlugin } from "@jai/bash-plugin/plugin";
 import { tavilyPlugin } from "@jai/web-plugin/plugin";
@@ -14,7 +14,7 @@ import {
   createCompleteSearchTool,
   createBatchEditTool,
 } from "@jai/files-plugin/files";
-import type { ToolExecution, ToolImplementation } from "./registry.ts";
+import type { ToolExecution, ToolImplementation } from "@jai/engine/tools/registry";
 import type { TavilyKeyReader } from "@jai/web-plugin/tavily";
 import type { ApproveShellCommand, ToolPlugin } from "@jai/plugin-api/tools";
 

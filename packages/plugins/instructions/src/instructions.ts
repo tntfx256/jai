@@ -9,13 +9,20 @@
  * (Claude Code, Codex, Gemini CLI) finds its own files in the folders Scope allows, as that tool would, and places them as that tool does.
  * An agent gets the snapshot's guides under every choice, placed as `none@1` places them (the plan's Approach).
  */
-import { createHash } from "node:crypto";
 import { claudeCode } from "./loaders/claude-code.ts";
 import { codex } from "./loaders/codex.ts";
 import { geminiCli } from "./loaders/gemini-cli.ts";
 import { guidePlacement } from "@jai/plugin-api/placement";
 import type { Placed } from "@jai/plugin-api/placement";
 import type { Instructions, PlaceInput } from "@jai/plugin-api/instructions";
+import { NONE_INSTRUCTIONS } from "@jai/plugin-api/instructions";
+export {
+  DEFAULT_INSTRUCTIONS,
+  RENAMED_INSTRUCTIONS,
+  placeFor,
+  placeForAsync,
+  operatingHash,
+} from "@jai/plugin-api/instructions";
 
 export type {
   Discovered,
@@ -65,7 +72,7 @@ const geminiCli1 = choice(geminiCli);
 
 export const instructionSets: Readonly<Record<string, Instructions>> = Object.freeze({
   /** The request before the slot: no operating text, the shared guide labelled with the other guides. The engine's default. */
-  "none@1": choice({ id: "none", version: 1, place: ({ guides }) => guidePlacement(guides) }),
+  "none@1": NONE_INSTRUCTIONS,
   /** JAI's own (tagged `agents-md@1` before the rename). */
   "jai@1": jai1,
   /** `jai@1`'s texts as one trusted user message (eval only; not in the menu). */
@@ -74,14 +81,6 @@ export const instructionSets: Readonly<Record<string, Instructions>> = Object.fr
   "codex@1": codex1,
   "gemini-cli@1": geminiCli1,
 });
-
-/** Tags saved or passed before the rename, read as their new tags for one release. */
-export const RENAMED_INSTRUCTIONS: Readonly<Record<string, string>> = Object.freeze({
-  "agents-md@1": "jai@1",
-});
-
-/** The engine's choice when none is given: no operating text, so a test or eval starts from the request as it was before the slot. */
-export const DEFAULT_INSTRUCTIONS = "none@1";
 
 /**
  * The choice the app runs when neither `--jai-instructions` nor Settings > Plugins makes one, as the app runs `learned` memory over the
@@ -98,29 +97,3 @@ export function instructionsByTag(tag: string): Instructions {
     );
   return found;
 }
-
-/**
- * What a turn sends. An agent gets the snapshot's guides as `none@1` places them, under every choice. A plain chat gets its choice's
- * placement: of the loader's files, or of the snapshot's guides for a choice without a loader.
- */
-export function placeFor(instructions: Instructions, input: PlaceInput): Placed[] {
-  if (input.role === "agent") return guidePlacement(input.guides);
-  const placed = instructions.place(input);
-  if (placed instanceof Promise)
-    throw new Error(
-      `Instructions "${instructions.id}@${instructions.version}" returned a Promise from place(); use placeForAsync().`,
-    );
-  return placed;
-}
-
-/** Async version of `placeFor` for out-of-process Instructions plugins whose `place()` returns a Promise. */
-export async function placeForAsync(
-  instructions: Instructions,
-  input: PlaceInput,
-): Promise<Placed[]> {
-  return input.role === "agent" ? guidePlacement(input.guides) : await instructions.place(input);
-}
-
-/** A short hash of an operating text, recorded on the reply so two runs can tell whether they sent the same words. */
-export const operatingHash = (text: string) =>
-  createHash("sha256").update(text).digest("hex").slice(0, 16);

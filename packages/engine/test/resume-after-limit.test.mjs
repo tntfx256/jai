@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // resumeAfterLimit: a plain chat's turn that a usage limit ended continues by itself once a route is free again. The stopped turn is
 // not re-run: a `continue` note with `resume` asks the model to carry on, and the record of what the stopped turn did comes with it.
@@ -33,7 +33,7 @@ function fixture(t, chat, { resume = true, routes = [route], cooldowns, limits =
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   const requests = [],
     checks = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes,
     toolRegistry: tools,
@@ -258,7 +258,7 @@ test("a restart keeps the resume: a new engine's sweep finds it in the database"
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const seen = [];
   const make = (fail) =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: join(dir, "db.sqlite"),
       routes: [route],
       resumeAfterLimit: true,

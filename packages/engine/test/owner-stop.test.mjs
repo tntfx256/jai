@@ -4,8 +4,8 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createManagedBashTool } from "@jai/bash-plugin/bash-jobs";
 
 const route = { id: "test:fixture", provider: "test", model: "fixture" };
@@ -52,7 +52,7 @@ test("stopping a hidden agent waits for its managed job before its starter recei
   const registry = createMacTools({ workspaceRoot: dir });
   const started = Promise.withResolvers();
   let workerId;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -108,7 +108,7 @@ test("Stop aborts only the current reply and preserves its queued user message, 
   const registry = createMacTools({ workspaceRoot: dir });
   const started = Promise.withResolvers();
   const delivered = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -157,7 +157,7 @@ for (const failure of ["throw", "reject"]) {
       return Promise.reject(new Error("cleanup failed"));
     };
     const started = Promise.withResolvers();
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [route],
       toolRegistry: registry,
@@ -203,7 +203,7 @@ test("a delayed Stop cannot abort the next reply", async (t) => {
   const first = Promise.withResolvers(),
     next = Promise.withResolvers(),
     finish = Promise.withResolvers();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     transport: {
@@ -255,7 +255,7 @@ for (const undo of [true, false])
           await release.promise;
           if (cleanupFails) throw new Error("cleanup failed");
         };
-        const engine = new ChatEngine({
+        const engine = new FixtureChatEngine({
           dbPath: join(dir, "db.sqlite"),
           routes: [route],
           toolRegistry: registry,

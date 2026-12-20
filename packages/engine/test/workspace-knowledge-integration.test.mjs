@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine, ContextManager } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
 const route = {
@@ -51,7 +52,7 @@ async function fixture(t, run, routes = [route]) {
   const knowledge = createWorkspaceKnowledge({ home });
   const engines = [];
   const open = () => {
-    const e = new ChatEngine({
+    const e = new FixtureChatEngine({
       dbPath: path.join(dir, "db"),
       routes,
       toolRegistry: registry,

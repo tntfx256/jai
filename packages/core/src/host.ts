@@ -5,16 +5,13 @@ import {
   flushAround,
   type ChangeEvent,
 } from "@jai/chat-state/delta-coalescer";
-import { routers } from "@jai/router-plugin/routers";
-import { memorySystems } from "@jai/memory-plugin/memory";
-import { APP_LOGGER } from "@jai/logger-plugin/logging";
-import { APP_SKILLS, skillSystems } from "@jai/skills-plugin/skills";
-import { APP_INSTRUCTIONS } from "@jai/instructions-plugin/instructions";
+import { engineDefaults } from "./engine-defaults.ts";
 import type { OfficialChatSnapshot } from "@jai/chat-state/ordered-session";
 import type { Chat } from "@tntfx/jai-core-client/types";
 
 /** Domain defaults shared by the desktop, phone and independent host. Device-specific dependencies remain in the launcher. */
 export function createEngine(options: ChatEngineOptions): ChatEngine {
+  const defaults = engineDefaults(options.transport);
   return new ChatEngine({
     autoContinue: true,
     restrictBackgroundPlanUsage: true,
@@ -22,12 +19,16 @@ export function createEngine(options: ChatEngineOptions): ChatEngine {
     resumeAfterLimit: true,
     retryAfterFailure: true,
     toolTrace: "kept",
-    routers,
-    memory: memorySystems["learned-v4"],
-    logger: APP_LOGGER,
-    skills: skillSystems[APP_SKILLS],
-    instructions: APP_INSTRUCTIONS,
+    ...defaults,
     ...options,
+    routerChoice:
+      options.routerChoice ?? (options.routers === undefined ? defaults.routerChoice : undefined),
+    memory: options.memory ?? (options.memorySlots === undefined ? defaults.memory : undefined),
+    skills: options.skills ?? (options.skillSlots === undefined ? defaults.skills : undefined),
+    logger: options.logger ?? (options.loggerSlots === undefined ? defaults.logger : undefined),
+    instructions:
+      options.instructions ??
+      (options.instructionSlots === undefined ? defaults.instructions : undefined),
   });
 }
 

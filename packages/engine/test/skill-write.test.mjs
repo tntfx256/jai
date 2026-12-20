@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { toolContracts } from "../src/tools/registry.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 import { workspaceSkills, workspaceSkillsV2 } from "../../plugins/skills/src/skills.ts";
@@ -101,7 +101,7 @@ async function setup(t, { skills = workspaceSkillsV2, folder: chosen, dir: given
   const seen = [];
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const open = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath: path.join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,

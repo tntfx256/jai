@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { build as esbuild, stop as stopEsbuild } from "esbuild";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChatEngine } from "@jai/engine";
+import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
 import { canSend } from "@jai/engine/composer";
 import {
   MEDIA_LIMITS as ENGINE_MEDIA_LIMITS,
@@ -61,7 +61,7 @@ function makeEngineFixture(t, extra = {}) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const dbPath = join(dir, "chats.sqlite");
   const makeEngine = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath,
       retriever: null,
       undoDeleteMs: 5000,

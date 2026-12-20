@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { promises as fs, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine, ContextManager } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { memorySystems } from "../../plugins/memory/src/memory.ts";
 import {
   APP_INSTRUCTIONS,
@@ -185,7 +186,7 @@ test("an unknown choice refuses to open the engine, and names the known ones", a
   try {
     assert.throws(
       () =>
-        new ChatEngine({
+        new FixtureChatEngine({
           dbPath: path.join(dir, "db"),
           routes: [],
           transport: { run: async () => "" },
@@ -211,7 +212,7 @@ test("the choice is the last part of the prompt-cache epoch key, so engines with
   const keys = [];
   try {
     for (const instructions of ["none@1", "jai@1"]) {
-      const engine = new ChatEngine({
+      const engine = new FixtureChatEngine({
         dbPath: path.join(dir, `db-${instructions}`),
         routes: [route],
         memory: memorySystems["learned-v3"],
@@ -290,7 +291,7 @@ test("a managed session is sent no operating text, and its reply records why ins
   try {
     for (const instructions of ["jai@1", "jai@3", "codex@1", "claude-code@1", "gemini-cli@1"]) {
       let sent = null;
-      const engine = new ChatEngine({
+      const engine = new FixtureChatEngine({
         dbPath: path.join(dir, `db-${instructions}`),
         routes: [route],
         workspaceKnowledge: createWorkspaceKnowledge({ home }),
@@ -369,7 +370,7 @@ async function settingEngine(t, options = {}, during) {
   const route = { id: "one", provider: "test", account: "A", model: "model", efforts: ["low"] };
   const requests = [];
   const dbPath = path.join(dir, "db");
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     routes: [route],
     workspaceKnowledge: createWorkspaceKnowledge({ home }),
@@ -450,7 +451,7 @@ test("an override wins over the saved setting, which can't be changed while it h
   assert.throws(() => engine.setSetting("instructions", "jai@1"), /fixed for this launch/);
   assert.throws(
     () =>
-      new ChatEngine({
+      new FixtureChatEngine({
         dbPath: ":memory:",
         routes: [],
         transport: { run: async () => "" },
@@ -542,7 +543,7 @@ test("instructionsFound lists the files every chat gets under the choice and sco
   engine.setSetting("instructionsScope", "local");
   assert.deepEqual(await engine.instructionsFound(), { files: [], skipped: [] });
 
-  const bare = new ChatEngine({
+  const bare = new FixtureChatEngine({
     dbPath: ":memory:",
     routes: [],
     transport: { run: async () => "" },
@@ -561,12 +562,12 @@ test("a saved persona setting from before the rename moves to instructions once,
     transport: { run: async () => "" },
     instructions: "none@1",
   };
-  const first = new ChatEngine(options);
+  const first = new FixtureChatEngine(options);
   first.db
     .prepare("INSERT INTO settings(key,value) VALUES('persona',?)")
     .run(JSON.stringify("agents-md@1"));
   first.close();
-  const second = new ChatEngine(options);
+  const second = new FixtureChatEngine(options);
   t.after(() => second.close());
   assert.equal(second.getSettings().instructions, "jai@1");
   assert.equal(second.getSettings().persona, undefined);
@@ -589,7 +590,7 @@ test("Scope: global reads home down to the chat's folder and its subfolders; loc
   const { createWorkspaceKnowledge } = await import("../src/workspace-knowledge.ts");
   const route = { id: "one", provider: "test", account: "A", model: "model", efforts: ["low"] };
   let sent = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "db"),
     routes: [route],
     workspaceKnowledge: createWorkspaceKnowledge({ home }),
@@ -661,10 +662,10 @@ test("an old persona setting that isn't JSON is dropped instead of stopping the 
     transport: { run: async () => "" },
     instructions: "jai@1",
   };
-  const first = new ChatEngine(options);
+  const first = new FixtureChatEngine(options);
   first.db.prepare("INSERT INTO settings(key,value) VALUES('persona','not json')").run();
   first.close();
-  const second = new ChatEngine(options);
+  const second = new FixtureChatEngine(options);
   t.after(() => second.close());
   assert.equal(second.getSettings().persona, undefined);
   assert.equal(second.instructionsStatus().value, "jai@1");

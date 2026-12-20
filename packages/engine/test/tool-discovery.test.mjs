@@ -4,7 +4,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { registerCoreTools } from "../src/tools/core-tools.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { ToolDiscoveryHost } from "../src/tools/discovery.ts";
@@ -779,7 +779,7 @@ test("ChatEngine grants enable fixture consuming tools without changing definiti
       ok(await f.grant("two"));
       ok(await f.grant("reader", "read"));
     }
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, mode + ".sqlite"),
       routes: [route],
       toolRegistry: f.registry,
@@ -858,7 +858,7 @@ test("ChatEngine honors explicit tool overrides and does not revive a handle aft
       f.registry.snapshot({ one: "replacement@2" }),
     ),
   );
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: f.registry,

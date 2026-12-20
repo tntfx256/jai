@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, parseOutcome } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { parseOutcome } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const route = {
   id: "one",
@@ -53,7 +54,7 @@ function fixture(t, agentReply) {
       return "ok";
     },
   };
-  engine = new ChatEngine({
+  engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,

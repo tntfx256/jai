@@ -8,8 +8,8 @@ import { join } from "node:path";
 // the cron is computed in, and the times they return local with their offset. Read in Istanbul, a zone that is not UTC; some tests
 // move the process to Honolulu or New York, as a Mac changing zone while JAI runs, and put it back.
 process.env.TZ = "Europe/Istanbul";
-const { ChatEngine } = await import("../src/index.ts");
-const { createMacTools } = await import("../src/tools/index.ts");
+const { FixtureChatEngine } = await import("./fixtures/engine.mjs");
+const { createMacTools } = await import("../../core/src/mac-tools.ts");
 const { nextTimes, localStamp, localDay } = await import("../src/schedule-cron.ts");
 
 const route = { id: "test:fixture", provider: "test", model: "fixture" };
@@ -34,7 +34,7 @@ function setup(t, script, clock = new Date(2026, 11, 8, 8, 0)) {
   const dir = mkdtempSync(join(tmpdir(), "jai-schedule-zone-"));
   const toolRegistry = createMacTools({ workspaceRoot: dir });
   let turn = 0;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

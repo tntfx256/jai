@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { LearnedStore, PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
@@ -27,7 +27,7 @@ function fixture(t) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-learned-")));
   const engines = [];
   const open = (options = {}) => {
-    const e = new ChatEngine({
+    const e = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       transport,
       retriever: null,
@@ -248,13 +248,13 @@ test("a failure between the commit and the rename leaves the old file, and the n
 
 test("a process killed between the commit and the rename is repaired on the next start", (t) => {
   const f = fixture(t);
-  const engineUrl = pathToFileURL(join(import.meta.dirname, "..", "src", "index.ts")).href;
+  const engineUrl = pathToFileURL(join(import.meta.dirname, "fixtures", "engine.mjs")).href;
   const script = join(f.dir, "kill.mjs");
   writeFileSync(
     script,
-    `import { ChatEngine } from ${JSON.stringify(engineUrl)};
+    `import { FixtureChatEngine } from ${JSON.stringify(engineUrl)};
 let kill = false;
-const engine = new ChatEngine({ dbPath: ${JSON.stringify(join(f.dir, "chats.sqlite"))}, transport: { run: async () => 'ok' }, retriever: null,
+const engine = new FixtureChatEngine({ dbPath: ${JSON.stringify(join(f.dir, "chats.sqlite"))}, transport: { run: async () => 'ok' }, retriever: null,
   learnedFaults: { beforeRename: () => { if (kill) process.kill(process.pid, 'SIGKILL'); } } });
 const { id } = engine.learned.create({ storeId: 'p1', kind: 'memory', name: 'deploy', text: 'Deploy on Fridays.', author: 'model' });
 kill = true;

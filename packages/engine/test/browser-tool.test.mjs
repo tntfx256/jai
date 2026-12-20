@@ -12,9 +12,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { TurnTools } from "../src/tools/run.ts";
 import { BROWSER_BANNER, createBrowserTools } from "@jai/browser-plugin/browser";
 import { BROWSER_KEYS, BROWSER_PAGE_CHARS, BROWSER_SCROLL_KEYS } from "@jai/plugin-api/browser";
@@ -925,7 +925,7 @@ function engineFixture(t, options = {}) {
     },
     selection: { bash: "fixture-bash@1" },
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry,

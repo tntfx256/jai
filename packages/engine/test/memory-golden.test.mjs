@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
 import { runAgent, scriptFor } from "./memory-fixture.mjs";
@@ -68,7 +68,7 @@ test("the memory system reproduces its recorded behaviour", async (t) => {
       },
     ],
   });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: path.join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,

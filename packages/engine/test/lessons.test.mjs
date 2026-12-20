@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { lessonBlock, selectLessons, LESSON_BUDGET } from "../../plugins/memory/src/lessons.ts";
 import { runAgent, scriptFor } from "./memory-fixture.mjs";
 
@@ -33,7 +33,7 @@ async function fixture(
   const registry = createMacTools({ workspaceRoot: path.join(dir, "scratch") });
   const f = { dir, scripts: new Map(), reflections: [], reflected: [], requests: [], engines: [] };
   f.open = () => {
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       ...(limits ? { limits } : {}),
       ...engineOptions,
       dbPath: path.join(dir, "chats.sqlite"),

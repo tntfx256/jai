@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, WORK_CHECK_PROMPT } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { WORK_CHECK_PROMPT } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // autoContinue: after a plain chat's turn that used a tool, a small model checks whether the work is done. Unfinished work continues by
 // itself (a `continue` note), at most three times since the user last spoke; a message the user sends meanwhile is told what was in
@@ -35,7 +36,7 @@ function fixture(t, { chat, check }, { autoContinue = true, limits, remember = f
   const requests = [],
     checks = [],
     turns = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,
@@ -625,7 +626,7 @@ test("a chat on a route only a pick reaches (Claude's) has its work and loop che
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   const checks = [],
     loops = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [picked],
     toolRegistry: tools,
@@ -681,7 +682,7 @@ test("after the user switches a Claude chat to Automatic, no check goes onto the
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
   const onPicked = [];
   let engine, chat;
-  engine = new ChatEngine({
+  engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [picked, plain],
     toolRegistry: tools,

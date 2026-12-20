@@ -8,15 +8,7 @@ import { homedir } from "node:os";
 import { moveTarget } from "./worktrees.ts";
 import { canonicalZone } from "./zoned-time.ts";
 import { availableEfforts, isEffort, matchesRoute, resolveEffort } from "@jai/plugin-api/effort";
-import {
-  APP_ROUTER,
-  continuedPlan,
-  isRouterTag,
-  routers,
-  routerTag,
-  UNROUTED,
-  type RouterTag,
-} from "@jai/router-plugin/routers";
+import { continuedPlan, routerTag, NONE_ROUTER } from "@jai/plugin-api/router";
 import { filterAdmission } from "./admission.ts";
 import {
   latestModelRoutes,
@@ -36,7 +28,7 @@ import {
   OUTCOME_RULE,
   parseOutcome,
 } from "@jai/plugin-api/agent-text";
-import { ContextManager, mediaKeys, ModelCompactor } from "@jai/context-plugin/context";
+import { mediaKeys, type ContextManagerLike } from "@jai/plugin-api/context";
 import { modelHistory } from "./model-history.ts";
 import { environmentValues, type SystemFacts } from "./environment.ts";
 import {
@@ -67,44 +59,37 @@ import { softBudgetTokens } from "@jai/plugin-api/budget";
 import { LocalRetriever } from "./retrieval.ts";
 import { hasFts5 } from "@jai/plugin-api/fts";
 import { migrate, refuseNewer } from "./schema.ts";
-import { LearnedStore, PERSONAL_STORE } from "@jai/memory-plugin/learned-store";
-import { REFLECTION_ATTEMPTS } from "@jai/memory-plugin/lessons";
-import { createLearnedMemory, memoryByTag } from "@jai/memory-plugin/memory";
-import { skillSystems, skillsTag, workspaceSkills } from "@jai/skills-plugin/skills";
-import type { SkillSystem } from "@jai/plugin-api/skills";
-import type { MemoryEnv, MemoryFactory, MemorySystem } from "@jai/memory-plugin/memory";
 import {
+  NONE_MEMORY,
+  PERSONAL_STORE,
+  REFLECTION_ATTEMPTS,
+  type LearnedStoreFaults,
+  type MemoryEnv,
+  type MemoryFactory,
+  type MemorySlot,
+  type MemoryWriteRequest,
+} from "@jai/plugin-api/memory";
+import { NONE_SKILLS, skillsTag, type SkillSystem } from "@jai/plugin-api/skills";
+import {
+  NONE_LOGGER,
   DEFAULT_LOGGER,
   LOG_DEFAULTS,
   isLogPreset,
-  logUsage,
-  logWriteError,
-  loggerByTag,
   loggerTag,
-  loggers,
-  logsOverCaps,
-  pruneLogs,
-  chatLogFolder,
-  removeChatLogs,
-} from "@jai/logger-plugin/logging";
-import { redact, type LogCaps, type Logger, type TurnLog } from "@jai/plugin-api/logger";
+  redact,
+  type LogCaps,
+  type Logger,
+  type TurnLog,
+} from "@jai/plugin-api/logger";
 import {
+  NONE_INSTRUCTIONS,
   DEFAULT_INSTRUCTIONS,
   RENAMED_INSTRUCTIONS,
   operatingHash,
   placeForAsync,
-  instructionsByTag,
-  instructionSets,
-} from "@jai/instructions-plugin/instructions";
-import type { Instructions } from "@jai/plugin-api/instructions";
-import {
-  APP_CONTEXT,
-  contextSystems,
-  isContextTag,
-  type ContextTag,
-} from "@jai/context-plugin/slots";
+  type Instructions,
+} from "@jai/plugin-api/instructions";
 import type { ContextSlot } from "@jai/plugin-api/context";
-import type { MemorySlot, MemoryWriteRequest } from "@jai/plugin-api/memory";
 import type { AgentStartRequest, AgentMessageRequest } from "./tools/agents.ts";
 import type { AskUserRequest } from "./tools/chat.ts";
 import type { BrowserFactory, SendVerdict } from "@jai/plugin-api/browser";
@@ -136,7 +121,10 @@ import type {
 /** The send gate's card: its two options, in this order. */
 const SEND_YES = "Send";
 const SEND_NO = "Don't send";
-import type { LearnedStoreFaults } from "@jai/memory-plugin/learned-store";
+const modelSelectionRequired = () =>
+  Object.assign(new Error("Choose a model or install a Router plugin to use Automatic."), {
+    code: "MODEL_SELECTION_REQUIRED",
+  });
 import { AGENT_DEADLINE_MS, AGENT_TOOL_CALLS } from "./tools/limits.ts";
 import { renamedTools } from "./tools/registry.ts";
 import type { ToolFamilyInfo } from "./tools/registry.ts";
@@ -175,42 +163,19 @@ import {
 } from "@jai/plugin-api/media";
 import type { PdfExtractor } from "./pdf.ts";
 export { LocalRetriever, LocalEmbeddings, encodeVector, decodeVector } from "./retrieval.ts";
-export {
-  ContextManager,
-  ModelCompactor,
-  KEPT_MESSAGES_SENTENCE,
-  SUMMARY_SECTIONS,
-  extractArtifactDigest,
-  boundStructuredSummary,
-  parseStructuredSummary,
-} from "@jai/context-plugin/context";
 export { TAIL_CLOSING_LINE } from "@jai/plugin-api/request";
 export { modelHistory } from "./model-history.ts";
 export type { SystemFacts } from "./environment.ts";
 export { parseOutcome } from "@jai/plugin-api/agent-text";
-export {
-  loggers,
-  loggerByTag,
-  DEFAULT_LOGGER,
-  APP_LOGGER,
-  LOG_DEFAULTS,
-  LOG_PRESETS,
-} from "@jai/logger-plugin/logging";
-export {
-  instructionSets,
-  instructionsByTag,
-  DEFAULT_INSTRUCTIONS,
-  APP_INSTRUCTIONS,
-} from "@jai/instructions-plugin/instructions";
 export type {
   CompactRequest,
   CompactionToolCall,
   Compactor,
   Retrieval,
   Retriever,
-} from "@jai/context-plugin/context";
+} from "@jai/plugin-api/context";
 export type { HistoryMessage } from "@jai/plugin-api/history";
-import type { CompactionToolCall, Compactor, Retriever } from "@jai/context-plugin/context";
+import type { CompactionToolCall, Compactor, Retriever } from "@jai/plugin-api/context";
 import type { HistoryMessage } from "@jai/plugin-api/history";
 
 import type {
@@ -375,7 +340,7 @@ export interface AgentTurn {
   instructionsSent?: {
     sources: string[];
     hash: string;
-    skipped: import("@jai/instructions-plugin/instructions").Skipped[];
+    skipped: import("@jai/plugin-api/instructions").Skipped[];
   } | null;
   starting?: Promise<unknown>;
 }
@@ -392,12 +357,12 @@ export interface ChatEngineOptions {
   /** Disable automatic ChatGPT plan use until provider-specific consent is implemented. */
   restrictBackgroundPlanUsage?: boolean;
   routes?: ChatEngine["routes"];
-  contextManager?: ContextManager;
+  contextManager?: ContextManagerLike;
   compactor?: Compactor;
   /**
    * The router slots Automatic runs with (`routers` of the router plugin, which the app passes): each plans a turn, answers the engine's
    * questions on every pass, and picks the route (`route`), for Automatic and for a pinned model's account. Without them nothing is
-   * planned and the first eligible route is taken (UNROUTED), and a saved `router` setting is ignored.
+   * planned. Automatic uses the sole eligible model and asks for a model selection if several are available.
    */
   routers?: Readonly<Record<string, RouterSlot>>;
   /** Optional custom context slot registry (e.g. out-of-process Context plugins). */
@@ -414,16 +379,20 @@ export interface ChatEngineOptions {
   learnedFaults?: LearnedStoreFaults;
   /**
    * The memory system: what a turn is given from memory, memory_write, reflection and verification (memory.ts). Defaults
-   * to the learned store (createLearnedMemory); a new version or another implementation (including an async MemorySlot) is swapped in here.
+   * to an empty memory slot; a new version or another implementation (including an async MemorySlot) is swapped in here.
    */
   memory?: MemoryFactory | MemorySlot;
+  memorySlots?: Readonly<Record<string, MemoryFactory>>;
+  skillSlots?: Readonly<Record<string, SkillSystem>>;
+  loggerSlots?: Readonly<Record<string, Logger>>;
+  instructionSlots?: Readonly<Record<string, Instructions>>;
   /**
    * A memory of memory.ts, by tag (`learned@3`), fixed for this engine (the app's `--jai-memory`): it wins over the saved `memory`
    * setting, which then can't be changed. Without it, a saved choice (Settings > Plugins) wins over `memory` from the next turn.
    */
   memoryOverride?: string;
   /**
-   * The skill system: which of the skills found a turn has (skills.ts). Defaults to every one (workspaceSkills); the app runs
+   * The skill system: which of the skills found a turn has (skills.ts). Defaults to the empty slot; the app runs
    * APP_SKILLS (workspace@2). A saved `skills` setting (Settings > Plugins) wins over it from the next turn.
    */
   skills?: SkillSystem;
@@ -1116,7 +1085,7 @@ export class ChatEngine extends EventEmitter {
   declare routes: Route[] | (() => Route[] | Promise<Route[]>) | undefined;
   declare routers: Readonly<Record<string, RouterSlot>> | undefined;
   declare contextSlots: Readonly<Record<string, ContextSlot<any>>>;
-  declare contextManager: ContextManager;
+  declare contextManager: ContextManagerLike | undefined;
   declare compactor: Compactor;
   declare runs: Map<string, Run>;
   declare db: DatabaseSync;
@@ -1170,7 +1139,11 @@ export class ChatEngine extends EventEmitter {
   declare loggerOverride: Logger | null;
   declare contextOverride: string | null;
   /** The context manager of each context choice; the default's is `contextManager`, which the host can inject. */
-  declare contextManagers: Map<string, ContextManager>;
+  declare contextManagers: Map<string, ContextManagerLike>;
+  declare memorySlots: Readonly<Record<string, MemoryFactory>>;
+  declare skillSlots: Readonly<Record<string, SkillSystem>>;
+  declare loggerSlots: Readonly<Record<string, Logger>>;
+  declare instructionSlots: Readonly<Record<string, Instructions>>;
   declare logsRoot: string | null;
   /** When retention last ran: it runs at start, when a cap changes and once a day. */
   declare logsPrunedAt: number;
@@ -1185,18 +1158,36 @@ export class ChatEngine extends EventEmitter {
       totalMB: pick("totalMB", s.logTotalMB),
     };
   }
+  private loggerFor(tag: string): Logger {
+    const logger = Object.hasOwn(this.loggerSlots, tag) && this.loggerSlots[tag];
+    if (!logger)
+      throw new Error(
+        `Unknown logger ${tag}. Known loggers: ${Object.keys(this.loggerSlots).join(", ")}.`,
+      );
+    return logger;
+  }
+  private instructionsFor(tag: string): Instructions {
+    const instructions = Object.hasOwn(this.instructionSlots, tag) && this.instructionSlots[tag];
+    if (!instructions)
+      throw new Error(
+        `Unknown instructions ${tag}. Known instructions: ${Object.keys(this.instructionSlots).join(", ")}.`,
+      );
+    return instructions;
+  }
+  private fileLogger(): Logger {
+    return this.loggerSlots["file@1"] ?? this.defaultLogger;
+  }
   /**
    * The logger a turn starting now runs, as instructionsStatus says for the Instructions choice, with the File caps and what the logs
    * folder holds. A saved tag this version doesn't have is reported, never thrown. `usage` reads the folder's size (for Settings, not for a turn).
    */
-  loggerStatus({ usage = false }: { usage?: boolean } = {}) {
+  private loggerSelection() {
     const row = this.db.prepare("SELECT value FROM settings WHERE key='logger'").get() as
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = typeof saved === "string" && Object.hasOwn(loggers, saved);
-    const logger = this.loggerOverride ?? (known ? loggers[saved] : this.defaultLogger);
-    const root = this.logsRoot;
+    const known = typeof saved === "string" && Object.hasOwn(this.loggerSlots, saved);
+    const logger = this.loggerOverride ?? (known ? this.loggerSlots[saved] : this.defaultLogger);
     return {
       logger,
       value: loggerTag(logger),
@@ -1204,9 +1195,29 @@ export class ChatEngine extends EventEmitter {
       ...(this.loggerOverride ? { override: loggerTag(this.loggerOverride) } : {}),
       ...(typeof saved === "string" && !known ? { unknownSaved: saved } : {}),
       caps: this.logCaps(),
-      ...(usage && root ? { saved: logUsage(root) } : {}),
-      ...(root && logWriteError(root) ? { writeError: logWriteError(root)! } : {}),
     };
+  }
+  loggerStatus({ usage = false }: { usage?: boolean } = {}) {
+    const status = this.loggerSelection();
+    const file = this.fileLogger();
+    const saved = usage && this.logsRoot ? file.usage?.(this.logsRoot) : undefined;
+    const writeError = this.logsRoot ? file.writeError?.(this.logsRoot) : undefined;
+    if (saved instanceof Promise) void saved.catch(() => {});
+    if (writeError instanceof Promise) void writeError.catch(() => {});
+    return {
+      ...status,
+      ...(saved && !(saved instanceof Promise) ? { saved } : {}),
+      ...(writeError && !(writeError instanceof Promise) ? { writeError } : {}),
+    };
+  }
+  async loggerStatusAsync() {
+    const status = this.loggerSelection();
+    const file = this.fileLogger();
+    const [saved, writeError] = await Promise.all([
+      this.logsRoot ? file.usage?.(this.logsRoot) : undefined,
+      this.logsRoot ? file.writeError?.(this.logsRoot) : undefined,
+    ]);
+    return { ...status, ...(saved ? { saved } : {}), ...(writeError ? { writeError } : {}) };
   }
   /** Whether the chat's last reply before `responseId` began at its context budget and so ended in a checkpoint. */
   endedFull(chatId: string, responseId: string): boolean {
@@ -1233,9 +1244,7 @@ export class ChatEngine extends EventEmitter {
     const saved = row ? (parse(row.value) as unknown) : null;
     const pool = this.contextSlots;
     const known = typeof saved === "string" && Object.hasOwn(pool, saved);
-    const defaultTag = Object.hasOwn(pool, APP_CONTEXT)
-      ? APP_CONTEXT
-      : (Object.keys(pool)[0] ?? APP_CONTEXT);
+    const defaultTag = Object.hasOwn(pool, "jai@1") ? "jai@1" : (Object.keys(pool)[0] ?? "none@1");
     const value = this.contextOverride ?? (known ? saved : defaultTag);
     return {
       system: pool[value],
@@ -1246,13 +1255,13 @@ export class ChatEngine extends EventEmitter {
     };
   }
   /** The context manager of a choice: each is made once, when first used; the default's is there from the start. */
-  contextManagerFor(tag: string): ContextManager {
+  contextManagerFor(tag: string): ContextManagerLike {
     let manager = this.contextManagers.get(tag);
     if (!manager) {
       const slot = this.contextSlots[tag];
       if (!slot?.createManager)
         throw new Error(`Context slot "${tag}" has no in-process createManager().`);
-      manager = slot.createManager() as ContextManager;
+      manager = slot.createManager() as ContextManagerLike;
       this.contextManagers.set(tag, manager);
     }
     return manager;
@@ -1358,8 +1367,8 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const pool = this.routers ?? routers;
-    const known = typeof saved === "string" && Object.hasOwn(pool, saved);
+    const pool = this.routers ?? {};
+    const known = typeof saved === "string" && (saved === "none@1" || Object.hasOwn(pool, saved));
     return {
       value: this.routerOverride ?? (known ? (saved as string) : this.defaultRouter),
       defaultTag: this.defaultRouter,
@@ -1374,21 +1383,27 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = typeof saved === "string" && Object.hasOwn(skillSystems, saved);
-    const system = this.skillsOverride ?? (known ? skillSystems[saved] : this.defaultSkills);
+    const known = typeof saved === "string" && Object.hasOwn(this.skillSlots, saved);
+    const system = this.skillsOverride ?? (known ? this.skillSlots[saved] : this.defaultSkills);
     return {
       system,
       value: skillsTag(system),
       defaultTag: skillsTag(this.defaultSkills),
       ...(this.skillsOverride ? { override: skillsTag(this.skillsOverride) } : {}),
       ...(typeof saved === "string" && !known ? { unknownSaved: saved } : {}),
-      available: Object.keys(skillSystems),
+      available: Object.keys(this.skillSlots),
     };
   }
   /** What lowering the File caps to these would remove now, for Settings to ask first. */
   logsOverCaps(caps: Partial<LogCaps>) {
     if (!this.logsRoot) return { files: 0, bytes: 0, days: 0 };
-    return logsOverCaps(this.logsRoot, { ...this.logCaps(), ...caps });
+    return (
+      this.fileLogger().overCaps?.(this.logsRoot, { ...this.logCaps(), ...caps }) ?? {
+        files: 0,
+        bytes: 0,
+        days: 0,
+      }
+    );
   }
   /**
    * Opens a log for a model call outside a reply's own turn (the learning reflection) or a note in another chat's file (an agent's turn
@@ -1397,7 +1412,7 @@ export class ChatEngine extends EventEmitter {
   openLog(chatId: string, replyId: string, title = this.chatTitleForLog(chatId)) {
     let log: TurnLog | null = null;
     try {
-      const opened = this.loggerStatus().logger.open(
+      const opened = this.loggerSelection().logger.open(
         { chatId, title, replyId },
         { root: this.logsRoot, caps: this.logCaps() },
       );
@@ -1473,7 +1488,7 @@ export class ChatEngine extends EventEmitter {
       };
     };
     try {
-      const opened = this.loggerStatus().logger.open(
+      const opened = this.loggerSelection().logger.open(
         { chatId, title, replyId },
         { root: this.logsRoot, caps: this.logCaps() },
       );
@@ -1496,8 +1511,8 @@ export class ChatEngine extends EventEmitter {
     return row?.title ?? "";
   }
   /** A chat's folder of day files, when it has any. */
-  chatLogFolder(chatId: string): string | null {
-    return this.logsRoot ? chatLogFolder(this.logsRoot, chatId) : null;
+  chatLogFolder(chatId: string): string | null | Promise<string | null> {
+    return this.logsRoot ? (this.fileLogger().chatFolder?.(this.logsRoot, chatId) ?? null) : null;
   }
   /** Runs retention when it has not run for a day, or at once with `force`. Never throws. */
   pruneLogs({ force = false }: { force?: boolean } = {}) {
@@ -1505,7 +1520,8 @@ export class ChatEngine extends EventEmitter {
     if (!force && Date.now() - (this.logsPrunedAt ?? 0) < 24 * 60 * 60 * 1000) return;
     this.logsPrunedAt = Date.now();
     try {
-      pruneLogs(this.logsRoot, this.logCaps());
+      const result = this.fileLogger().prune?.(this.logsRoot, this.logCaps());
+      if (result instanceof Promise) void result.catch(() => {});
     } catch {
       // Retention runs again later.
     }
@@ -1542,9 +1558,10 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = typeof saved === "string" && Object.hasOwn(instructionSets, saved);
+    const known = typeof saved === "string" && Object.hasOwn(this.instructionSlots, saved);
     const instructions =
-      this.instructionsOverride ?? (known ? instructionSets[saved] : this.defaultInstructions);
+      this.instructionsOverride ??
+      (known ? this.instructionSlots[saved] : this.defaultInstructions);
     return {
       instructions,
       value: tagOf(instructions),
@@ -1614,8 +1631,8 @@ export class ChatEngine extends EventEmitter {
    * The learned store, for callers that work on it directly (tests, migrations): the active memory's, else the default's. The Learned
    * versions share its tables, so it is the same rows whichever of them runs; undefined only when no memory built has one.
    */
-  get learned(): LearnedStore | undefined {
-    const storeOf = (m: MemorySlot) => (m as MemorySlot & { store?: LearnedStore }).store;
+  get learned(): unknown {
+    const storeOf = (m: MemorySlot) => (m as MemorySlot & { store?: unknown }).store;
     return storeOf(this.memory) ?? storeOf(this.defaultMemory);
   }
   /** The memory a turn starting now runs: the launch switch, else a saved choice this version has, else the default. */
@@ -1630,7 +1647,9 @@ export class ChatEngine extends EventEmitter {
   memoryFor(tag: string): MemorySlot {
     let system = this.memoryInstances.get(tag);
     if (!system) {
-      system = memoryByTag[tag](this.memoryEnv);
+      const factory = this.memorySlots[tag];
+      if (!factory) throw new Error(`Unknown memory: ${tag}`);
+      system = factory(this.memoryEnv);
       this.memoryInstances.set(tag, system);
       try {
         const repaired = system.repair();
@@ -1645,7 +1664,7 @@ export class ChatEngine extends EventEmitter {
       | { value: string }
       | undefined;
     const saved = row ? (parse(row.value) as unknown) : null;
-    const known = typeof saved === "string" && Object.hasOwn(memoryByTag, saved);
+    const known = typeof saved === "string" && Object.hasOwn(this.memorySlots, saved);
     const system = this.memoryOverride ?? (known ? this.memoryFor(saved) : this.defaultMemory);
     return {
       system,
@@ -1653,7 +1672,7 @@ export class ChatEngine extends EventEmitter {
       defaultTag: memoryTagOf(this.defaultMemory),
       ...(this.memoryOverride ? { override: memoryTagOf(this.memoryOverride) } : {}),
       ...(typeof saved === "string" && !known ? { unknownSaved: saved } : {}),
-      available: Object.keys(memoryByTag),
+      available: Object.keys(this.memorySlots),
     };
   }
   declare attachments: AttachmentStore;
@@ -1709,11 +1728,15 @@ export class ChatEngine extends EventEmitter {
       spillRoot,
       knowledgeRoot,
       learnedFaults,
-      memory: memoryFactory = createLearnedMemory,
+      memory: memoryFactory = NONE_MEMORY,
+      memorySlots = {},
+      skillSlots = {},
+      loggerSlots = {},
+      instructionSlots = {},
       memoryOverride,
-      skills = workspaceSkills,
+      skills = NONE_SKILLS,
       skillsOverride,
-      routerChoice = APP_ROUTER,
+      routerChoice,
       routerOverride,
       logger = DEFAULT_LOGGER,
       loggerOverride,
@@ -1781,10 +1804,18 @@ export class ChatEngine extends EventEmitter {
     this.transport = transport;
     this.routes = routes;
     this.routers = routerSlots;
-    this.contextSlots = contextSlots ?? contextSystems;
+    this.contextSlots = contextSlots ?? {};
+    this.memorySlots = { "none@1": () => NONE_MEMORY, ...memorySlots };
+    this.skillSlots = { "none@1": NONE_SKILLS, ...skillSlots };
+    this.loggerSlots = { [DEFAULT_LOGGER]: NONE_LOGGER, ...loggerSlots };
+    this.instructionSlots = { [DEFAULT_INSTRUCTIONS]: NONE_INSTRUCTIONS, ...instructionSlots };
     this.pendingReflectGate = new Map();
-    this.contextManager = contextManager || new ContextManager();
-    this.compactor = compactor || new ModelCompactor(transport);
+    this.contextManager = contextManager;
+    this.compactor = compactor ?? {
+      compact: async () => {
+        throw new Error("No Context compactor is installed.");
+      },
+    };
     this.runs = new Map();
     this.heldTools = new Map();
     this.retiredTools = new Map();
@@ -1841,40 +1872,38 @@ export class ChatEngine extends EventEmitter {
       typeof memoryFactory === "function" ? memoryFactory(this.memoryEnv) : memoryFactory;
     // The default is kept under its own tag, so choosing it in Settings is the same instance, never a second one.
     this.memoryInstances = new Map([[memoryTagOf(this.defaultMemory), this.defaultMemory]]);
-    if (memoryOverride && !Object.hasOwn(memoryByTag, memoryOverride))
+    if (memoryOverride && !Object.hasOwn(this.memorySlots, memoryOverride))
       throw new Error(`Unknown memory: ${memoryOverride}`);
     this.memoryOverride = memoryOverride ? this.memoryFor(memoryOverride) : null;
     this.defaultSkills = skills;
-    if (skillsOverride && !Object.hasOwn(skillSystems, skillsOverride))
+    if (skillsOverride && !Object.hasOwn(this.skillSlots, skillsOverride))
       throw new Error(`Unknown skill system: ${skillsOverride}`);
-    this.skillsOverride = skillsOverride ? skillSystems[skillsOverride] : null;
-    const routerPool = this.routers ?? routers;
+    this.skillsOverride = skillsOverride ? this.skillSlots[skillsOverride] : null;
+    const routerPool = this.routers ?? {};
     for (const tag of [routerChoice, routerOverride])
-      if (tag && !Object.hasOwn(routerPool, tag) && !isRouterTag(tag))
+      if (tag && tag !== "none@1" && !Object.hasOwn(routerPool, tag))
         throw new Error(`Unknown router: ${tag}`);
-    this.defaultRouter = routerChoice;
+    this.defaultRouter = routerChoice ?? Object.keys(routerPool)[0] ?? "none@1";
     this.routerOverride = routerOverride ?? null;
-    this.defaultLogger = typeof logger === "string" ? loggerByTag(logger) : logger;
+    this.defaultLogger = typeof logger === "string" ? this.loggerFor(logger) : logger;
     this.loggerOverride = loggerOverride
       ? typeof loggerOverride === "string"
-        ? loggerByTag(loggerOverride)
+        ? this.loggerFor(loggerOverride)
         : loggerOverride
       : null;
-    if (
-      contextOverride !== undefined &&
-      !Object.hasOwn(this.contextSlots, contextOverride) &&
-      !isContextTag(contextOverride)
-    )
+    if (contextOverride !== undefined && !Object.hasOwn(this.contextSlots, contextOverride))
       throw new Error(`Unknown context: ${contextOverride}`);
     this.contextOverride = contextOverride ?? null;
-    this.contextManagers = new Map([[APP_CONTEXT, this.contextManager]]);
+    this.contextManagers = new Map();
+    const defaultContext = this.contextStatus().defaultTag;
+    if (this.contextManager) this.contextManagers.set(defaultContext, this.contextManager);
     this.logsRoot = typeof logsRoot === "string" && isAbsolute(logsRoot) ? logsRoot : null;
     this.logsPrunedAt = 0;
     this.defaultInstructions =
-      typeof instructions === "string" ? instructionsByTag(instructions) : instructions;
+      typeof instructions === "string" ? this.instructionsFor(instructions) : instructions;
     this.instructionsOverride = instructionsOverride
       ? typeof instructionsOverride === "string"
-        ? instructionsByTag(instructionsOverride)
+        ? this.instructionsFor(instructionsOverride)
         : instructionsOverride
       : null;
     // The setting was `persona` before the slot was renamed (docs/harness-loaders-plan.md, step 0): moved once, with a renamed tag
@@ -2592,7 +2621,14 @@ export class ChatEngine extends EventEmitter {
       }
       await cleanupSpillDirs(this.spillRoot, ids);
       // Its logs go with it, now that its Undo has passed.
-      if (this.logsRoot) for (const chatId of ids) removeChatLogs(this.logsRoot, chatId);
+      if (this.logsRoot)
+        for (const chatId of ids) {
+          try {
+            await this.fileLogger().removeChat?.(this.logsRoot, chatId);
+          } catch {
+            // A logger's failure cannot undo a committed chat deletion.
+          }
+        }
       // `removed` is every chat that went with it (its hidden agents), so what a window kept for them can go too.
       this.emit("change", { chatId: id, type: "deleted", removed: ids });
       this.drainSoon();
@@ -4364,6 +4400,67 @@ export class ChatEngine extends EventEmitter {
     // An agent is not one of the window's chats: its pane reads it.
     if (this.db.prepare("SELECT role FROM chats WHERE id=?").get(id)?.role !== "agent")
       this.emit("change", { chatId: id, type: "preferredRoute", preferredRoute: value });
+    this.resumeModelSelection(id);
+  }
+
+  /** The failed reply whose Automatic request is waiting for a model selection. */
+  private modelSelectionReply(id: string) {
+    const latest = this.db
+      .prepare(
+        "SELECT id,status,json_extract(metrics,'$.endCause') AS cause FROM messages WHERE chat_id=? AND role='assistant' ORDER BY coalesce(seq,rowid*1000000) DESC LIMIT 1",
+      )
+      .get(id);
+    return latest?.status === "error" && latest.cause === "model_selection"
+      ? String(latest.id)
+      : null;
+  }
+
+  private resumeModelSelection(id: string): boolean {
+    const replyId = this.modelSelectionReply(id);
+    if (
+      !replyId ||
+      this.runs.has(id) ||
+      this.shuttingDown ||
+      this.closed ||
+      this.isScheduleRunContext(id)
+    )
+      return false;
+    const chat = this.getChat(id);
+    if (
+      chat.role !== "chat" ||
+      chat.decision ||
+      (chat.preferredRoute === "automatic" && this.routerStatus().value === "none@1")
+    )
+      return false;
+    // A second selection (or a restart) must not create another continuation of the same reply.
+    const pending = this.db
+      .prepare(
+        "SELECT 1 FROM events WHERE chat_id=? AND kind='continue' AND json_extract(payload,'$.modelSelectionReply')=? AND cancelled_at IS NULL",
+      )
+      .get(id, replyId);
+    if (!pending) {
+      const originId = this.db
+        .prepare(
+          "SELECT id FROM messages WHERE chat_id=? AND role='user' AND sender='user' ORDER BY coalesce(seq,rowid*1000000) DESC LIMIT 1",
+        )
+        .get(id)?.id;
+      this.insertEvent(id, {
+        kind: "continue",
+        sender: "engine",
+        payload: {
+          content:
+            "Continue the user's previous request with the model they selected. Preserve completed work and avoid repeating tool actions.",
+          modelSelectionReply: replyId,
+          ...(originId ? { originId } : {}),
+        },
+      });
+    }
+    this.track(
+      Promise.resolve()
+        .then(() => this.wake(id, { userResume: true }))
+        .catch(() => {}),
+    );
+    return true;
   }
   setPreferredEffort(id: string, value: string | null) {
     this.requireWritableChat(id, { agents: true });
@@ -4471,7 +4568,7 @@ export class ChatEngine extends EventEmitter {
     } else if (key === "reminders") {
       if (value !== null && !isRemindersPrefs(value)) throw new Error("Invalid setting");
     } else if (key === "logger") {
-      if (value !== null && !(typeof value === "string" && Object.hasOwn(loggers, value)))
+      if (value !== null && !(typeof value === "string" && Object.hasOwn(this.loggerSlots, value)))
         throw new Error("Unknown logger");
       if (this.loggerOverride) throw new Error("The logger is fixed for this launch");
     } else if (key === "logKeepDays" || key === "logFileMB" || key === "logTotalMB") {
@@ -4480,7 +4577,7 @@ export class ChatEngine extends EventEmitter {
       )[key];
       if (!isLogPreset(cap, value)) throw new Error("Invalid setting");
     } else if (key === "memory") {
-      if (value !== null && !(typeof value === "string" && Object.hasOwn(memoryByTag, value)))
+      if (value !== null && !(typeof value === "string" && Object.hasOwn(this.memorySlots, value)))
         throw new Error("Unknown memory");
       if (this.memoryOverride) throw new Error("Memory is fixed for this launch");
     } else if (typeof key === "string" && key.startsWith("tool.")) {
@@ -4490,19 +4587,30 @@ export class ChatEngine extends EventEmitter {
       if (value !== null && !switched.providers.some((p) => p.key === value))
         throw new Error("Unknown tool plugin");
     } else if (key === "context") {
-      if (value !== null && !isContextTag(value)) throw new Error("Unknown context");
+      if (value !== null && !(typeof value === "string" && Object.hasOwn(this.contextSlots, value)))
+        throw new Error("Unknown context");
       if (this.contextOverride) throw new Error("The context is fixed for this launch");
     } else if (key === "router") {
-      if (value !== null && !isRouterTag(value)) throw new Error("Unknown router");
+      if (
+        value !== null &&
+        !(
+          typeof value === "string" &&
+          (value === "none@1" || Object.hasOwn(this.routers ?? {}, value))
+        )
+      )
+        throw new Error("Unknown router");
       if (this.routerOverride) throw new Error("The router is fixed for this launch");
     } else if (key === "skills") {
-      if (value !== null && !(typeof value === "string" && Object.hasOwn(skillSystems, value)))
+      if (value !== null && !(typeof value === "string" && Object.hasOwn(this.skillSlots, value)))
         throw new Error("Unknown skill system");
       if (this.skillsOverride) throw new Error("The skill system is fixed for this launch");
     } else if (key === "instructionsScope") {
       if (value !== "global" && value !== "local") throw new Error("Invalid setting");
     } else if (key === "instructions") {
-      if (value !== null && !(typeof value === "string" && Object.hasOwn(instructionSets, value)))
+      if (
+        value !== null &&
+        !(typeof value === "string" && Object.hasOwn(this.instructionSlots, value))
+      )
         throw new Error("Unknown instructions");
       if (this.instructionsOverride) throw new Error("Instructions are fixed for this launch");
     } else throw new Error("Unknown setting");
@@ -4523,6 +4631,17 @@ export class ChatEngine extends EventEmitter {
     this.emit("settings", settings);
     return settings;
   }
+  private assertTurnPlugins() {
+    if (this.transport.hasProviders?.() === false)
+      throw Object.assign(new Error("Install and connect a Models plugin before sending."), {
+        code: "MODEL_PLUGIN_REQUIRED",
+      });
+    if (!this.contextStatus().system)
+      throw Object.assign(new Error("Install a Context plugin before sending."), {
+        code: "CONTEXT_PLUGIN_REQUIRED",
+      });
+  }
+
   async send(
     id: string,
     text: string,
@@ -4538,6 +4657,7 @@ export class ChatEngine extends EventEmitter {
     if (this.stopping.has(id))
       throw new Error("This chat is stopping. Try again when it has stopped.");
     if (this.deletingChats.has(id)) throw new Error("Chat is being deleted");
+    this.assertTurnPlugins();
     const { role, parentChatId } = this.getChat(id);
     // The user writes to an agent in words alone, while it is in its chat's list.
     if (role === "agent") {
@@ -4579,6 +4699,7 @@ export class ChatEngine extends EventEmitter {
     if (ids.length && (openDecision || preferred.startsWith("antigravity:agy/"))) {
       await this.assertDecisionAttachmentRouteCompatible(id, ids, preferred, toolSelection);
     }
+    this.assertTurnPlugins();
     // The user takes over: a continue JAI queued and no turn has taken yet is dropped (the note of work in progress carries it instead).
     this.db
       .prepare(
@@ -4791,6 +4912,13 @@ export class ChatEngine extends EventEmitter {
       .prepare("SELECT role,preferred_route AS preferredRoute FROM chats WHERE id=?")
       .get(id);
     if (!chat) return null;
+    if (
+      !userResume &&
+      chat.preferredRoute === "automatic" &&
+      this.routerStatus().value === "none@1" &&
+      this.modelSelectionReply(id)
+    )
+      return null;
     // What a turn that starts now would take: a claimed batch again, the events not claimed yet, and of the waiting messages the oldest
     // one, unless the queue is paused (deliverable).
     const pending = [
@@ -5298,9 +5426,9 @@ export class ChatEngine extends EventEmitter {
    * Pauses a chat's waiting messages after a turn that did not end normally. A limit pauses even with nothing waiting: the pause is what
    * lets the reply go on by itself when the limit resets. What the user types after a limit is not held by it.
    */
-  pauseQueue(id: string, reason: QueuePause) {
+  pauseQueue(id: string, reason: QueuePause, force = false) {
     this.cancelSendNow(id);
-    if (reason !== "limited" && !this.waitingRows(id).length) return;
+    if (!force && reason !== "limited" && !this.waitingRows(id).length) return;
     this.db.prepare("UPDATE chats SET queue_paused=? WHERE id=?").run(reason, id);
   }
   /**
@@ -5466,6 +5594,16 @@ export class ChatEngine extends EventEmitter {
   /** Resume: the pause is over, and the oldest waiting message goes now; the rest follow one a turn. */
   resumeQueue(chatId: string) {
     if (this.queuePause(chatId) === "question") throw new Error("Answer the question first.");
+    if (this.modelSelectionReply(chatId) && this.queuePause(chatId) === "failed") {
+      if (this.resumeModelSelection(chatId)) return this.getChat(chatId);
+      if (
+        !this.runs.has(chatId) &&
+        !this.isScheduleRunContext(chatId) &&
+        this.getChat(chatId).preferredRoute === "automatic" &&
+        this.routerStatus().value === "none@1"
+      )
+        throw modelSelectionRequired();
+    }
     this.db.prepare("UPDATE chats SET queue_paused=NULL WHERE id=?").run(chatId);
     this.emitChange(chatId, "queued");
     this.wakeSoon(chatId);
@@ -6419,6 +6557,7 @@ export class ChatEngine extends EventEmitter {
       onBegin?: () => void;
     },
   ) {
+    this.assertTurnPlugins();
     const { preferredEffort, role, parentChatId, originMessageId } = this.getChat(id);
     const identity = this.agentIdentity(id);
     const agentRole = role === "agent";
@@ -6481,7 +6620,7 @@ export class ChatEngine extends EventEmitter {
     const signal = deadline ? AbortSignal.any([controller.signal, deadline]) : controller.signal;
     const started = Date.now();
     // The turn's log (logging.ts), with the logger chosen now: a change in Settings applies from the next turn. Logging never fails a turn.
-    const turnLogger = this.loggerStatus().logger;
+    const turnLogger = this.loggerSelection().logger;
     const turnLoggerTag = loggerTag(turnLogger);
     let turnLog: TurnLog | null = null;
     try {
@@ -7186,6 +7325,7 @@ export class ChatEngine extends EventEmitter {
       const startKeyPass = (forNone = false) => {
         if (restrictRoutes)
           throw new Error("Automatic API-key billing is disabled for background work.");
+        if (routerSlot === NONE_ROUTER && firstModel) throw modelSelectionRequired();
         keyPass = true;
         keyPassForNone = forNone;
         firstModel = firstProvider = switchedModel = googleModel = undefined;
@@ -7943,11 +8083,11 @@ export class ChatEngine extends EventEmitter {
       // The router plans the turn once, before any route is tried: failover passes and the turn's checkpoint continuations keep the plan.
       // Only for Automatic, which makes no plan unless the engine was given routers; a pinned turn is not planned, but its account is placed
       // by the same slot's `route`. A turn's slot comes only from `this.routers` (the module's own `routers` is read for tag checks, never
-      // to run a turn): an engine given none runs UNROUTED, which takes the first eligible route and records keywords@1.
+      // to run a turn): an engine given none uses the empty router slot.
       const routerTagNow = this.routers ? this.routerStatus().value : "";
       const routerSlot =
         (this.routers && Object.hasOwn(this.routers, routerTagNow) && this.routers[routerTagNow]) ||
-        UNROUTED;
+        NONE_ROUTER;
       // The chat as the turn found it, without the reply this turn is writing.
       const planned = (chat.messages ?? []).filter((m: { id?: string }) => m.id !== responseId);
       const turnFacts = {
@@ -7983,7 +8123,7 @@ export class ChatEngine extends EventEmitter {
               (async () => {
                 const options = {
                   preferred,
-                  includeKeys: !automatic || keyPass,
+                  includeKeys: !automatic || keyPass || routerSlot === NONE_ROUTER,
                   ...(restrictRoutes ? this.backgroundDiscoveryOptions(allowBackgroundPlan) : {}),
                   ...(refreshNext ? { refresh: true } : {}),
                 };
@@ -8012,7 +8152,11 @@ export class ChatEngine extends EventEmitter {
           );
         // The key pass for "no subscription route" is for the case where there is none: this discovery listed one (a provider that answered
         // this time, or one Automatic does not offer by itself, such as Claude), so the turn goes on as it did, with a fresh read.
-        if (keyPassForNone && offered.some((route) => route.billing !== "key")) {
+        if (
+          routerSlot !== NONE_ROUTER &&
+          keyPassForNone &&
+          offered.some((route) => route.billing !== "key")
+        ) {
           keyPass = false;
           keyPassForNone = false;
           noneHandled = true;
@@ -8137,9 +8281,12 @@ export class ChatEngine extends EventEmitter {
           ? remaining.filter(
               (r) =>
                 // The key pass takes only the free key models the composer offers.
-                (keyPass
-                  ? r.billing === "key" && Boolean(pickerModelLabel(r))
-                  : r.billing !== "key") &&
+                (routerSlot === NONE_ROUTER
+                  ? r.pickerVisible !== false &&
+                    (r.billing !== "key" || (!restrictRoutes && Boolean(pickerModelLabel(r))))
+                  : keyPass
+                    ? r.billing === "key" && Boolean(pickerModelLabel(r))
+                    : r.billing !== "key") &&
                 !r.exhausted &&
                 !r.managedSession &&
                 !r.userTurnOnly &&
@@ -8189,7 +8336,16 @@ export class ChatEngine extends EventEmitter {
             attempts + Math.min(new Set(usable.map((r) => r.id)).size, KEY_PASS_ATTEMPTS);
           keyAllowanceCounted = true;
         }
-        const current = automatic ? latestModelRoutes(usable) : usable;
+        let current = automatic ? latestModelRoutes(usable) : usable;
+        if (automatic && routerSlot === NONE_ROUTER) {
+          if (firstModel) {
+            current = current.filter((route) => modelKey(route) === firstModel);
+            if (!current.length && usable.length) throw modelSelectionRequired();
+          }
+          if (new Set(current.map(modelKey)).size > 1) throw modelSelectionRequired();
+          if (!keyPass && current.length && current.every((route) => route.billing === "key"))
+            startKeyPass(true);
+        }
         // The router says which routes a pass may choose from and at what effort; the admission that starts each pass gives the saved default its place; the ones that narrow to a model after a failure do not.
         const admit = (routes: Route[], saved: Route[], useDefault = false) => {
           const facts = {
@@ -9779,7 +9935,8 @@ export class ChatEngine extends EventEmitter {
               reason === null &&
               !signal.aborted &&
               claimedNewSteers &&
-              (error as CodedError)?.code !== "OUTPUT_LIMIT"
+              (error as CodedError)?.code !== "OUTPUT_LIMIT" &&
+              (error as CodedError)?.code !== "MODEL_SELECTION_REQUIRED"
             ) {
               const batchAttempts = Number(
                 this.db.prepare("SELECT attempts FROM event_batches WHERE id=?").get(batchId)
@@ -9806,6 +9963,7 @@ export class ChatEngine extends EventEmitter {
                     (failure as { usageLimit?: boolean })?.usageLimit
                   ? "limited"
                   : "failed",
+            (failure as CodedError)?.code === "MODEL_SELECTION_REQUIRED",
           ),
         );
       // The reply keeps all the text it showed: written from `streamed`, not from what waited to be written, which a failed write can leave behind.
@@ -9843,7 +10001,7 @@ export class ChatEngine extends EventEmitter {
         (failure as CodedError)?.code === "RATE_LIMITED" ||
         Boolean((failure as { usageLimit?: boolean })?.usageLimit);
       const resumeKind: "limit" | "failure" | null =
-        reason !== null
+        reason !== null || (failure as CodedError)?.code === "MODEL_SELECTION_REQUIRED"
           ? null
           : limitEnding
             ? this.resumeAfterLimit
@@ -9927,13 +10085,15 @@ export class ChatEngine extends EventEmitter {
             ? "stopped"
             : reason === "timed_out"
               ? "timed_out"
-              : ((turnEnd as { why?: string }).why ??
-                // The route loop's own limit and sign-in endings carry no code: they are not the work being too hard either.
-                (/temporarily limited|reached its ChatGPT usage limit|reached a usage limit|hit rate or usage limits|No signed-in subscription|All signed-in routes reached/i.test(
-                  String((failure as Error)?.message ?? ""),
-                )
-                  ? "limit"
-                  : "error"));
+              : code === "MODEL_SELECTION_REQUIRED"
+                ? "model_selection"
+                : ((turnEnd as { why?: string }).why ??
+                  // The route loop's own limit and sign-in endings carry no code: they are not the work being too hard either.
+                  (/temporarily limited|reached its ChatGPT usage limit|reached a usage limit|hit rate or usage limits|No signed-in subscription|All signed-in routes reached/i.test(
+                    String((failure as Error)?.message ?? ""),
+                  )
+                    ? "limit"
+                    : "error"));
         record(() =>
           this.db
             .prepare(

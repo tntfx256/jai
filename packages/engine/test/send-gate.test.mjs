@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 // The send gate the browser asks before an action that would send a message or email (ChatEngine.sendGate): the first time it opens a
 // card of its own and holds the action; the action goes on once, when the user picked Send on that card, in the same chat, tab and site,
@@ -15,7 +15,7 @@ const at = (tab = "t1", url = OUTLOOK) => ({ tab, url, control: "Send" });
 
 function setup(t) {
   const dir = mkdtempSync(join(tmpdir(), "jai-send-gate-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     retriever: null,

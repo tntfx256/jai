@@ -30,3 +30,13 @@ export interface SkillSystem {
   /** With this, a chat (never an agent) has skill_write: it proposes a skill, and the user's Save on a card writes it (skill-write.ts). */
   readonly write?: boolean;
 }
+
+export const skillsTag = (system: Pick<SkillSystem, "id" | "version">) =>
+  `${system.id}@${system.version}`;
+
+/** Core built-in no-op SkillSystem used when no Skills plugin is installed (ADR 0001 D23). */
+export const NONE_SKILLS: SkillSystem = Object.freeze({
+  id: "none",
+  version: 1,
+  select: () => [],
+});

@@ -21,7 +21,7 @@ import {
   sanitizeFilename,
   type RouteSupportOptions,
 } from "@jai/plugin-api/media";
-import type { IndexOptions, RetrievalMessage, RetrievalResult } from "@jai/plugin-api/retrieval";
+import type { RetrievalMessage } from "@jai/plugin-api/retrieval";
 import { softBudgetTokens } from "@jai/plugin-api/budget";
 import { exchangeChars, exchangeSummaryText } from "@jai/plugin-api/exchange";
 import { assembleRequest } from "@jai/plugin-api/request";
@@ -46,70 +46,22 @@ import {
 import { withoutRefContent, buildAttachmentUserText } from "@jai/plugin-api/history";
 import type { UserMessageRecord, HistoryMessage } from "@jai/plugin-api/history";
 
-export interface Compactor {
-  compact(request: CompactRequest): Promise<string>;
-}
-export interface CompactRequest {
-  summary?: string | null;
-  messages: ChatMessage[];
-  relevant?: ChatMessage[];
-  focus?: string;
-  artifacts?: string;
-  route: Route;
-  maxSummaryChars?: number;
-  signal?: AbortSignal;
-  cancelProviderDiscovery?: boolean;
-  retryRateLimits?: boolean;
-  /**
-   * The chat reads text from other people through its tools (the Planner's chat: titles, places and notes of events). The summary then
-   * keeps none of it as an instruction and quotes it only inside a fence.
-   */
-  providerText?: boolean;
-  /** The summary belongs to a turn of a chat whose user picked this route (RunRequest.chatPick). */
-  chatPick?: boolean;
-  /** The turn's log, for this model call's requests and events (RunRequest.trace). */
-  trace?: RunRequest["trace"];
-  /** Whose summary to write (context-systems.ts): JAI's five sections when absent, or Claude Code's or Codex's. */
-  style?: ContextKind;
-}
-/** Tool call metadata used to build a deterministic artifact digest across folded turns (never raw tool results). */
-export interface CompactionToolCall {
-  messageId: string;
-  name: string;
-  arguments?: unknown;
-  status?: string;
-  /** Pre-extracted SQLite json_extract fields so large arguments like edit_file.new_text need not be read. */
-  fields?: {
-    path?: string | null;
-    glob?: string | null;
-    url?: string | null;
-    folder?: string | null;
-    to?: string | null;
-    name?: string | null;
-    action?: string | null;
-    command?: string | null;
-    isCreate?: boolean;
-  };
-}
-/** Recalls earlier turns of a chat that relate to the latest message (LocalRetriever in retrieval.ts). */
-export interface Retriever {
-  index?(
-    chatId: string,
-    messages: RetrievalMessage[],
-    options?: IndexOptions,
-  ): Promise<unknown> | unknown;
-  retrieve?(request: {
-    chatId: string;
-    messages: RetrievalMessage[];
-    focus: string;
-    excludeIds?: string[];
-  }): Promise<RetrievalResult> | RetrievalResult;
-}
-export interface Retrieval {
-  messages: (ChatMessage & { id?: string })[];
-  backend: string | null;
-  [key: string]: unknown;
-}
+import type {
+  Compactor,
+  CompactRequest,
+  CompactionToolCall,
+  Retriever,
+  Retrieval,
+} from "@jai/plugin-api/context";
+export type {
+  Compactor,
+  CompactRequest,
+  CompactionToolCall,
+  Retriever,
+  Retrieval,
+} from "@jai/plugin-api/context";
+import { mediaKeys } from "@jai/plugin-api/context";
+export { mediaKeys } from "@jai/plugin-api/context";
 const tokens = (text) => Math.ceil((text?.length || 0) / 4);
 /** The size the provider reported for an earlier request, and the pictures and PDFs that request held. */
 export interface MeasuredRequest {
@@ -121,15 +73,6 @@ export interface MeasuredRequest {
 
 const isBinaryPart = (part: MessagePart): part is Extract<MessagePart, { type: "image" | "pdf" }> =>
   part.type === "image" || part.type === "pdf";
-
-/** What names the pictures and PDFs these messages hold, sorted: a size is comparable only between requests that hold the same ones. */
-export function mediaKeys(messages: readonly Pick<ChatMessage, "parts">[]): string[] {
-  return messages
-    .flatMap((m) => m.parts ?? [])
-    .filter(isBinaryPart)
-    .map((part) => part.attachmentId ?? `${part.type}:${part.byteSize ?? 0}`)
-    .sort();
-}
 
 /**
  * The measurement that fits a prompt holding `media`: the newest one of a request with the same pictures and PDFs, else the newest of a

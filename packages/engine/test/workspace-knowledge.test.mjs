@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
+import { workspaceSkills } from "../../plugins/skills/src/skills.ts";
 
 const git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { stdio: "pipe" });
 async function put(file, text) {
@@ -42,7 +43,11 @@ test("resolves scoped sources, linked worktree fallback and frozen skill reads",
   await put(path.join(linked, "pkg/engine/.agents/skills/other/ref.md"), "old resource");
   const resolver = createWorkspaceKnowledge({ home });
   const folder = path.join(linked, "pkg/engine");
-  const snap = await resolver.snapshot({ folder, focus: "target memory" });
+  const snap = await resolver.snapshot({
+    selectSkills: workspaceSkills.select,
+    folder,
+    focus: "target memory",
+  });
   assert.deepEqual(
     snap.guides.map((x) => x.text),
     ["shared policy", "container policy", "root guide", "engine guide"],
@@ -60,7 +65,11 @@ test("resolves scoped sources, linked worktree fallback and frozen skill reads",
   assert.equal((await snap.readSkill({ name: "other", path: "../escape" })).isError, true);
   assert.equal(await resolver.resolveChildFolder(linked, "pkg/engine"), await fs.realpath(folder));
   await assert.rejects(resolver.resolveChildFolder(linked, "../projects"), /relative/);
-  assert.equal((await resolver.snapshot({ folder, focus: "nonsense" })).memory.length, 0);
+  assert.equal(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, folder, focus: "nonsense" }))
+      .memory.length,
+    0,
+  );
 });
 
 test("pins skill directories, bounds resources, and records malformed sources", async (t) => {
@@ -76,7 +85,7 @@ test("pins skill directories, bounds resources, and records malformed sources", 
   await put(path.join(dir, "large.md"), "a".repeat(17000));
   await put(path.join(folder, ".agents/memories/bad.md"), Buffer.from([0xff]));
   const resolver = createWorkspaceKnowledge({ home });
-  const snap = await resolver.snapshot({ folder });
+  const snap = await resolver.snapshot({ selectSkills: workspaceSkills.select, folder });
   assert.equal(snap.catalog[0].description, "Multi line description");
   assert.match((await snap.readSkill({ name: "demo" })).content, /Skill procedure:.*sha256:/);
   const [a, b] = await Promise.all([
@@ -92,7 +101,10 @@ test("pins skill directories, bounds resources, and records malformed sources", 
   assert.equal((await snap.readSkill({ name: "demo", path: "fresh.md" })).isError, true);
   await fs.rm(folder, { recursive: true });
   await fs.symlink(home, folder);
-  await assert.rejects(resolver.snapshot({ folder }), /choose it again/);
+  await assert.rejects(
+    resolver.snapshot({ selectSkills: workspaceSkills.select, folder }),
+    /choose it again/,
+  );
 });
 
 test("rejects a forged worktree pointer and oversized guides", async (t) => {
@@ -112,10 +124,13 @@ test("rejects a forged worktree pointer and oversized guides", async (t) => {
   await fs.mkdir(forged);
   await fs.copyFile(path.join(linked, ".git"), path.join(forged, ".git"));
   const resolver = createWorkspaceKnowledge({ home });
-  await assert.rejects(resolver.snapshot({ folder: forged }), /Invalid linked worktree/);
+  await assert.rejects(
+    resolver.snapshot({ selectSkills: workspaceSkills.select, folder: forged }),
+    /Invalid linked worktree/,
+  );
   await put(path.join(primary, "AGENTS.md"), "a".repeat(128 * 1024 + 1));
   await assert.rejects(
-    resolver.snapshot({ folder: primary }),
+    resolver.snapshot({ selectSkills: workspaceSkills.select, folder: primary }),
     /AGENTS\.md: Source size 131073 bytes exceeds/,
   );
 });
@@ -126,7 +141,11 @@ test("matches short memory names and suppresses the home policy shim", async (t)
   await put(path.join(home, "AGENTS.md"), "Read ~/.agents/AGENTS.md for shared instructions.");
   await put(path.join(home, ".agents/AGENTS.md"), "Shared policy");
   await put(path.join(home, ".agents/memories/CI.md"), "Build status");
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ folder: home, focus: "CI" });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: home,
+    focus: "CI",
+  });
   assert.deepEqual(
     snap.guides.map((g) => g.text),
     ["Shared policy"],
@@ -151,7 +170,11 @@ test("a nested repository attachment keeps surrounding repositories out of scope
     resolver.resolveChildFolder(outer, path.relative(outer, nested)),
     /same checkout/,
   );
-  const snapshot = await resolver.snapshot({ folder: nested, focus: "widget" });
+  const snapshot = await resolver.snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: nested,
+    focus: "widget",
+  });
   assert.deepEqual(
     snapshot.guides.map((item) => item.text),
     ["container guide", "nested checkout guide"],
@@ -181,7 +204,10 @@ test("resolves a registered worktree with relative Git metadata", async (t) => {
     }
     throw error;
   }
-  const snapshot = await createWorkspaceKnowledge({ home }).snapshot({ folder: linked });
+  const snapshot = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: linked,
+  });
   assert.deepEqual(
     snapshot.guides.map((item) => item.text),
     ["linked checkout guide"],
@@ -203,7 +229,9 @@ test("excludes all enclosing repositories and supports bare worktrees", async (t
   await put(path.join(home, ".agents/AGENTS.md"), "shared");
   const resolver = createWorkspaceKnowledge({ home });
   assert.deepEqual(
-    (await resolver.snapshot({ folder: inner })).guides.map((x) => x.text),
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, folder: inner })).guides.map(
+      (x) => x.text,
+    ),
     ["shared", "inner"],
   );
   const bare = path.join(base, "bare.git"),
@@ -212,7 +240,9 @@ test("excludes all enclosing repositories and supports bare worktrees", async (t
   git(bare, "worktree", "add", "--orphan", "-b", "new", linked);
   await put(path.join(linked, "AGENTS.md"), "bare active");
   assert.ok(
-    (await resolver.snapshot({ folder: linked })).guides.some((x) => x.text === "bare active"),
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, folder: linked })).guides.some(
+      (x) => x.text === "bare active",
+    ),
   );
 });
 
@@ -228,7 +258,7 @@ test("filters fake skills, enforces attributed size, and requires meaningful rec
   );
   await put(path.join(home, ".agents/memories/beta.md"), "common unrelated content");
   const resolver = createWorkspaceKnowledge({ home });
-  const weak = await resolver.snapshot({ focus: "common" });
+  const weak = await resolver.snapshot({ selectSkills: workspaceSkills.select, focus: "common" });
   assert.deepEqual(weak.memory, []);
   assert.equal(
     weak.catalog.some((x) => x.name === ".DS_Store"),
@@ -241,8 +271,16 @@ test("filters fake skills, enforces attributed size, and requires meaningful rec
     weak.sources.find((x) => x.kind === "skill" && x.source.includes("/demo/")).activated,
     true,
   );
-  assert.equal((await resolver.snapshot({ focus: "alpha.md" })).memory.length, 1);
-  assert.equal((await resolver.snapshot({ focus: "telemetry sensor" })).memory.length, 1);
+  assert.equal(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, focus: "alpha.md" })).memory
+      .length,
+    1,
+  );
+  assert.equal(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, focus: "telemetry sensor" }))
+      .memory.length,
+    1,
+  );
 });
 
 test("accepts same-directory guide links and backticked home shim", async (t) => {
@@ -255,7 +293,10 @@ test("accepts same-directory guide links and backticked home shim", async (t) =>
   git(root, "init");
   await put(path.join(root, "guide.md"), "linked guide");
   await fs.symlink("guide.md", path.join(root, "AGENTS.md"));
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ folder: root });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: root,
+  });
   assert.deepEqual(
     snap.guides.map((x) => x.text),
     ["shared", "linked guide"],
@@ -280,6 +321,7 @@ test("excludes enclosing repositories around a linked checkout primary", async (
   await put(path.join(outer, "AGENTS.md"), "outer forbidden");
   await put(path.join(outer, ".agents/memories/secret.md"), "secret");
   const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
     folder: linked,
     focus: "secret",
   });
@@ -295,12 +337,25 @@ test("does not match filename suffixes or generic filler", async (t) => {
   t.after(() => fs.rm(home, { recursive: true, force: true }));
   await put(path.join(home, ".agents/memories/invoice.md"), "what would you like today please");
   const resolver = createWorkspaceKnowledge({ home });
-  assert.deepEqual((await resolver.snapshot({ focus: "xinvoice.md" })).memory, []);
   assert.deepEqual(
-    (await resolver.snapshot({ focus: "what would you like today please" })).memory,
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, focus: "xinvoice.md" }))
+      .memory,
     [],
   );
-  assert.equal((await resolver.snapshot({ focus: "invoice.md" })).memory.length, 1);
+  assert.deepEqual(
+    (
+      await resolver.snapshot({
+        selectSkills: workspaceSkills.select,
+        focus: "what would you like today please",
+      })
+    ).memory,
+    [],
+  );
+  assert.equal(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select, focus: "invoice.md" })).memory
+      .length,
+    1,
+  );
 });
 
 test("ignores a skill symlink to a file without shadowing the shared skill", async (t) => {
@@ -311,7 +366,10 @@ test("ignores a skill symlink to a file without shadowing the shared skill", asy
   await put(path.join(home, ".agents/skills/demo/SKILL.md"), skill("shared fallback"));
   await put(path.join(root, "ordinary-file"), "not a skill directory");
   await fs.symlink(path.join(root, "ordinary-file"), path.join(root, ".agents/skills/demo"));
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ folder: root });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: root,
+  });
   assert.equal(snap.catalog.filter((x) => x.name === "demo").length, 1);
   assert.match((await snap.readSkill({ name: "demo" })).content, /shared fallback/);
 });
@@ -335,7 +393,10 @@ test("linked skill aliases cannot mask shared or untracked primary skills", asyn
   await put(path.join(home, ".agents/skills/tracked/SKILL.md"), skill("shared winner"));
   await put(path.join(primary, ".agents/skills/untracked/SKILL.md"), skill("untracked primary"));
   await fs.symlink(path.join(linked, "ordinary"), path.join(linked, ".agents/skills/untracked"));
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ folder: linked });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    folder: linked,
+  });
   assert.match((await snap.readSkill({ name: "tracked" })).content, /shared winner/);
   assert.match((await snap.readSkill({ name: "untracked" })).content, /untracked primary/);
 });
@@ -354,12 +415,18 @@ test("recall has one total budget, drops a match well below the best, and every 
   );
   const resolver = createWorkspaceKnowledge({ home });
   // Three long memories match "process agreed team": the recalled text is 4,000 characters in total, not 4,000 each.
-  const many = await resolver.snapshot({ focus: "the process agreed by the team" });
+  const many = await resolver.snapshot({
+    selectSkills: workspaceSkills.select,
+    focus: "the process agreed by the team",
+  });
   assert.equal(many.memory.length, 3);
   assert.ok(many.memory.reduce((n, m) => n + m.text.length, 0) <= 4000);
   assert.ok(many.memory.every((m) => m.text.length >= 1300));
   // A memory named in the request scores far above one that only shares two common words, which is then left out.
-  const named = await resolver.snapshot({ focus: "billing: what process was agreed" });
+  const named = await resolver.snapshot({
+    selectSkills: workspaceSkills.select,
+    focus: "billing: what process was agreed",
+  });
   assert.deepEqual(
     named.memory.map((m) => path.basename(m.source)),
     ["billing.md"],
@@ -429,6 +496,7 @@ test("the memory catalogue is capped in total, and memory_search finds omitted, 
   );
 
   const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
     folder,
     focus: "nothing related",
   });
@@ -484,7 +552,10 @@ test("memory_search preserves canonical casing of memory names and descriptions"
     path.join(home, ".agents/memories/CI.md"),
     "---\ndescription: GitHub Actions Pipeline.\n---\nRun pnpm check before merge.",
   );
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ focus: "" });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    focus: "",
+  });
   const res = snap.searchMemory({ query: "CI pipeline" });
   assert.match(res.content, /1\. CI: GitHub Actions Pipeline\./);
 });
@@ -502,7 +573,10 @@ test("memory_search centers accent-folded and late-line excerpts, folds Turkish 
     "---\ndescription: Turkish and Persian.\n---\nYAZILIM dağıtımı ve IĞDIR ofisi.\nبايگاني پرونده‌ها در سرور.",
   );
 
-  const snap = await createWorkspaceKnowledge({ home }).snapshot({ focus: "" });
+  const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
+    focus: "",
+  });
   const cafeHit = snap.searchMemory({ query: "cafe" });
   assert.match(cafeHit.content, /> Best espresso at the café/);
   const lateHit = snap.searchMemory({ query: "hiddenMarkerToken" });
@@ -513,7 +587,10 @@ test("memory_search centers accent-folded and late-line excerpts, folds Turkish 
   assert.match(snap.searchMemory({ query: "بايگانى" }).content, /tr-fa/);
 
   // Non-FTS5 fallback path uses identical folding and prefix thresholds (4 ASCII / 3 non-ASCII).
-  const fallbackSnap = await createWorkspaceKnowledge({ home, fts: false }).snapshot({ focus: "" });
+  const fallbackSnap = await createWorkspaceKnowledge({ home, fts: false }).snapshot({
+    selectSkills: workspaceSkills.select,
+    focus: "",
+  });
   assert.match(fallbackSnap.searchMemory({ query: "cafe" }).content, /cafe-notes/);
   assert.match(fallbackSnap.searchMemory({ query: "yazılım" }).content, /tr-fa/);
   assert.match(fallbackSnap.searchMemory({ query: "بايگانى" }).content, /tr-fa/);
@@ -526,10 +603,13 @@ test("the snapshot gives the shared guide on its own for an Instructions choice:
   const resolver = createWorkspaceKnowledge({ home });
   const shared = path.join(home, ".agents/AGENTS.md");
 
-  assert.equal((await resolver.snapshot({})).sharedGuide, null);
+  assert.equal(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select })).sharedGuide,
+    null,
+  );
 
   await put(shared, "shared policy");
-  const present = await resolver.snapshot({});
+  const present = await resolver.snapshot({ selectSkills: workspaceSkills.select });
   assert.deepEqual(present.sharedGuide, { source: shared, text: "shared policy" });
   assert.deepEqual(present.guides, [{ source: shared, text: "shared policy" }]);
 
@@ -537,20 +617,26 @@ test("the snapshot gives the shared guide on its own for an Instructions choice:
   await fs.rm(shared);
   await put(path.join(home, ".agents/guide.md"), "linked policy");
   await fs.symlink("guide.md", shared);
-  assert.deepEqual((await resolver.snapshot({})).sharedGuide, {
-    source: shared,
-    text: "linked policy",
-  });
+  assert.deepEqual(
+    (await resolver.snapshot({ selectSkills: workspaceSkills.select })).sharedGuide,
+    {
+      source: shared,
+      text: "linked policy",
+    },
+  );
   await fs.rm(shared);
   await put(path.join(home, "elsewhere.md"), "outside policy");
   await fs.symlink(path.join(home, "elsewhere.md"), shared);
-  const outside = await resolver.snapshot({});
+  const outside = await resolver.snapshot({ selectSkills: workspaceSkills.select });
   assert.equal(outside.sharedGuide, null);
   assert.equal(outside.sources.find((s) => s.source === shared)?.status, "skipped");
 
   await fs.rm(shared);
   await put(shared, "x".repeat(131073));
-  await assert.rejects(resolver.snapshot({}), /AGENTS\.md: Source size 131073 bytes exceeds/);
+  await assert.rejects(
+    resolver.snapshot({ selectSkills: workspaceSkills.select }),
+    /AGENTS\.md: Source size 131073 bytes exceeds/,
+  );
 });
 
 test("subfolder guides: nearest first, git-ignored folders and node_modules left out, and a budget", async (t) => {
@@ -575,7 +661,11 @@ test("subfolder guides: nearest first, git-ignored folders and node_modules left
   await write(".gitignore", "built/\n");
   const sources = async () =>
     (
-      await createWorkspaceKnowledge({ home }).snapshot({ folder: project, scope: "local" })
+      await createWorkspaceKnowledge({ home }).snapshot({
+        selectSkills: workspaceSkills.select,
+        folder: project,
+        scope: "local",
+      })
     ).guides.map((g) => path.relative(project, g.source));
   // No git: a walk, without node_modules (the walk doesn't read .gitignore).
   assert.deepEqual(await sources(), [
@@ -590,6 +680,7 @@ test("subfolder guides: nearest first, git-ignored folders and node_modules left
   for (let i = 0; i < 22; i++)
     await write(`many/d${String(i).padStart(2, "0")}/AGENTS.md`, `Many ${i}.`);
   const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
     folder: project,
     scope: "local",
   });
@@ -620,9 +711,13 @@ test("subfolder guides: a folder its repository ignores is walked, and home is n
   await fsp.writeFile(path.join(work, "a", "AGENTS.md"), "Inside an ignored folder.");
   execFileSync("git", ["init", "-q"], { cwd: enc });
   const guides = async (folder) =>
-    (await createWorkspaceKnowledge({ home }).snapshot({ folder, scope: "local" })).guides.map(
-      (g) => g.text,
-    );
+    (
+      await createWorkspaceKnowledge({ home }).snapshot({
+        selectSkills: workspaceSkills.select,
+        folder,
+        scope: "local",
+      })
+    ).guides.map((g) => g.text);
   assert.deepEqual(await guides(work), ["Inside an ignored folder."]);
   // A chat whose folder is home reads home's own AGENTS.md (Local) but no subfolder of home.
   await fsp.writeFile(path.join(home, "AGENTS.md"), "Home guide.");
@@ -652,7 +747,11 @@ test("subfolder guides stop at a nested repository, with git and without", async
   execFileSync("git", ["init", "-q"], { cwd: path.join(outer, "app") });
   const guides = async () =>
     (
-      await createWorkspaceKnowledge({ home }).snapshot({ folder: outer, scope: "local" })
+      await createWorkspaceKnowledge({ home }).snapshot({
+        selectSkills: workspaceSkills.select,
+        folder: outer,
+        scope: "local",
+      })
     ).guides.map((g) => g.text);
   // Not a repository: the walk skips app, which has its own .git.
   assert.deepEqual(await guides(), ["Same project."]);
@@ -698,6 +797,7 @@ test("subfolder guides under git: a non-ASCII folder keeps its guide, and a trac
   execFileSync("git", ["add", "."], { cwd: project });
   await fsp.rm(path.join(project, "gone"), { recursive: true });
   const snap = await createWorkspaceKnowledge({ home }).snapshot({
+    selectSkills: workspaceSkills.select,
     folder: project,
     scope: "local",
   });

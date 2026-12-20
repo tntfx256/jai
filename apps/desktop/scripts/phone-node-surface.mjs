@@ -30,7 +30,7 @@ const esbuild = require("esbuild");
 export const entryPoints = [
   "apps/mobile/src/app/worker.ts",
   "packages/engine/src/index.ts",
-  "packages/engine/src/tools/phone-tools.ts",
+  "packages/core/src/phone-tools.ts",
   "packages/providers/src/index.ts",
   "packages/providers/src/subscription-auth.ts",
   "packages/providers/src/chatgpt.ts",

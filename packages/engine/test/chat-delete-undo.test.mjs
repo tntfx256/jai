@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 
 const route = { id: "one", provider: "test", model: "model", account: "account" };
 const folderNamed = async (engine, name) =>
@@ -17,7 +17,7 @@ const workspaceKnowledge = {
 };
 function open(t, { run = async () => "ok", undoDeleteMs = 60_000, folders = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-chat-delete-undo-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "test.sqlite"),
     transport: { routes: async () => [route], run },
     workspaceKnowledge: folders ? workspaceKnowledge : undefined,
@@ -94,11 +94,11 @@ test("closing the engine without shutting down keeps a chat still in its undo wi
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const dbPath = join(dir, "test.sqlite"),
     transport = { routes: async () => [route], run: async () => "ok" };
-  const engine = new ChatEngine({ dbPath, transport, undoDeleteMs: 60_000 });
+  const engine = new FixtureChatEngine({ dbPath, transport, undoDeleteMs: 60_000 });
   const chat = engine.createChat("Kept");
   await engine.scheduleChatDelete(chat.id);
   await engine.close();
-  const reopened = new ChatEngine({ dbPath, transport });
+  const reopened = new FixtureChatEngine({ dbPath, transport });
   t.after(() => reopened.close());
   assert.equal(reopened.getChat(chat.id).title, "Kept");
 });
@@ -220,12 +220,12 @@ test("what the user queued for a deleted chat survives Undo", async (t) => {
 });
 
 test("deleting a chat stops its background jobs at once, and they stay stopped after Undo", async (t) => {
-  const { createMacTools } = await import("../src/tools/index.ts");
+  const { createMacTools } = await import("../../core/src/mac-tools.ts");
   const { existsSync } = await import("node:fs");
   const dir = mkdtempSync(join(tmpdir(), "jai-chat-delete-undo-jobs-"));
   const registry = createMacTools({ workspaceRoot: dir });
   let jobId;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -282,7 +282,7 @@ test("shutdown waits for a removal the undo timer already started", async (t) =>
     },
     shutdown: async () => {},
   };
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "test.sqlite"),
     transport: { routes: async () => [route], run: async () => "ok" },
     toolRegistry,

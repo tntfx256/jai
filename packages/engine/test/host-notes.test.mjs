@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { ContextManager } from "../../plugins/context/src/context.ts";
 import { runRounds } from "../src/rounds.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { routers } from "../../plugins/router/src/routers.ts";
 /** The router plugin's slots with their pick replaced: the plan, admission and efforts stay the real ones. */
@@ -106,7 +106,7 @@ function world(t, { host, script, steer = true, onTool, ...options }) {
   });
   const sends = [];
   const turns = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -313,7 +313,7 @@ test("a note told in a turn whose request then failed on one account is told onc
     identity,
   }));
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: accounts,
     retriever: null,
@@ -376,7 +376,7 @@ test("the pull takes only what fits in the room, after the user's own steers, pu
   const release = Promise.withResolvers();
   let request;
   const dir = mkdtempSync(join(tmpdir(), "jai-host-notes-room-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -437,7 +437,7 @@ test("a turn that was stopped or ended pulls nothing and asks the host nothing",
   const entered = Promise.withResolvers();
   let request;
   const dir = mkdtempSync(join(tmpdir(), "jai-host-notes-stop-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [route],
     retriever: null,
@@ -508,7 +508,7 @@ test("every role is asked for its own chat's notes, and told them at its turn's 
     definitions.some((d) => d.name === "agent_start") ? "chat" : "agent";
   const firsts = {};
   const started = {};
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: registry,
@@ -649,7 +649,7 @@ test("a note placed at a step is not a steer: a turn that took it, then a call r
   }));
   const sends = [];
   const routes = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: accounts,
     toolRegistry: registry,

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
 
 // What memory_write stores and renders: the engine's own API, below the tool.
@@ -12,7 +12,7 @@ function fixture(t) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-memory-store-")));
   const engines = [];
   const open = (options = {}) => {
-    const e = new ChatEngine({
+    const e = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       retriever: null,
       ...options,

@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { codexCut } from "../../plugins/context/src/context-systems.ts";
 import { contextSystems } from "../../plugins/context/src/slots.ts";
-import { ChatEngine } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
 import { runRounds } from "../src/rounds.ts";
 import { exchangeOf } from "../src/tool-exchange.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ToolRegistry } from "../src/tools/registry.ts";
 import { TurnTools } from "../src/tools/run.ts";
 import { formatSpillPreview } from "@jai/plugin-api/spill";
@@ -347,7 +347,7 @@ test("the engine gives a turn's tools the chosen limit and cut, and none under J
   ]) {
     const dir = temp(t);
     let answered;
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath: join(dir, "chats.sqlite"),
       routes: [route],
       retriever: null,

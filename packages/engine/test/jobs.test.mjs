@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 const route = { id: "one", provider: "test", account: "a", model: "model" };
 const until = async (fn, ms = 5000) => {
@@ -20,7 +20,7 @@ test("the app can list, read, stop and archive a chat's jobs, and only under tha
   const dir = mkdtempSync(join(tmpdir(), "jai-jobs-"));
   const tools = createMacTools({ workspaceRoot: dir });
   const started = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,

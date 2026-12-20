@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { modelHistory, TAIL_CLOSING_LINE } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import * as context from "../../plugins/context/src/context.ts";
 import {
   SCENARIOS,
@@ -1229,7 +1231,7 @@ function agentsEngine(t, { seed, script }) {
   const dir = mkdtempSync(join(tmpdir(), "jai-kept-agents-"));
   const tools = createMacTools({ workspaceRoot: dir });
   const requests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ id: "one", provider: "test", model: "m", contextWindow: 32_000 }],
     toolRegistry: tools,
@@ -1887,7 +1889,7 @@ test("review nit: the time of an entry is when the user sent the message, not wh
   const dir = mkdtempSync(join(tmpdir(), "jai-kept-sent-"));
   let queued = false;
   const seen = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ id: "r", provider: "test", model: "m", contextWindow: 32_000 }],
     retriever: null,
@@ -2430,7 +2432,7 @@ test("review 2.2: a chat that was deleted leaves nothing in the manager's memory
     original(id);
   };
   const dir = mkdtempSync(join(tmpdir(), "jai-kept-forget-"));
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [{ id: "r", provider: "test", model: "m", contextWindow: 32_000 }],
     retriever: null,
@@ -2761,6 +2763,11 @@ test("review 3.2: the scenarios link on the commit before the option: no name th
     named.filter((name) => !before.includes(name)),
     [],
   );
-  assert.ok(named.includes("ContextManager"), "the pattern reads the imports");
+  assert.ok(named.includes("modelHistory"), "the pattern reads the imports");
+  assert.match(
+    source,
+    /await import\("\.\.\/\.\.\/src\/index\.ts"\)/,
+    "the old raw engine remains available for recording",
+  );
   assert.match(source, /context\.KEPT_MESSAGES_SENTENCE \?\? ""/);
 });

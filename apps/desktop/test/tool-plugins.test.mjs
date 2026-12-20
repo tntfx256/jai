@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "../../../packages/engine/src/index.ts";
-import { createMacTools } from "../../../packages/engine/src/tools/index.ts";
+import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
+import { createMacTools } from "../../../packages/core/src/mac-tools.ts";
 import { createToolKeyStore } from "../src/router-key-store.ts";
 import { installToolPlugins } from "../src/tool-plugins.ts";
 
@@ -56,7 +56,7 @@ async function setup(t, saved) {
   });
   for (const { providers } of tools.families())
     for (const { settings } of providers) for (const { id } of settings) secrets.add(id);
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [{ id: "one", provider: "test", account: "a", model: "model" }],
     toolRegistry: tools,

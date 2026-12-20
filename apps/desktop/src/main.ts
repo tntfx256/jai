@@ -297,7 +297,7 @@ async function start() {
     import("@jai/providers/account-files"),
     import("@jai/providers/chatgpt-accounts"),
     import("@jai/providers/claude"),
-    import("@jai/engine/tools/index"),
+    import("@tntfx/jai-core/mac-tools"),
     import("@jai/engine/workspace-knowledge"),
     import("@jai/memory-plugin/memory"),
     import("@jai/logger-plugin/logging"),
@@ -591,9 +591,9 @@ async function start() {
   // Retention of the logs folder: once after the window loads (below), then a check every hour that runs it once a day.
   setInterval(() => engine?.pruneLogs(), 60 * 60 * 1000).unref();
   // Settings > Plugins: the logger in use, the default, the launch switch, the File caps and what the logs folder holds.
-  ipcMain.handle("jai:logger-status", () => {
+  ipcMain.handle("jai:logger-status", async () => {
     const { value, defaultTag, override, unknownSaved, caps, saved, writeError } =
-      engine.loggerStatus({ usage: true });
+      await engine.loggerStatusAsync();
     return {
       value,
       defaultTag,
@@ -611,13 +611,13 @@ async function start() {
     return engine.logsOverCaps({ ...pick("keepDays"), ...pick("fileMB"), ...pick("totalMB") });
   });
   // Show Logs in Finder: the whole folder from Settings, or one chat's folder of day files from its menu.
-  ipcMain.handle("jai:chat-has-logs", (_event, chatId) =>
-    typeof chatId === "string" ? engine.chatLogFolder(chatId) !== null : false,
+  ipcMain.handle("jai:chat-has-logs", async (_event, chatId) =>
+    typeof chatId === "string" ? (await engine.chatLogFolder(chatId)) !== null : false,
   );
   ipcMain.handle("jai:show-logs", async (_event, chatId) => {
     const folder =
       typeof chatId === "string"
-        ? engine.chatLogFolder(chatId)
+        ? await engine.chatLogFolder(chatId)
         : existsSync(logsRoot)
           ? logsRoot
           : null;

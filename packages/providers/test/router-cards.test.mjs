@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine } from "@jai/engine/index";
+import { FixtureChatEngine } from "../../engine/test/fixtures/engine.mjs";
 import { planTurn, planEffort } from "@jai/router-plugin/model-catalog";
 import { MODEL_CARDS, modelCard } from "@jai/router-plugin/model-cards";
 import { routers } from "@jai/router-plugin/routers";
@@ -203,7 +203,7 @@ test("selectRoute with a plan: a model of the tier, whatever defaults are saved,
 function engineFixture(t, extra = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-router-cards-"));
   const sent = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: OPENAI,
     routers,
@@ -271,7 +271,7 @@ test("the router setting is saved, checked, and fixed by an override", async (t)
   const transport = { run: async () => "ok" };
   assert.throws(
     () =>
-      new ChatEngine({
+      new FixtureChatEngine({
         dbPath: join(dir, "db.sqlite"),
         routes: OPENAI,
         transport,
@@ -279,7 +279,7 @@ test("the router setting is saved, checked, and fixed by an override", async (t)
       }),
     /Unknown router/,
   );
-  const fixed = new ChatEngine({
+  const fixed = new FixtureChatEngine({
     dbPath: join(dir, "db2.sqlite"),
     routes: OPENAI,
     transport,
@@ -295,7 +295,7 @@ test("under cards@1 a failover keeps the plan: the next account gets the same mo
   const two = [gpt("gpt-6.2-sol", "A"), gpt("gpt-6.2-sol", "B"), gpt("gpt-6-luna", "A")];
   const dir = mkdtempSync(join(tmpdir(), "jai-router-failover-"));
   const sent = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: two,
     routers,
@@ -414,7 +414,7 @@ test("a model that lacks the planned effort is still admitted and runs at the ne
   const routes = [astra, gpt("gpt-6.2-sol"), gpt("gpt-6-luna")];
   const dir = mkdtempSync(join(tmpdir(), "jai-router-effort-"));
   const sent = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes,
     routers,

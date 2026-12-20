@@ -13,13 +13,15 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, ContextManager, modelHistory } from "../src/index.ts";
+import { modelHistory } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { ContextManager } from "../../plugins/context/src/context.ts";
 import { reflectionPrompt } from "../../plugins/memory/src/lessons.ts";
 import { PERSONAL_STORE } from "../../plugins/memory/src/learned-store.ts";
 import { MEDIA_LIMITS, estimateMediaTokens } from "../../plugin-api/src/media.ts";
 import { PdfExtractor } from "../src/pdf.ts";
 import { runRounds } from "../src/rounds.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 import { ToolRegistry, toolContracts } from "../src/tools/registry.ts";
 import { createWorkspaceKnowledge } from "../src/workspace-knowledge.ts";
 
@@ -73,7 +75,7 @@ test("draft survival across reopen, remove/preview guards, and error PDF leaves 
   const dbPath = join(dir, "chats.sqlite");
   let extractMode = "ok";
   const makeEngine = () =>
-    new ChatEngine({
+    new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -179,7 +181,7 @@ test("attachment-bearing decision answer preserves question and options and is d
     },
   });
 
-  let engine = new ChatEngine({
+  let engine = new FixtureChatEngine({
     dbPath,
     retriever: null,
     routes: [
@@ -222,7 +224,7 @@ test("attachment-bearing decision answer preserves question and options and is d
   await engine.shutdown();
   engine.close();
 
-  engine = new ChatEngine({
+  engine = new FixtureChatEngine({
     dbPath,
     retriever: null,
     routes: [
@@ -257,7 +259,7 @@ test("two queued 12 MB PDFs split into two FIFO wake batches delivered once each
     releaseFirst = r;
   });
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({ pageCount: 2, text: "pdf body" })),
@@ -330,7 +332,7 @@ test("delete and Undo keep shared blobs, and a delete removes what was queued", 
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-mm-cleanup-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     undoDeleteMs: 5000,
@@ -457,7 +459,7 @@ test("two-tier routing locks tier across failover, handles cooldown fallback, GI
 
   let offeredRoutes = [claudePdf, codexTextOnly];
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({ pageCount: 20, text: "many pages" })),
@@ -598,7 +600,7 @@ test("two-tier routing locks tier across failover, handles cooldown fallback, GI
     supportsPdf: true,
   };
   let failoverCalls = [];
-  const engineFailover = new ChatEngine({
+  const engineFailover = new FixtureChatEngine({
     dbPath: join(dir, "failover.sqlite"),
     attachmentRoot: null,
     retriever: null,
@@ -677,7 +679,7 @@ test("attachment-only turns populate userText for recall/lessons, avoid [object 
     { id: "c1", provider: "claude", model: "sonnet", contextWindow: 5000, supportsImages: true },
   ];
   const seenRequests = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     workspaceKnowledge,
@@ -772,7 +774,7 @@ test("end-to-end ChatEngine indexes PDF extracted_text via scheduleRetrievalInde
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
   const capturedPrompts = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     pdfExtractor: makeMockPdfExtractor(async () => ({
       pageCount: 1,
@@ -1075,7 +1077,7 @@ test("claimSteering does not give a message with attachments to the running turn
   });
 
   const turns = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     toolRegistry: registry,
@@ -1158,7 +1160,7 @@ test("explicit attachmentRoot: null disables disk writes on file-backed DB", asy
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-mm-nullroot-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     attachmentRoot: null,
     retriever: null,
@@ -1214,7 +1216,7 @@ test("Automatic PDF page-limit filtering skips undersized routes and surfaces cl
   let compactorCalls = 0;
   const usedRoutes = [];
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({
@@ -1285,7 +1287,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     const pendingExtract = new Promise((r) => {
       releasePending = r;
     });
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -1372,7 +1374,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     let maxConcurrentTransports = 0;
     const runOrder = [];
 
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -1431,7 +1433,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     const pendingExtract = new Promise((r) => {
       releasePending = r;
     });
-    let engine = new ChatEngine({
+    let engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -1486,7 +1488,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     const reopenedExtract = new Promise((r) => {
       releaseReopened = r;
     });
-    engine = new ChatEngine({
+    engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -1538,7 +1540,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     });
 
     const seenParts = [];
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => {
@@ -1593,7 +1595,7 @@ test("crash-recovered queued PDF awaits cleanly on wake and typed send, serializ
     });
 
     const changeTypes = [];
-    const engine = new ChatEngine({
+    const engine = new FixtureChatEngine({
       dbPath,
       retriever: null,
       pdfExtractor: makeMockPdfExtractor(async () => ({
@@ -1669,7 +1671,7 @@ test("1M PDF inline ceiling, oversized PDF auto-pagination via attachment_read, 
   const seenToolNames = [];
   const seenWireMessages = [];
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     toolRegistry: registry,
@@ -1764,7 +1766,7 @@ test("1M PDF inline ceiling, oversized PDF auto-pagination via attachment_read, 
   // 5. Omitted contextWindow defaults to 32k (2 pages) on tool-less route and rejects 5-page PDF.
   const noToolsDir = join(dir, "notools");
   mkdirSync(noToolsDir, { recursive: true });
-  const noToolsEngine = new ChatEngine({
+  const noToolsEngine = new FixtureChatEngine({
     dbPath: join(noToolsDir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({ pageCount: 5, text: "five pages" })),
@@ -1804,7 +1806,7 @@ test("lazy extracted_text loading skips archived turns behind compaction boundar
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-mm-lazy-txt-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     routes: [{ id: "c1", provider: "claude", model: "sonnet", contextWindow: 200_000 }],
@@ -1849,7 +1851,7 @@ test("claimEvents splits two 10-page PDFs on a 128k route into separate FIFO tur
     releaseFirst = r;
   });
   const deliveries = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({ pageCount: 10, text: "ten pages" })),
@@ -2016,7 +2018,7 @@ test("open decision rejects incompatible pinned PDF without closing decision, an
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "jai-mm-dec-compat-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     pdfExtractor: makeMockPdfExtractor(async () => ({ pageCount: 2, text: "ok" })),
@@ -2100,7 +2102,7 @@ test("missing historical blob degrades gracefully while missing current-turn blo
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
   const seenTurns = [];
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     routes: [
@@ -2165,7 +2167,7 @@ test("converted GIF->PNG byte budget triggers older-turn dehydration or rejects 
   let convertedPngSize = 4_800_000;
   const seen = [];
 
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     retriever: null,
     imageNormalizer: {
@@ -2275,7 +2277,7 @@ test("auto-pagination triggers against safeFirstRequestCeiling, preserves earlie
     }),
   };
   const toolRegistry = createMacTools({ workspaceRoot: wsDir });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: ":memory:",
     routes: [pdfRoute],
     toolRegistry,
@@ -2362,7 +2364,7 @@ test("an open decision answered with an attachment rolls back cleanly on a pre-o
     supportsPdf: true,
   };
   let calls = 0;
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath,
     routes: [pdfRoute],
     transport: {
@@ -2431,7 +2433,7 @@ async function answeredWithPicture(t) {
   const dir = mkdtempSync(join(tmpdir(), "jai-mm-stop-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const entered = Promise.withResolvers();
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "chats.sqlite"),
     routes: [
       {

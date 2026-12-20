@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ChatEngine, EVENT_LIMITS, loopText } from "../src/index.ts";
-import { createMacTools } from "../src/tools/index.ts";
+import { EVENT_LIMITS, loopText } from "../src/index.ts";
+import { FixtureChatEngine } from "./fixtures/engine.mjs";
+import { createMacTools } from "../../core/src/mac-tools.ts";
 
 // The loop check (Nick, 10 December 2026: "remove the daily cap, keep only a loop check"). Since the user last spoke in a chat, a wake
 // waits when an agent sends the same report, or reports itself stuck, loopRepeats times; the chat may not send an agent the same message
@@ -29,7 +30,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 function fixture(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jai-loop-check-"));
   const tools = createMacTools({ workspaceRoot: dir, alternatives: {}, selection: {} });
-  const engine = new ChatEngine({
+  const engine = new FixtureChatEngine({
     dbPath: join(dir, "db.sqlite"),
     routes: [route],
     toolRegistry: tools,
