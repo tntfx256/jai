@@ -4658,7 +4658,26 @@ export class ChatEngine extends EventEmitter {
     this.emit("settings", settings);
     return settings;
   }
+  #pluginAdmissionHeld = false;
+  /** The installed-plugin host holds admission while it recovers or publishes a coherent registry. */
+  holdPluginAdmission(held: boolean) {
+    const changed = this.#pluginAdmissionHeld !== held;
+    this.#pluginAdmissionHeld = held;
+    if (!changed || held || this.closed || this.shuttingDown) return;
+    for (const { id } of this.db
+      .prepare(
+        "SELECT DISTINCT chat_id AS id FROM events WHERE delivered_at IS NULL AND cancelled_at IS NULL",
+      )
+      .all())
+      this.wakeSoon(String(id));
+    this.resumeReflections();
+    void this.resumeSweep();
+  }
   private assertTurnPlugins() {
+    if (this.#pluginAdmissionHeld)
+      throw Object.assign(new Error("Plugins are updating. Try again when setup finishes."), {
+        code: "PLUGIN_ADMISSION_HELD",
+      });
     if (this.transport.hasProviders?.() === false)
       throw Object.assign(new Error("Install and connect a Models plugin before sending."), {
         code: "MODEL_PLUGIN_REQUIRED",
@@ -5019,6 +5038,7 @@ export class ChatEngine extends EventEmitter {
     } = {},
   ): Promise<unknown> | null {
     if (
+      this.#pluginAdmissionHeld ||
       this.shuttingDown ||
       this.deletingChats.has(id) ||
       this.stopping.has(id) ||
@@ -5218,6 +5238,7 @@ export class ChatEngine extends EventEmitter {
    */
   async resumeSweep() {
     if (
+      this.#pluginAdmissionHeld ||
       !(this.resumeAfterLimit || this.retryAfterFailure) ||
       this.resumeSweeping ||
       this.closed ||
@@ -10748,6 +10769,7 @@ export class ChatEngine extends EventEmitter {
    * while it is off they stay dormant. A row whose attempts ran out (a crash right after the last one was counted) is closed.
    */
   resumeReflections() {
+    if (this.#pluginAdmissionHeld) return;
     if (this.closed || this.shuttingDown) return;
     this.db
       .prepare(

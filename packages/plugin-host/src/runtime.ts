@@ -16,7 +16,8 @@ export async function loadPluginRuntime(
 ): Promise<RpcPeer> {
   if (!validIdentity(identity)) throw new PluginRpcError("INVALID_ARGUMENT");
   const imported = await import(pathToFileURL(entry).href);
-  const runtime: PluginRuntime = imported.default;
+  if (typeof imported.activate !== "function") throw new PluginRpcError("INVALID_ARGUMENT");
+  const runtime: PluginRuntime = await imported.activate();
   if (
     !runtime ||
     runtime.version !== 1 ||

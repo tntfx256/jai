@@ -347,73 +347,69 @@ export class InstallerLifecycle {
 
   /** Caller activates only the verified managed copy while retaining its host lifecycle barrier. */
   async verifyForActivation(lineageId: string) {
-    return this.exclusive(async () => {
-      if (this.ledger.journal()) throw new Error("Recovery must complete before activation");
-      const state = this.ledger.read();
-      const lineage = state.lineages.find((item) => item.lineage === lineageId);
-      const version = lineage?.current;
+    if (this.ledger.journal()) throw new Error("Recovery must complete before activation");
+    const state = this.ledger.read();
+    const lineage = state.lineages.find((item) => item.lineage === lineageId);
+    const version = lineage?.current;
+    if (
+      !lineage ||
+      !version ||
+      lineage.desired !== "on" ||
+      !["active", "inactive"].includes(lineage.status) ||
+      lineage.approvalHash !== version.sha256
+    )
+      throw new Error("Plugin is not authorized for activation");
+    const trust = this.ledger.trust();
+    const revision = trustRevision(trust);
+    if (version.source === "marketplace") {
       if (
-        !lineage ||
-        !version ||
-        lineage.desired !== "on" ||
-        !["active", "inactive"].includes(lineage.status) ||
-        lineage.approvalHash !== version.sha256
+        !version.entry ||
+        !version.publisherProof ||
+        !lineage.identity ||
+        !sameIdentity(lineage.identity, version.entry.identity) ||
+        version.entry.sha256 !== version.sha256 ||
+        version.entry.id !== lineage.id ||
+        version.entry.version !== version.version
       )
-        throw new Error("Plugin is not authorized for activation");
-      const trust = this.ledger.trust();
-      const revision = trustRevision(trust);
-      if (version.source === "marketplace") {
-        if (
-          !version.entry ||
-          !version.publisherProof ||
-          !lineage.identity ||
-          !sameIdentity(lineage.identity, version.entry.identity) ||
-          version.entry.sha256 !== version.sha256 ||
-          version.entry.id !== lineage.id ||
-          version.entry.version !== version.version
-        )
-          throw new Error("Marketplace binding missing");
-        assertKnownArtifact(trust, version.entry);
-        await ed25519PublisherVerifier.verify(
-          version.entry,
-          Buffer.from(version.publisherProof, "base64"),
-        );
-      } else {
-        assertLocalArtifact(trust, lineage.id, version.version, version.sha256);
-      }
-      if (version.source === "local-link") {
-        if (!version.linkedSource) throw new Error("Linked folder missing");
-        const bytes = await buildPlugin(
-          await readPluginFolder(version.linkedSource),
-          this.admission,
-        );
-        const observed = await inspectPlugin(bytes, this.admission);
-        if (observed.sha256 !== version.sha256)
-          throw new Error("Linked plugin changed; new approval required");
-      }
-      const path = this.files.version(lineage.lineage, version.sha256);
-      await this.files.verify(path, version);
-      if (
-        trustRevision(this.ledger.trust()) !== revision ||
-        this.ledger.read().revision !== state.revision
-      )
-        throw new Error("Trust or installed revision changed during activation preparation");
-      return {
-        path,
-        manifest: version.manifest,
-        sha256: version.sha256,
-        trustRevision: revision,
-        installedRevision: state.revision,
-        metadataStale:
-          version.source === "marketplace" &&
-          (!trust.revocations ||
-            !trust.index ||
-            !trust.delegationExpiresAt ||
-            Date.parse(trust.delegationExpiresAt) <= this.now() ||
-            Date.parse(trust.revocations.expiresAt) <= this.now() ||
-            Date.parse(trust.index.expiresAt) <= this.now()),
-      };
-    });
+        throw new Error("Marketplace binding missing");
+      assertKnownArtifact(trust, version.entry);
+      await ed25519PublisherVerifier.verify(
+        version.entry,
+        Buffer.from(version.publisherProof, "base64"),
+      );
+    } else {
+      assertLocalArtifact(trust, lineage.id, version.version, version.sha256);
+    }
+    if (version.source === "local-link") {
+      if (!version.linkedSource) throw new Error("Linked folder missing");
+      const bytes = await buildPlugin(await readPluginFolder(version.linkedSource), this.admission);
+      const observed = await inspectPlugin(bytes, this.admission);
+      if (observed.sha256 !== version.sha256)
+        throw new Error("Linked plugin changed; new approval required");
+    }
+    const path = this.files.version(lineage.lineage, version.sha256);
+    await this.files.verify(path, version);
+    if (
+      trustRevision(this.ledger.trust()) !== revision ||
+      this.ledger.read().revision !== state.revision ||
+      this.ledger.journal() !== null
+    )
+      throw new Error("Trust or installed revision changed during activation preparation");
+    return {
+      path,
+      manifest: version.manifest,
+      sha256: version.sha256,
+      trustRevision: revision,
+      installedRevision: state.revision,
+      metadataStale:
+        version.source === "marketplace" &&
+        (!trust.revocations ||
+          !trust.index ||
+          !trust.delegationExpiresAt ||
+          Date.parse(trust.delegationExpiresAt) <= this.now() ||
+          Date.parse(trust.revocations.expiresAt) <= this.now() ||
+          Date.parse(trust.index.expiresAt) <= this.now()),
+    };
   }
 
   /** Recovery is idempotent and holds admission until a proven state is reconciled. */
@@ -460,7 +456,7 @@ export class InstallerLifecycle {
       await this.host.releaseAdmission();
     } catch (error) {
       journal.recoveryError = error instanceof Error ? error.message : "Unknown recovery failure";
-      this.ledger.writeJournal(journal);
+      if (this.ledger.journal()?.id === journal.id) this.ledger.writeJournal(journal);
       throw error;
     }
   }

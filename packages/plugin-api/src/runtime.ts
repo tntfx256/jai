@@ -28,6 +28,6 @@ export interface PluginRuntime {
   hostMethods: readonly string[];
 }
 /** Export this from the plugin entry. The host independently checks its manifest, methods and grants. */
-export function definePlugin(runtime: PluginRuntime): PluginRuntime {
-  return runtime;
+export function definePlugin(runtime: PluginRuntime): () => PluginRuntime {
+  return () => runtime;
 }

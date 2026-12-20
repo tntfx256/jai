@@ -703,6 +703,9 @@ importers:
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../plugin-store
 
   packages/plugin-store:
     dependencies:

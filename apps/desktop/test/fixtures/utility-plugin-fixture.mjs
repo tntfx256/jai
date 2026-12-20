@@ -1,5 +1,5 @@
 const text = (value) => typeof value === "string";
-export default {
+export const activate = () => ({
   version: 1,
   hostMethods: ["host.read"],
   methods: {
@@ -13,4 +13,4 @@ export default {
       },
     },
   },
-};
+});

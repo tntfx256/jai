@@ -1,7 +1,7 @@
 // Synthetic packaged plugin. It uses the stable runtime contract, rather than implementing the transport itself.
 await new Promise((resolve) => setTimeout(resolve, 20));
 const text = (value) => typeof value === "string";
-export default {
+export const activate = () => ({
   version: 1,
   hostMethods: ["host.read"],
   methods: {
@@ -15,4 +15,4 @@ export default {
       },
     },
   },
-};
+});

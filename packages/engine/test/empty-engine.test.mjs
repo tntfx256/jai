@@ -277,3 +277,24 @@ test("a failing async logger cannot hide an already committed chat deletion", as
   assert.ok(changes.some((event) => event.type === "deleted" && event.chatId === chat.id));
   assert.throws(() => engine.getChat(chat.id), /not found/i);
 });
+
+test("installed-plugin admission holds new turns without clearing a draft and releases them after publication", async (t) => {
+  let runs = 0;
+  const engine = withContext(t, {
+    run: async () => {
+      runs++;
+      return "ok";
+    },
+  });
+  const chat = engine.createChat();
+  engine.saveDraft(chat.id, "held draft");
+  const before = engine.getChat(chat.id);
+  engine.holdPluginAdmission(true);
+  await assert.rejects(engine.send(chat.id, "held draft"), { code: "PLUGIN_ADMISSION_HELD" });
+  assert.equal(engine.wake(chat.id), null);
+  assert.deepEqual(engine.getChat(chat.id), before);
+  assert.equal(runs, 0);
+  engine.holdPluginAdmission(false);
+  await engine.send(chat.id, "held draft");
+  assert.equal(runs, 1);
+});
