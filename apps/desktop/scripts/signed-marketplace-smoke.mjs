@@ -184,14 +184,14 @@ const lifecycle = (kind, target) => api("lifecycle", { kind, target });
 const apply = async (kind, target) => approve(await lifecycle(kind, target));
 const body = () => evaluate("document.body.innerText");
 async function button(label, { top = false, row } = {}) {
-  const clicked = await evaluate(
-    `(()=>{let scope=${top ? "[...document.querySelectorAll('[role=dialog]')].at(-1)" : "document"};${row ? `scope=[...scope.querySelectorAll('div.text-sm.font-medium')].find(el=>el.textContent.trim()===${JSON.stringify(row)})?.parentElement?.parentElement;` : ""}const target=[...scope?.querySelectorAll('button')??[]].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled);if(!target)return false;target.click();return true;})()`,
-  );
-  assert.equal(
-    clicked,
-    true,
-    `Missing enabled button ${label}${row ? ` in ${row}` : ""}: ${(await body()).slice(-2500)}`,
-  );
+  const expression = `(()=>{let scope=${top ? "[...document.querySelectorAll('[data-slot=dialog-content]')].filter(el=>el.getClientRects().length).at(-1)" : "document"};${row ? `scope=[...scope?.querySelectorAll('div.text-sm.font-medium')??[]].find(el=>el.textContent.trim()===${JSON.stringify(row)})?.parentElement?.parentElement;` : ""}const target=[...scope?.querySelectorAll('button')??[]].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled&&b.getClientRects().length);if(!target)return false;target.click();return true;})()`;
+  try {
+    await until(() => evaluate(expression), current.child, 15_000);
+  } catch {
+    throw Error(
+      `Missing enabled button ${label}${row ? ` in ${row}` : ""}: ${(await body()).slice(-2500)}`,
+    );
+  }
 }
 async function screenshot(name) {
   const result = await current.cdp("Page.captureScreenshot", { format: "png" });
@@ -257,9 +257,7 @@ try {
   report.developmentSigned = true;
   // Do not weaken TLS to make the loopback catalog work. First try without the fixture CA.
   await launch({ trusted: false });
-  const untrusted = await refresh();
-  assert.equal(untrusted.catalog.length, 0);
-  assert.ok(untrusted.indexError);
+  await assert.rejects(refresh, /fetch failed/);
   assert.equal((await list()).lineages.length, 0);
   await current.stop();
   record("Signed normal entry rejects untrusted HTTPS certificate");
