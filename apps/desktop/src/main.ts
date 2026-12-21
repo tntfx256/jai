@@ -245,6 +245,7 @@ let viewHost: ReturnType<typeof createViewHost> | undefined;
  * when Electron is given the app as an argument.
  */
 declare const __JAI_CLEAN_SLATE_PACKAGE__: boolean;
+declare const __JAI_SIGNED_FIXTURE__: boolean;
 const cleanSlatePackage =
   typeof __JAI_CLEAN_SLATE_PACKAGE__ !== "undefined" && __JAI_CLEAN_SLATE_PACKAGE__;
 const installed = process.defaultApp !== true;
@@ -360,6 +361,19 @@ async function start() {
   const instructionSets = preview?.[11].instructionSets ?? {};
   const createPlannerCache = preview?.[12].createPlannerCache;
   const userDataPath = app.getPath("userData");
+  const signedFixture =
+    typeof __JAI_SIGNED_FIXTURE__ !== "undefined" &&
+    __JAI_SIGNED_FIXTURE__ &&
+    hiddenInstalledFixture &&
+    installed &&
+    app.commandLine.hasSwitch("user-data-dir") &&
+    installedPluginConfig?.origin.protocol === "https:" &&
+    ["127.0.0.1", "[::1]"].includes(installedPluginConfig.origin.hostname)
+      ? (await import("./signed-marketplace-fixture.ts")).signedMarketplaceFixture(
+          userDataPath,
+          "jai-signed-fixture-adapter-v1",
+        )
+      : undefined;
   if (!installedPluginConfig) {
     const releaseProfile = ownProfile(userDataPath);
     app.once("will-quit", releaseProfile);
@@ -718,6 +732,8 @@ async function start() {
       safeStorage,
       openExternal,
       fetch: globalThis.fetch,
+      now: signedFixture?.now,
+      installerFault: signedFixture?.fault,
       approveShellCommand: bashPermissions.approve,
       allowOutsidePath: async (request) => {
         if (
@@ -743,6 +759,7 @@ async function start() {
       onUnavailable: (id) => console.warn(`Installed plugin unavailable: ${id}`),
       onChanged: () => publish("jai:marketplace-changed"),
       askOperationPermission: async (request) => {
+        if (signedFixture) return !request.signal.aborted && signedFixture.allow(request.operation);
         if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
           return false;
         const answer = await dialog.showMessageBox(window, {
@@ -757,6 +774,7 @@ async function start() {
         return answer.response === 1 && !request.signal.aborted;
       },
       askNativePermission: async (request) => {
+        if (signedFixture) return false;
         if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
           return false;
         const answer = await dialog.showMessageBox(window, {
@@ -794,6 +812,7 @@ async function start() {
       discoverySettings: (lineage, hash) => installedHost!.discovery.settings(lineage, hash),
       discoveryChange: (input) => installedHost!.changeDiscovery(input),
       pickLocal: async (mode) => {
+        if (signedFixture) return signedFixture.pickLocal();
         if (!window || window.isDestroyed()) return null;
         const result = await dialog.showOpenDialog(window, {
           title: mode === "folder" ? "Choose Plugin Folder" : "Import Plugin",
@@ -805,6 +824,7 @@ async function start() {
         return result.canceled ? null : (result.filePaths[0] ?? null);
       },
       pickOffline: async () => {
+        if (signedFixture) return signedFixture.pickOffline();
         if (!window || window.isDestroyed()) return null;
         const result = await dialog.showOpenDialog(window, {
           title: "Import Marketplace Plugin or Pack",

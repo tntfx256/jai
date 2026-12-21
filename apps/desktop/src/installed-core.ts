@@ -62,7 +62,7 @@ type EngineHostOptions = Omit<
 
 export interface InstalledCoreOptions extends Pick<
   InstalledRuntimeOptions,
-  "launcher" | "admission" | "authorizeJournal" | "onUnavailable"
+  "launcher" | "admission" | "authorizeJournal" | "onUnavailable" | "now" | "installerFault"
 > {
   profile: string;
   root: KeyObject;
@@ -412,6 +412,8 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
       authorizeJournal: options.authorizeJournal,
       deleteLineageData: options.deleteLineageData,
+      now: options.now,
+      installerFault: options.installerFault,
       onUnavailable: (id, status) => {
         options.onUnavailable(id, status);
         options.onChanged?.();
@@ -424,6 +426,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       origin: options.marketplaceOrigin,
       admission: options.admission,
       fetch: options.fetch,
+      now: options.now,
       permissionActivity: () => permissions!.activity(),
     });
     await installed.initialize();

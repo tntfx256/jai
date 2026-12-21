@@ -38,6 +38,8 @@ interface Options {
   onChanged?(): void;
   askNativePermission(request: NativeModelPermission): Promise<boolean>;
   askOperationPermission(request: OperationPrompt): Promise<boolean>;
+  now?: ReviewedInstalledCoreOptions["now"];
+  installerFault?: ReviewedInstalledCoreOptions["installerFault"];
 }
 const inside = (root: string, target: string) => {
   const rel = relative(root, target);
@@ -82,6 +84,8 @@ export async function startInstalledDesktop(options: Options) {
     root: options.config.root,
     marketplaceOrigin: options.config.origin,
     fetch: options.fetch,
+    now: options.now,
+    installerFault: options.installerFault,
     engine: options.engine,
     launcher: utilityPluginLauncher(options.bootstrap),
     admission: { apiVersion: "1.0.0" },
