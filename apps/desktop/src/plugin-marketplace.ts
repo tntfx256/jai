@@ -33,7 +33,10 @@ import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugi
 import { assertNotRevoked, assertLocalArtifact, trustRevision } from "@jai/plugin-store/trust";
 import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
-import type { PermissionActivity } from "@jai/plugin-host/operation-permissions";
+import {
+  resolveOperationDecision,
+  type PermissionActivity,
+} from "@jai/plugin-host/operation-permissions";
 import type { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import {
   readOfflineMarketplaceFiles,
@@ -1090,7 +1093,7 @@ function settingLabel(value: unknown, lineages: readonly PluginLineage[]): strin
     : String(value);
 }
 
-function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
+export function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
   if (!before || !after) return [];
   const display = (values: readonly string[]) => values.join(", ") || "None";
   const compare = (
@@ -1112,16 +1115,18 @@ function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifes
           .join("")})`,
     );
   const rank = { deny: 0, ask: 1, allow: 2 };
-  const modes = ["ask", "auto", "bypass", "planner"] as const;
+  const modes = ["ask", "auto", "bypass"] as const;
   const widened = after.operations.some((operation) => {
     const old = before.operations.find((item) => item.id === operation.id);
     return (
       !old ||
       old.effect !== operation.effect ||
-      modes.some(
-        (mode) =>
-          rank[operation.overrides[mode] ?? operation.default] >
-          rank[old.overrides[mode] ?? old.default],
+      modes.some((mode) =>
+        [false, true].some(
+          (planner) =>
+            rank[resolveOperationDecision(operation, mode, planner).decision] >
+            rank[resolveOperationDecision(old, mode, planner).decision],
+        ),
       )
     );
   });

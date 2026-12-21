@@ -4,6 +4,7 @@ import { stop as stopEsbuild } from "esbuild";
 import React from "react";
 import dom from "./fixtures/dom.mjs";
 import { load } from "./fixtures/renderer-load.mjs";
+import { declarationChanges } from "../src/plugin-marketplace.ts";
 const { MarketplaceSetup, MarketplaceReviewDialog, useMarketplace, SettingsDialog } = await load(
   "Marketplace",
   "useMarketplace",
@@ -490,12 +491,21 @@ test("update sheet shows the host-approved before/after access and reset before 
   const previousPrepare = f.api.prepare;
   f.api.prepare = async (selection) => {
     const review = await previousPrepare(selection);
-    const previous = manifest("jai/web");
+    const operation = {
+      id: "native.test",
+      effect: "read",
+      default: "deny",
+      overrides: { ask: "allow", planner: "deny" },
+    };
+    const previous = { ...manifest("jai/web"), operations: [operation] };
     const current = {
       ...previous,
       version: "2.0.0",
       hosts: ["fixture.example", "downloads.example"],
+      operations: [{ ...operation, overrides: { ask: "allow" } }],
     };
+    const changes = declarationChanges(previous, current);
+    assert.equal(changes.find((change) => change.label === "Operations").widened, true);
     review.plugins = [
       {
         ...review.plugins[0],
@@ -503,14 +513,7 @@ test("update sheet shows the host-approved before/after access and reset before 
         current,
         previousHash: entry("jai/web").sha256,
         approvalReset: true,
-        declarationChanges: [
-          {
-            label: "Network",
-            before: "fixture.example",
-            after: "fixture.example, downloads.example",
-            widened: true,
-          },
-        ],
+        declarationChanges: changes,
       },
     ];
     review.setupChanges = [{ label: "Selected Context", before: "None", after: "Context" }];
@@ -525,6 +528,8 @@ test("update sheet shows the host-approved before/after access and reset before 
   for (const text of [
     "This plugin is asking for more access",
     "Previous approvals",
+    "Operations · More access",
+    "planner: deny",
     "Before: fixture.example",
     "After: fixture.example, downloads.example",
     "1.0.0 → 2.0.0",
