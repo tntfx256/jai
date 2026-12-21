@@ -145,11 +145,6 @@ async function main() {
     if (!code.length) throw Error("No nested Mach-O code found.");
     const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
     assertCleanSlateInventory(inventory);
-    if (
-      JSON.stringify(unsignedInventory.code.dependencies) !==
-      JSON.stringify(inventory.code.dependencies)
-    )
-      throw Error("Dependency source provenance changed after packaging");
     console.log(JSON.stringify({ app, nestedCode: code, inventory }, null, 2));
     return;
   }
@@ -242,6 +237,11 @@ async function main() {
     }
     const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
     assertCleanSlateInventory(inventory);
+    if (
+      JSON.stringify(unsignedInventory.code.dependencies) !==
+      JSON.stringify(inventory.code.dependencies)
+    )
+      throw Error("Dependency source provenance changed after packaging");
     await verifyReleaseArchive(stagedArchive, app, inventory, scratch);
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);

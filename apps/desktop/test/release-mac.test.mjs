@@ -9,7 +9,10 @@ import { nestedCode } from "../scripts/mac-signing.mjs";
 import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
 import { generateKeyPairSync, createHash } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { digestFile, sealCleanPayload, writeBuildProof } from "../scripts/artifact-code.mjs";
 
 async function setup(t, options = {}) {
   const { app, root } = await appFixture(t);
@@ -105,6 +108,91 @@ test("Clean Slate release inventory refuses compatibility and bundled plugin cod
       /bundles plugin/,
     );
   assert.throws(() => assertCleanSlateInventory({ packages: required.slice(0, 2) }), /missing/);
+});
+
+test("existing-app rehearsal CLI reports its inspected inventory without a release-only variable", async (t) => {
+  const { app } = await appFixture(t);
+  const resources = path.join(app, "Contents/Resources");
+  const payload = path.join(resources, "app");
+  const put = async (relative, content) => {
+    const file = path.join(resources, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, content);
+  };
+  await put("app/package.json", '{"type":"module"}');
+  for (const file of ["main.js", "preload.cjs", "plugin-utility-bootstrap.cjs"])
+    await put(`app/dist/${file}`, file.endsWith(".cjs") ? "module.exports = {};" : "export {};");
+  const renderer = [
+    "appearance.js",
+    "renderer.js",
+    "chunks/codemirror.js",
+    "chunks/pdf.js",
+    "chunks/xterm.js",
+    "dictation-worklet.js",
+  ];
+  for (const file of renderer) await put(`app/dist/${file}`, "export {};");
+  await writeBuildProof(
+    path.join(payload, "dist"),
+    "renderer-build.json",
+    ["renderer.ts"],
+    renderer,
+  );
+  await writeBuildProof(
+    path.join(payload, "dist"),
+    "preload-build.json",
+    ["preload.cts"],
+    ["preload.cjs"],
+  );
+  for (const name of [
+    "@jai/core-host",
+    "@jai/account-auth",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+  ])
+    await put(
+      `app/node_modules/${name}/package.json`,
+      JSON.stringify({ name, version: "1.0.0", license: "Apache-2.0" }),
+    );
+  const pty = "app/node_modules/node-pty";
+  await put(`${pty}/package.json`, '{"name":"node-pty","version":"1.0.0","license":"MIT"}');
+  await put(`${pty}/LICENSE`, "fixture MIT");
+  const files = [];
+  for (const file of [
+    "package.json",
+    "LICENSE",
+    "prebuilds/darwin-arm64/pty.node",
+    "prebuilds/darwin-arm64/spawn-helper",
+  ])
+    files.push({ path: file, sha256: await digestFile(path.join(resources, pty, file)) });
+  for (const file of [
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE.jai",
+    "LICENSE.electron",
+    "LICENSES.chromium.html",
+    "electron-version",
+  ])
+    await put(file, "fixture notice");
+  await put("app/dist/renderer-licenses/fixture/LICENSE", "fixture MIT");
+  await put(
+    "app/dist/renderer-licenses/inventory.json",
+    JSON.stringify([
+      { name: "fixture", version: "1.0.0", license: "MIT", notices: ["fixture/LICENSE"] },
+    ]),
+  );
+  await sealCleanPayload(payload, {
+    dependencies: [{ name: "node-pty", version: "1.0.0", integrity: "sha512-Zml4dHVyZQ==", files }],
+  });
+  const result = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [fileURLToPath(new URL("../scripts/release-mac.mjs", import.meta.url)), "--rehearse", app],
+      { encoding: "utf8" },
+    ),
+  );
+  assert.equal(result.app, app);
+  assert.equal(result.inventory.code.dependencies[0].name, "node-pty");
+  assert.ok(result.nestedCode.length > 0);
 });
 
 test("production release refuses fixture origins and unapproved public trust configuration", async (t) => {

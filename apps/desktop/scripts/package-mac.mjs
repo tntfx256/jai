@@ -21,6 +21,7 @@ import {
   validateCompiledOutputs,
 } from "./artifact-code.mjs";
 import { parseAllDocuments } from "yaml";
+import { readPnpmPackageIndex } from "./pnpm-store-index.mjs";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
 import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
 import { readMarketplaceConfig } from "../src/marketplace-config.ts";
@@ -107,7 +108,10 @@ function copyCompiled(source, dest, excluded = () => false, clean = false) {
 // Third-party packages the workspace packages import (picomatch, ignore, yaml), with their own dependencies. They are copied from
 // the pnpm store as real directories, because the bundle has no symlinks and no install step.
 const includeDependency = (relative, clean) =>
-  !/(^|\/)(test|tests|\.github)(\/|$)/.test(relative) && !(clean && relative.endsWith(".map"));
+  !/(^|\/)(test|tests|\.github)(\/|$)/.test(relative) &&
+  // pnpm generates nested .bin wrappers after extraction. The app resolves real runtime
+  // dependencies from its own node_modules, so these generated files are not copied.
+  !(clean && (relative.endsWith(".map") || /(^|\/)node_modules(\/|$)/.test(relative)));
 
 function includeNodePty(relative) {
   if (relative === "") return true;
@@ -139,6 +143,10 @@ function dependencyRecorder() {
   const projectLock = lockPackages(path.join(root, "pnpm-lock.yaml"));
   const store = realpathSync(path.join(root, "node_modules/.pnpm"));
   const installedLock = lockPackages(path.join(store, "lock.yaml"));
+  const contentStore = execFileSync("pnpm", ["store", "path"], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
   const entries = [];
   return {
     entries,
@@ -150,7 +158,8 @@ function dependencyRecorder() {
       const integrity = projectLock.get(key);
       if (!integrity || installedLock.get(key) !== integrity)
         throw Error(`Copied dependency does not match the frozen lockfile: ${key}`);
-      entries.push(await dependencySourceInventory(source, integrity, include));
+      const indexedFiles = readPnpmPackageIndex(contentStore, { name, version, integrity });
+      entries.push(await dependencySourceInventory(source, integrity, include, indexedFiles));
     },
   };
 }

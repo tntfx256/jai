@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, readFile, cp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import { decodePnpmIndex } from "../scripts/pnpm-store-index.mjs";
 import {
   FIXTURE_MARKER,
   validateCompiledOutputs,
@@ -48,6 +50,28 @@ async function fixture(t) {
   );
   return { app, put };
 }
+
+async function tarballIndex(source, names) {
+  const index = {};
+  for (const name of names) {
+    const file = await readFile(path.join(source, name));
+    index[name] = { digest: createHash("sha512").update(file).digest("hex"), size: file.length };
+  }
+  return index;
+}
+
+test("pinned pnpm store record decoder reads record definitions and references, rejecting invalid data", () => {
+  const encoded = Buffer.from("92d4724092a161a1620102400304", "hex");
+  assert.deepEqual(
+    decodePnpmIndex(encoded).map((item) => ({ ...item })),
+    [
+      { a: 1, b: 2 },
+      { a: 3, b: 4 },
+    ],
+  );
+  assert.throws(() => decodePnpmIndex(encoded.subarray(0, -1)), /Truncated/);
+  assert.throws(() => decodePnpmIndex(Buffer.concat([encoded, Buffer.of(0)])), /Trailing/);
+});
 
 test("clean payload proof binds files to graph and rejects unexpected copied code and hidden archives", async (t) => {
   const { app, put } = await fixture(t);
@@ -113,7 +137,19 @@ test("pre-copy dependency provenance rejects unreviewed CommonJS and renamed res
     JSON.stringify({ name: "legitimate", version: "1.0.0" }),
   );
   await writeFile(path.join(source, "safe.cjs"), "module.exports = {};");
-  const expected = await dependencySourceInventory(source, "sha512-Zml4dHVyZQ==", () => true);
+  const index = await tarballIndex(source, ["package.json", "safe.cjs"]);
+  const snapshot = () =>
+    dependencySourceInventory(source, "sha512-Zml4dHVyZQ==", () => true, index);
+  await writeFile(path.join(source, "innocent.cjs"), "module.exports={activate(){return {}}}");
+  await assert.rejects(snapshot(), /Unexpected installed dependency source file.*innocent.cjs/);
+  await rm(path.join(source, "innocent.cjs"));
+  await writeFile(path.join(source, "image.dat"), "unindexed arbitrary resource");
+  await assert.rejects(snapshot(), /Unexpected installed dependency source file.*image.dat/);
+  await rm(path.join(source, "image.dat"));
+  await writeFile(path.join(source, "safe.cjs"), "module.exports={activate(){return {}}}");
+  await assert.rejects(snapshot(), /Installed dependency differs from verified tarball/);
+  await writeFile(path.join(source, "safe.cjs"), "module.exports = {};");
+  const expected = await snapshot();
   const destination = path.join(app, "node_modules/legitimate");
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(source, destination, { recursive: true });
@@ -146,7 +182,12 @@ test("pre-copy dependency provenance rejects unreviewed CommonJS and renamed res
   // archive checks. The dependency proof does not grant permission to ship plugin packages.
   await writeFile(path.join(source, "archive.data"), Buffer.from("PK\x03\x04"));
   await cp(path.join(source, "archive.data"), path.join(destination, "archive.data"));
-  const archivedSource = await dependencySourceInventory(source, "sha512-Zml4dHVyZQ==", () => true);
+  const archivedSource = await dependencySourceInventory(
+    source,
+    "sha512-Zml4dHVyZQ==",
+    () => true,
+    await tarballIndex(source, ["package.json", "safe.cjs", "archive.data"]),
+  );
   await assert.rejects(sealCleanPayload(app, { dependencies: [archivedSource] }), /archive bytes/);
   await rm(path.join(source, "archive.data"));
   await rm(path.join(destination, "archive.data"));

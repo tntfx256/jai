@@ -71,7 +71,7 @@ export async function payloadFiles(root) {
 
 /** Capture the exact selected source files before copying an installed dependency. The predicate
  * is also passed to the copier, so exclusions cannot drift from the verification rule. */
-export async function dependencySourceInventory(source, integrity, include) {
+export async function dependencySourceInventory(source, integrity, include, indexedFiles) {
   const { name, version } = JSON.parse(await readFile(path.join(source, "package.json"), "utf8"));
   if (
     typeof name !== "string" ||
@@ -79,18 +79,53 @@ export async function dependencySourceInventory(source, integrity, include) {
     !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(integrity)
   )
     throw Error("Expected a lockfile-authenticated dependency identity");
+  if (!indexedFiles || typeof indexedFiles !== "object" || Array.isArray(indexedFiles))
+    throw Error(`Missing verified tarball file index: ${name}`);
+  const expected = new Map();
+  for (const [relative, file] of Object.entries(indexedFiles)) {
+    const parts = relative.split("/");
+    if (
+      path.isAbsolute(relative) ||
+      parts.some((part) => !part || part === "." || part === "..") ||
+      !file ||
+      !/^[a-f0-9]{128}$/.test(file.digest) ||
+      !Number.isSafeInteger(file.size) ||
+      file.size < 0
+    )
+      throw Error(`Invalid tarball file index: ${name}/${relative}`);
+    if (parts.every((_part, index) => include(parts.slice(0, index + 1).join("/"))))
+      expected.set(relative, file);
+  }
   const files = [];
   async function walk(directory) {
     for (const entry of await readdir(path.join(source, directory), { withFileTypes: true })) {
       const relative = path.posix.join(directory, entry.name);
       if (!include(relative)) continue;
       if (entry.isDirectory()) await walk(relative);
-      else if (entry.isFile())
-        files.push({ path: relative, sha256: await digestFile(path.join(source, relative)) });
-      else throw Error(`Unexpected dependency source entry: ${name}/${relative}`);
+      else if (entry.isFile()) {
+        const indexed = expected.get(relative);
+        if (!indexed)
+          throw Error(`Unexpected installed dependency source file: ${name}/${relative}`);
+        const sha512 = createHash("sha512"),
+          sha256 = createHash("sha256");
+        let size = 0;
+        for await (const chunk of createReadStream(path.join(source, relative))) {
+          sha512.update(chunk);
+          sha256.update(chunk);
+          size += chunk.length;
+        }
+        if (size !== indexed.size || sha512.digest("hex") !== indexed.digest)
+          throw Error(`Installed dependency differs from verified tarball: ${name}/${relative}`);
+        files.push({ path: relative, sha256: sha256.digest("hex") });
+        expected.delete(relative);
+      } else throw Error(`Unexpected dependency source entry: ${name}/${relative}`);
     }
   }
   await walk("");
+  if (expected.size)
+    throw Error(
+      `Missing installed dependency source file: ${name}/${expected.keys().next().value}`,
+    );
   return { name, version, integrity, files: files.sort((a, b) => a.path.localeCompare(b.path)) };
 }
 

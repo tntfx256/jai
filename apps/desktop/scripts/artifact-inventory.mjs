@@ -20,6 +20,7 @@ export async function artifactInventory(
   const links = [];
   if (!(await lstat(root)).isDirectory())
     throw Error("Expected a real artifact Contents directory");
+  const realRoot = await realpath(root);
   if (cleanSlate) await nestedCode(path.resolve(app));
   async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -29,7 +30,7 @@ export async function artifactInventory(
       else if (entry.isSymbolicLink()) {
         const target = await readlink(file);
         const resolved = await realpath(file);
-        if (path.isAbsolute(target) || !resolved.startsWith(root + path.sep))
+        if (path.isAbsolute(target) || !resolved.startsWith(realRoot + path.sep))
           throw Error(`Artifact link escapes bundle: ${path.relative(root, file)}`);
         links.push({ path: path.relative(root, file), target });
       } else throw Error(`Unexpected artifact entry: ${path.relative(root, file)}`);
