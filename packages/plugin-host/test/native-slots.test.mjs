@@ -117,6 +117,7 @@ test("installed Router ESM delegates the real catalog logic and returns exact ad
     defaults: {},
     useDefault: true,
     keys: false,
+    requested: null, // An unset effort from a stored chat serializes as an omitted field.
   });
   assert.strictEqual(admission.current[0], a);
   const choice = await router.route({

@@ -238,7 +238,7 @@ export function encodeAdmitFacts(facts: AdmitFacts): WireObject {
     useDefault: facts.useDefault,
     keys: facts.keys,
     taskClass: facts.taskClass,
-    requested: facts.requested,
+    requested: facts.requested ?? undefined,
   });
 }
 

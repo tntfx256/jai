@@ -6855,7 +6855,8 @@ export class ChatEngine extends EventEmitter {
     deadline: AbortSignal | null,
   ) {
     this.assertTurnPlugins();
-    const { preferredEffort, role, parentChatId, originMessageId } = this.getChat(id);
+    const { preferredEffort: savedEffort, role, parentChatId, originMessageId } = this.getChat(id);
+    const preferredEffort = savedEffort ?? undefined;
     const identity = this.agentIdentity(id);
     const agentRole = role === "agent";
     // An automated turn must not use a ChatGPT plan or silently switch to a billed key.
