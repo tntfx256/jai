@@ -13,7 +13,12 @@ import { ManagedFiles } from "@jai/plugin-store/managed-files";
 import { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import { InstallSettings } from "@jai/plugin-host/install-settings";
 import { nodeLauncher } from "@jai/plugin-host/node-launcher";
-import { fixtureFiles, namespace, options } from "../../../packages/plugin-store/test/fixtures.mjs";
+import {
+  fixture,
+  fixtureFiles,
+  namespace,
+  options,
+} from "../../../packages/plugin-store/test/fixtures.mjs";
 import { PluginMarketplace } from "../src/plugin-marketplace.ts";
 
 test("native local selection needs one exact renderer-bound review, and Off retains the approved package", async (t) => {
@@ -51,6 +56,7 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     origin: new URL("https://marketplace.example"),
     admission: options,
     fetch: async () => assert.fail("local import must stay offline"),
+    connectedProviders: async () => ["connected"],
   });
   t.after(async () => {
     marketplace.close();
@@ -97,6 +103,14 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   const replacement = await marketplace.prepareLocalSelection("renderer-2", archive, false);
   assert.equal(replacement.plugins.length, 2);
   assert(replacement.warnings.some((warning) => warning.includes("replacement")));
+  assert.equal(
+    replacement.plugins.find((plugin) => plugin.lineage === item.lineage).previousArtifact.sha256,
+    item.hash,
+  );
+  assert.equal(
+    replacement.plugins.find((plugin) => plugin.current).currentArtifact.source,
+    "local-copy",
+  );
   assert.equal(marketplace.listInstalled().lineages[0].lineage, item.lineage);
   await marketplace.approve("renderer-2", replacement.token);
   const next = marketplace.listInstalled().lineages[0];
@@ -113,6 +127,7 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     target: item.lineage,
   });
   assert.deepEqual(deletion.deleteData, [item.id]);
+  assert.deepEqual(deletion.deletionTargets, [{ id: item.id, lineage: item.lineage }]);
   assert.equal(await readFile(originalData, "utf8"), "preserved");
   await marketplace.approve("renderer-2", deletion.token);
   await assert.rejects(readFile(originalData), { code: "ENOENT" });
@@ -120,4 +135,32 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   assert.deepEqual(deleted, [{ lineage: item.lineage, id: item.id }]);
   assert(marketplace.listInstalled().activity.some((entry) => entry.action === "Deleted data"));
   assert(!marketplace.listInstalled().retained.some((entry) => entry.lineage === item.lineage));
+  for (const id of ["connected", "disconnected"]) {
+    const manifest = fixture();
+    manifest.name = id;
+    Object.assign(manifest.extensions[namespace], {
+      id: `example/${id}`,
+      kinds: ["provider"],
+      choices: [],
+      routes: [id],
+    });
+    const providerFiles = fixtureFiles(manifest);
+    providerFiles.set(
+      `${namespace}/entry.mjs`,
+      Buffer.from("export function activate() {return {version:1,hostMethods:[],methods:{}}}"),
+    );
+    const path = join(profile, `${id}.jaiplugin`);
+    await writeFile(path, await buildPlugin(providerFiles, options));
+    const sheet = await marketplace.prepareLocalSelection("renderer-2", path, false);
+    await marketplace.approve("renderer-2", sheet.token);
+  }
+  const connected = marketplace
+    .listInstalled()
+    .lineages.find((item) => item.id === "example/connected");
+  const lastModel = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: connected.lineage,
+  });
+  assert(lastModel.warnings.some((warning) => warning.includes("last connected model provider")));
+  await marketplace.cancel("renderer-2", lastModel.token);
 });

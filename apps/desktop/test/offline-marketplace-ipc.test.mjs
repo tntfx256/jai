@@ -283,6 +283,12 @@ test("native-selected complete signed downloads reach review and approval throug
   const review = await importSigned();
   assert.equal(review.plugins[0].source, "marketplace");
   assert.equal(review.plugins[0].hash, plugin.entry.sha256);
+  assert.equal(review.plugins[0].currentArtifact.keyId, plugin.entry.identity.keyId);
+  assert.equal(
+    review.plugins[0].currentArtifact.publisherLineageId,
+    plugin.entry.identity.lineageId,
+  );
+  assert.equal(review.plugins[0].currentArtifact.publisherProofSha256, plugin.entry.proof.sha256);
   assert.deepEqual(marketplace.listInstalled().lineages, []);
   session = "renderer-other";
   await assert.rejects(invoke("approve", review.token), /expired/);
@@ -303,6 +309,12 @@ test("native-selected complete signed downloads reach review and approval throug
   selection = packFiles;
   const packReview = await importSigned();
   assert.equal(packReview.packs[0].pack.source, "marketplace");
+  assert.equal(packReview.packs[0].currentArtifact.sha256, fixture.pack.entry.sha256);
+  assert.equal(packReview.packs[0].currentArtifact.keyId, fixture.pack.entry.identity.keyId);
+  assert.deepEqual(
+    packReview.packs[0].pins.map((pin) => pin.after),
+    JSON.parse(fixture.pack.bytes).members,
+  );
   const packed = await invoke("approve", packReview.token);
   assert.equal(packed.packs[0].status, "installed");
   assert.equal(packed.lineages.length, 2);
@@ -325,6 +337,8 @@ test("native-selected complete signed downloads reach review and approval throug
   const personalReview = await importSigned();
   assert.equal(personalReview.personalList, true);
   assert.equal(personalReview.packs[0].pack.source, "personal");
+  assert.equal(personalReview.packs[0].currentArtifact.keyId, null);
+  assert.match(personalReview.packs[0].currentArtifact.sha256, /^[a-f0-9]{64}$/);
   assert(personalReview.plugins.every((item) => item.source === "marketplace"));
   const personalInstalled = await invoke("approve", personalReview.token);
   assert.equal(personalInstalled.packs.length, 2);

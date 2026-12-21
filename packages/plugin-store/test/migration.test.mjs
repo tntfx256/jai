@@ -6,7 +6,7 @@ import { chmod, mkdtemp, realpath, readFile, readdir, rm, writeFile } from "node
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { prepareSuccessfulTurn } from "../src/planner.ts";
+import { prepareRollback, prepareSuccessfulTurn } from "../src/planner.ts";
 import { migrationFixture } from "./migration-fixture.mjs";
 const child = fileURLToPath(new URL("./migration-child.mjs", import.meta.url));
 const temp = async () => realpath(await mkdtemp(join(tmpdir(), "jai-migration-lifecycle-")));
@@ -37,12 +37,17 @@ test("migration runs actual plugin process on isolated SQLite, rollback checks l
     const after = await readFile(file);
     assert.notDeepEqual(after, before);
     assert.equal(f.ledger.read().rollback.migrations.length, 1);
+    await f.lifecycle.validateRollbackMigrations(prepareRollback(await f.context()));
     const edited = new DatabaseSync(file);
     edited.exec("UPDATE memories SET origin='user edit'");
     edited.close();
     const editedBytes = await readFile(file),
       settings = await f.host.settings(),
       revision = f.ledger.read().revision;
+    await assert.rejects(
+      f.lifecycle.validateRollbackMigrations(prepareRollback(await f.context())),
+      /data changed since migration/,
+    );
     await assert.rejects(f.rollback(), /data changed since migration/);
     assert.deepEqual(await readFile(file), editedBytes);
     assert.deepEqual(await f.host.settings(), settings);
@@ -50,7 +55,15 @@ test("migration runs actual plugin process on isolated SQLite, rollback checks l
     assert.equal(f.ledger.journal(), null);
     await writeFile(file, after);
     await chmod(file, 0o600);
+    await f.lifecycle.validateRollbackMigrations(prepareRollback(await f.context()));
     await f.rollback();
+    assert(
+      f.ledger
+        .activity()
+        .some(
+          (entry) => entry.action === "Rolled back version" && entry.detail.includes("Operation:"),
+        ),
+    );
     assert.deepEqual(await readFile(file), before);
     assert.deepEqual(await readdir(join(root, "plugin-backups")), []);
     await f.update();

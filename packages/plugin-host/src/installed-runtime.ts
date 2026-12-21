@@ -205,6 +205,10 @@ export class InstalledRuntime implements InstallerHost {
       };
     }
   }
+  async validateRollbackMigrations(plan: InstallPlan): Promise<void> {
+    await this.#lifecycle.validateRollbackMigrations(plan);
+  }
+
   settingsSnapshot(): DurableSettings {
     return this.#options.settings.snapshot();
   }

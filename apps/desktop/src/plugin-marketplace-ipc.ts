@@ -139,7 +139,7 @@ export function registerMarketplaceIpc(options: {
       throw new Error("Invalid tool setting");
     return options.toolSetting(input.lineage, input.key, input.value);
   });
-  bind("jai:marketplace-list", () => marketplace.listInstalled());
+  bind("jai:marketplace-list", () => marketplace.listInstalledForReview());
   bind("jai:marketplace-refresh", (_session, input) => {
     if (input !== undefined && typeof input !== "boolean")
       throw new Error("Invalid refresh request");

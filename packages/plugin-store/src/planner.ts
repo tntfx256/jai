@@ -309,11 +309,13 @@ export async function prepareInstallation(
     throw new Error("Duplicate plugin IDs");
   let pack: PluginPack | undefined;
   let packEntry: CatalogEntry | undefined;
+  let packSha256: string | undefined;
   let oldPack = undefined as InstalledState["packs"][number] | undefined;
   let packAnchors: string[] | undefined;
   let owner = "user";
   if (packInput) {
     const bytes = Buffer.from(packInput.bytes);
+    packSha256 = digest(bytes);
     pack = parsePack(bytes);
     if (pack.source === "marketplace") {
       if (!packInput.proof) throw new Error("Marketplace pack proof required");
@@ -376,20 +378,20 @@ export async function prepareInstallation(
   if (pack) {
     const baseline: Record<string, SettingsChange["after"]> = {};
     const prior: Record<string, SettingsChange["after"]> = {};
+    const manual = new Set(oldPack?.manual ?? []);
     const apply = (key: string, value: SettingsChange["after"]) => {
       const before = context.settings.values[key] ?? null;
       prior[key] = oldPack && Object.hasOwn(oldPack.prior, key) ? oldPack.prior[key] : before;
       if (
-        oldPack &&
-        Object.hasOwn(oldPack.baseline, key) &&
-        (oldPack.baseline[key] !== before || oldPack.manual?.includes(key))
+        manual.has(key) ||
+        (oldPack && Object.hasOwn(oldPack.baseline, key) && oldPack.baseline[key] !== before)
       ) {
         changed = true;
-        baseline[key] = oldPack.baseline[key];
+        manual.add(key);
       } else {
         change(plan, key, value);
-        baseline[key] = value;
       }
+      baseline[key] = value;
     };
     for (const choice of pack.choices) {
       const lineage = members.get(choice.member)!;
@@ -429,12 +431,21 @@ export async function prepareInstallation(
       ))
         removeOwner(lineage, owner);
       for (const [key, before] of Object.entries(oldPack.baseline)) {
+        const actual = context.settings.values[key] ?? null;
+        // An older profile can have a manual edit without the explicit ownership marker.
+        if (actual !== before) manual.add(key);
         if (
           !Object.hasOwn(baseline, key) &&
-          !oldPack.manual?.includes(key) &&
-          (context.settings.values[key] ?? null) === before
+          !manual.has(key) &&
+          !sharedPackControl(plan, oldPack.key, key, before)
         )
-          change(plan, key, oldPack.prior[key] ?? null);
+          change(
+            plan,
+            key,
+            key.startsWith("choice:")
+              ? validPriorChoice(plan, key, oldPack.prior[key])
+              : (oldPack.prior[key] ?? null),
+          );
       }
       plan.next.packs = plan.next.packs.filter((item) => item.key !== owner);
     }
@@ -444,7 +455,8 @@ export async function prepareInstallation(
       status: changed ? "changed" : "installed",
       baseline,
       prior,
-      ...(oldPack?.manual ? { manual: oldPack.manual } : {}),
+      ...(manual.size ? { manual: [...manual] } : {}),
+      sha256: packSha256,
       ...(packAnchors?.length ? { publisherAnchors: packAnchors } : {}),
       ...(packEntry
         ? {
@@ -731,6 +743,21 @@ function validPriorChoice(
   return fallbackChoice(plan, key);
 }
 
+function sharedPackControl(
+  plan: InstallPlan,
+  owner: string,
+  key: string,
+  value: SettingsChange["after"],
+): boolean {
+  return plan.next.packs.some(
+    (other) =>
+      other.key !== owner &&
+      Object.hasOwn(other.baseline, key) &&
+      other.baseline[key] === value &&
+      !other.manual?.includes(key),
+  );
+}
+
 export function preparePackRemoval(context: PrepareContext, key: string): InstallPlan {
   const plan = basePlan(context);
   const pack = plan.next.packs.find((item) => item.key === key);
@@ -738,13 +765,7 @@ export function preparePackRemoval(context: PrepareContext, key: string): Instal
   for (const lineage of plan.next.lineages.filter((item) => item.owners.includes(key)))
     removeOwner(lineage, key);
   for (const [key, value] of Object.entries(pack.baseline)) {
-    const shared = plan.next.packs.some(
-      (other) =>
-        other.key !== pack.key &&
-        Object.hasOwn(other.baseline, key) &&
-        other.baseline[key] === value &&
-        !other.manual?.includes(key),
-    );
+    const shared = sharedPackControl(plan, pack.key, key, value);
     if (!shared && !pack.manual?.includes(key) && (context.settings.values[key] ?? null) === value)
       change(
         plan,
@@ -792,6 +813,7 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
     if ((context.settings.values[setting.key] ?? null) === setting.after)
       change(plan, setting.key, setting.before);
   }
+  const warnings: string[] = [];
   const changedMembers = new Set<string>();
   let restored = false;
   for (const expected of rollback.expected.lineages) {
@@ -799,6 +821,9 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
     const old = rollback.prior.lineages.find((item) => item.lineage === expected.lineage);
     if (!equal(current, expected)) {
       changedMembers.add(expected.id);
+      warnings.push(
+        `Kept the later change to ${expected.id}. Its state, ownership or approval changed after this update.`,
+      );
       continue;
     }
     try {
@@ -807,6 +832,7 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
         assertLocalArtifact(context.trust, old.id, old.current.version, old.current.sha256);
     } catch {
       changedMembers.add(expected.id);
+      warnings.push(`Kept ${expected.id}. Its previous version is withdrawn or no longer trusted.`);
       continue;
     }
     restored = true;
@@ -823,6 +849,9 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
       )
     ) {
       if (current && current.status !== "withdrawn") current.status = "changed";
+      warnings.push(
+        `Kept later changes to ${expected.pack.label}. Its setup or members changed after this update.`,
+      );
       continue;
     }
     try {
@@ -830,6 +859,9 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
       for (const pin of old?.pack.members ?? []) assertNotRevoked(context.trust, pin);
     } catch {
       if (current && current.status !== "withdrawn") current.status = "changed";
+      warnings.push(
+        `Kept ${expected.pack.label}. Its previous pack or a pinned member is withdrawn or no longer trusted.`,
+      );
       continue;
     }
     restored = true;
@@ -848,6 +880,8 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
     lineage.previous = null;
   }
   delete plan.next.rollback;
+  if (warnings.length) plan.warnings = warnings;
+  plan.activityAction = "rollback";
   return finishPlan(context, plan);
 }
 

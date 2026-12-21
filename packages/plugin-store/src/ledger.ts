@@ -45,6 +45,8 @@ export interface PluginLineage {
 export interface InstalledPack {
   key: string;
   pack: PluginPack;
+  /** Exact archive bytes; absent on older unsigned personal lists. */
+  sha256?: string;
   status: "installed" | "changed" | "withdrawn";
   entry?: CatalogEntry;
   publisherProof?: string;
@@ -125,6 +127,8 @@ export interface InstallJournal {
   staged: StagedVersion[];
   retire: { lineage: string; sha256: string }[];
   deleteData?: { lineage: string; id: string }[];
+  activityAction?: "rollback";
+  recovered?: boolean;
   completedDeletions?: string[];
   committedSettings?: DurableSettings;
   effects?: string[];
@@ -422,7 +426,9 @@ export class InstalledLedger {
                   : item.current && !prior?.current
                     ? "Installed"
                     : item.current && item.current.sha256 !== prior?.current?.sha256
-                      ? "Changed version"
+                      ? journal.activityAction === "rollback"
+                        ? "Rolled back version"
+                        : "Changed version"
                       : item.desired !== prior?.desired
                         ? item.desired === "on"
                           ? "Enabled"
@@ -437,7 +443,7 @@ export class InstalledLedger {
               at,
               action,
               item.id,
-              `Version: ${prior?.current?.version ?? "None"} → ${item.current?.version ?? "None"} · Owners: ${prior?.owners.length ?? 0} → ${item.owners.length}`,
+              `Operation: ${journal.id} · Version: ${prior?.current?.version ?? "None"} → ${item.current?.version ?? "None"} · Owners: ${prior?.owners.length ?? 0} → ${item.owners.length}`,
             );
         }
         for (const pack of journal.next.packs) {
@@ -445,9 +451,13 @@ export class InstalledLedger {
           if (JSON.stringify(prior) !== JSON.stringify(pack))
             append.run(
               at,
-              prior ? "Changed pack" : "Installed pack",
+              prior
+                ? journal.activityAction === "rollback"
+                  ? "Rolled back pack"
+                  : "Changed pack"
+                : "Installed pack",
               pack.pack.id,
-              `Version: ${prior?.pack.version ?? "None"} → ${pack.pack.version} · ${pack.pack.members.length} members`,
+              `Operation: ${journal.id} · Version: ${prior?.pack.version ?? "None"} → ${pack.pack.version} · ${pack.pack.members.length} members`,
             );
         }
         for (const prior of journal.old.packs) {
@@ -456,13 +466,26 @@ export class InstalledLedger {
               at,
               "Removed pack",
               prior.pack.id,
-              `${prior.pack.version} · ${prior.pack.members.length} members`,
+              `Operation: ${journal.id} · ${prior.pack.version} · ${prior.pack.members.length} members`,
             );
         }
-        this.db.exec(
-          "DELETE FROM marketplace_activity WHERE id NOT IN (SELECT id FROM marketplace_activity ORDER BY id DESC LIMIT 1000)",
-        );
+        if (journal.recovered)
+          append.run(at, "Recovery completed", "Plugin installation", `Operation: ${journal.id}`);
+      } else if (journal.phase !== "committed" && journal.phase !== "effects") {
+        this.db
+          .prepare(
+            "INSERT INTO marketplace_activity (at, action, label, detail) VALUES (?, ?, ?, ?)",
+          )
+          .run(
+            at,
+            "Change failed; previous state kept",
+            "Plugin installation",
+            `Operation: ${journal.id}`,
+          );
       }
+      this.db.exec(
+        "DELETE FROM marketplace_activity WHERE id NOT IN (SELECT id FROM marketplace_activity ORDER BY id DESC LIMIT 1000)",
+      );
       this.db.exec("DELETE FROM journal");
     });
   }

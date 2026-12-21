@@ -6,7 +6,12 @@ import type {
   OfflineMarketplaceProof,
   PluginPack,
 } from "@jai/plugin-api/marketplace";
-import type { InstalledLedger, PluginLineage } from "@jai/plugin-store/ledger";
+import type {
+  InstalledLedger,
+  InstalledPack,
+  InstalledVersion,
+  PluginLineage,
+} from "@jai/plugin-store/ledger";
 import { type InstallPlan } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
 import {
@@ -47,6 +52,8 @@ interface Options {
   fetch: typeof fetch;
   now?: () => number;
   permissionActivity?: () => PermissionActivity[];
+  /** Provider IDs with a currently usable connection. */
+  connectedProviders?: () => Promise<readonly string[]>;
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
@@ -258,6 +265,25 @@ export class PluginMarketplace {
       }),
     };
   }
+  /** The renderer sees verified migration rollback availability. Internal callers may use the synchronous snapshot. */
+  async listInstalledForReview() {
+    const snapshot = this.listInstalled();
+    if (!snapshot.rollbackAvailable || !this.#options.ledger.read().rollback?.migrations?.length)
+      return snapshot;
+    try {
+      const plan = prepareRollback(await this.#context());
+      await this.#options.runtime.validateRollbackMigrations(plan);
+      return this.listInstalled();
+    } catch {
+      return {
+        ...this.listInstalled(),
+        rollbackAvailable: false,
+        rollbackReason:
+          "Plugin data or its migration backup changed. Go Back is unavailable. Keep the new data or turn off pending plugins.",
+      };
+    }
+  }
+
   async prepareCatalog(
     renderer: string,
     request: {
@@ -609,6 +635,13 @@ export class PluginMarketplace {
         break;
       case "rollback":
         plan = prepareRollback(context);
+        try {
+          await this.#options.runtime.validateRollbackMigrations(plan);
+        } catch {
+          throw new Error(
+            "Plugin data or its migration backup changed. Go Back is unavailable. Keep the new data or turn off pending plugins.",
+          );
+        }
         break;
       default:
         throw new Error("Unknown plugin operation");
@@ -627,7 +660,7 @@ export class PluginMarketplace {
     this.#generation++;
     this.#clear();
     await this.#options.runtime.apply(pending.plan, pending.digest);
-    return this.listInstalled();
+    return this.listInstalledForReview();
   }
   cancel(renderer: string, token?: string) {
     if (
@@ -712,7 +745,8 @@ export class PluginMarketplace {
       signal: AbortSignal.any([this.#preparation.signal, AbortSignal.timeout(PREPARE_MS)]),
     };
   }
-  #remember(renderer: string, generation: number, plan: InstallPlan) {
+  async #remember(renderer: string, generation: number, plan: InstallPlan) {
+    const connected = await this.#options.connectedProviders?.().catch(() => undefined);
     if (generation !== this.#generation || this.#preparingRenderer !== renderer)
       throw new Error("Installation review was replaced or cancelled");
     this.#preparingRenderer = undefined;
@@ -758,6 +792,15 @@ export class PluginMarketplace {
                 : ([...plan.next.packs, ...before.packs].find((pack) => pack.key === id)?.pack
                     .label ?? "Pack"),
           })),
+          previousArtifact: pluginArtifact(prior?.current),
+          currentArtifact: pluginArtifact(lineage.current),
+          rotated: Boolean(
+            prior?.current?.entry &&
+            lineage.current?.entry &&
+            prior.current.entry.identity.keyId !== lineage.current.entry.identity.keyId &&
+            lineage.current.publisherAnchors?.includes(prior.current.entry.identity.keyId) &&
+            lineage.current.entry.proof.continuitySha256,
+          ),
           previousHash: prior?.current?.sha256 ?? null,
           previousSource: prior?.current?.source ?? null,
           approvalReset: Boolean(
@@ -822,6 +865,24 @@ export class PluginMarketplace {
           publisher,
           firstPublisher,
           members,
+          previousArtifact: packArtifact(prior),
+          currentArtifact: packArtifact(next),
+          rotated: Boolean(
+            prior?.entry &&
+            next?.entry &&
+            prior.entry.identity.keyId !== next.entry.identity.keyId &&
+            next.publisherAnchors?.includes(prior.entry.identity.keyId) &&
+            next.entry.proof.continuitySha256,
+          ),
+          pins: [
+            ...new Set(
+              [...(prior?.pack.members ?? []), ...(next?.pack.members ?? [])].map((pin) => pin.id),
+            ),
+          ].map((id) => ({
+            id,
+            before: prior?.pack.members.find((pin) => pin.id === id) ?? null,
+            after: next?.pack.members.find((pin) => pin.id === id) ?? null,
+          })),
         },
       ];
     });
@@ -832,7 +893,7 @@ export class PluginMarketplace {
       before: settingLabel(setting.before, [...plan.next.lineages, ...before.lineages]),
       after: settingLabel(setting.after, [...plan.next.lineages, ...before.lineages]),
     }));
-    const warnings: string[] = [];
+    const warnings: string[] = [...(plan.warnings ?? [])];
     const enabled = (item: (typeof before.lineages)[number]) =>
       item.current &&
       item.desired === "on" &&
@@ -844,25 +905,35 @@ export class PluginMarketplace {
     };
     if (plan.oldSettings.values["choice:context"] && !afterSettings["choice:context"])
       warnings.push("Context is required to start a chat. Choose another Context before sending.");
-    if (
-      before.lineages.some(
-        (item) => enabled(item) && item.current!.manifest.kinds.includes("provider"),
-      ) &&
-      !plan.next.lineages.some(
-        (item) => enabled(item) && item.current!.manifest.kinds.includes("provider"),
-      )
-    )
+    const providerRoutes = (lineages: PluginLineage[]) =>
+      new Set(
+        lineages
+          .filter((item) => enabled(item) && item.current!.manifest.kinds.includes("provider"))
+          .flatMap((item) => item.current!.manifest.routes),
+      );
+    const oldProviders = providerRoutes(before.lineages);
+    const nextProviders = providerRoutes(plan.next.lineages);
+    const affectedProvider = details.some(
+      (item) =>
+        item.previous?.kinds.includes("provider") &&
+        (!item.current ||
+          item.desired === "off" ||
+          item.previous.routes.some((route) => !item.current?.routes.includes(route))),
+    );
+    const lastConnected =
+      connected?.some((provider) => oldProviders.has(provider)) &&
+      !connected.some((provider) => nextProviders.has(provider));
+    if (lastConnected)
+      warnings.push(
+        "This change removes the last connected model provider. Sending pauses until another model is connected.",
+      );
+    else if (oldProviders.size && !nextProviders.size)
       warnings.push(
         "Removing the last model provider prevents sending until another model is connected.",
       );
-    else if (
-      details.some(
-        (item) =>
-          item.previous?.kinds.includes("provider") && (!item.current || item.desired === "off"),
-      )
-    )
+    else if (affectedProvider)
       warnings.push(
-        "A connected model may become unavailable. Choose another model before sending.",
+        "A connected model may become unavailable. Sending may pause until another model is connected.",
       );
     if (
       details.some(
@@ -884,11 +955,59 @@ export class PluginMarketplace {
       warnings,
       personalList: packs.some((item) => item.current?.source === "personal"),
       deleteData: plan.deleteData?.map((item) => item.id) ?? [],
+      deletionTargets: structuredClone(plan.deleteData ?? []),
       changes: structuredClone(plan.settings),
       plugins: structuredClone(details),
       packs,
     };
   }
+}
+
+function artifactIdentity(
+  id: string,
+  version: string,
+  sha256: string | null,
+  source: string,
+  publisher: string,
+  entry?: CatalogEntry,
+) {
+  return {
+    id,
+    version,
+    sha256,
+    source,
+    publisher,
+    publisherId: entry?.identity.publisherId ?? null,
+    publisherLineageId: entry?.identity.lineageId ?? null,
+    keyId: entry?.identity.keyId ?? null,
+    policy: entry?.identity.policy ?? null,
+    publisherProofSha256: entry?.proof.sha256 ?? null,
+    continuityProofSha256: entry?.proof.continuitySha256 ?? null,
+  };
+}
+function pluginArtifact(version?: InstalledVersion | null) {
+  return version
+    ? artifactIdentity(
+        version.manifest.id,
+        version.version,
+        version.sha256,
+        version.source,
+        version.manifest.publisher,
+        version.entry,
+      )
+    : null;
+}
+function packArtifact(pack?: InstalledPack) {
+  return pack
+    ? artifactIdentity(
+        pack.pack.id,
+        pack.pack.version,
+        pack.entry?.sha256 ?? pack.sha256 ?? null,
+        pack.pack.source,
+        pack.entry?.publisher ?? "Personal list",
+        pack.entry,
+      )
+    : null;
 }
 
 function settingLabel(value: unknown, lineages: readonly PluginLineage[]): string {

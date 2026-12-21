@@ -87,6 +87,9 @@ export interface InstallPlan {
   artifacts: { lineage: string; bytes: Uint8Array; sha256: string }[];
   retire: { lineage: string; sha256: string }[];
   deleteData?: { lineage: string; id: string }[];
+  /** Host-computed explanations for a partial rollback bound to the reviewed plan. */
+  warnings?: string[];
+  activityAction?: "rollback";
 }
 
 type AuthorizationCheck = (journal: InstallJournal) => Promise<void>;
@@ -390,6 +393,7 @@ export class InstallerLifecycle {
         staged,
         retire,
         ...(plan.deleteData?.length ? { deleteData: structuredClone(plan.deleteData) } : {}),
+        ...(plan.activityAction ? { activityAction: plan.activityAction } : {}),
         ...(migrations.length ? { migrations } : {}),
         ...(restores.length ? { restoredMigrations: [] } : {}),
       };
@@ -434,6 +438,7 @@ export class InstallerLifecycle {
     }
     await this.checkpoint(journal, "renamed");
     await this.verifyReferences(journal.next);
+    await this.verifyLinkedReview(journal);
     await this.host.deactivate(journal.id, affectedLineages(journal));
     await this.applyMigrations(journal);
     const commit = await this.host.applySettings(
@@ -450,6 +455,7 @@ export class InstallerLifecycle {
     this.assertTrust(journal);
     await this.checkAuthorization(journal);
     await this.verifyReferences(journal.next);
+    await this.verifyLinkedReview(journal);
     this.assertTrust(journal);
     this.ledger.commit(journal);
     this.fault?.("committed");
@@ -516,6 +522,52 @@ export class InstallerLifecycle {
         this.fault?.("migration-restore-displaced"),
       );
       this.fault?.("migration-restored");
+    }
+  }
+
+  /** Before sending rollback consent, check that any selected data migrations can still be reversed. */
+  async validateRollbackMigrations(plan: InstallPlan): Promise<void> {
+    const state = this.ledger.read();
+    if (
+      this.ledger.journal() ||
+      state.revision !== plan.oldRevision ||
+      trustRevision(this.ledger.trust()) !== plan.trustRevision
+    )
+      throw new Error("Installed state changed since rollback preparation");
+    for (const receipt of state.rollback?.migrations ?? []) {
+      if (
+        plan.next.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current
+          ?.sha256 === receipt.fromSha256 &&
+        state.lineages.find((item) => item.lineage === receipt.backup.lineage)?.current?.sha256 ===
+          receipt.toSha256
+      )
+        await this.backups.assertRestorable(receipt);
+    }
+    if (
+      this.ledger.journal() ||
+      this.ledger.read().revision !== state.revision ||
+      trustRevision(this.ledger.trust()) !== plan.trustRevision ||
+      (await this.host.settings()).revision !== plan.oldSettings.revision
+    )
+      throw new Error("Installed state changed since rollback preparation");
+  }
+
+  /** A linked-source approval applies only to the exact source snapshot reviewed by the user. */
+  private async verifyLinkedReview(journal: InstallJournal) {
+    for (const lineage of journal.next.lineages) {
+      const version = lineage.current;
+      if (!version || version.source !== "local-link" || lineage.desired !== "on") continue;
+      const prior = journal.old.lineages.find((item) => item.lineage === lineage.lineage);
+      if (
+        prior?.current?.sha256 === version.sha256 &&
+        prior.approvalHash === lineage.approvalHash &&
+        prior.desired === lineage.desired
+      )
+        continue;
+      if (!version.linkedSource) throw new Error("Linked folder missing");
+      const bytes = await buildPlugin(await readPluginFolder(version.linkedSource), this.admission);
+      if ((await inspectPlugin(bytes, this.admission)).sha256 !== version.sha256)
+        throw new Error("Linked plugin changed since review; new approval required");
     }
   }
 
@@ -669,6 +721,8 @@ export class InstallerLifecycle {
     }
     try {
       if (journal.phase === "committed" || journal.phase === "effects") {
+        journal.recovered = true;
+        this.ledger.writeJournal(journal);
         await this.finishCommitted(journal);
       } else {
         // For a precommit crash, roll back only a proven applied batch and only files owned by this operation.

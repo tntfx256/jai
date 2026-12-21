@@ -353,7 +353,7 @@ async function signedCatalog(env) {
       info = await inspectPlugin(bytes, options);
     return artifact("plugin", info.manifest.id, ver, bytes, info.manifestSha256);
   }
-  function pack(ver, plugins) {
+  function pack(ver, plugins, overrides = {}) {
     const bytes = json({
       format: 1,
       source: "marketplace",
@@ -369,8 +369,9 @@ async function signedCatalog(env) {
       })),
       choices: [{ kind: "context", member: "example/context", tag: "example@1" }],
       settings: [],
+      ...overrides,
     });
-    return artifact("pack", "example/setup", ver, bytes, digest(bytes));
+    return artifact("pack", overrides.id ?? "example/setup", ver, bytes, digest(bytes));
   }
   function publish(decisions = []) {
     sequence++;
@@ -802,7 +803,10 @@ test("rollback keeps an intervening disabled member and unrelated local install"
       ]),
     );
     const extra = env.ledger.read().lineages.find((item) => item.id === "example/router");
-    await env.execute(prepareRollback(await env.context()));
+    const partial = prepareRollback(await env.context());
+    assert(partial.warnings.some((warning) => warning.includes(memory.id)));
+    assert(partial.warnings.some((warning) => warning.includes("Setup")));
+    await env.execute(partial);
     const state = env.ledger.read();
     assert.equal(
       state.lineages.find((item) => item.id === a.entry.id).current.sha256,
@@ -933,5 +937,107 @@ test("newer revocation does not strand a committed journal or reactivate withdra
     assert.equal(env.ledger.read().lineages[0].status, "revoked");
   } finally {
     await env.close();
+  }
+});
+
+test("manual choice survives a signed pack dropping and later reinstating that choice", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const plugin = await cat.plugin("1.0.0", "context", (m) => {
+      m.choices.push({ kind: "context", tag: "alt@2" });
+    });
+    const p1 = cat.pack("1.0.0", [plugin]),
+      p2 = cat.pack("2.0.0", [plugin], { choices: [] }),
+      p3 = cat.pack("3.0.0", [plugin]);
+    const input = cat.publish();
+    const install = async (pack) =>
+      env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(pack)));
+    await install(p1);
+    const item = env.ledger.read().lineages[0];
+    const key = "choice:context",
+      selected = `${item.lineage}:example@1`,
+      manual = `${item.lineage}:alt@2`;
+    await env.execute(
+      prepareManualSetting(await env.context(), { key, before: selected, after: manual }),
+    );
+    await install(p2);
+    assert.equal((await env.host.settings()).values[key], manual);
+    assert(!Object.hasOwn(env.ledger.read().packs[0].baseline, key));
+    await install(p3);
+    assert.equal((await env.host.settings()).values[key], manual);
+    assert.equal(env.ledger.read().packs[0].baseline[key], selected);
+    assert(env.ledger.read().packs[0].manual.includes(key));
+    assert.equal(env.ledger.read().packs[0].status, "changed");
+  } finally {
+    await env.close();
+  }
+});
+
+test("a signed pack update dropping a choice preserves another pack's shared control", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const plugin = await cat.plugin("1.0.0"),
+      a = cat.pack("1.0.0", [plugin]),
+      b = cat.pack("1.0.0", [plugin], { id: "example/other" }),
+      a2 = cat.pack("2.0.0", [plugin], { choices: [] });
+    const input = cat.publish();
+    const install = async (pack) =>
+      env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(pack)));
+    await install(a);
+    await install(b);
+    const before = await env.host.settings();
+    assert(before.values["choice:context"]);
+    await install(a2);
+    assert.equal(
+      (await env.host.settings()).values["choice:context"],
+      before.values["choice:context"],
+    );
+    assert.equal(env.ledger.read().lineages[0].owners.length, 2);
+  } finally {
+    await env.close();
+  }
+});
+
+test("linked-source review rejects edits before deactivation and at the final commit boundary", async () => {
+  const { mkdir, writeFile } = await import("node:fs/promises");
+  const { prepareLocalFolder } = await import("../src/planner.ts");
+  const env = await environment();
+  const source = await realpath(await mkdtemp(join(tmpdir(), "jai-link-review-")));
+  try {
+    for (const [path, bytes] of fixtureFiles()) {
+      const file = join(source, path);
+      await mkdir(join(file, ".."), { recursive: true });
+      await writeFile(file, bytes);
+    }
+    const code = join(source, namespace, "entry.mjs");
+    const first = await prepareLocalFolder(source, true, options);
+    await env.execute(await prepareInstallation(await env.context(), [first]));
+    const old = env.ledger.read();
+    await writeFile(code, "export function activate() { return 'reviewed'; }");
+    const plan = await prepareInstallation(await env.context(), [
+      await prepareLocalFolder(source, true, options, old.lineages[0].lineage),
+    ]);
+    await writeFile(code, "export function activate() { return 'changed'; }");
+    await assert.rejects(env.execute(plan), /Linked plugin changed since review/);
+    assert.deepEqual(env.ledger.read(), old);
+    assert.equal(env.ledger.journal(), null);
+    await writeFile(code, "export function activate() { return 'reviewed'; }");
+    const prepared = await prepareInstallation(await env.context(), [
+      await prepareLocalFolder(source, true, options, old.lineages[0].lineage),
+    ]);
+    const apply = env.host.applySettings.bind(env.host);
+    env.host.applySettings = async (...args) => {
+      const commit = await apply(...args);
+      await writeFile(code, "export function activate() { return 'changed-again'; }");
+      return commit;
+    };
+    await assert.rejects(env.execute(prepared), /Linked plugin changed since review/);
+    assert.deepEqual(env.ledger.read(), old);
+    assert.equal(env.ledger.journal(), null);
+  } finally {
+    await env.close();
+    await rm(source, { recursive: true, force: true });
   }
 });
