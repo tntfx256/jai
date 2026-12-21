@@ -173,7 +173,18 @@ const api = (method, value) =>
   evaluate(`window.jai.marketplace.${method}(${value === undefined ? "" : JSON.stringify(value)})`);
 const list = () => api("list");
 const readiness = () => api("readiness");
-const refresh = () => api("refresh", true);
+async function refresh() {
+  const deadline = Date.now() + 30_000;
+  for (;;) {
+    try {
+      return await api("refresh", true);
+    } catch (error) {
+      if (!String(error).includes("Marketplace refresh already running") || Date.now() >= deadline)
+        throw error;
+      await wait(100);
+    }
+  }
+}
 const installed = async (id) => (await list()).lineages.find((item) => item.id === id);
 const pack = async (id) => (await list()).packs.find((item) => item.pack.id === id);
 const entry = (id) => fixture.initial.find((item) => item.id === id);
@@ -261,6 +272,12 @@ try {
   assert.equal((await list()).lineages.length, 0);
   await current.stop();
   record("Signed normal entry rejects untrusted HTTPS certificate");
+  await launch({ link: "jai://install/jai/unknown-fixture" });
+  await refresh();
+  assert.equal(await api("intent"), null);
+  assert.deepEqual((await list()).lineages, []);
+  await current.stop();
+  record("Unknown cold install link never installs a package");
   await launch({ link: "jai://install/jai/openrouter" });
   assert.equal((await readiness()).requiredReady, false);
   assert.equal((await list()).lineages.length, 0);
@@ -279,6 +296,10 @@ try {
   await waitBody("Connect");
   await button("Connect", { row: "OpenRouter" });
   await waitBody("Connect OpenRouter");
+  await until(
+    () => evaluate("Boolean(document.querySelector('input[aria-label=\"OpenRouter API key\"]'))"),
+    current.child,
+  );
   await evaluate(
     `(()=>{const field=document.querySelector('input[aria-label="OpenRouter API key"]');if(!field)throw Error('key field missing');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,${JSON.stringify(fixture.fixtureKey)});field.dispatchEvent(new Event('input',{bubbles:true}));})()`,
   );
@@ -294,14 +315,17 @@ try {
   await button("Install", { top: true });
   await until(async () => (await pack("jai/starter-pack"))?.status === "installed", current.child);
   assert.equal((await pack("jai/starter-pack")).pack.members.length, 7);
-  assert.equal((await readiness()).requiredReady, true);
+  await until(async () => (await readiness()).requiredReady, current.child);
   await button("Review Pack", { row: "Pro Pack" });
   await waitBody("Changes to your setup");
   await screenshot("04-pro-review");
   await button("Install", { top: true });
   await until(async () => (await pack("jai/pro-pack"))?.status === "installed", current.child);
   assert.equal((await pack("jai/pro-pack")).pack.members.length, 12);
-  assert.equal((await list()).lineages.length, 13);
+  await until(async () => {
+    const state = await list();
+    return state.lineages.length === 13 && state.lineages.every((item) => item.status === "ready");
+  }, current.child);
   await screenshot("05-ready-to-chat");
   await button("Start Chatting", { top: true });
   record(
@@ -312,9 +336,8 @@ try {
   assert.ok(route);
   const chat = (await evaluate('window.jai.createChat("Synthetic signed fixture")')).id;
   await turn(chat, route.id, "synthetic streaming reply");
-  const work = join(temporary, "work");
-  await mkdir(work, { mode: 0o700 });
-  await evaluate(`window.jai.setChatWorkspace(${JSON.stringify(chat)},${JSON.stringify(work)})`);
+  const work = join(profile, "data", "workspaces", chat);
+  await mkdir(work, { recursive: true, mode: 0o700 });
   const sample = join(work, "fixture.txt");
   await writeFile(sample, "before");
   const edit = (oldText, newText) => ({
@@ -363,9 +386,13 @@ try {
   await apply("rollback");
   assert.equal((await installed("jai/files")).version, "1.0.0");
   await approve(await prepare(fixture.filesV2));
+  const beforeRetirement = (await list()).revision;
   await turn(chat, route.id, "new files used", edit("allowed", "updated"));
   assert.equal(await readFile(sample, "utf8"), "updated");
-  await until(async () => !(await list()).rollbackAvailable, current.child);
+  await until(async () => {
+    const state = await list();
+    return state.revision > beforeRetirement && !state.rollbackAvailable && !state.rollbackReason;
+  }, current.child);
   await approve(await prepare(fixture.packV2));
   assert.equal((await pack("jai/pro-pack")).pack.version, "2.0.0");
   record(
@@ -393,6 +420,32 @@ try {
   assert.ok(filePlugin.reapprovalRequired);
   await apply("reapprove", filePlugin.lineage);
   record("Withdrawal and explicit same-hash reapproval");
+  // A direct re-selection and the other pack both preserve the shared member across removal.
+  const chosenContext = await installed("jai/context");
+  await api("choice", {
+    lineage: chosenContext.lineage,
+    kind: "context",
+    tag: "jai@1",
+    revision: (await readiness()).settingsRevision,
+  });
+  await apply("remove-pack", (await pack("jai/starter-pack")).key);
+  assert.ok((await installed("jai/context")).owners.includes("user"));
+  assert.equal((await readiness()).contextReady, true);
+  const starter = entry("jai/starter-pack");
+  const starterData = JSON.parse(Buffer.from(fixture.bytes(starter)).toString());
+  const starterMembers = starterData.members.map((pin) =>
+    fixture.initial.find((entry) => entry.sha256 === pin.sha256),
+  );
+  const offlineNames = await fixture.offline(join(input, "signed-offline"), [
+    starter,
+    ...starterMembers,
+  ]);
+  await setControl({ offline: offlineNames.map((name) => join("signed-offline", name)) });
+  const signedOffline = await api("local", { mode: "offline", linked: false });
+  assert.equal(signedOffline.personalList, false);
+  assert.ok(signedOffline.packs.some((item) => item.pack.id === starter.id));
+  await approve(signedOffline);
+  record("Shared pack removal preserves manual Context and verified offline pack reinstalls");
   // Local link is a verified snapshot, never a path supplied by renderer or a source to delete.
   const linked = join(input, "linked-files");
   await mkdir(linked, { mode: 0o700 });
@@ -452,7 +505,9 @@ try {
   // Keep provider credentials across removal/reinstall, then delete only that retained lineage.
   const provider = await installed("jai/openrouter");
   const providerRemoval = await lifecycle("remove", provider.lineage);
-  assert.ok(providerRemoval.warnings.some((warning) => /last (?:connected )?model provider/.test(warning)));
+  assert.ok(
+    providerRemoval.warnings.some((warning) => /last (?:connected )?model provider/.test(warning)),
+  );
   await approve(providerRemoval);
   assert.equal((await readiness()).modelsConnected, false);
   await approve(await prepare(entry("jai/openrouter")));
@@ -489,10 +544,29 @@ try {
   fixture.publish(now, versions);
   await refresh();
   record("Actual committed-process kill, expired metadata recovery and repeated restart");
+  fixture.publish(now, versions, [], 600000);
+  await refresh();
+  await setControl({ crashAt: "effects" });
+  const pendingOff = await lifecycle("off", (await installed("jai/files")).lineage);
+  try {
+    await approve(pendingOff);
+  } catch {}
+  await Promise.race([current.exit, wait(10000)]);
+  assert.equal(current.child.signalCode, "SIGKILL");
+  now += 601000;
+  await setControl({ now, crashAt: undefined });
+  await launch();
+  assert.equal((await installed("jai/files")).desired, "off");
+  fixture.publish(now, versions);
+  await refresh();
+  await apply("on", (await installed("jai/files")).lineage);
+  record("Actual effects-phase kill recovers the committed Off state with expired metadata");
   // Remove every owner, checking last required readiness and only intentional retained data.
   for (const currentPack of (await list()).packs) await apply("remove-pack", currentPack.key);
   for (const plugin of (await list()).lineages) {
     const review = await lifecycle("remove", plugin.lineage);
+    if (plugin.id === "jai/context" && (await readiness()).contextReady)
+      assert.ok(review.warnings.some((warning) => warning.includes("Context is required")));
     await approve(review);
   }
   assert.equal((await readiness()).requiredReady, false);
@@ -534,6 +608,13 @@ try {
   if (current) {
     console.error(current.log());
     try {
+      const state = await list();
+      report.failureState = {
+        readiness: await readiness(),
+        lineages: state.lineages.map(({ id, status, desired }) => ({ id, status, desired })),
+        packs: state.packs.map(({ pack, status }) => ({ id: pack.id, status })),
+      };
+      console.error(JSON.stringify(report.failureState));
       await screenshot("failure");
     } catch {}
   }
