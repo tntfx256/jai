@@ -446,9 +446,20 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       fetch: options.fetch,
       now: options.now,
       permissionActivity: () => permissions!.activity(),
-      connectedProviders: async () => [
-        ...new Set((await transport.routes({ includeKeys: true })).map((route) => route.provider)),
-      ],
+      connectedProviders: async () => {
+        const providers = new Set(
+          (await transport.routes({ includeKeys: true, refresh: true })).map(
+            (route) => route.provider,
+          ),
+        );
+        return store.read().lineages.flatMap((lineage) => {
+          const binding = installed.bindingFor(lineage.lineage);
+          if (!binding || lineage.current?.sha256 !== binding.sha256) return [];
+          return lineage.current.manifest.routes
+            .filter((provider) => providers.has(provider))
+            .map((provider) => ({ lineage: lineage.lineage, hash: binding.sha256, provider }));
+        });
+      },
     });
     await installed.initialize();
     return {

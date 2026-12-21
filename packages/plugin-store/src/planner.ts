@@ -456,6 +456,13 @@ export async function prepareInstallation(
       baseline,
       prior,
       ...(manual.size ? { manual: [...manual] } : {}),
+      controlledKeys: [
+        ...new Set([
+          ...(oldPack?.controlledKeys ?? []),
+          ...Object.keys(oldPack?.baseline ?? {}),
+          ...Object.keys(baseline),
+        ]),
+      ],
       sha256: packSha256,
       ...(packAnchors?.length ? { publisherAnchors: packAnchors } : {}),
       ...(packEntry
@@ -668,7 +675,8 @@ export function prepareManualSetting(
   const lineage = id && plan.next.lineages.find((item) => item.lineage === id && item.current);
   if (lineage && !lineage.owners.includes("user")) lineage.owners.push("user");
   for (const pack of plan.next.packs) {
-    if (!Object.hasOwn(pack.baseline, setting.key)) continue;
+    if (!Object.hasOwn(pack.baseline, setting.key) && !pack.controlledKeys?.includes(setting.key))
+      continue;
     pack.manual = [...new Set([...(pack.manual ?? []), setting.key])];
     if (pack.status !== "withdrawn") pack.status = "changed";
   }

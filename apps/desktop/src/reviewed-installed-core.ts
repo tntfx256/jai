@@ -198,13 +198,20 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
   return {
     ...host,
     async modelSettings(lineage: string, setting: ProviderSetting) {
-      const binding = bindings.get(lineage);
-      if (!binding) throw new Error("Model provider is unavailable");
-      try {
-        return await providers.settings(binding, setting);
-      } finally {
-        host.transport.invalidateRoutes();
-      }
+      const perform = async () => {
+        const binding = bindings.get(lineage);
+        if (!binding) throw new Error("Model provider is unavailable");
+        try {
+          return await providers.settings(binding, setting);
+        } finally {
+          host.transport.invalidateRoutes();
+        }
+      };
+      // Credential changes and Marketplace consent use the same serialized lifecycle lane.
+      // Sign-in cancellation must still reach an in-progress sign-in.
+      return ["connection", "status", "listAccounts", "cancelSignIn"].includes(setting.kind)
+        ? perform()
+        : host.runtime.underLifecycleLock(perform);
     },
     organizer(lineage: string) {
       return organizers.get(lineage);

@@ -12,7 +12,7 @@ import type {
   InstalledVersion,
   PluginLineage,
 } from "@jai/plugin-store/ledger";
-import { type InstallPlan } from "@jai/plugin-store/lifecycle";
+import { type InstallPlan, type ReviewReadinessCheck } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
 import {
   approvalDigest,
@@ -43,6 +43,17 @@ import {
   type OfflineMember,
 } from "./offline-marketplace-input.ts";
 
+/** A route is connected only for the exact currently approved installed binding. */
+export interface ConnectedProvider {
+  lineage: string;
+  hash: string;
+  provider: string;
+}
+interface ProviderReadinessReview {
+  before: ReadonlySet<string>;
+  survivors: ReadonlySet<string>;
+  connected: string[] | null;
+}
 interface Options {
   ledger: InstalledLedger;
   runtime: InstalledRuntime;
@@ -52,8 +63,8 @@ interface Options {
   fetch: typeof fetch;
   now?: () => number;
   permissionActivity?: () => PermissionActivity[];
-  /** Provider IDs with a currently usable connection. */
-  connectedProviders?: () => Promise<readonly string[]>;
+  /** Usable connections resolved by the trusted host to exact installed bindings. */
+  connectedProviders?: () => Promise<readonly ConnectedProvider[]>;
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
@@ -78,6 +89,7 @@ export class PluginMarketplace {
     plan: InstallPlan;
     timer: ReturnType<typeof setTimeout>;
     expiresAt: number;
+    providerReadiness?: ProviderReadinessReview;
   };
   constructor(options: Options) {
     this.#options = options;
@@ -659,7 +671,18 @@ export class PluginMarketplace {
       throw new Error("Installation review expired");
     this.#generation++;
     this.#clear();
-    await this.#options.runtime.apply(pending.plan, pending.digest);
+    const review = pending.providerReadiness;
+    const check: ReviewReadinessCheck | undefined =
+      review &&
+      (async (phase) => {
+        const eligible = phase === "before-deactivation" ? review.before : review.survivors;
+        if (!eligible.size) return;
+        const expected = review.connected?.filter((key) => eligible.has(key)) ?? null;
+        const current = await this.#connectedSnapshot(eligible);
+        if (JSON.stringify(current) !== JSON.stringify(expected))
+          throw new Error("Model connections changed since review. Review the installation again.");
+      });
+    await this.#options.runtime.apply(pending.plan, pending.digest, check);
     return this.listInstalledForReview();
   }
   cancel(renderer: string, token?: string) {
@@ -745,23 +768,59 @@ export class PluginMarketplace {
       signal: AbortSignal.any([this.#preparation.signal, AbortSignal.timeout(PREPARE_MS)]),
     };
   }
+  async #connectedSnapshot(eligible: ReadonlySet<string>): Promise<string[] | null> {
+    if (!eligible.size) return [];
+    try {
+      const connected = await this.#options.connectedProviders?.();
+      return connected
+        ? [...new Set(connected.map(connectionKey).filter((key) => eligible.has(key)))].sort()
+        : null;
+    } catch {
+      return null;
+    }
+  }
   async #remember(renderer: string, generation: number, plan: InstallPlan) {
-    const connected = await this.#options.connectedProviders?.().catch(() => undefined);
-    if (generation !== this.#generation || this.#preparingRenderer !== renderer)
-      throw new Error("Installation review was replaced or cancelled");
-    this.#preparingRenderer = undefined;
-    this.#preparation = undefined;
-    this.#clear();
     const before = this.#options.ledger.read();
     if (before.revision !== plan.oldRevision)
       throw new Error("Installed plugins changed. Review the installation again.");
+    const oldProviders = providerKeys(before.lineages);
+    const nextProviders = providerKeys(plan.next.lineages);
+    const stable = plan.next.lineages.filter((lineage) => {
+      const previous = before.lineages.find((item) => item.lineage === lineage.lineage);
+      return (
+        previous?.current?.sha256 === lineage.current?.sha256 &&
+        previous?.status === lineage.status &&
+        previous?.desired === lineage.desired &&
+        previous?.approvalHash === lineage.approvalHash
+      );
+    });
+    const survivors = providerKeys(stable);
+    const affectedProvider = [...oldProviders].some((key) => !survivors.has(key));
+    const providerReadiness: ProviderReadinessReview | undefined = affectedProvider
+      ? { before: oldProviders, survivors, connected: await this.#connectedSnapshot(oldProviders) }
+      : undefined;
+    if (generation !== this.#generation || this.#preparingRenderer !== renderer)
+      throw new Error("Installation review was replaced or cancelled");
+    if (this.#options.ledger.read().revision !== plan.oldRevision)
+      throw new Error("Installed plugins changed. Review the installation again.");
+    this.#preparingRenderer = undefined;
+    this.#preparation = undefined;
+    this.#clear();
     const token = randomUUID();
     const digest = approvalDigest(plan);
     const timer = setTimeout(() => {
       if (this.#pending?.token === token) this.#clear();
     }, APPROVAL_MS);
     timer.unref();
-    this.#pending = { renderer, token, digest, plan, timer, expiresAt: this.#now() + APPROVAL_MS };
+    this.#pending = {
+      renderer,
+      token,
+      digest,
+      plan,
+      timer,
+      expiresAt: this.#now() + APPROVAL_MS,
+      providerReadiness,
+    };
     const details = plan.next.lineages.flatMap((lineage) => {
       const prior = before.lineages.find((item) => item.lineage === lineage.lineage);
       if (!lineage.current && !prior?.current) return [];
@@ -894,35 +953,16 @@ export class PluginMarketplace {
       after: settingLabel(setting.after, [...plan.next.lineages, ...before.lineages]),
     }));
     const warnings: string[] = [...(plan.warnings ?? [])];
-    const enabled = (item: (typeof before.lineages)[number]) =>
-      item.current &&
-      item.desired === "on" &&
-      item.status !== "revoked" &&
-      item.approvalHash === item.current.sha256;
     const afterSettings = {
       ...plan.oldSettings.values,
       ...Object.fromEntries(plan.settings.map((setting) => [setting.key, setting.after])),
     };
     if (plan.oldSettings.values["choice:context"] && !afterSettings["choice:context"])
       warnings.push("Context is required to start a chat. Choose another Context before sending.");
-    const providerRoutes = (lineages: PluginLineage[]) =>
-      new Set(
-        lineages
-          .filter((item) => enabled(item) && item.current!.manifest.kinds.includes("provider"))
-          .flatMap((item) => item.current!.manifest.routes),
-      );
-    const oldProviders = providerRoutes(before.lineages);
-    const nextProviders = providerRoutes(plan.next.lineages);
-    const affectedProvider = details.some(
-      (item) =>
-        item.previous?.kinds.includes("provider") &&
-        (!item.current ||
-          item.desired === "off" ||
-          item.previous.routes.some((route) => !item.current?.routes.includes(route))),
+    const connected = providerReadiness?.connected;
+    const lastConnected = Boolean(
+      connected?.length && !connected.some((key) => survivors.has(key)),
     );
-    const lastConnected =
-      connected?.some((provider) => oldProviders.has(provider)) &&
-      !connected.some((provider) => nextProviders.has(provider));
     if (lastConnected)
       warnings.push(
         "This change removes the last connected model provider. Sending pauses until another model is connected.",
@@ -961,6 +1001,26 @@ export class PluginMarketplace {
       packs,
     };
   }
+}
+
+function connectionKey(value: ConnectedProvider): string {
+  return JSON.stringify([value.lineage, value.hash, value.provider]);
+}
+function providerKeys(lineages: readonly PluginLineage[]): Set<string> {
+  return new Set(
+    lineages.flatMap((item) => {
+      const current = item.current;
+      return current &&
+        item.desired === "on" &&
+        ["active", "inactive"].includes(item.status) &&
+        item.approvalHash === current.sha256 &&
+        current.manifest.kinds.includes("provider")
+        ? current.manifest.routes.map((provider) =>
+            connectionKey({ lineage: item.lineage, hash: current.sha256, provider }),
+          )
+        : [];
+    }),
+  );
 }
 
 function artifactIdentity(

@@ -94,6 +94,9 @@ export interface InstallPlan {
 
 type AuthorizationCheck = (journal: InstallJournal) => Promise<void>;
 export type InstallerFaultPoint = (phase: string) => void;
+export type ReviewReadinessCheck = (
+  phase: "before-deactivation" | "before-commit",
+) => Promise<void>;
 
 export function affectedLineages(journal: InstallJournal): string[] {
   return [
@@ -251,7 +254,11 @@ export class InstallerLifecycle {
     this.fault?.(phase);
   }
 
-  async execute(plan: InstallPlan, approvedDigest: string): Promise<void> {
+  async execute(
+    plan: InstallPlan,
+    approvedDigest: string,
+    reviewReadiness?: ReviewReadinessCheck,
+  ): Promise<void> {
     return this.exclusive(async () => {
       if (plan.artifacts.some((artifact) => artifact.bytes.length > ARCHIVE_LIMIT))
         throw new Error("Artifact exceeds size limit");
@@ -265,6 +272,7 @@ export class InstallerLifecycle {
         trustRevision(this.ledger.trust()) !== plan.trustRevision
       )
         throw new Error("Install plan no longer matches installed state");
+      await reviewReadiness?.("before-deactivation");
       assertManifestClaims(plan.next);
       const oldReferences = referencedVersions(old);
       const retire = retiredVersions(old, plan.next);
@@ -409,7 +417,7 @@ export class InstallerLifecycle {
         }
         await this.checkpoint(journal, "staged");
         await this.host.holdAdmission();
-        await this.finishPrepared(journal);
+        await this.finishPrepared(journal, reviewReadiness);
         await this.host.releaseAdmission();
       } catch (error) {
         // Real process death bypasses this handler. Normal failures reconcile immediately.
@@ -426,7 +434,10 @@ export class InstallerLifecycle {
     });
   }
 
-  private async finishPrepared(journal: InstallJournal): Promise<void> {
+  private async finishPrepared(
+    journal: InstallJournal,
+    reviewReadiness?: ReviewReadinessCheck,
+  ): Promise<void> {
     this.assertTrust(journal);
     await this.checkAuthorization(journal);
     const settings = await this.host.settings();
@@ -439,6 +450,7 @@ export class InstallerLifecycle {
     await this.checkpoint(journal, "renamed");
     await this.verifyReferences(journal.next);
     await this.verifyLinkedReview(journal);
+    await reviewReadiness?.("before-deactivation");
     await this.host.deactivate(journal.id, affectedLineages(journal));
     await this.applyMigrations(journal);
     const commit = await this.host.applySettings(
@@ -455,6 +467,7 @@ export class InstallerLifecycle {
     this.assertTrust(journal);
     await this.checkAuthorization(journal);
     await this.verifyReferences(journal.next);
+    await reviewReadiness?.("before-commit");
     await this.verifyLinkedReview(journal);
     this.assertTrust(journal);
     this.ledger.commit(journal);

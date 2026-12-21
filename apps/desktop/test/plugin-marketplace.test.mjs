@@ -29,6 +29,8 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   const settings = new InstallSettings(settingsDb);
   const publications = [];
   const deleted = [];
+  const connectedIds = new Set(["connected"]);
+  let disconnectOnWithdraw = false;
   const runtime = new InstalledRuntime({
     ledger,
     settings,
@@ -42,7 +44,10 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     environment: (cwd) => ({ HOME: cwd, TMPDIR: cwd }),
     holdAdmission: () => {},
     publish: (_state, _values, ready) => publications.push(ready),
-    withdraw: () => {},
+    withdraw: (bindings) => {
+      if (disconnectOnWithdraw && bindings.some((binding) => binding.id === "example/connected"))
+        connectedIds.delete("disconnected");
+    },
     authorizeJournal: () => {},
     deleteLineageData: async (target) => {
       deleted.push(target);
@@ -56,7 +61,15 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     origin: new URL("https://marketplace.example"),
     admission: options,
     fetch: async () => assert.fail("local import must stay offline"),
-    connectedProviders: async () => ["connected"],
+    connectedProviders: async () =>
+      ledger.read().lineages.flatMap((item) => {
+        const binding = runtime.bindingFor(item.lineage);
+        return binding
+          ? item.current.manifest.routes
+              .filter((id) => connectedIds.has(id))
+              .map((provider) => ({ lineage: binding.principal, hash: binding.sha256, provider }))
+          : [];
+      }),
   });
   t.after(async () => {
     marketplace.close();
@@ -163,4 +176,56 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   });
   assert(lastModel.warnings.some((warning) => warning.includes("last connected model provider")));
   await marketplace.cancel("renderer-2", lastModel.token);
+  // Replacing an ID keeps the same route string but creates a distinct, disconnected lineage.
+  const replacementModel = await marketplace.prepareLocalSelection(
+    "renderer-2",
+    join(profile, "connected.jaiplugin"),
+    false,
+  );
+  assert(
+    replacementModel.plugins.some((item) => item.previous && item.lineage === connected.lineage),
+  );
+  assert(
+    replacementModel.plugins.some((item) => item.current && item.lineage !== connected.lineage),
+  );
+  assert(
+    replacementModel.warnings.some((warning) => warning.includes("last connected model provider")),
+  );
+  await marketplace.cancel("renderer-2", replacementModel.token);
+  const old = ledger.read();
+  connectedIds.add("disconnected");
+  const reviewBoth = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: connected.lineage,
+  });
+  assert(!reviewBoth.warnings.some((warning) => warning.includes("last connected model provider")));
+  await runtime.underLifecycleLock(async () => {
+    connectedIds.delete("disconnected");
+  });
+  await assert.rejects(
+    marketplace.approve("renderer-2", reviewBoth.token),
+    /Model connections changed since review/,
+  );
+  assert.deepEqual(ledger.read(), old);
+  assert.equal(ledger.journal(), null);
+  connectedIds.add("disconnected");
+  const duringCommit = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: connected.lineage,
+  });
+  disconnectOnWithdraw = true;
+  await assert.rejects(
+    marketplace.approve("renderer-2", duringCommit.token),
+    /Model connections changed since review/,
+  );
+  assert.deepEqual(ledger.read(), old);
+  assert.equal(ledger.journal(), null);
+  disconnectOnWithdraw = false;
+  connectedIds.add("disconnected");
+  const unchanged = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: connected.lineage,
+  });
+  const done = await marketplace.approve("renderer-2", unchanged.token);
+  assert.equal(done.lineages.find((item) => item.lineage === connected.lineage).desired, "off");
 });

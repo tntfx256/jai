@@ -13,6 +13,7 @@ import {
   affectedLineages,
   type InstallerHost,
   type InstallerFaultPoint,
+  type ReviewReadinessCheck,
   type InstallPlan,
   type PluginMigrationRequest,
 } from "@jai/plugin-store/lifecycle";
@@ -105,10 +106,14 @@ export class InstalledRuntime implements InstallerHost {
       if (plan) await this.#lifecycle.execute(plan, approvalDigest(plan));
     });
   }
-  async apply(plan: InstallPlan, approvedDigest: string): Promise<void> {
+  async apply(
+    plan: InstallPlan,
+    approvedDigest: string,
+    reviewReadiness?: ReviewReadinessCheck,
+  ): Promise<void> {
     if (approvalDigest(plan) !== approvedDigest)
       throw new Error("Installation approval no longer matches this plan");
-    await this.#serial(() => this.#lifecycle.execute(plan, approvedDigest));
+    await this.#serial(() => this.#lifecycle.execute(plan, approvedDigest, reviewReadiness));
   }
   /** Retire predecessor files only after a qualifying completed Core turn used this exact binding. */
   confirmSuccessfulTurn(lineage: string, hash: string): Promise<void> {
@@ -281,6 +286,10 @@ export class InstalledRuntime implements InstallerHost {
       await this.#lifecycle.execute(plan, approvalDigest(plan));
       return this.#options.settings.snapshot();
     });
+  }
+  /** Serialize host connection mutations with installer approval and commit, without closing Core admission. */
+  underLifecycleLock<T>(operation: () => Promise<T>): Promise<T> {
+    return this.#serial(operation);
   }
   underAdmissionBarrier<T>(operation: () => Promise<T>): Promise<T> {
     return this.#serial(async () => {

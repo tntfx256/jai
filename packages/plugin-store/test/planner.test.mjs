@@ -941,36 +941,47 @@ test("newer revocation does not strand a committed journal or reactivate withdra
 });
 
 test("manual choice survives a signed pack dropping and later reinstating that choice", async () => {
-  const env = await environment();
-  try {
-    const cat = await signedCatalog(env);
-    const plugin = await cat.plugin("1.0.0", "context", (m) => {
-      m.choices.push({ kind: "context", tag: "alt@2" });
-    });
-    const p1 = cat.pack("1.0.0", [plugin]),
-      p2 = cat.pack("2.0.0", [plugin], { choices: [] }),
-      p3 = cat.pack("3.0.0", [plugin]);
-    const input = cat.publish();
-    const install = async (pack) =>
-      env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(pack)));
-    await install(p1);
-    const item = env.ledger.read().lineages[0];
-    const key = "choice:context",
-      selected = `${item.lineage}:example@1`,
-      manual = `${item.lineage}:alt@2`;
-    await env.execute(
-      prepareManualSetting(await env.context(), { key, before: selected, after: manual }),
-    );
-    await install(p2);
-    assert.equal((await env.host.settings()).values[key], manual);
-    assert(!Object.hasOwn(env.ledger.read().packs[0].baseline, key));
-    await install(p3);
-    assert.equal((await env.host.settings()).values[key], manual);
-    assert.equal(env.ledger.read().packs[0].baseline[key], selected);
-    assert(env.ledger.read().packs[0].manual.includes(key));
-    assert.equal(env.ledger.read().packs[0].status, "changed");
-  } finally {
-    await env.close();
+  for (const manualDuringGap of [false, true]) {
+    const env = await environment();
+    try {
+      const cat = await signedCatalog(env);
+      const plugin = await cat.plugin("1.0.0", "context", (m) => {
+        m.choices.push({ kind: "context", tag: "alt@2" });
+      });
+      const p1 = cat.pack("1.0.0", [plugin]),
+        p2 = cat.pack("2.0.0", [plugin], { choices: [] }),
+        p3 = cat.pack("3.0.0", [plugin]);
+      const input = cat.publish();
+      const install = async (pack) =>
+        env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(pack)));
+      await install(p1);
+      const item = env.ledger.read().lineages[0];
+      const key = "choice:context",
+        selected = `${item.lineage}:example@1`,
+        manual = `${item.lineage}:alt@2`;
+      if (!manualDuringGap)
+        await env.execute(
+          prepareManualSetting(await env.context(), { key, before: selected, after: manual }),
+        );
+      await install(p2);
+      if (manualDuringGap) {
+        assert(!Object.hasOwn(env.ledger.read().packs[0].baseline, key));
+        assert(env.ledger.read().packs[0].controlledKeys.includes(key));
+        const before = (await env.host.settings()).values[key] ?? null;
+        await env.execute(
+          prepareManualSetting(await env.context(), { key, before, after: manual }),
+        );
+      }
+      assert.equal((await env.host.settings()).values[key], manual);
+      assert(!Object.hasOwn(env.ledger.read().packs[0].baseline, key));
+      await install(p3);
+      assert.equal((await env.host.settings()).values[key], manual);
+      assert.equal(env.ledger.read().packs[0].baseline[key], selected);
+      assert(env.ledger.read().packs[0].manual.includes(key));
+      assert.equal(env.ledger.read().packs[0].status, "changed");
+    } finally {
+      await env.close();
+    }
   }
 });
 

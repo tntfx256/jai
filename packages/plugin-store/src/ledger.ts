@@ -53,6 +53,8 @@ export interface InstalledPack {
   publisherAnchors?: string[];
   /** Keys explicitly overridden by a person, including reselecting a pack default. */
   manual?: string[];
+  /** Previously controlled settings remain eligible for manual ownership while a pack omits them. */
+  controlledKeys?: string[];
   /** Retain provenance so a later pack operation cannot overwrite a manual edit. */
   baseline: Record<string, SettingValue | null>;
   prior: Record<string, SettingValue | null>;
