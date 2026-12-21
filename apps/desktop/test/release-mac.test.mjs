@@ -88,7 +88,13 @@ test("Clean Slate release inventory refuses compatibility and bundled plugin cod
   ].map((name) => ({
     name,
   }));
-  assert.doesNotThrow(() => assertCleanSlateInventory({ packages: required }));
+  const production = { packages: required, code: { fixture: false }, content: [{}] };
+  assert.doesNotThrow(() => assertCleanSlateInventory(production));
+  assert.throws(() => assertCleanSlateInventory({ packages: required }), /complete code inventory/);
+  assert.throws(
+    () => assertCleanSlateInventory({ ...production, code: { fixture: true } }),
+    /production payload/,
+  );
   for (const name of ["@jai/providers", "@tntfx/jai-core", "@jai/memory-plugin"])
     assert.throws(
       () => assertCleanSlateInventory({ packages: [...required, { name }] }),

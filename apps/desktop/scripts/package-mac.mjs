@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artifactInventory } from "./artifact-inventory.mjs";
+import { sealCleanPayload, validateCompiledOutputs } from "./artifact-code.mjs";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
 import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
 import { readMarketplaceConfig } from "../src/marketplace-config.ts";
@@ -85,12 +86,13 @@ function copyAssets(source, dest) {
   }
 }
 
-function copyCompiled(source, dest, excluded = () => false) {
+function copyCompiled(source, dest, excluded = () => false, clean = false) {
   cpSync(source, dest, {
     recursive: true,
     // Build hashes and the deferred wake programs are excluded from the public package.
     filter: (file) =>
       !excluded(file) &&
+      !(clean && file.endsWith(".map")) &&
       !/(\.d\.[cm]?ts|\.tsbuildinfo|\.sha256)$/.test(file) &&
       !/(^|\/)(jai-wake|jai-wake-helper)$/.test(file),
   });
@@ -98,7 +100,7 @@ function copyCompiled(source, dest, excluded = () => false) {
 
 // Third-party packages the workspace packages import (picomatch, ignore, yaml), with their own dependencies. They are copied from
 // the pnpm store as real directories, because the bundle has no symlinks and no install step.
-function copyDependencies(fromDir, target, copied = new Set()) {
+function copyDependencies(fromDir, target, copied = new Set(), clean = false) {
   const manifest = JSON.parse(readFileSync(path.join(fromDir, "package.json"), "utf8"));
   for (const name of Object.keys(manifest.dependencies ?? {})) {
     if (workspacePackages.includes(name) || copied.has(name)) continue;
@@ -106,9 +108,11 @@ function copyDependencies(fromDir, target, copied = new Set()) {
     const source = dependencyDirectory(fromDir, name);
     cpSync(source, path.join(target, "node_modules", name), {
       recursive: true,
-      filter: (file) => !/(^|\/)(test|tests|\.github)(\/|$)/.test(path.relative(source, file)),
+      filter: (file) =>
+        !/(^|\/)(test|tests|\.github)(\/|$)/.test(path.relative(source, file)) &&
+        !(clean && file.endsWith(".map")),
     });
-    copyDependencies(source, target, copied);
+    copyDependencies(source, target, copied, clean);
   }
 }
 
@@ -186,7 +190,18 @@ async function packageMac() {
     : undefined;
   if (appIdentity.official && !cleanConfig)
     throw new Error("Official packages require JAI_MARKETPLACE_CONFIG");
-  if (cleanConfig) readMarketplaceConfig(cleanConfig, false);
+  const config = cleanConfig ? readMarketplaceConfig(cleanConfig, false) : null;
+  const signedFixture = process.env.JAI_SIGNED_FIXTURE === "1";
+  if (
+    signedFixture &&
+    (appIdentity.official ||
+      !config ||
+      config.origin.protocol !== "https:" ||
+      !["127.0.0.1", "[::1]"].includes(config.origin.hostname))
+  )
+    throw Error(
+      "Signed fixture adapters require a separate fork with an HTTPS loopback Marketplace.",
+    );
   const rendererMode = path.join(desktop, "dist", "renderer-mode.json");
   if (
     !existsSync(rendererMode) ||
@@ -241,14 +256,29 @@ async function packageMac() {
   await enableCookieEncryption(destination);
   const target = path.join(destination, "Contents/Resources/app");
   const copiedDependencies = new Set();
-  copyCompiled(path.join(desktop, "dist"), path.join(target, "dist"));
+  if (cleanConfig) {
+    // Electron's default welcome app is not part of the shipped JAI runtime.
+    rmSync(path.join(destination, "Contents/Resources/default_app.asar"), { force: true });
+    await validateCompiledOutputs(path.join(desktop, "src"), path.join(desktop, "dist"), {
+      desktop: true,
+    });
+  }
+  copyCompiled(
+    path.join(desktop, "dist"),
+    path.join(target, "dist"),
+    () => false,
+    Boolean(cleanConfig),
+  );
   if (cleanConfig) {
     const entry = path.join(target, "dist", "main.js");
     const compiled = await require("esbuild").transform(readFileSync(entry, "utf8"), {
       loader: "js",
       format: "esm",
       target: "node26",
-      define: { __JAI_CLEAN_SLATE_PACKAGE__: "true" },
+      define: {
+        __JAI_CLEAN_SLATE_PACKAGE__: "true",
+        __JAI_SIGNED_FIXTURE__: String(signedFixture),
+      },
       minifySyntax: true,
     });
     if (
@@ -264,15 +294,21 @@ async function packageMac() {
     const source = packageDir(name),
       dest = path.join(target, "node_modules", name);
     const workspaceManifest = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8"));
-    copyCompiled(path.join(source, "dist"), path.join(dest, "dist"), (file) =>
-      Boolean(
-        cleanConfig &&
-        name === "@jai/accounts" &&
-        /\/(planner|planner-cache)\.[cm]?js(?:\.map)?$/.test(file),
-      ),
+    if (cleanConfig)
+      await validateCompiledOutputs(path.join(source, "src"), path.join(source, "dist"));
+    copyCompiled(
+      path.join(source, "dist"),
+      path.join(dest, "dist"),
+      (file) =>
+        Boolean(
+          cleanConfig &&
+          name === "@jai/accounts" &&
+          /\/(planner|planner-cache)\.[cm]?js(?:\.map)?$/.test(file),
+        ),
+      Boolean(cleanConfig),
     );
     copyAssets(path.join(source, "src"), path.join(dest, "dist"));
-    copyDependencies(source, target, copiedDependencies);
+    copyDependencies(source, target, copiedDependencies, Boolean(cleanConfig));
     if (name === "memory-retrieval") {
       cpSync(path.join(root, "LICENSE"), path.join(dest, "LICENSE"));
       cpSync(path.join(root, "NOTICE"), path.join(dest, "NOTICE"));
@@ -358,8 +394,13 @@ async function packageMac() {
   }
   // Before the signature: the signature covers Info.plist.
   setUsageDescriptions(plist);
-  if (process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
-    const inventory = await artifactInventory(destination, { requireRenderer: true });
+  if (cleanConfig) await sealCleanPayload(target, { allowFixture: signedFixture });
+  if (cleanConfig || process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
+    const inventory = await artifactInventory(destination, {
+      requireRenderer: true,
+      cleanSlate: Boolean(cleanConfig),
+      allowFixture: signedFixture,
+    });
     writeFileSync(
       path.join(destination, "Contents/Resources/JAI-ARTIFACT-INVENTORY.json"),
       JSON.stringify(inventory, null, 2) + "\n",

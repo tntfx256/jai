@@ -5,6 +5,7 @@ import { writeRendererNotices } from "./notices.mjs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { bundle, buildChunks, buildCss, design, rendererEntry, rendererShell } from "./bundle.mjs";
+import { buildInputs, writeBuildProof } from "../scripts/artifact-code.mjs";
 
 // The renderer source lives here. The build writes the Electron renderer to apps/desktop/dist (not committed)
 // The benchmark hooks (`__JAI_BENCH__`, src/mac/bench.ts) are off in the shipped app.
@@ -47,6 +48,17 @@ try {
       writeFile(join(desktop, "chunks", `${name}.js`), body),
     ),
   ]);
+  await writeBuildProof(
+    desktop,
+    "renderer-build.json",
+    buildInputs(metafiles, design, resolve(design, "../../..")),
+    [
+      "renderer.js",
+      "appearance.js",
+      "dictation-worklet.js",
+      ...Object.keys(chunks).map((name) => `chunks/${name}.js`),
+    ],
+  );
   // pdf.js's worker is its own file (the page's policy lets workers start only from the app), beside the page as pdf.worker.mjs; its fonts,
   // CMaps and decoders go in dist/pdfjs, where the main process reads them for the page (it may not fetch).
   const pdfjs = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));

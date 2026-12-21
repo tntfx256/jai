@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile, access, mkdtemp, rm, copyFile } from "node:fs/promises";
+import { readFile, writeFile, access, mkdtemp, rm, copyFile, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -104,6 +104,27 @@ export function assertCleanSlateInventory(inventory) {
     "@jai/native-shell",
   ])
     if (!names.has(required)) throw new Error(`Clean Slate release is missing ${required}`);
+  if (!inventory.code || inventory.code.fixture || !inventory.content?.length)
+    throw Error("Clean Slate release requires a production payload and complete code inventory");
+}
+
+/** Round trip the distribution with the same macOS archive tool used to create it. */
+export async function verifyReleaseArchive(archive, app, inventory, scratch) {
+  const extracted = path.join(scratch, "archive-check");
+  await execRunner("/usr/bin/ditto", ["-x", "-k", archive, extracted]);
+  const entries = await readdir(extracted);
+  if (entries.length !== 1 || entries[0] !== path.basename(app))
+    throw Error("Release ZIP contains unexpected entries outside the app bundle");
+  const archived = await artifactInventory(path.join(extracted, path.basename(app)), {
+    requireRenderer: true,
+    cleanSlate: true,
+  });
+  assertCleanSlateInventory(archived);
+  if (
+    JSON.stringify(archived.content) !== JSON.stringify(inventory.content) ||
+    JSON.stringify(archived.links) !== JSON.stringify(inventory.links)
+  )
+    throw Error("Release ZIP does not contain the exact final app inventory");
 }
 
 async function main() {
@@ -117,7 +138,9 @@ async function main() {
     if (!app.endsWith(".app")) throw Error("Expected an app bundle.");
     const code = await nestedCode(app);
     if (!code.length) throw Error("No nested Mach-O code found.");
-    console.log(JSON.stringify({ app, nestedCode: code }, null, 2));
+    const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
+    assertCleanSlateInventory(inventory);
+    console.log(JSON.stringify({ app, nestedCode: code, inventory }, null, 2));
     return;
   }
   const rehearsal = mode === "--rehearse";
@@ -196,7 +219,10 @@ async function main() {
     });
     const app = path.join(checkout, "release", "JAI.app");
     const stagedArchive = path.join(scratch, "JAI.zip");
-    const unsignedInventory = await artifactInventory(app, { requireRenderer: true });
+    const unsignedInventory = await artifactInventory(app, {
+      requireRenderer: true,
+      cleanSlate: true,
+    });
     assertCleanSlateInventory(unsignedInventory);
     if (rehearsal) {
       await nestedCode(app);
@@ -204,8 +230,9 @@ async function main() {
     } else {
       await releaseMac({ app, identity, notaryProfile, archive: stagedArchive });
     }
-    const inventory = await artifactInventory(app, { requireRenderer: true });
+    const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
     assertCleanSlateInventory(inventory);
+    await verifyReleaseArchive(stagedArchive, app, inventory, scratch);
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);
     created.push(archive);
