@@ -452,7 +452,7 @@ try {
   // Keep provider credentials across removal/reinstall, then delete only that retained lineage.
   const provider = await installed("jai/openrouter");
   const providerRemoval = await lifecycle("remove", provider.lineage);
-  assert.ok(providerRemoval.warnings.some((warning) => /last model provider/.test(warning)));
+  assert.ok(providerRemoval.warnings.some((warning) => /last (?:connected )?model provider/.test(warning)));
   await approve(providerRemoval);
   assert.equal((await readiness()).modelsConnected, false);
   await approve(await prepare(entry("jai/openrouter")));
