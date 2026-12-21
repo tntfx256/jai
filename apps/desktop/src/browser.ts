@@ -1080,6 +1080,10 @@ export type Dispatched = {
   params: Record<string, unknown>;
   /** When it was sent (the manager's clock). */
   at: number;
+  /** A measured click can be reported in its frame or view coordinates by Electron. */
+  point?: NativeMovePoint;
+  begun?: boolean;
+  claimed?: boolean;
 };
 /** An input event as the page reports it before handling it: Electron's `before-input-event` and `before-mouse-event`. */
 export type PageInput =
@@ -1288,19 +1292,44 @@ type NativeMoveObservation = {
   ambiguous: boolean;
 };
 
+function mouseAtPoint(event: PageInput["event"], point: NativeMovePoint): boolean {
+  const { x, y, localX, localY, sessionX, sessionY, viewX, viewY } = point;
+  const near = (a: unknown, b: number) => typeof a === "number" && Math.abs(a - b) <= 1;
+  return (
+    (near(event.x, x) && near(event.y, y)) ||
+    (near(event.x, localX) && near(event.y, localY)) ||
+    (near(event.x, sessionX) && near(event.y, sessionY)) ||
+    (near(event.x, viewX) && near(event.y, viewY))
+  );
+}
+
+/** While the inspector is off, only a started, matching press may reach the page.
+ * A same-button event elsewhere is not proof of an agent's input. */
+function claimPointingPress(pending: readonly Dispatched[], input: PageInput): boolean {
+  if (input.kind !== "mouse") return false;
+  const matched = pending.find((sent) => {
+    if (!sent.begun || sent.claimed) return false;
+    if (isDispatched([sent], input)) return true;
+    return (
+      sent.point !== undefined &&
+      mouseAtPoint(input.event, sent.point) &&
+      isDispatched([sent], {
+        kind: "mouse",
+        event: { ...input.event, x: sent.params.x, y: sent.params.y },
+      })
+    );
+  });
+  if (!matched) return false;
+  matched.claimed = true;
+  return true;
+}
+
 /** Accept at most the first native move at one of its mapped coordinates. Electron may omit
  * native events, so the driver must always obtain the separate trusted isolated-world receipt. */
 function observeNativeInput(probe: NativeMoveObservation, input: PageInput): boolean {
   const { event } = input;
-  const { x, y, localX, localY, sessionX, sessionY, viewX, viewY } = probe.point;
-  const near = (a: unknown, b: number) => typeof a === "number" && Math.abs(a - b) <= 1;
   const expected =
-    input.kind === "mouse" &&
-    event.type === "mouseMove" &&
-    ((near(event.x, x) && near(event.y, y)) ||
-      (near(event.x, localX) && near(event.y, localY)) ||
-      (near(event.x, sessionX) && near(event.y, sessionY)) ||
-      (near(event.x, viewX) && near(event.y, viewY)));
+    input.kind === "mouse" && event.type === "mouseMove" && mouseAtPoint(event, probe.point);
   if (probe.started && !probe.observed && !probe.ambiguous && expected) {
     probe.observed = true;
     return true;
@@ -2931,10 +2960,12 @@ export function createBrowserManager(deps: Deps) {
    * page reports it before the command is answered, so it is still in `dispatched`): an event that differs from every one of those in
    * what it is, where it is or which key it is, is the person's, even while the agent is sending.
    */
-  function inputIsOurs(agent: Agent, input: PageInput): boolean {
+  function inputIsOurs(agent: Agent, input: PageInput, pointingPress = false): boolean {
     return agent.moveObservation
       ? observeNativeInput(agent.moveObservation, input)
-      : isDispatched(agent.dispatched, input) || mouseInFlight(agent.dispatched, input, now());
+      : pointingPress
+        ? claimPointingPress(agent.dispatched, input)
+        : isDispatched(agent.dispatched, input) || mouseInFlight(agent.dispatched, input, now());
   }
   function used(agent: Agent, input: PageInput, ours = inputIsOurs(agent, input)) {
     if (!ours) {
@@ -3128,6 +3159,7 @@ export function createBrowserManager(deps: Deps) {
     };
     let turn: InputTurn | null = null;
     let observation: MoveObservation | null = null;
+    let pressPoint: NativeMovePoint | undefined;
     return {
       beginInputTurn: () => {
         if (turn) throw new Error("a browser input turn is already running");
@@ -3152,6 +3184,7 @@ export function createBrowserManager(deps: Deps) {
             if (released) return;
             released = true;
             if (turn === held) turn = null;
+            pressPoint = undefined;
             pointer?.resume();
           },
         };
@@ -3160,6 +3193,7 @@ export function createBrowserManager(deps: Deps) {
       },
       observeMove: (point): MoveObservation => {
         if (agent.moveObservation) throw new Error("a browser move is already being observed");
+        pressPoint = undefined;
         const probe: NativeMoveObservation = {
           point,
           started: false,
@@ -3170,7 +3204,10 @@ export function createBrowserManager(deps: Deps) {
         const observed: MoveObservation = {
           current: () => agent.moveObservation === probe && !probe.ambiguous,
           release: () => {
-            if (agent.moveObservation === probe) agent.moveObservation = null;
+            if (agent.moveObservation === probe) {
+              if (probe.started && !probe.ambiguous) pressPoint = probe.point;
+              agent.moveObservation = null;
+            }
             if (observation === observed) observation = null;
           },
         };
@@ -3216,6 +3253,17 @@ export function createBrowserManager(deps: Deps) {
         const input = method.startsWith("Input.");
         if (input) agent.chooser?.agent();
         const send = () => {
+          if (dispatch) {
+            dispatch.begun = true;
+            dispatch.at = now();
+            if (
+              pressPoint &&
+              dispatch.method === "Input.dispatchMouseEvent" &&
+              dispatch.params.x === pressPoint.x &&
+              dispatch.params.y === pressPoint.y
+            )
+              dispatch.point = pressPoint;
+          }
           if (
             method === "Input.dispatchMouseEvent" &&
             (params as { type?: string })?.type === "mouseMoved" &&
@@ -4063,10 +4111,11 @@ export function createBrowserManager(deps: Deps) {
       "before-mouse-event",
       (event: { preventDefault(): void }, mouse: Record<string, unknown>) => {
         const input: PageInput = { kind: "mouse", event: mouse };
-        const theirs = !tab.agent || !inputIsOurs(tab.agent, input);
+        const pointingPress = Boolean(tab.pointer?.paused && PRESSES.has(String(mouse.type)));
+        const theirs = !tab.agent || !inputIsOurs(tab.agent, input, pointingPress);
         // They are pointing, and the inspector has let go of the mouse for the agent: a press meant as a pick would press what is under
         // it instead, so it is dropped. Their moves and the wheel still reach the page.
-        if (theirs && tab.pointer?.paused && PRESSES.has(String(mouse.type))) {
+        if (theirs && pointingPress) {
           event.preventDefault();
           return;
         }

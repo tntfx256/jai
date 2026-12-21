@@ -131,6 +131,7 @@ export type PointerOptions = {
 
 /** After the agent's last mouse command, how long the inspector waits before it takes the mouse again. */
 export const RESUME_MS = 300;
+const RESTORE_LIMIT_MS = 2_000;
 
 export type Pointer = {
   /** Attaches (the debugger is shared with an agent's session that has the tab) and turns the engine's inspector on. */
@@ -204,9 +205,12 @@ export function createPointer(options: PointerOptions): Pointer {
   /** The agent's mouse commands not answered yet, and the timer that gives the inspector the mouse back after the last. */
   let paused = 0;
   let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+  let restoreDeadline: ReturnType<typeof setTimeout> | null = null;
+  let restoreGeneration = 0;
+  let restoring = false;
   /** The inspector letting go of the mouse: every command that waits for it waits for the same answer, so they go out in their order. */
   let letGo: Promise<void> | null = null;
-  const agentHasMouse = () => paused > 0 || resumeTimer !== null;
+  const agentHasMouse = () => paused > 0 || resumeTimer !== null || restoring;
 
   // A frame session that went is never sent anything (browser-cdp.ts: a command to a session in its own detach turn ends the app): the
   // continuation of a command that settled after it went is refused here, at once.
@@ -349,7 +353,7 @@ export function createPointer(options: PointerOptions): Pointer {
     // Pointing may end, or the frame go, between these: nothing is turned on again after that.
     const still = () => active && (!session || frames.has(session));
     await send("DOM.enable", undefined, session);
-    if (!still()) return;
+    if (!still() || agentHasMouse()) return;
     await send("Overlay.enable", undefined, session);
     if (still() && !agentHasMouse())
       await send(
@@ -357,6 +361,58 @@ export function createPointer(options: PointerOptions): Pointer {
         { mode: "searchForNode", highlightConfig: HIGHLIGHT },
         session,
       );
+  }
+
+  function cancelRestore() {
+    restoreGeneration++;
+    if (restoreDeadline) clearTimeout(restoreDeadline);
+    restoreDeadline = null;
+    restoring = false;
+  }
+
+  /** Suppress person presses until each live inspector has acknowledged being rearmed.
+   * An older restoration must never rearm after a new agent pause. */
+  function restoreInspector() {
+    restoring = true;
+    const generation = ++restoreGeneration;
+    const live = () => active && paused === 0 && generation === restoreGeneration;
+    const fail = () => {
+      if (!live()) return;
+      restoreGeneration++;
+      if (restoreDeadline) clearTimeout(restoreDeadline);
+      restoreDeadline = null;
+      // Keep suppressing presses when CDP does not prove that the inspector has the mouse.
+      options.onHover({ refused: "Could not resume pointing. Press Escape to stop pointing." });
+    };
+    restoreDeadline = setTimeout(fail, RESTORE_LIMIT_MS);
+    const restore = async () => {
+      const restored = new Set<string>();
+      while (live()) {
+        const pending = sessions().filter((session) => !restored.has(session));
+        if (pending.length === 0) {
+          cancelRestore();
+          return;
+        }
+        await Promise.all(
+          pending.map(async (session) => {
+            const present = () => !session || frames.has(session);
+            try {
+              await send("Overlay.enable", undefined, session);
+              if (!live() || !present()) return;
+              await send(
+                "Overlay.setInspectMode",
+                { mode: "searchForNode", highlightConfig: HIGHLIGHT },
+                session,
+              );
+              restored.add(session);
+            } catch (error) {
+              if (present()) throw error;
+            }
+          }),
+        );
+      }
+    };
+    void restore().catch(fail);
   }
   /** After a pick the engine's inspector is off in the session that picked: on again everywhere, so the next can be picked. */
   function rearm() {
@@ -455,6 +511,7 @@ export function createPointer(options: PointerOptions): Pointer {
     hoverSeq++;
     if (resumeTimer) clearTimeout(resumeTimer);
     resumeTimer = null;
+    cancelRestore();
     dbg.removeListener("message", onMessage);
     dbg.removeListener("detach", onDetach);
     if (detach)
@@ -574,6 +631,7 @@ export function createPointer(options: PointerOptions): Pointer {
       paused++;
       if (resumeTimer) clearTimeout(resumeTimer);
       resumeTimer = null;
+      cancelRestore();
       if (!active) return Promise.resolve();
       // The person's own presses are dropped meanwhile (browser.ts, `before-mouse-event`): `Input.setIgnoreInputEvents` would drop the
       // agent's too (measured 2026-12-10).
@@ -594,19 +652,7 @@ export function createPointer(options: PointerOptions): Pointer {
         resumeTimer = null;
         if (!active || paused > 0) return;
         letGo = null;
-        for (const session of sessions())
-          void Promise.resolve(send("Overlay.enable", undefined, session))
-            .then(() =>
-              // Pointing may have ended, or the agent taken the mouse again, while the overlay came back.
-              active && !agentHasMouse()
-                ? send(
-                    "Overlay.setInspectMode",
-                    { mode: "searchForNode", highlightConfig: HIGHLIGHT },
-                    session,
-                  )
-                : undefined,
-            )
-            .catch(() => {});
+        restoreInspector();
       }, RESUME_MS);
     },
   };

@@ -35,6 +35,7 @@ test(
       0,
       "the person's click while the agent has the mouse presses nothing",
     );
+    assert.equal(r.buysInRestore, 0, "a click before the inspector is restored presses nothing");
     // After it, the inspector has the mouse again.
     assert.equal(r.personPick, "$19 / month");
     assert.equal(r.attachedAfter, true, "the agent's session keeps the debugger after the pick");

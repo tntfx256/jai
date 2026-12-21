@@ -105,24 +105,74 @@ app.whenReady().then(async () => {
     };
     if (!tap) result.read.body = read.body;
     const before = picked().length;
-    const sentBefore = h.commands.length;
+    const debug = contents().debugger;
+    const send = debug.sendCommand.bind(debug);
+    const inputAck = Promise.withResolvers();
+    const restoreAck = Promise.withResolvers();
+    let delivered = 0;
+    let restoring = false;
+    let restored = false;
+    // Hold the host-side acknowledgements only after the genuine CDP press and release have
+    // reached Electron. This makes the person's concurrent, different-coordinate input deterministic.
+    debug.sendCommand = (method, params, ...rest) => {
+      const sent = send(method, params, ...rest);
+      if (
+        method === "Input.dispatchMouseEvent" &&
+        (params.type === "mousePressed" || params.type === "mouseReleased") &&
+        delivered < 2
+      ) {
+        return sent.then(async (value) => {
+          delivered++;
+          await inputAck.promise;
+          return value;
+        });
+      }
+      if (method === "Overlay.enable" && delivered === 2 && !restored) {
+        return sent.then(async (value) => {
+          restoring = true;
+          await restoreAck.promise;
+          return value;
+        });
+      }
+      if (method === "Overlay.setInspectMode" && params.mode === "searchForNode" && restoring) {
+        return sent.then((value) => {
+          restored = true;
+          return value;
+        });
+      }
+      return sent;
+    };
+    const buy = async () => {
+      contents().sendInputEvent({
+        type: "mouseDown",
+        x: 300,
+        y: 120,
+        button: "left",
+        clickCount: 1,
+      });
+      contents().sendInputEvent({ type: "mouseUp", x: 300, y: 120, button: "left", clickCount: 1 });
+      await wait(100);
+      return contents().executeJavaScript("window.buys ?? 0");
+    };
     const clicking = tap ? call.click({ n: Number(tap[1]) }) : Promise.resolve(null);
-    // The person presses Buy just after the agent's press, while the inspector has let go of the mouse for the agent: their press is
-    // dropped, neither a pick nor a press of Buy.
-    await h.until(
-      () =>
-        h.commands
-          .slice(sentBefore)
-          .some(
-            (c) => c.method === "Input.dispatchMouseEvent" && c.params?.type === "mouseReleased",
-          ),
-      5000,
-    );
-    contents().sendInputEvent({ type: "mouseDown", x: 300, y: 120, button: "left", clickCount: 1 });
-    contents().sendInputEvent({ type: "mouseUp", x: 300, y: 120, button: "left", clickCount: 1 });
-    const clicked = await clicking;
-    await wait(100);
-    result.buysInPause = await contents().executeJavaScript("window.buys ?? 0");
+    let clicked;
+    try {
+      if (!(await h.until(() => delivered === 2, 5000)))
+        throw new Error("agent input not delivered");
+      result.buysInPause = await buy();
+      inputAck.resolve();
+      // The inspector is restoring, but the host has not yet received the enable acknowledgement.
+      if (!(await h.until(() => restoring, 5000))) throw new Error("inspector did not restore");
+      result.buysInRestore = await buy();
+      restoreAck.resolve();
+      clicked = await clicking;
+      if (!(await h.until(() => restored, 5000)))
+        throw new Error("inspector restore not delivered");
+    } finally {
+      inputAck.resolve();
+      restoreAck.resolve();
+      debug.sendCommand = send;
+    }
     result.agentClick = {
       outcome: clicked?.outcome,
       isError: clicked?.isError ?? false,
