@@ -48,6 +48,9 @@ export interface InstalledPack {
   status: "installed" | "changed" | "withdrawn";
   entry?: CatalogEntry;
   publisherProof?: string;
+  publisherAnchors?: string[];
+  /** Keys explicitly overridden by a person, including reselecting a pack default. */
+  manual?: string[];
   /** Retain provenance so a later pack operation cannot overwrite a manual edit. */
   baseline: Record<string, SettingValue | null>;
   prior: Record<string, SettingValue | null>;
@@ -58,6 +61,8 @@ export interface InstalledState {
   packs: InstalledPack[];
   rollback?: {
     prior: { lineages: PluginLineage[]; packs: InstalledPack[] };
+    /** Scoped facts from the update commit. Missing on older pending records. */
+    expected?: { lineages: PluginLineage[]; packs: InstalledPack[] };
     settings: SettingsChange[];
     waiting: string[];
     expectedRevision: number;
@@ -89,6 +94,7 @@ export interface MarketplacePollState {
   indexCheckedAt: number | null;
   revocationsCheckedAt: number | null;
   observed: Record<string, number>;
+  incompatible?: { apiVersion: string; hashes: string[] };
 }
 export interface DurableSettings {
   revision: string;
@@ -118,6 +124,8 @@ export interface InstallJournal {
   settings: SettingsChange[];
   staged: StagedVersion[];
   retire: { lineage: string; sha256: string }[];
+  deleteData?: { lineage: string; id: string }[];
+  completedDeletions?: string[];
   committedSettings?: DurableSettings;
   effects?: string[];
   completedEffects?: string[];
@@ -231,6 +239,16 @@ export class InstalledLedger {
       }
       const schema = this.db.prepare("PRAGMA user_version").get()?.user_version;
       if (schema !== 1) throw new Error("Unsupported installed ledger version");
+      this.db.exec(
+        "CREATE TABLE IF NOT EXISTS marketplace_activity (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, action TEXT NOT NULL, label TEXT NOT NULL, detail TEXT)",
+      );
+      if (
+        !this.db
+          .prepare("PRAGMA table_info(marketplace_activity)")
+          .all()
+          .some((column) => column.name === "detail")
+      )
+        this.db.exec("ALTER TABLE marketplace_activity ADD COLUMN detail TEXT");
       // Validate that this is an intact initialized ledger. Never recreate missing trust on repair.
       this.read();
       const trusted = this.trust();
@@ -370,9 +388,81 @@ export class InstalledLedger {
     });
   }
 
-  clear(id: string): void {
+  activity() {
+    return this.db
+      .prepare(
+        "SELECT id, at, action, label, detail FROM marketplace_activity ORDER BY id DESC LIMIT 200",
+      )
+      .all() as unknown as {
+      id: number;
+      at: number;
+      action: string;
+      label: string;
+      detail: string | null;
+    }[];
+  }
+
+  clear(id: string, at = Date.now()): void {
     this.transaction(() => {
-      if (this.journal()?.id !== id) throw new Error("Journal operation changed");
+      const journal = this.journal();
+      if (journal?.id !== id) throw new Error("Journal operation changed");
+      if (journal.phase === "effects" && journal.notified) {
+        const append = this.db.prepare(
+          "INSERT INTO marketplace_activity (at, action, label, detail) VALUES (?, ?, ?, ?)",
+        );
+        for (const item of journal.next.lineages) {
+          const prior = journal.old.lineages.find((old) => old.lineage === item.lineage);
+          const action =
+            !item.retained && prior?.retained
+              ? "Deleted data"
+              : !item.current && prior?.current
+                ? "Removed"
+                : item.status === "revoked" && prior?.status !== "revoked"
+                  ? "Withdrawn"
+                  : item.current && !prior?.current
+                    ? "Installed"
+                    : item.current && item.current.sha256 !== prior?.current?.sha256
+                      ? "Changed version"
+                      : item.desired !== prior?.desired
+                        ? item.desired === "on"
+                          ? "Enabled"
+                          : "Disabled"
+                        : item.approvalHash !== prior?.approvalHash
+                          ? "Changed approval"
+                          : JSON.stringify(item.owners) !== JSON.stringify(prior?.owners)
+                            ? "Changed owners"
+                            : null;
+          if (action)
+            append.run(
+              at,
+              action,
+              item.id,
+              `Version: ${prior?.current?.version ?? "None"} → ${item.current?.version ?? "None"} · Owners: ${prior?.owners.length ?? 0} → ${item.owners.length}`,
+            );
+        }
+        for (const pack of journal.next.packs) {
+          const prior = journal.old.packs.find((item) => item.key === pack.key);
+          if (JSON.stringify(prior) !== JSON.stringify(pack))
+            append.run(
+              at,
+              prior ? "Changed pack" : "Installed pack",
+              pack.pack.id,
+              `Version: ${prior?.pack.version ?? "None"} → ${pack.pack.version} · ${pack.pack.members.length} members`,
+            );
+        }
+        for (const prior of journal.old.packs) {
+          if (!journal.next.packs.some((item) => item.key === prior.key))
+            append.run(
+              at,
+              "Removed pack",
+              prior.pack.id,
+              `${prior.pack.version} · ${prior.pack.members.length} members`,
+            );
+        }
+        this.db.exec(
+          "DELETE FROM marketplace_activity WHERE id NOT IN (SELECT id FROM marketplace_activity ORDER BY id DESC LIMIT 1000)",
+        );
+      }
       this.db.exec("DELETE FROM journal");
     });
   }

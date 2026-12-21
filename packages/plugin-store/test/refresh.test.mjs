@@ -48,6 +48,8 @@ test("poll schedule, persisted first-observed update delay and independent revoc
     proof: { policy: "ed25519", sha256: "c".repeat(64) },
   };
   const updated = { ...entry, version: "2.0.0", sha256: "d".repeat(64) };
+  const packEntry = { ...entry, kind: "pack", id: "example/setup", sha256: "e".repeat(64) };
+  const packUpdate = { ...packEntry, version: "2.0.0", sha256: "f".repeat(64) };
   const deleg = signDocument(
     "delegation",
     json({
@@ -75,7 +77,7 @@ test("poll schedule, persisted first-observed update delay and independent revoc
       epoch: 1,
       sequence: 1,
       revocations: { epoch: 1, sequence: 1, sha256: digest(first.bytes) },
-      entries: [entry, updated],
+      entries: [entry, updated, packEntry, packUpdate],
       ...dates,
     }),
     delegate.privateKey,
@@ -108,7 +110,26 @@ test("poll schedule, persisted first-observed update delay and independent revoc
     };
     const next = {
       revision: 1,
-      packs: [],
+      packs: [
+        {
+          key: newLineage(),
+          status: "installed",
+          entry: packEntry,
+          pack: {
+            format: 1,
+            source: "marketplace",
+            id: packEntry.id,
+            version: packEntry.version,
+            label: "Pack",
+            line: "Pack",
+            members: [{ id: entry.id, version: entry.version, sha256: entry.sha256, identity }],
+            choices: [],
+            settings: [],
+          },
+          baseline: {},
+          prior: {},
+        },
+      ],
       lineages: [
         {
           lineage,
@@ -157,6 +178,8 @@ test("poll schedule, persisted first-observed update delay and independent revoc
     let result = await service.refresh();
     assert.equal(result.updates[0].badge, false);
     assert.equal(result.updates[0].firstObserved, start);
+    assert.equal(result.updates[1].kind, "pack");
+    assert.equal(result.updates[1].badge, false);
     assert.equal(calls.filter((path) => path.startsWith("/store/v1/index")).length, 2);
     now += 60 * 60 * 1000;
     await service.refresh();
@@ -165,10 +188,15 @@ test("poll schedule, persisted first-observed update delay and independent revoc
     result = await service.refresh();
     assert.equal(result.updates[0].badge, false);
     assert.equal(calls.filter((path) => path.startsWith("/store/v1/index")).length, 2);
-    now += 60 * 60 * 1000;
+    now += 60 * 60 * 1000 - 1;
+    result = await service.refresh();
+    assert(result.updates.every((item) => !item.badge));
+    now += 1;
     service = new MarketplaceRefresh(ledger, config); // restart preserves first-observed time
     result = await service.refresh();
     assert.equal(result.updates[0].badge, true);
+    assert.equal(result.updates[1].badge, true);
+    assert.equal(result.updates[1].firstObserved, start);
     assert.equal(result.updates[0].firstObserved, start);
     revocations = signDocument(
       "revocations",

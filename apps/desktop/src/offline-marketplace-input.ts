@@ -7,6 +7,7 @@ import type {
   OfflineMarketplaceProof,
   SignedDocument,
 } from "@jai/plugin-api/marketplace";
+import { parsePack } from "@jai/plugin-store/pack";
 import { digest } from "@jai/plugin-store/json";
 import { acceptMarketplaceMetadata } from "@jai/plugin-store/verify";
 import type { TrustState } from "@jai/plugin-store/trust";
@@ -27,7 +28,7 @@ export interface OfflineMember {
 }
 export interface OfflineBatch {
   members: OfflineMember[];
-  pack?: { bytes: Uint8Array; proof: OfflineMarketplaceProof };
+  pack?: { bytes: Uint8Array; proof?: OfflineMarketplaceProof; continuity?: Uint8Array };
 }
 
 const metadataFilename = /^(delegation|index|revocations)(?: \(\d+\))?\.(json|sig)$/i;
@@ -173,6 +174,13 @@ export async function readOfflineMarketplaceFiles(
         entry.size === archive.bytes.length &&
         entry.sha256 === archive.hash,
     );
+    if (!matching.length && archive.kind === "pack") {
+      const personal = parsePack(archive.bytes);
+      if (personal.source !== "personal" || pack)
+        throw new Error("A selected pack does not match the signed Marketplace catalog.");
+      pack = { bytes: archive.bytes };
+      continue;
+    }
     if (matching.length !== 1)
       throw new Error("A selected archive does not match the signed Marketplace catalog.");
     const [entry] = matching;
@@ -186,7 +194,7 @@ export async function readOfflineMarketplaceFiles(
     const detached = { ...metadata, publisherProof };
     if (entry.kind === "pack") {
       if (pack) throw new Error("Import one Marketplace pack at a time.");
-      pack = { bytes: archive.bytes, proof: detached };
+      pack = { bytes: archive.bytes, proof: detached, continuity };
     } else {
       members.push({
         id: entry.id,

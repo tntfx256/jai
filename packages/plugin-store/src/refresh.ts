@@ -13,6 +13,7 @@ const BADGE_DELAY = 12 * HOUR;
 const METADATA_LIMIT = 4 * 1024 * 1024;
 
 export interface MarketplaceUpdate {
+  kind: "plugin" | "pack";
   lineage: string;
   entry: CatalogEntry;
   firstObserved: number;
@@ -98,22 +99,41 @@ function updateKey(lineage: string, entry: CatalogEntry) {
 
 function observeUpdates(
   ledger: InstalledLedger,
-  index: MarketplaceIndex,
+  index: Pick<MarketplaceIndex, "entries">,
   poll: MarketplacePollState,
   now: number,
 ) {
   const updates: MarketplaceUpdate[] = [];
   const observed: Record<string, number> = {};
   const trust = ledger.trust();
-  for (const installed of ledger.read().lineages) {
-    if (!installed.current?.entry || !installed.identity || installed.status === "revoked")
-      continue;
+  const state = ledger.read();
+  const installedEntries = [
+    ...state.lineages
+      .filter((item) => item.current?.entry && item.identity && item.status !== "revoked")
+      .map((item) => ({
+        kind: "plugin" as const,
+        lineage: item.lineage,
+        id: item.id,
+        version: item.current!.version,
+        identity: item.identity!,
+      })),
+    ...state.packs
+      .filter((item) => item.entry && item.status !== "withdrawn")
+      .map((item) => ({
+        kind: "pack" as const,
+        lineage: item.key,
+        id: item.pack.id,
+        version: item.pack.version,
+        identity: item.entry!.identity,
+      })),
+  ];
+  for (const installed of installedEntries) {
     const candidates = index.entries
       .filter((entry) => {
         if (
-          entry.kind !== "plugin" ||
+          entry.kind !== installed.kind ||
           entry.id !== installed.id ||
-          !semver.gt(entry.version, installed.current!.version)
+          !semver.gt(entry.version, installed.version)
         )
           return false;
         try {
@@ -130,6 +150,7 @@ function observeUpdates(
     const firstObserved = Math.min(poll.observed[key] ?? now, now);
     observed[key] = firstObserved;
     updates.push({
+      kind: installed.kind,
       lineage: installed.lineage,
       entry,
       firstObserved,
@@ -158,6 +179,16 @@ export class MarketplaceRefresh {
     this.options = options;
   }
 
+  updatesFor(entries: CatalogEntry[]) {
+    const poll = this.ledger.pollState();
+    const result = observeUpdates(this.ledger, { entries }, poll, this.options.now());
+    if (JSON.stringify(poll.observed) !== JSON.stringify(result.observed)) {
+      poll.observed = result.observed;
+      this.ledger.writePollState(poll);
+    }
+    return result.updates;
+  }
+
   currentProof() {
     return this.proof ? structuredClone(this.proof) : null;
   }
@@ -180,7 +211,13 @@ export class MarketplaceRefresh {
           return { index: null, updates: [] };
         }
         const observed = this.index && observeUpdates(this.ledger, this.index, poll, now);
-        if (observed) this.updates = observed.updates;
+        if (observed) {
+          this.updates = observed.updates;
+          if (JSON.stringify(poll.observed) !== JSON.stringify(observed.observed)) {
+            poll.observed = observed.observed;
+            this.ledger.writePollState(poll);
+          }
+        }
         return { index: this.index, updates: this.updates };
       }
       // Revocations are independent of an available index. Accept them before fetching the index.

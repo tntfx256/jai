@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPairSync } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, realpath, rm, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,7 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   const settingsDb = new DatabaseSync(join(profile, "settings.sqlite"));
   const settings = new InstallSettings(settingsDb);
   const publications = [];
+  const deleted = [];
   const runtime = new InstalledRuntime({
     ledger,
     settings,
@@ -38,6 +39,9 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     publish: (_state, _values, ready) => publications.push(ready),
     withdraw: () => {},
     authorizeJournal: () => {},
+    deleteLineageData: async (target) => {
+      deleted.push(target);
+    },
     onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
   });
   const marketplace = new PluginMarketplace({
@@ -88,4 +92,32 @@ test("native local selection needs one exact renderer-bound review, and Off reta
   assert.equal(enabled.lineages[0].status, "ready");
   assert.equal(enabled.lineages[0].lineage, item.lineage);
   assert.equal(enabled.lineages[0].hash, item.hash);
+  const originalData = join(profile, "plugins-data", item.lineage, "canary");
+  await writeFile(originalData, "preserved", { mode: 0o600 });
+  const replacement = await marketplace.prepareLocalSelection("renderer-2", archive, false);
+  assert.equal(replacement.plugins.length, 2);
+  assert(replacement.warnings.some((warning) => warning.includes("replacement")));
+  assert.equal(marketplace.listInstalled().lineages[0].lineage, item.lineage);
+  await marketplace.approve("renderer-2", replacement.token);
+  const next = marketplace.listInstalled().lineages[0];
+  assert.notEqual(next.lineage, item.lineage);
+  assert.equal(await readFile(originalData, "utf8"), "preserved");
+  const otherData = join(profile, "plugins-data", next.lineage, "canary");
+  await writeFile(otherData, "other", { mode: 0o600 });
+  await assert.rejects(
+    marketplace.prepareLifecycle("renderer-2", { kind: "delete-data", target: next.lineage }),
+    /Remove all owners/,
+  );
+  const deletion = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "delete-data",
+    target: item.lineage,
+  });
+  assert.deepEqual(deletion.deleteData, [item.id]);
+  assert.equal(await readFile(originalData, "utf8"), "preserved");
+  await marketplace.approve("renderer-2", deletion.token);
+  await assert.rejects(readFile(originalData), { code: "ENOENT" });
+  assert.equal(await readFile(otherData, "utf8"), "other");
+  assert.deepEqual(deleted, [{ lineage: item.lineage, id: item.id }]);
+  assert(marketplace.listInstalled().activity.some((entry) => entry.action === "Deleted data"));
+  assert(!marketplace.listInstalled().retained.some((entry) => entry.lineage === item.lineage));
 });

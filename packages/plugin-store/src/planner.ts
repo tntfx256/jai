@@ -55,6 +55,16 @@ interface PrepareContext {
 interface PackInput {
   bytes: Uint8Array;
   proof?: OfflineMarketplaceProof;
+  continuity?: Uint8Array;
+}
+
+/** A preparation can discover an exact conflicting lineage before presenting the replacement review. */
+export class ReplacementRequired extends Error {
+  readonly lineage: string;
+  constructor(lineage: string) {
+    super("Explicit publisher/local replacement required");
+    this.lineage = lineage;
+  }
 }
 
 function removeOwner(lineage: PluginLineage, owner: string) {
@@ -157,7 +167,10 @@ async function installMember(
   if (identity) {
     lineage = plan.next.lineages.find(
       (item) =>
-        item.id === artifact.manifest.id && item.identity && sameIdentity(item.identity, identity),
+        item.retained &&
+        item.id === artifact.manifest.id &&
+        item.identity &&
+        sameIdentity(item.identity, identity),
     );
     if (
       !lineage &&
@@ -184,6 +197,7 @@ async function installMember(
   } else if (input.source !== "marketplace" && input.reuseLineage) {
     lineage = plan.next.lineages.find(
       (item) =>
+        item.retained &&
         item.lineage === input.reuseLineage &&
         item.id === artifact.manifest.id &&
         item.identity === null,
@@ -197,8 +211,7 @@ async function installMember(
       throw new Error("Local lineage source changed");
   }
   if (active && lineage?.lineage !== active.lineage) {
-    if (!replacements.has(active.lineage))
-      throw new Error("Explicit publisher/local replacement required");
+    if (!replacements.has(active.lineage)) throw new ReplacementRequired(active.lineage);
     for (const owner of active.owners) {
       removeOwner(active, owner);
       const pack = plan.next.packs.find((item) => item.key === owner);
@@ -254,6 +267,18 @@ async function installMember(
   lineage.approvalHash = artifact.sha256;
   lineage.desired = manuallyOff ? "off" : "on";
   lineage.status = "inactive";
+  if (owner === "user" && current) {
+    for (const pack of plan.next.packs) {
+      if (
+        lineage.owners.includes(pack.key) &&
+        pack.status !== "withdrawn" &&
+        pack.pack.members.some(
+          (member) => member.id === lineage.id && member.sha256 !== artifact.sha256,
+        )
+      )
+        pack.status = "changed";
+    }
+  }
   plan.artifacts.push({
     lineage: lineage.lineage,
     bytes: Buffer.from(input.bytes),
@@ -270,6 +295,7 @@ export async function prepareInstallation(
   replacements = new Set<string>(),
 ): Promise<InstallPlan> {
   const plan = basePlan(context);
+  reconcileRollback(context, plan);
   if (
     inputs.length > 128 ||
     inputs.some((input) => input.bytes.length > ARCHIVE_LIMIT) ||
@@ -284,6 +310,7 @@ export async function prepareInstallation(
   let pack: PluginPack | undefined;
   let packEntry: CatalogEntry | undefined;
   let oldPack = undefined as InstalledState["packs"][number] | undefined;
+  let packAnchors: string[] | undefined;
   let owner = "user";
   if (packInput) {
     const bytes = Buffer.from(packInput.bytes);
@@ -309,13 +336,25 @@ export async function prepareInstallation(
       versions.map((version) => ({ entry: version.entry!, manifest: version.manifest })),
     );
     oldPack = plan.next.packs.find((item) => item.pack.id === pack!.id);
-    if (
-      oldPack &&
-      (oldPack.pack.source !== pack.source ||
-        (packEntry &&
-          (!oldPack.entry || !sameIdentity(oldPack.entry.identity, packEntry.identity))))
-    )
+    if (oldPack && oldPack.pack.source !== pack.source)
       throw new Error("Pack publisher changed; remove explicitly before reinstall");
+    if (oldPack?.entry && packEntry) {
+      packAnchors = oldPack.publisherAnchors;
+      if (!sameIdentity(oldPack.entry.identity, packEntry.identity)) {
+        if (!packInput.continuity)
+          throw new Error("Pack publisher changed; remove explicitly before reinstall");
+        assertNotRevoked(context.trust, oldPack.entry);
+        await ed25519PublisherVerifier.verifyContinuity(
+          oldPack.entry.identity,
+          packEntry.identity,
+          packEntry,
+          packInput.continuity,
+        );
+        packAnchors = [...new Set([...(packAnchors ?? []), oldPack.entry.identity.keyId])];
+      }
+    } else if (oldPack && packEntry) {
+      throw new Error("Pack publisher changed; remove explicitly before reinstall");
+    }
     if (oldPack && semver.gt(oldPack.pack.version, pack.version))
       throw new Error("Pack downgrade requires rollback");
     owner = oldPack?.key ?? newLineage();
@@ -340,7 +379,11 @@ export async function prepareInstallation(
     const apply = (key: string, value: SettingsChange["after"]) => {
       const before = context.settings.values[key] ?? null;
       prior[key] = oldPack && Object.hasOwn(oldPack.prior, key) ? oldPack.prior[key] : before;
-      if (oldPack && Object.hasOwn(oldPack.baseline, key) && oldPack.baseline[key] !== before) {
+      if (
+        oldPack &&
+        Object.hasOwn(oldPack.baseline, key) &&
+        (oldPack.baseline[key] !== before || oldPack.manual?.includes(key))
+      ) {
         changed = true;
         baseline[key] = oldPack.baseline[key];
       } else {
@@ -386,7 +429,11 @@ export async function prepareInstallation(
       ))
         removeOwner(lineage, owner);
       for (const [key, before] of Object.entries(oldPack.baseline)) {
-        if (!Object.hasOwn(baseline, key) && (context.settings.values[key] ?? null) === before)
+        if (
+          !Object.hasOwn(baseline, key) &&
+          !oldPack.manual?.includes(key) &&
+          (context.settings.values[key] ?? null) === before
+        )
           change(plan, key, oldPack.prior[key] ?? null);
       }
       plan.next.packs = plan.next.packs.filter((item) => item.key !== owner);
@@ -397,6 +444,8 @@ export async function prepareInstallation(
       status: changed ? "changed" : "installed",
       baseline,
       prior,
+      ...(oldPack?.manual ? { manual: oldPack.manual } : {}),
+      ...(packAnchors?.length ? { publisherAnchors: packAnchors } : {}),
       ...(packEntry
         ? {
             entry: packEntry,
@@ -416,7 +465,7 @@ export async function prepareInstallation(
     oldPack && oldPack.pack.version !== pack?.version && plan.artifacts.length,
   );
   if (updated || packChanged) {
-    if (context.installed.rollback) throw new Error("Finish or roll back the pending update first");
+    if (plan.next.rollback) throw new Error("Finish or roll back the pending update first");
     const waiting = plan.artifacts
       .filter((artifact) =>
         selectable(plan.next.lineages.find((item) => item.lineage === artifact.lineage)!),
@@ -424,10 +473,8 @@ export async function prepareInstallation(
       .map((artifact) => artifact.lineage);
     if (waiting.length) {
       plan.next.rollback = {
-        prior: {
-          lineages: structuredClone(context.installed.lineages),
-          packs: structuredClone(context.installed.packs),
-        },
+        prior: scopedSnapshot(context.installed, plan.next),
+        expected: scopedSnapshot(plan.next, context.installed),
         settings: structuredClone(plan.settings),
         waiting,
         expectedRevision: plan.next.revision,
@@ -440,30 +487,30 @@ export async function prepareInstallation(
   return finishPlan(context, plan);
 }
 
-export function prepareRemoval(context: PrepareContext, lineageId: string): InstallPlan {
+export function prepareRemoval(
+  context: PrepareContext,
+  lineageId: string,
+  directOnly = false,
+): InstallPlan {
   const plan = basePlan(context);
   const lineage = plan.next.lineages.find((item) => item.lineage === lineageId && item.current);
   if (!lineage) throw new Error("Installed lineage not found");
+  if (directOnly && !lineage.owners.includes("user")) throw new Error("Plugin has no direct owner");
   for (const owner of lineage.owners) {
+    if (directOnly && owner !== "user") continue;
     const pack = plan.next.packs.find((item) => item.key === owner);
     if (pack) pack.status = "changed";
     removeOwner(lineage, owner);
   }
-  for (const [key, value] of Object.entries(context.settings.values)) {
-    if (
-      key.startsWith("choice:") &&
-      typeof value === "string" &&
-      value.startsWith(lineage.lineage + ":")
-    )
-      change(plan, key, fallbackChoice(plan, key));
-  }
-  if (plan.next.rollback?.waiting.includes(lineageId)) {
-    plan.next.rollback.waiting = plan.next.rollback.waiting.filter((item) => item !== lineageId);
-    if (!plan.next.rollback.waiting.length) {
-      for (const item of plan.next.lineages) item.previous = null;
-      delete plan.next.rollback;
+  if (!lineage.current)
+    for (const [key, value] of Object.entries(context.settings.values)) {
+      if (
+        key.startsWith("choice:") &&
+        typeof value === "string" &&
+        value.startsWith(lineage.lineage + ":")
+      )
+        change(plan, key, fallbackChoice(plan, key));
     }
-  }
   return finishPlan(context, plan);
 }
 
@@ -514,6 +561,113 @@ export function assertManifestClaims(state: InstalledState) {
     }
   }
 }
+function equal(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+function scopedSnapshot(state: InstalledState, other: InstalledState) {
+  return {
+    lineages: structuredClone(
+      state.lineages.filter(
+        (item) =>
+          !equal(
+            item,
+            other.lineages.find((old) => old.lineage === item.lineage),
+          ),
+      ),
+    ),
+    packs: structuredClone(
+      state.packs.filter(
+        (item) =>
+          !equal(
+            item,
+            other.packs.find((old) => old.key === item.key),
+          ),
+      ),
+    ),
+  };
+}
+function normalizeRollback(
+  state: InstalledState,
+  rollback: NonNullable<InstalledState["rollback"]>,
+) {
+  if (!rollback.expected && rollback.expectedRevision === state.revision) {
+    const old = { revision: state.revision - 1, ...rollback.prior };
+    rollback.expected = scopedSnapshot(state, old);
+    rollback.prior = scopedSnapshot(old, state);
+  }
+}
+function reconcileRollback(context: ExistingContext, plan: InstallPlan) {
+  const rollback = plan.next.rollback;
+  if (!rollback) return;
+  if (context.installed.rollback) normalizeRollback(context.installed, rollback);
+  const ceased = new Set(
+    rollback.waiting.filter((id) => {
+      const item = plan.next.lineages.find((lineage) => lineage.lineage === id);
+      return !item || !selectable(item);
+    }),
+  );
+  for (const prior of context.installed.rollback ? context.installed.lineages : []) {
+    if (!prior.current || !selectable(prior)) continue;
+    const next = plan.next.lineages.find((item) => item.lineage === prior.lineage);
+    if (!next || !selectable(next)) ceased.add(prior.lineage);
+  }
+  rollback.waiting = rollback.waiting.filter((id) => {
+    const lineage = plan.next.lineages.find((item) => item.lineage === id);
+    return lineage && selectable(lineage);
+  });
+  if (!rollback.waiting.length) {
+    for (const item of plan.next.lineages) item.previous = null;
+    delete plan.next.rollback;
+    return;
+  }
+  if (ceased.size) {
+    for (const item of plan.next.lineages) if (ceased.has(item.lineage)) item.previous = null;
+    rollback.prior.lineages = rollback.prior.lineages.filter((item) => !ceased.has(item.lineage));
+    if (rollback.migrations)
+      rollback.migrations = rollback.migrations.filter((item) => !ceased.has(item.backup.lineage));
+  }
+  if (
+    context.installed.rollback &&
+    rollback.expected &&
+    rollback.expectedRevision !== plan.next.revision
+  ) {
+    // Later settings changes (including explicit selections equal to the current value) are not
+    // part of the rollback. Keep the old and expected facts for a changed member only as a fence.
+    const changed = new Set(plan.settings.map((setting) => setting.key));
+    rollback.settings = rollback.settings.filter((setting) => !changed.has(setting.key));
+  }
+}
+
+/** Manual choices and settings are committed with ownership and provenance in the installer journal. */
+export function prepareManualSetting(
+  context: ExistingContext,
+  setting: SettingsChange,
+): InstallPlan {
+  const plan = basePlan(context);
+  if ((context.settings.values[setting.key] ?? null) !== setting.before)
+    throw new Error("Plugin settings changed. Review again.");
+  const [prefix, name] = setting.key.split(":");
+  const id =
+    prefix === "choice" && typeof setting.after === "string"
+      ? setting.after.split(":")[0]
+      : prefix === "plugin"
+        ? name
+        : null;
+  const lineage = id && plan.next.lineages.find((item) => item.lineage === id && item.current);
+  if (lineage && !lineage.owners.includes("user")) lineage.owners.push("user");
+  for (const pack of plan.next.packs) {
+    if (!Object.hasOwn(pack.baseline, setting.key)) continue;
+    pack.manual = [...new Set([...(pack.manual ?? []), setting.key])];
+    if (pack.status !== "withdrawn") pack.status = "changed";
+  }
+  change(plan, setting.key, setting.after);
+  if (plan.next.rollback)
+    plan.next.rollback.settings = plan.next.rollback.settings.filter(
+      (item) => item.key !== setting.key,
+    );
+  return finishPlan(context, plan);
+}
+
 function finishPlan(context: ExistingContext, plan: InstallPlan) {
   // A removed or disabled member must never remain selected, even after manual settings edits.
   const values = {
@@ -532,7 +686,11 @@ function finishPlan(context: ExistingContext, plan: InstallPlan) {
       if (next !== value) change(plan, key, next);
     }
   }
-  if (plan.next.rollback && !context.installed.rollback)
+  reconcileRollback(context, plan);
+  if (
+    plan.next.rollback &&
+    (!context.installed.rollback || plan.next.rollback.expectedRevision === plan.next.revision)
+  )
     plan.next.rollback.settings = structuredClone(plan.settings);
   assertManifestClaims(plan.next);
   plan.retire = retiredVersions(context.installed, plan.next);
@@ -580,7 +738,14 @@ export function preparePackRemoval(context: PrepareContext, key: string): Instal
   for (const lineage of plan.next.lineages.filter((item) => item.owners.includes(key)))
     removeOwner(lineage, key);
   for (const [key, value] of Object.entries(pack.baseline)) {
-    if ((context.settings.values[key] ?? null) === value)
+    const shared = plan.next.packs.some(
+      (other) =>
+        other.key !== pack.key &&
+        Object.hasOwn(other.baseline, key) &&
+        other.baseline[key] === value &&
+        !other.manual?.includes(key),
+    );
+    if (!shared && !pack.manual?.includes(key) && (context.settings.values[key] ?? null) === value)
       change(
         plan,
         key,
@@ -605,8 +770,9 @@ export function prepareSuccessfulTurn(
     plan.next.lineages.find((item) => item.lineage === lineageId)?.current?.sha256 !== hash
   )
     throw new Error("Turn does not qualify for pending update");
+  normalizeRollback(context.installed, rollback);
   rollback.waiting = rollback.waiting.filter((id) => id !== lineageId);
-  if (rollback.expectedRevision === context.installed.revision)
+  if (!rollback.expected && rollback.expectedRevision === context.installed.revision)
     rollback.expectedRevision = plan.next.revision;
   if (!rollback.waiting.length) {
     for (const item of plan.next.lineages) item.previous = null;
@@ -615,45 +781,78 @@ export function prepareSuccessfulTurn(
   return finishPlan(context, plan);
 }
 
-export function prepareRollback(context: PrepareContext): InstallPlan {
+export function prepareRollback(context: ExistingContext): InstallPlan {
   const plan = basePlan(context);
   const rollback = plan.next.rollback;
   if (!rollback) throw new Error("No pending update to roll back");
-  if (rollback.expectedRevision !== context.installed.revision)
-    throw new Error("Installed state changed since update");
+  normalizeRollback(context.installed, rollback);
+  if (!rollback.expected)
+    throw new Error("Older rollback has conflicting changes; finish or turn off pending members");
   for (const setting of rollback.settings) {
-    if ((context.settings.values[setting.key] ?? null) !== setting.after)
-      throw new Error("Cannot roll back over a later manual setting edit");
-    change(plan, setting.key, setting.before);
+    if ((context.settings.values[setting.key] ?? null) === setting.after)
+      change(plan, setting.key, setting.before);
   }
-  for (const old of rollback.prior.lineages) {
-    if (old.current?.entry) assertNotRevoked(context.trust, old.current.entry);
-    else if (old.current)
-      assertLocalArtifact(context.trust, old.id, old.current.version, old.current.sha256);
-  }
-  for (const current of plan.next.lineages) {
-    if (!rollback.prior.lineages.some((item) => item.lineage === current.lineage)) {
-      current.current = null;
-      current.previous = null;
-      current.owners = [];
-      current.desired = "off";
-      current.approvalHash = null;
-      current.status = "inactive";
+  const changedMembers = new Set<string>();
+  let restored = false;
+  for (const expected of rollback.expected.lineages) {
+    const current = plan.next.lineages.find((item) => item.lineage === expected.lineage);
+    const old = rollback.prior.lineages.find((item) => item.lineage === expected.lineage);
+    if (!equal(current, expected)) {
+      changedMembers.add(expected.id);
+      continue;
     }
+    try {
+      if (old?.current?.entry) assertNotRevoked(context.trust, old.current.entry);
+      else if (old?.current)
+        assertLocalArtifact(context.trust, old.id, old.current.version, old.current.sha256);
+    } catch {
+      changedMembers.add(expected.id);
+      continue;
+    }
+    restored = true;
+    if (old) Object.assign(current!, structuredClone(old));
+    else for (const owner of current!.owners) removeOwner(current!, owner);
   }
-  plan.next.lineages = [
-    ...rollback.prior.lineages,
-    ...plan.next.lineages.filter(
-      (item) => !rollback.prior.lineages.some((old) => old.lineage === item.lineage),
-    ),
-  ];
-  plan.next.packs = rollback.prior.packs;
+  for (const expected of rollback.expected.packs) {
+    const current = plan.next.packs.find((item) => item.key === expected.key);
+    const old = rollback.prior.packs.find((item) => item.key === expected.key);
+    if (
+      !equal(current, expected) ||
+      [...expected.pack.members, ...(old?.pack.members ?? [])].some((member) =>
+        changedMembers.has(member.id),
+      )
+    ) {
+      if (current && current.status !== "withdrawn") current.status = "changed";
+      continue;
+    }
+    try {
+      if (old?.entry) assertNotRevoked(context.trust, old.entry);
+      for (const pin of old?.pack.members ?? []) assertNotRevoked(context.trust, pin);
+    } catch {
+      if (current && current.status !== "withdrawn") current.status = "changed";
+      continue;
+    }
+    restored = true;
+    if (old) Object.assign(current!, structuredClone(old));
+    else plan.next.packs = plan.next.packs.filter((item) => item.key !== expected.key);
+  }
+  if (!restored)
+    throw new Error("No eligible rollback remains. Finish or turn off pending members.");
+  // A membership-changing update can remove a predecessor. Restore it only if the corresponding
+  // pack still has its expected owners and is being rolled back, not after an explicit removal.
+  for (const lineage of plan.next.lineages) {
+    lineage.owners = lineage.owners.filter(
+      (owner) => owner === "user" || plan.next.packs.some((pack) => pack.key === owner),
+    );
+    if (!lineage.owners.length && lineage.current) removeOwner(lineage, "user");
+    lineage.previous = null;
+  }
   delete plan.next.rollback;
   return finishPlan(context, plan);
 }
 
 /** Reconcile known signed revocations without silently activating restored versions. */
-export function prepareRevocationReconciliation(context: PrepareContext): InstallPlan | null {
+export function prepareRevocationReconciliation(context: ExistingContext): InstallPlan | null {
   const plan = basePlan(context);
   let changed = false;
   for (const lineage of plan.next.lineages) {
@@ -761,4 +960,53 @@ export function prepareDesiredState(
     }
   }
   return finishPlan(context, plan);
+}
+
+/** Select retained-data deletion separately from removal. The old lineage is tombstoned permanently. */
+export function prepareDataDeletion(context: PrepareContext, lineageId: string): InstallPlan {
+  const plan = basePlan(context);
+  const lineage = plan.next.lineages.find((item) => item.lineage === lineageId);
+  if (
+    !lineage ||
+    lineage.current ||
+    lineage.owners.length ||
+    !lineage.retained ||
+    plan.next.rollback?.prior.lineages.some((item) => item.lineage === lineageId && item.current)
+  )
+    throw new Error("Remove all owners and finish any pending update before deleting plugin data");
+  lineage.retained = false;
+  lineage.previous = null;
+  lineage.approvalHash = null;
+  plan.deleteData = [{ lineage: lineageId, id: lineage.id }];
+  for (const key of Object.keys(context.settings.values))
+    if (key.startsWith(`plugin:${lineageId}:`)) change(plan, key, null);
+  return finishPlan(context, plan);
+}
+
+/** Restored same-hash approval must be an explicit fresh review. */
+export function prepareReapproval(context: PrepareContext, lineageId: string): InstallPlan {
+  const plan = basePlan(context);
+  const lineage = plan.next.lineages.find((item) => item.lineage === lineageId);
+  if (
+    !lineage?.current ||
+    lineage.status !== "inactive" ||
+    lineage.approvalHash === lineage.current.sha256
+  )
+    throw new Error("Plugin does not need reapproval");
+  if (lineage.current.source === "local-link") throw new Error("Review linked folder again");
+  if (lineage.current.entry) assertNotRevoked(context.trust, lineage.current.entry);
+  else
+    assertLocalArtifact(context.trust, lineage.id, lineage.current.version, lineage.current.sha256);
+  lineage.approvalHash = lineage.current.sha256;
+  lineage.desired = "on";
+  return finishPlan(context, plan);
+}
+
+export function preparePendingRollbackReconciliation(context: ExistingContext): InstallPlan | null {
+  if (!context.installed.rollback) return null;
+  const plan = finishPlan(context, basePlan(context));
+  return equal(plan.next.rollback, context.installed.rollback) &&
+    equal(plan.next.lineages, context.installed.lineages)
+    ? null
+    : plan;
 }

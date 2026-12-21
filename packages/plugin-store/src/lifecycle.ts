@@ -19,8 +19,17 @@ import {
   type StagedVersion,
 } from "./ledger.ts";
 import { ManagedFiles } from "./managed-files.ts";
-import { OwnedDataBackup, type MigrationReceipt } from "./data-backup.ts";
-import { assertKnownArtifact, assertLocalArtifact, trustRevision } from "./trust.ts";
+import {
+  OwnedDataBackup,
+  deletePrivateLineageDirectory,
+  type MigrationReceipt,
+} from "./data-backup.ts";
+import {
+  assertKnownArtifact,
+  assertRememberedArtifact,
+  assertLocalArtifact,
+  trustRevision,
+} from "./trust.ts";
 import { ed25519PublisherVerifier } from "./publisher.ts";
 import { approvalDigest, assertManifestClaims } from "./planner.ts";
 import { sameIdentity } from "./pack.ts";
@@ -66,6 +75,7 @@ export interface InstallerHost {
   deactivate(operation: string, lineages: readonly string[]): Promise<void>;
   /** Run a declared migration on a verified isolated copy, stopping its writers before returning. */
   migrateData?(request: PluginMigrationRequest): Promise<void>;
+  deleteLineageData?(lineage: { lineage: string; id: string }): Promise<void>;
 }
 
 export interface InstallPlan {
@@ -76,10 +86,11 @@ export interface InstallPlan {
   settings: SettingsChange[];
   artifacts: { lineage: string; bytes: Uint8Array; sha256: string }[];
   retire: { lineage: string; sha256: string }[];
+  deleteData?: { lineage: string; id: string }[];
 }
 
 type AuthorizationCheck = (journal: InstallJournal) => Promise<void>;
-type FaultPoint = (phase: string) => void;
+export type InstallerFaultPoint = (phase: string) => void;
 
 export function affectedLineages(journal: InstallJournal): string[] {
   return [
@@ -109,7 +120,7 @@ export class InstallerLifecycle {
   private readonly host: InstallerHost;
   private readonly admission: AdmissionOptions;
   private readonly authorize: AuthorizationCheck;
-  private readonly fault?: FaultPoint;
+  private readonly fault?: InstallerFaultPoint;
   private readonly now: () => number;
 
   constructor(
@@ -117,7 +128,7 @@ export class InstallerLifecycle {
     host: InstallerHost,
     admission: AdmissionOptions,
     authorize: AuthorizationCheck,
-    fault?: FaultPoint,
+    fault?: InstallerFaultPoint,
     now: () => number = Date.now,
   ) {
     this.ledger = ledger;
@@ -150,15 +161,16 @@ export class InstallerLifecycle {
       throw new Error("Trust changed since install preparation");
   }
 
-  private async checkAuthorization(journal: InstallJournal) {
+  private async checkAuthorization(journal: InstallJournal, committed = false) {
     const trust = this.ledger.trust();
     assertManifestClaims(journal.next);
     for (const lineage of journal.next.lineages) {
       const version = lineage.current;
       if (
         !version ||
-        lineage.desired !== "on" ||
-        ["revoked", "quarantined", "unavailable", "recovery"].includes(lineage.status)
+        (!committed &&
+          (lineage.desired !== "on" ||
+            ["revoked", "quarantined", "unavailable", "recovery"].includes(lineage.status)))
       )
         continue;
       const prior = journal.old.lineages.find((old) => old.lineage === lineage.lineage);
@@ -175,24 +187,59 @@ export class InstallerLifecycle {
           version.entry.sha256 !== version.sha256
         )
           throw new Error("Marketplace proof or lineage binding is missing from installed version");
-        assertKnownArtifact(trust, version.entry, changed ? this.now() : undefined);
+        if (committed) assertRememberedArtifact(trust, version.entry);
+        else assertKnownArtifact(trust, version.entry, changed ? this.now() : undefined);
         await ed25519PublisherVerifier.verify(
           version.entry,
           Buffer.from(version.publisherProof, "base64"),
         );
-      } else {
+      } else if (!committed) {
         assertLocalArtifact(trust, lineage.id, version.version, version.sha256);
       }
     }
     for (const pack of journal.next.packs) {
-      if (pack.status === "withdrawn" || !pack.entry) continue;
+      if ((!committed && pack.status === "withdrawn") || !pack.entry) continue;
       if (!pack.publisherProof) throw new Error("Marketplace pack proof missing");
       const changed =
         journal.old.packs.find((old) => old.key === pack.key)?.entry?.sha256 !== pack.entry.sha256;
-      assertKnownArtifact(trust, pack.entry, changed ? this.now() : undefined);
+      if (committed) assertRememberedArtifact(trust, pack.entry);
+      else assertKnownArtifact(trust, pack.entry, changed ? this.now() : undefined);
       await ed25519PublisherVerifier.verify(pack.entry, Buffer.from(pack.publisherProof, "base64"));
     }
-    await this.authorize(journal);
+    if (committed) {
+      // Also prove predecessor receipts that remain referenced for a later rollback.
+      const current = new Set(
+        journal.next.lineages.flatMap((lineage) =>
+          lineage.current ? [`${lineage.lineage}:${lineage.current.sha256}`] : [],
+        ),
+      );
+      for (const [key, { version }] of referencedVersions(journal.next)) {
+        if (current.has(key) || version.source !== "marketplace") continue;
+        if (
+          !version.entry ||
+          !version.publisherProof ||
+          version.entry.id !== version.manifest.id ||
+          version.entry.version !== version.version ||
+          version.entry.sha256 !== version.sha256
+        )
+          throw new Error("Retained predecessor proof or binding is missing");
+        assertRememberedArtifact(trust, version.entry);
+        await ed25519PublisherVerifier.verify(
+          version.entry,
+          Buffer.from(version.publisherProof, "base64"),
+        );
+      }
+      for (const pack of journal.next.rollback?.prior.packs ?? []) {
+        if (!pack.entry) continue;
+        if (!pack.publisherProof) throw new Error("Retained pack proof is missing");
+        assertRememberedArtifact(trust, pack.entry);
+        await ed25519PublisherVerifier.verify(
+          pack.entry,
+          Buffer.from(pack.publisherProof, "base64"),
+        );
+      }
+    }
+    if (!committed) await this.authorize(journal);
   }
 
   private async checkpoint(journal: InstallJournal, phase: InstallJournal["phase"]) {
@@ -224,6 +271,29 @@ export class InstallerLifecycle {
         const prior = oldReferences.get(key);
         if (prior && JSON.stringify(prior.version) !== JSON.stringify(reference.version))
           throw new Error("Retained version metadata changed");
+      }
+      for (const target of plan.deleteData ?? []) {
+        const prior = old.lineages.find(
+          (item) => item.lineage === target.lineage && item.id === target.id,
+        );
+        const next = plan.next.lineages.find(
+          (item) => item.lineage === target.lineage && item.id === target.id,
+        );
+        if (
+          !this.host.deleteLineageData ||
+          !prior?.retained ||
+          prior.current ||
+          prior.owners.length ||
+          !next ||
+          next.retained ||
+          next.current ||
+          next.previous ||
+          next.owners.length ||
+          [...referencedVersions(plan.next).values()].some(
+            (item) => item.lineage === target.lineage,
+          )
+        )
+          throw new Error("Cannot delete referenced or unowned plugin data");
       }
       const staged: StagedVersion[] = [];
       // Snapshot mutable input bytes now. Both inspection and extraction use these exact bytes.
@@ -319,6 +389,7 @@ export class InstallerLifecycle {
         settings: structuredClone(plan.settings),
         staged,
         retire,
+        ...(plan.deleteData?.length ? { deleteData: structuredClone(plan.deleteData) } : {}),
         ...(migrations.length ? { migrations } : {}),
         ...(restores.length ? { restoredMigrations: [] } : {}),
       };
@@ -455,13 +526,20 @@ export class InstallerLifecycle {
   }
   private async finishCommitted(journal: InstallJournal): Promise<void> {
     if (
-      this.ledger.read().revision !== journal.next.revision ||
+      JSON.stringify(this.ledger.read()) !== JSON.stringify(journal.next) ||
       !journal.committedSettings ||
-      (await this.host.settings()).revision !== journal.committedSettings.revision
+      JSON.stringify(await this.host.settings()) !== JSON.stringify(journal.committedSettings)
     )
       throw new Error("Committed transaction settings or ledger changed");
-    this.assertTrust(journal);
-    await this.checkAuthorization(journal);
+    const receipt = await this.host.settingsCommit(journal.id);
+    if (
+      receipt?.status !== "applied" ||
+      JSON.stringify(receipt.snapshot) !== JSON.stringify(journal.committedSettings)
+    )
+      throw new Error("Committed transaction receipt does not match journal");
+    // Trust is monotonic; committed housekeeping may finish under newer revocation state.
+    // Activation independently checks current revocation before publishing any plugin.
+    await this.checkAuthorization(journal, true);
     await this.verifyReferences(journal.next);
     journal.completedEffects ??= [];
     for (const effect of journal.effects ?? []) {
@@ -489,16 +567,25 @@ export class InstallerLifecycle {
       )
         await this.backups.discard(receipt.backup);
     }
+    for (const target of journal.deleteData ?? []) {
+      journal.completedDeletions ??= [];
+      if (journal.completedDeletions.includes(target.lineage)) continue;
+      if (!this.host.deleteLineageData) throw new Error("Plugin data deletion is unavailable");
+      await this.host.deleteLineageData(target);
+      await deletePrivateLineageDirectory(this.ledger.profile, ["plugins-data"], target.lineage);
+      journal.completedDeletions.push(target.lineage);
+      this.ledger.writeJournal(journal);
+      this.fault?.("lineage-deleted");
+    }
     await this.files.discardOperation(journal.id);
-    this.assertTrust(journal);
-    await this.checkAuthorization(journal);
+    await this.checkAuthorization(journal, true);
     if (!journal.notified) {
       await this.host.publish(journal.id, journal.next);
       journal.notified = true;
       this.ledger.writeJournal(journal);
       this.fault?.("published");
     }
-    this.ledger.clear(journal.id);
+    this.ledger.clear(journal.id, this.now());
   }
 
   /** Caller activates only the verified managed copy while retaining its host lifecycle barrier. */
@@ -621,7 +708,7 @@ export class InstallerLifecycle {
           if (staged.created) await this.files.removeVersion(staged.lineage, staged.sha256);
         }
         await this.files.discardOperation(journal.id);
-        this.ledger.clear(journal.id);
+        this.ledger.clear(journal.id, this.now());
       }
       await this.host.releaseAdmission();
     } catch (error) {

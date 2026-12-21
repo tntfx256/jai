@@ -292,11 +292,13 @@ test("native-selected complete signed downloads reach review and approval throug
   assert.equal(installed.lineages[0].source, "marketplace");
   assert.equal(installed.lineages[0].hash, plugin.entry.sha256);
   await assert.rejects(invoke("approve", review.token), /expired/);
-  // Selecting the same signed archive as a plain local import cannot acquire or update its verified identity.
-  await assert.rejects(
-    invoke("local", { mode: "archive", linked: false }),
-    /Explicit publisher\/local replacement/,
-  );
+  // Selecting the same signed archive as a plain local import proposes a distinct lineage.
+  // The signed current installation is unchanged until a replacement sheet is approved.
+  const replacement = await invoke("local", { mode: "archive", linked: false });
+  assert.equal(replacement.plugins.length, 2);
+  assert(replacement.warnings.some((warning) => warning.includes("replacement")));
+  assert.equal(marketplace.listInstalled().lineages[0].source, "marketplace");
+  await invoke("cancel", replacement.token);
 
   selection = packFiles;
   const packReview = await importSigned();
@@ -308,6 +310,25 @@ test("native-selected complete signed downloads reach review and approval throug
     packed.lineages.every((item) => item.source === "marketplace" && item.status === "ready"),
   );
   assert.ok(packed.lineages.find((item) => item.id === member.entry.id));
+  const personal = join(directory, "personal.jaipack");
+  await writeFile(
+    personal,
+    json({ ...JSON.parse(fixture.pack.bytes), source: "personal", id: "person/own-list" }),
+  );
+  selection = [...fixture.newer, plugin.path, plugin.proofPath, personal];
+  await assert.rejects(importSigned(), /Missing or unexpected pack members/);
+  selection = [
+    ...fixture.newer,
+    ...fixture.plugins.flatMap((item) => [item.path, item.proofPath]),
+    personal,
+  ];
+  const personalReview = await importSigned();
+  assert.equal(personalReview.personalList, true);
+  assert.equal(personalReview.packs[0].pack.source, "personal");
+  assert(personalReview.plugins.every((item) => item.source === "marketplace"));
+  const personalInstalled = await invoke("approve", personalReview.token);
+  assert.equal(personalInstalled.packs.length, 2);
+  assert(personalInstalled.lineages.every((item) => item.source === "marketplace"));
   selection = complete; // earlier valid signature set must still respect the durable high-water mark.
   await assert.rejects(importSigned(), /rollback|older|sequence/i);
   selection = packFiles;

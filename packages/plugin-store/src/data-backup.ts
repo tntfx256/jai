@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { lstat, mkdir, open, readdir, realpath, rename, rm, rmdir } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readdir, realpath, rename, rm, rmdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { archivePath, pathKey } from "./paths.ts";
 
@@ -167,6 +167,47 @@ async function inventory(source: string, destination?: string): Promise<DataInve
  * Generic per-plugin migration backup. The host must stop all writers/close database handles
  * before capture or restore and persist the record in its operation journal.
  */
+/** Delete only a host-owned lineage directory under a named private profile root. */
+export async function deletePrivateLineageDirectory(
+  profile: string,
+  parts: readonly string[],
+  lineage: string,
+) {
+  await privateDirectory(profile);
+  let parent = profile;
+  for (const part of parts) {
+    if (!/^[a-z][a-z0-9-]*$/.test(part)) throw new Error("Invalid owned directory root");
+    parent = join(parent, part);
+    if (!(await exists(parent))) return;
+    await privateDirectory(parent);
+  }
+  const path = join(parent, id(lineage));
+  if (!(await exists(path))) return;
+  await privateDirectory(path);
+  // The plugin may have produced large files or read-only data. Do not follow any links or
+  // make content outside this exact private namespace writable; validate before deleting.
+  async function verify(directory: string): Promise<void> {
+    for (const name of await readdir(directory)) {
+      const child = join(directory, name);
+      const info = await lstat(child);
+      if (
+        info.uid !== process.getuid?.() ||
+        info.isSymbolicLink() ||
+        (await realpath(child)) !== child
+      )
+        throw new Error("Unsafe owned plugin data path");
+      if (info.isDirectory()) {
+        await verify(child);
+        await chmod(child, 0o700);
+      } else if (!info.isFile() || info.nlink !== 1)
+        throw new Error("Unsafe owned plugin data file");
+    }
+  }
+  await verify(path);
+  await rm(path, { recursive: true });
+  await sync(parent);
+}
+
 export class OwnedDataBackup {
   private readonly data: string;
   private readonly backups: string;

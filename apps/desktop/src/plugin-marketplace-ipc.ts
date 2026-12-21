@@ -207,7 +207,11 @@ export function registerMarketplaceIpc(options: {
       (input.kind !== "off" &&
         input.kind !== "on" &&
         input.kind !== "remove" &&
-        input.kind !== "remove-pack") ||
+        input.kind !== "remove-pack" &&
+        input.kind !== "remove-direct" &&
+        input.kind !== "delete-data" &&
+        input.kind !== "reapprove" &&
+        input.kind !== "refresh-link") ||
       !uuid(input.target)
     )
       throw new Error("Invalid lifecycle operation");

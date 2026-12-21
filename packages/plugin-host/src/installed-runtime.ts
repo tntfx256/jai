@@ -12,11 +12,19 @@ import {
   InstallerLifecycle,
   affectedLineages,
   type InstallerHost,
+  type InstallerFaultPoint,
   type InstallPlan,
   type PluginMigrationRequest,
 } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
-import { approvalDigest, prepareSuccessfulTurn } from "@jai/plugin-store/planner";
+import {
+  approvalDigest,
+  prepareManualSetting,
+  preparePendingRollbackReconciliation,
+  prepareRevocationReconciliation,
+  prepareRollback,
+  prepareSuccessfulTurn,
+} from "@jai/plugin-store/planner";
 import { assertKnownArtifact, assertLocalArtifact } from "@jai/plugin-store/trust";
 import { InstallSettings } from "./install-settings.ts";
 import { runPluginMigration } from "./migration.ts";
@@ -32,6 +40,8 @@ export interface InstalledRuntimeOptions {
   ledger: InstalledLedger;
   settings: InstallSettings;
   launcher: PluginLauncher;
+  now?: () => number;
+  installerFault?: InstallerFaultPoint;
   admission: AdmissionOptions;
   policy: Omit<PluginPolicy, "current"> & { current?(binding: InstalledBinding): boolean };
   environment(directory: string): InstalledBinding["environment"];
@@ -47,6 +57,7 @@ export interface InstalledRuntimeOptions {
   withdraw(bindings: readonly InstalledBinding[]): void | Promise<void>;
   /** Durable source approvals are withdrawn even when no process is live. Must complete synchronously. */
   revokeGrants?(affected: readonly { lineage: string; sha256: string }[]): void;
+  deleteLineageData?(lineage: { lineage: string; id: string }): Promise<void>;
   authorizeJournal(journal: InstallJournal): void | Promise<void>;
   onUnavailable(pluginId: string, status: PluginStatus): void;
 }
@@ -75,12 +86,23 @@ export class InstalledRuntime implements InstallerHost {
       async (journal) => {
         await options.authorizeJournal(journal);
       },
+      options.installerFault,
+      options.now,
     );
   }
   initialize(): Promise<void> {
     return this.#serial(async () => {
       await this.#lifecycle.initialize();
       await this.#lifecycle.recover();
+      const state = () => ({
+        installed: this.#options.ledger.read(),
+        trust: this.#options.ledger.trust(),
+        settings: this.#options.settings.snapshot(),
+      });
+      const withdrawn = prepareRevocationReconciliation(state());
+      if (withdrawn) await this.#lifecycle.execute(withdrawn, approvalDigest(withdrawn));
+      const plan = preparePendingRollbackReconciliation(state());
+      if (plan) await this.#lifecycle.execute(plan, approvalDigest(plan));
     });
   }
   async apply(plan: InstallPlan, approvedDigest: string): Promise<void> {
@@ -155,11 +177,39 @@ export class InstalledRuntime implements InstallerHost {
     if (this.#unavailable.has(lineage.lineage)) return "unavailable";
     return this.supervisor.status(lineage.id);
   }
+  async deleteLineageData(lineage: { lineage: string; id: string }): Promise<void> {
+    if (!this.#options.deleteLineageData || !this.#held)
+      throw new Error("Plugin data deletion is unavailable");
+    await this.#options.deleteLineageData(lineage);
+  }
   async migrateData(request: PluginMigrationRequest): Promise<void> {
     await runPluginMigration(this.#options.launcher, request);
   }
-  async settings() {
+  rollbackStatus(): { available: boolean; reason: string | null } {
+    const installed = this.#options.ledger.read();
+    if (!installed.rollback?.waiting.length) return { available: false, reason: null };
+    if (this.#options.ledger.journal())
+      return { available: false, reason: "Finish recovering the current change first." };
+    try {
+      prepareRollback({
+        installed,
+        trust: this.#options.ledger.trust(),
+        settings: this.#options.settings.snapshot(),
+      });
+      return { available: true, reason: null };
+    } catch {
+      return {
+        available: false,
+        reason:
+          "A later edit or withdrawal prevents rollback. Finish a successful turn or turn off pending plugins.",
+      };
+    }
+  }
+  settingsSnapshot(): DurableSettings {
     return this.#options.settings.snapshot();
+  }
+  async settings() {
+    return this.settingsSnapshot();
   }
   async applySettings(
     operation: string,
@@ -218,12 +268,14 @@ export class InstalledRuntime implements InstallerHost {
     return this.#serial(async () => {
       if (this.#held || this.#options.ledger.journal()) throw new Error("Plugins are updating");
       this.#validateSetting(change);
-      await this.holdAdmission();
-      try {
-        return this.#options.settings.change(expectedRevision, change);
-      } finally {
-        await this.releaseAdmission();
-      }
+      const settings = this.#options.settings.snapshot();
+      if (settings.revision !== expectedRevision) throw new Error("Plugin settings changed");
+      const plan = prepareManualSetting(
+        { installed: this.#options.ledger.read(), trust: this.#options.ledger.trust(), settings },
+        change,
+      );
+      await this.#lifecycle.execute(plan, approvalDigest(plan));
+      return this.#options.settings.snapshot();
     });
   }
   underAdmissionBarrier<T>(operation: () => Promise<T>): Promise<T> {

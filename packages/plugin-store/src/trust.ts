@@ -440,7 +440,7 @@ export function trustRevision(state: TrustState): string {
   return digest(Buffer.from(JSON.stringify(state)));
 }
 
-export function assertKnownArtifact(state: TrustState, entry: CatalogEntry, now?: number) {
+export function assertRememberedArtifact(state: TrustState, entry: CatalogEntry) {
   const remembered = state.versions[versionKey(entry)];
   if (
     !remembered ||
@@ -449,6 +449,10 @@ export function assertKnownArtifact(state: TrustState, entry: CatalogEntry, now?
     remembered.identitySha256 !== digest(Buffer.from(JSON.stringify(entry.identity)))
   )
     throw new Error("Artifact identity or immutable catalog hash is not remembered");
+}
+
+export function assertKnownArtifact(state: TrustState, entry: CatalogEntry, now?: number) {
+  assertRememberedArtifact(state, entry);
   if (
     now !== undefined &&
     (!state.delegationExpiresAt ||

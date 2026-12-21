@@ -2,28 +2,33 @@ import { randomUUID, type KeyObject } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import type {
   CatalogEntry,
+  JaiPluginManifest,
   OfflineMarketplaceProof,
   PluginPack,
 } from "@jai/plugin-api/marketplace";
-import type { InstalledLedger } from "@jai/plugin-store/ledger";
+import type { InstalledLedger, PluginLineage } from "@jai/plugin-store/ledger";
 import { type InstallPlan } from "@jai/plugin-store/lifecycle";
 import type { AdmissionOptions } from "@jai/plugin-store/manifest";
 import {
   approvalDigest,
   prepareDesiredState,
+  prepareDataDeletion,
+  prepareReapproval,
   prepareInstallation,
   prepareLocalFolder,
   preparePackRemoval,
   prepareRemoval,
   prepareRevocationReconciliation,
   prepareRollback,
+  ReplacementRequired,
 } from "@jai/plugin-store/planner";
 import { MarketplaceRefresh } from "@jai/plugin-store/refresh";
 import { downloadCatalogEntry } from "@jai/plugin-store/catalog-download";
 import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
-import { trustRevision } from "@jai/plugin-store/trust";
+import { assertNotRevoked, assertLocalArtifact, trustRevision } from "@jai/plugin-store/trust";
 import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
+import type { PermissionActivity } from "@jai/plugin-host/operation-permissions";
 import type { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import {
   readOfflineMarketplaceFiles,
@@ -41,6 +46,7 @@ interface Options {
   admission: AdmissionOptions;
   fetch: typeof fetch;
   now?: () => number;
+  permissionActivity?: () => PermissionActivity[];
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
@@ -109,7 +115,7 @@ export class PluginMarketplace {
     if (plan) await this.#options.runtime.apply(plan, approvalDigest(plan));
     return {
       catalog: structuredClone(this.#catalog),
-      updates: result.updates,
+      updates: this.#updates(),
       indexError: result.indexError ?? null,
     };
   }
@@ -126,8 +132,27 @@ export class PluginMarketplace {
   known(kind: "plugin" | "pack", id: string): boolean {
     return this.#catalog.some((entry) => entry.kind === kind && entry.id === id);
   }
+  #updates() {
+    if (!this.catalogReady()) return [];
+    const incompatible = this.#options.ledger.pollState().incompatible;
+    const known =
+      incompatible?.apiVersion === this.#options.admission.apiVersion
+        ? new Set(incompatible.hashes)
+        : new Set<string>();
+    return this.#refresh
+      .updatesFor(this.#catalog)
+      .filter((update) => !known.has(update.entry.sha256));
+  }
+  #markIncompatible(sha256: string) {
+    const poll = this.#options.ledger.pollState();
+    const apiVersion = this.#options.admission.apiVersion;
+    const hashes = poll.incompatible?.apiVersion === apiVersion ? poll.incompatible.hashes : [];
+    poll.incompatible = { apiVersion, hashes: [...new Set([...hashes, sha256])].slice(-256) };
+    this.#options.ledger.writePollState(poll);
+  }
   listInstalled() {
     const state = this.#options.ledger.read();
+    const settingValues = this.#options.runtime.settingsSnapshot().values;
     const trust = this.#options.ledger.trust();
     const expiry = [
       trust.delegationExpiresAt,
@@ -135,23 +160,102 @@ export class PluginMarketplace {
       trust.revocations?.expiresAt,
     ];
     const stale = expiry.some((value) => !value || Date.parse(value) <= this.#now());
+    const ownerLabels = (owners: string[]) =>
+      owners.map((id) => ({
+        id,
+        label:
+          id === "user"
+            ? "You"
+            : (state.packs.find((pack) => pack.key === id)?.pack.label ?? "Pack"),
+      }));
+    const withdrawalReason = (item: (typeof state.lineages)[number]) => {
+      try {
+        const current = item.current!;
+        if (current.entry) assertNotRevoked(trust, current.entry);
+        else assertLocalArtifact(trust, item.id, current.version, current.sha256);
+        return null;
+      } catch (error) {
+        return error instanceof Error ? error.message : "Withdrawn by Marketplace";
+      }
+    };
+    const lifecycleActivity = this.#options.ledger
+      .activity()
+      .map((row) => ({ ...row, detail: row.detail ?? undefined, id: `install:${row.id}` }));
+    const permissionActivity = (this.#options.permissionActivity?.() ?? []).map((row) => ({
+      id: `permission:${row.id}`,
+      at: row.time,
+      action: `${row.operation}: ${row.outcome}`,
+      label: row.pluginId,
+      detail: `Mode: ${row.mode} · Decision: ${row.decision}${row.override ? ` · Override: ${row.override}` : ""} · ${row.reason} · Result: ${row.outcome}`,
+    }));
+    const rollback = this.#options.runtime.rollbackStatus();
     return {
       revision: state.revision,
+      updates: this.#updates(),
+      activity: [...lifecycleActivity, ...permissionActivity]
+        .sort((a, b) => b.at - a.at)
+        .slice(0, 200),
+      rollbackAvailable: rollback.available,
+      rollbackReason: rollback.reason,
+      retained: state.lineages
+        .filter((item) => !item.current && item.retained && !item.owners.length)
+        .map(({ lineage, id, identity }) => ({ lineage, id, local: identity === null })),
       lineages: state.lineages
         .filter((item) => item.current)
         .map((item) => ({
           lineage: item.lineage,
           id: item.id,
           desired: item.desired,
-          status: item.status === "revoked" ? "revoked" : this.#options.runtime.status(item),
+          status:
+            item.status === "revoked" || withdrawalReason(item)
+              ? "revoked"
+              : this.#options.runtime.status(item),
           owners: [...item.owners],
+          ownerLabels: ownerLabels(item.owners),
+          reapprovalRequired:
+            item.status === "inactive" && item.approvalHash !== item.current!.sha256,
+          withdrawalReason: withdrawalReason(item),
+          linkedChanged:
+            item.current!.source === "local-link" &&
+            this.#options.runtime.status(item) === "unavailable",
           version: item.current!.version,
           manifest: structuredClone(item.current!.manifest),
           source: item.current!.source,
           metadataStale: item.current!.source === "marketplace" && stale,
           hash: item.current!.sha256,
         })),
-      packs: state.packs.map(({ key, pack, status }) => ({ key, pack, status })),
+      packs: state.packs.map(({ key, pack, status, entry, manual, baseline }) => {
+        let withdrawalReason: string | null = null;
+        try {
+          if (entry) assertNotRevoked(trust, entry);
+          for (const member of pack.members) assertNotRevoked(trust, member);
+        } catch (error) {
+          withdrawalReason = error instanceof Error ? error.message : "Withdrawn by Marketplace";
+        }
+        const provenance = Object.entries(baseline).flatMap(([key, chosen]) => {
+          const actual = settingValues[key] ?? null;
+          const label = key.startsWith("choice:")
+            ? key.split(":")[1]
+            : `${state.lineages.find((item) => item.lineage === key.split(":")[1])?.current?.manifest.label ?? "Plugin"} · ${key.split(":")[2]}`;
+          return chosen === actual && !manual?.includes(key)
+            ? []
+            : [
+                {
+                  label,
+                  chosen: settingLabel(chosen, state.lineages),
+                  actual: settingLabel(actual, state.lineages),
+                },
+              ];
+        });
+        return {
+          key,
+          pack,
+          status: withdrawalReason ? "withdrawn" : status,
+          withdrawalReason,
+          manual: manual ?? [],
+          provenance,
+        };
+      }),
     };
   }
   async prepareCatalog(
@@ -180,12 +284,16 @@ export class PluginMarketplace {
     const downloaded = await use(entry);
     const replacements = new Set(request.replacements ?? []);
     if (entry.kind === "plugin") {
-      const plan = await prepareInstallation(
+      const plan = await prepareReviewedInstallation(
         await this.#context(),
         [{ source: "marketplace", id: entry.id, version: entry.version, ...downloaded }],
         undefined,
         replacements,
-      );
+      ).catch((error: unknown) => {
+        if (error instanceof Error && /incompatible/i.test(error.message))
+          this.#markIncompatible(entry.sha256);
+        throw error;
+      });
       return this.#remember(renderer, generation, plan);
     }
     const verified = await verifyMarketplaceArtifact(
@@ -200,12 +308,16 @@ export class PluginMarketplace {
     if (verified.kind !== "pack") throw new Error("Expected a verified pack");
     const pack: PluginPack = verified.pack;
     const members = await this.#downloadMembers(pack, metadata, signal);
-    const plan = await prepareInstallation(
+    const plan = await prepareReviewedInstallation(
       await this.#context(),
       members,
-      { bytes: downloaded.bytes, proof: downloaded.proof },
+      { bytes: downloaded.bytes, proof: downloaded.proof, continuity: downloaded.continuity },
       replacements,
-    );
+    ).catch((error: unknown) => {
+      if (error instanceof Error && /incompatible/i.test(error.message))
+        this.#markIncompatible(entry.sha256);
+      throw error;
+    });
     return this.#remember(renderer, generation, plan);
   }
   /** Native file dialog results only. Calling code must never forward a renderer-supplied path. */
@@ -233,7 +345,12 @@ export class PluginMarketplace {
       return this.#remember(
         renderer,
         generation,
-        await prepareInstallation(await this.#context(), members, { bytes }, new Set(replacements)),
+        await prepareReviewedInstallation(
+          await this.#context(),
+          members,
+          { bytes },
+          new Set(replacements),
+        ),
       );
     }
     const input = info.isDirectory()
@@ -253,7 +370,12 @@ export class PluginMarketplace {
     return this.#remember(
       renderer,
       generation,
-      await prepareInstallation(await this.#context(), [input], undefined, new Set(replacements)),
+      await prepareReviewedInstallation(
+        await this.#context(),
+        [input],
+        undefined,
+        new Set(replacements),
+      ),
     );
   }
   /** Native multi-file dialog only. Neither archive paths nor proof contents originate from the renderer. */
@@ -312,7 +434,7 @@ export class PluginMarketplace {
       index: first.index,
       revocations: first.revocations,
     };
-    const proofs = [...members.map((member) => member.proof), ...(pack ? [pack.proof] : [])];
+    const proofs = [...members.map((member) => member.proof), ...(pack?.proof ? [pack.proof] : [])];
     for (const proof of proofs) {
       for (const kind of ["delegation", "index", "revocations"] as const) {
         if (proof[kind] === metadata[kind]) continue;
@@ -338,10 +460,23 @@ export class PluginMarketplace {
       )
         throw new Error("Matching Marketplace continuity proof is missing.");
     }
+    if (pack?.proof) {
+      const declared = parsePack(pack.bytes);
+      const entry = accepted.index.entries.find(
+        (item) =>
+          item.kind === "pack" && item.id === declared.id && item.version === declared.version,
+      );
+      if (
+        !entry ||
+        (entry.proof.continuitySha256 &&
+          (!pack.continuity || digest(pack.continuity) !== entry.proof.continuitySha256))
+      )
+        throw new Error("Matching pack continuity proof is missing.");
+    }
     const inputs = members.map((member) => ({ source: "marketplace" as const, ...member }));
     // Verify every archive and publisher proof, exact pack membership, and install constraints before
     // advancing durable trust. Invalid or incomplete downloads cannot partially accept metadata.
-    let plan = await prepareInstallation(
+    let plan = await prepareReviewedInstallation(
       { ...before, trust: accepted.state },
       inputs,
       pack,
@@ -374,7 +509,12 @@ export class PluginMarketplace {
     const reconciliation = prepareRevocationReconciliation(await this.#context());
     if (reconciliation) {
       await runtime.apply(reconciliation, approvalDigest(reconciliation));
-      plan = await prepareInstallation(await this.#context(), inputs, pack, new Set(replacements));
+      plan = await prepareReviewedInstallation(
+        await this.#context(),
+        inputs,
+        pack,
+        new Set(replacements),
+      );
     }
     signal.throwIfAborted();
     const finalTrust = ledger.trust();
@@ -414,7 +554,18 @@ export class PluginMarketplace {
   async prepareLifecycle(
     renderer: string,
     operation:
-      | { kind: "off" | "on" | "remove" | "remove-pack"; target: string }
+      | {
+          kind:
+            | "off"
+            | "on"
+            | "remove"
+            | "remove-direct"
+            | "remove-pack"
+            | "delete-data"
+            | "reapprove"
+            | "refresh-link";
+          target: string;
+        }
       | { kind: "rollback" },
   ) {
     const { generation } = this.#begin(renderer);
@@ -428,6 +579,31 @@ export class PluginMarketplace {
       case "remove":
         plan = prepareRemoval(context, operation.target);
         break;
+      case "remove-direct":
+        plan = prepareRemoval(context, operation.target, true);
+        break;
+      case "delete-data":
+        plan = prepareDataDeletion(context, operation.target);
+        break;
+      case "reapprove":
+        plan = prepareReapproval(context, operation.target);
+        break;
+      case "refresh-link": {
+        const lineage = context.installed.lineages.find(
+          (item) => item.lineage === operation.target,
+        );
+        const path = lineage?.current?.linkedSource;
+        if (!path || lineage.current!.source !== "local-link")
+          throw new Error("Linked plugin not found");
+        const input = await prepareLocalFolder(
+          path,
+          true,
+          this.#options.admission,
+          lineage.lineage,
+        );
+        plan = await prepareReviewedInstallation(context, [input]);
+        break;
+      }
       case "remove-pack":
         plan = preparePackRemoval(context, operation.target);
         break;
@@ -573,15 +749,239 @@ export class PluginMarketplace {
           desired: lineage.desired,
           source: lineage.current?.source ?? prior?.current?.source,
           owners: [...lineage.owners],
+          previousOwners: [...(prior?.owners ?? [])],
+          ownerLabels: [...new Set([...(prior?.owners ?? []), ...lineage.owners])].map((id) => ({
+            id,
+            label:
+              id === "user"
+                ? "You"
+                : ([...plan.next.packs, ...before.packs].find((pack) => pack.key === id)?.pack
+                    .label ?? "Pack"),
+          })),
+          previousHash: prior?.current?.sha256 ?? null,
+          previousSource: prior?.current?.source ?? null,
+          approvalReset: Boolean(
+            prior?.current &&
+            lineage.current &&
+            (prior.approvalHash !== lineage.approvalHash ||
+              prior.current.sha256 !== lineage.current.sha256),
+          ),
+          firstPublisher: Boolean(
+            lineage.identity &&
+            !before.lineages.some((item) => item.identity?.keyId === lineage.identity?.keyId),
+          ),
+          declarationChanges: declarationChanges(
+            prior?.current?.manifest,
+            lineage.current?.manifest,
+          ),
         },
       ];
     });
+    const packKeys = new Set([...before.packs, ...plan.next.packs].map((pack) => pack.key));
+    const packs = [...packKeys].flatMap((key) => {
+      const prior = before.packs.find((pack) => pack.key === key);
+      const next = plan.next.packs.find((pack) => pack.key === key);
+      if (JSON.stringify(prior) === JSON.stringify(next)) return [];
+      const item = (next ?? prior)!;
+      const members = item.pack.members.map((pin) => {
+        const member = (next ? plan.next.lineages : before.lineages).find(
+          (lineage) => lineage.id === pin.id && lineage.current && lineage.owners.includes(key),
+        );
+        const version = member?.current;
+        return {
+          id: pin.id,
+          label: version?.manifest.label ?? pin.id,
+          version: version?.version ?? pin.version,
+          publisher: version?.manifest.publisher ?? pin.identity.publisherId,
+          source: version?.source ?? "marketplace",
+          status: !next
+            ? plan.next.lineages.some((lineage) => lineage.id === pin.id && lineage.current)
+              ? "Kept by other owners"
+              : "Removed"
+            : !version ||
+                version.sha256 !== pin.sha256 ||
+                member?.desired !== "on" ||
+                member?.approvalHash !== version.sha256
+              ? "Changed by you"
+              : "Included",
+        };
+      });
+      const publisher = item.entry?.publisher ?? null;
+      const firstPublisher = Boolean(
+        next?.entry &&
+        !before.packs.some((pack) => pack.entry?.identity.keyId === next.entry!.identity.keyId) &&
+        !before.lineages.some((lineage) => lineage.identity?.keyId === next.entry!.identity.keyId),
+      );
+      return [
+        {
+          key,
+          pack: item.pack,
+          status: next?.status ?? "removed",
+          previous: prior?.pack ?? null,
+          current: next?.pack ?? null,
+          publisher,
+          firstPublisher,
+          members,
+        },
+      ];
+    });
+    const setupChanges = plan.settings.map((setting) => ({
+      label: setting.key.startsWith("choice:")
+        ? `Selected ${setting.key.split(":")[1]}`
+        : `${[...plan.next.lineages, ...before.lineages].find((item) => item.lineage === setting.key.split(":")[1])?.current?.manifest.label ?? "Plugin"} · ${setting.key.split(":")[2]}`,
+      before: settingLabel(setting.before, [...plan.next.lineages, ...before.lineages]),
+      after: settingLabel(setting.after, [...plan.next.lineages, ...before.lineages]),
+    }));
+    const warnings: string[] = [];
+    const enabled = (item: (typeof before.lineages)[number]) =>
+      item.current &&
+      item.desired === "on" &&
+      item.status !== "revoked" &&
+      item.approvalHash === item.current.sha256;
+    const afterSettings = {
+      ...plan.oldSettings.values,
+      ...Object.fromEntries(plan.settings.map((setting) => [setting.key, setting.after])),
+    };
+    if (plan.oldSettings.values["choice:context"] && !afterSettings["choice:context"])
+      warnings.push("Context is required to start a chat. Choose another Context before sending.");
+    if (
+      before.lineages.some(
+        (item) => enabled(item) && item.current!.manifest.kinds.includes("provider"),
+      ) &&
+      !plan.next.lineages.some(
+        (item) => enabled(item) && item.current!.manifest.kinds.includes("provider"),
+      )
+    )
+      warnings.push(
+        "Removing the last model provider prevents sending until another model is connected.",
+      );
+    else if (
+      details.some(
+        (item) =>
+          item.previous?.kinds.includes("provider") && (!item.current || item.desired === "off"),
+      )
+    )
+      warnings.push(
+        "A connected model may become unavailable. Choose another model before sending.",
+      );
+    if (
+      details.some(
+        (item) =>
+          !item.current && plan.next.lineages.some((next) => next.id === item.id && next.current),
+      )
+    )
+      warnings.push(
+        "Replacing a plugin with a different source or publisher retains the old data in a separate lineage. The replacement cannot access it.",
+      );
+    if (plan.deleteData?.length)
+      warnings.push(
+        "Permanently delete the retained private data and credentials for this plugin. Linked source files and chat history are kept.",
+      );
     return {
       token,
       expiresAt: this.#pending.expiresAt,
+      setupChanges,
+      warnings,
+      personalList: packs.some((item) => item.current?.source === "personal"),
+      deleteData: plan.deleteData?.map((item) => item.id) ?? [],
       changes: structuredClone(plan.settings),
       plugins: structuredClone(details),
-      packs: plan.next.packs.map(({ key, pack, status }) => ({ key, pack, status })),
+      packs,
     };
+  }
+}
+
+function settingLabel(value: unknown, lineages: readonly PluginLineage[]): string {
+  if (value === null || value === undefined) return "None";
+  if (typeof value !== "string" || !value.includes(":")) return String(value);
+  const lineage = lineages.find((item) => value.startsWith(item.lineage + ":"));
+  return lineage
+    ? `${lineage.current?.manifest.label ?? lineage.id} · ${value.slice(lineage.lineage.length + 1)}`
+    : String(value);
+}
+
+function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
+  if (!before || !after) return [];
+  const display = (values: readonly string[]) => values.join(", ") || "None";
+  const compare = (
+    label: string,
+    old: readonly string[],
+    next: readonly string[],
+    widened = next.some((item) => !old.includes(item)),
+  ) =>
+    JSON.stringify(old) === JSON.stringify(next)
+      ? []
+      : [{ label, before: display(old), after: display(next), widened }];
+  const operations = (manifest: JaiPluginManifest) =>
+    manifest.operations.map(
+      (operation) =>
+        `${operation.id} (${operation.effect}, ${operation.default}${Object.entries(
+          operation.overrides,
+        )
+          .map(([mode, decision]) => `; ${mode}: ${decision}`)
+          .join("")})`,
+    );
+  const rank = { deny: 0, ask: 1, allow: 2 };
+  const modes = ["ask", "auto", "bypass", "planner"] as const;
+  const widened = after.operations.some((operation) => {
+    const old = before.operations.find((item) => item.id === operation.id);
+    return (
+      !old ||
+      old.effect !== operation.effect ||
+      modes.some(
+        (mode) =>
+          rank[operation.overrides[mode] ?? operation.default] >
+          rank[old.overrides[mode] ?? old.default],
+      )
+    );
+  });
+  return [
+    ...compare("Operations", operations(before), operations(after), widened),
+    ...compare("Network hosts", before.hosts, after.hosts),
+    ...compare("Programs", before.programs, after.programs),
+    ...compare("Data and capabilities", before.things, after.things),
+    ...compare(
+      "Settings",
+      before.settings.map(
+        (item) => `${item.id} (${item.type}${item.packSettable ? ", pack settable" : ""})`,
+      ),
+      after.settings.map(
+        (item) => `${item.id} (${item.type}${item.packSettable ? ", pack settable" : ""})`,
+      ),
+    ),
+    ...compare(
+      "Choices",
+      before.choices.map((item) => `${item.kind}: ${item.tag}`),
+      after.choices.map((item) => `${item.kind}: ${item.tag}`),
+    ),
+    ...compare("Provider routes", before.routes, after.routes),
+    ...compare(
+      "Account prefix",
+      before.accountPrefix ? [before.accountPrefix] : [],
+      after.accountPrefix ? [after.accountPrefix] : [],
+    ),
+  ];
+}
+
+/** Preparation discovers exact replacement conflicts; no mutation happens until the sheet's token is approved. */
+async function prepareReviewedInstallation(
+  context: Parameters<typeof prepareInstallation>[0],
+  inputs: Parameters<typeof prepareInstallation>[1],
+  pack?: Parameters<typeof prepareInstallation>[2],
+  replacements = new Set<string>(),
+) {
+  const targets = new Set(replacements);
+  for (;;) {
+    try {
+      return await prepareInstallation(context, inputs, pack, targets);
+    } catch (error) {
+      if (
+        !(error instanceof ReplacementRequired) ||
+        targets.has(error.lineage) ||
+        targets.size >= 128
+      )
+        throw error;
+      targets.add(error.lineage);
+    }
   }
 }

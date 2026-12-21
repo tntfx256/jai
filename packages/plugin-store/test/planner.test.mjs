@@ -11,6 +11,8 @@ import { ManagedFiles } from "../src/managed-files.ts";
 import {
   approvalDigest,
   prepareInstallation,
+  prepareManualSetting,
+  prepareDataDeletion,
   preparePackRemoval,
   prepareRemoval,
   prepareRollback,
@@ -604,6 +606,331 @@ test("verified publisher rotation retains the pinned predecessor after successfu
     assert.deepEqual(env.ledger.read().lineages[0].current.publisherAnchors, [
       first.entry.identity.keyId,
     ]);
+  } finally {
+    await env.close();
+  }
+});
+
+test("Off and pack removal settle unreachable pending updates and allow later versions", async () => {
+  for (const remove of [true, false]) {
+    const env = await environment();
+    try {
+      const cat = await signedCatalog(env);
+      const first = await cat.plugin("1.0.0"),
+        second = await cat.plugin("2.0.0");
+      const pack = cat.pack("1.0.0", [first]),
+        update = cat.pack("2.0.0", [second]);
+      const input = cat.publish();
+      const install = (plugin, target) =>
+        env
+          .context()
+          .then((context) => prepareInstallation(context, [input(plugin)], input(target)))
+          .then(env.execute);
+      await install(first, pack);
+      await install(second, update);
+      const current = env.ledger.read();
+      assert.equal(current.rollback.waiting.length, 1);
+      await env.execute(
+        remove
+          ? preparePackRemoval(await env.context(), current.packs[0].key)
+          : prepareDesiredState(await env.context(), current.lineages[0].lineage, "off"),
+      );
+      assert.equal(env.ledger.read().rollback, undefined);
+      assert.equal(referencedVersions(env.ledger.read()).size, remove ? 0 : 1);
+      if (!remove) await env.execute(preparePackRemoval(await env.context(), current.packs[0].key));
+      await install(first, pack);
+      await install(second, update);
+      assert.equal(env.ledger.read().rollback.waiting.length, 1);
+    } finally {
+      await env.close();
+    }
+  }
+});
+
+test("manual selection owns pack member and survives pack removal even at the baseline", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const plugin = await cat.plugin("1.0.0", "context", (m) => {
+      m.choices.push({ kind: "context", tag: "alt@2" });
+    });
+    const pack = cat.pack("1.0.0", [plugin]);
+    const input = cat.publish();
+    await env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(pack)));
+    const initial = env.ledger.read(),
+      item = initial.lineages[0];
+    const selected = `${item.lineage}:example@1`;
+    await env.execute(
+      prepareManualSetting(await env.context(), {
+        key: "choice:context",
+        before: selected,
+        after: selected,
+      }),
+    );
+    assert.deepEqual(env.ledger.read().lineages[0].owners, [initial.packs[0].key, "user"]);
+    assert.equal(env.ledger.read().packs[0].status, "changed");
+    await env.execute(
+      prepareManualSetting(await env.context(), {
+        key: "choice:context",
+        before: selected,
+        after: `${item.lineage}:alt@2`,
+      }),
+    );
+    await env.execute(preparePackRemoval(await env.context(), initial.packs[0].key));
+    assert.equal((await env.host.settings()).values["choice:context"], `${item.lineage}:alt@2`);
+    assert.deepEqual(env.ledger.read().lineages[0].owners, ["user"]);
+  } finally {
+    await env.close();
+  }
+});
+
+test("pack key rotation requires an exact dual signature and preserves the pack key", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const plugin = await cat.plugin("1.0.0"),
+      first = cat.pack("1.0.0", [plugin]);
+    let input = cat.publish();
+    await env.execute(
+      await prepareInstallation(await env.context(), [input(plugin)], input(first)),
+    );
+    const key = env.ledger.read().packs[0].key;
+    cat.rotate();
+    const next = cat.pack("2.0.0", [plugin]);
+    input = cat.publish();
+    await assert.rejects(
+      prepareInstallation(await env.context(), [input(plugin)], {
+        ...input(next),
+        continuity: undefined,
+      }),
+      /publisher changed/,
+    );
+    await assert.rejects(
+      prepareInstallation(await env.context(), [input(plugin)], {
+        ...input(next),
+        continuity: Buffer.alloc(128),
+      }),
+      /continuity/,
+    );
+    await env.execute(await prepareInstallation(await env.context(), [input(plugin)], input(next)));
+    assert.equal(env.ledger.read().packs[0].key, key);
+    assert.deepEqual(env.ledger.read().packs[0].publisherAnchors, [first.entry.identity.keyId]);
+    assert.deepEqual(env.ledger.read().lineages[0].owners, [key]);
+  } finally {
+    await env.close();
+  }
+});
+
+test("committed and effects recovery finishes after Marketplace metadata expiry, precommit remains strict", async () => {
+  for (const point of ["effect", "effects"]) {
+    const env = await environment();
+    try {
+      const cat = await signedCatalog(env);
+      const first = await cat.plugin("1.0.0"),
+        input = cat.publish()(first);
+      const plan = await prepareInstallation(await env.context(), [input]);
+      const crash = new InstallerLifecycle(
+        env.ledger,
+        env.host,
+        options,
+        async () => {},
+        (phase) => {
+          if (phase === point) throw new Error("injected crash");
+        },
+      );
+      await assert.rejects(
+        crash.execute(plan, approvalDigest(plan)),
+        /recovery requires attention/,
+      );
+      assert.equal(env.ledger.journal().phase, point === "effect" ? "committed" : "effects");
+      const later = new InstallerLifecycle(
+        env.ledger,
+        env.host,
+        options,
+        async () => {},
+        undefined,
+        () => Date.now() + 601000,
+      );
+      await later.recover();
+      await later.recover();
+      assert.equal(env.ledger.journal(), null);
+      assert.equal(
+        (await later.verifyForActivation(env.ledger.read().lineages[0].lineage)).metadataStale,
+        true,
+      );
+      assert.deepEqual(env.host.counts(), { effects: 1, published: 1 });
+      const second = await cat.plugin("2.0.0"),
+        update = cat.publish()(second);
+      const prepared = await prepareInstallation(await env.context(), [update]);
+      await assert.rejects(later.execute(prepared, approvalDigest(prepared)), /expired/);
+      assert.equal(env.ledger.journal(), null);
+      assert.equal(env.ledger.read().lineages[0].current.version, "1.0.0");
+    } finally {
+      await env.close();
+    }
+  }
+});
+
+test("rollback keeps an intervening disabled member and unrelated local install", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const a = await cat.plugin("1.0.0"),
+      b = await cat.plugin("1.0.0", "memory");
+    const a2 = await cat.plugin("2.0.0"),
+      b2 = await cat.plugin("2.0.0", "memory");
+    const first = cat.pack("1.0.0", [a, b]),
+      second = cat.pack("2.0.0", [a2, b2]),
+      input = cat.publish();
+    await env.execute(
+      await prepareInstallation(await env.context(), [input(a), input(b)], input(first)),
+    );
+    await env.execute(
+      await prepareInstallation(await env.context(), [input(a2), input(b2)], input(second)),
+    );
+    const { lineages } = env.ledger.read();
+    const memory = lineages.find((item) => item.id === b.entry.id);
+    await env.execute(prepareDesiredState(await env.context(), memory.lineage, "off"));
+    assert.deepEqual(env.ledger.read().rollback.waiting, [
+      lineages.find((item) => item.id === a.entry.id).lineage,
+    ]);
+    assert(!referencedVersions(env.ledger.read()).has(`${memory.lineage}:${b.entry.sha256}`));
+    const raw = format("1.0.0", "router");
+    await env.execute(
+      await prepareInstallation(await env.context(), [
+        { source: "local-copy", bytes: await buildPlugin(raw, options) },
+      ]),
+    );
+    const extra = env.ledger.read().lineages.find((item) => item.id === "example/router");
+    await env.execute(prepareRollback(await env.context()));
+    const state = env.ledger.read();
+    assert.equal(
+      state.lineages.find((item) => item.id === a.entry.id).current.sha256,
+      a.entry.sha256,
+    );
+    assert.equal(state.lineages.find((item) => item.lineage === memory.lineage).desired, "off");
+    assert.equal(
+      state.lineages.find((item) => item.lineage === memory.lineage).current.sha256,
+      b2.entry.sha256,
+    );
+    assert.deepEqual(
+      state.lineages.find((item) => item.lineage === extra.lineage),
+      extra,
+    );
+    assert.equal(state.packs[0].status, "changed");
+    assert.equal(state.rollback, undefined);
+  } finally {
+    await env.close();
+  }
+});
+
+test("data deletion is independently reviewed, committed before cleanup, and resumes safely", async () => {
+  const env = await environment();
+  try {
+    const { mkdir, writeFile, readFile } = await import("node:fs/promises");
+    await env.execute(
+      await prepareInstallation(await env.context(), [
+        { source: "local-copy", bytes: await buildPlugin(format("1.0.0"), options) },
+      ]),
+    );
+    const current = env.ledger.read().lineages[0];
+    const owned = join(env.profile, "plugins-data", current.lineage),
+      other = join(env.profile, "plugins-data", "outside-canary");
+    await mkdir(owned, { mode: 0o700 });
+    await mkdir(other, { mode: 0o700 });
+    await writeFile(join(owned, "value"), "owned", { mode: 0o600 });
+    await writeFile(join(other, "value"), "outside", { mode: 0o600 });
+    assert.throws(
+      () =>
+        prepareDataDeletion(
+          {
+            ...env.ledger.read(),
+            installed: env.ledger.read(),
+            trust: env.ledger.trust(),
+            settings: { revision: "0", values: {} },
+          },
+          current.lineage,
+        ),
+      /Remove all owners/,
+    );
+    await env.execute(prepareRemoval(await env.context(), current.lineage));
+    const deletion = prepareDataDeletion(await env.context(), current.lineage);
+    assert.equal(await readFile(join(owned, "value"), "utf8"), "owned");
+    let deny = true,
+      calls = 0;
+    env.host.deleteLineageData = async (target) => {
+      assert.deepEqual(target, { lineage: current.lineage, id: current.id });
+      assert.equal(env.ledger.read().lineages[0].retained, false);
+      calls++;
+      if (deny) throw new Error("cleanup interrupted");
+    };
+    const lifecycle = new InstallerLifecycle(env.ledger, env.host, options, async () => {});
+    await assert.rejects(
+      lifecycle.execute(deletion, approvalDigest(deletion)),
+      /recovery requires attention/,
+    );
+    assert.equal(env.ledger.journal().phase, "effects");
+    assert.equal(await readFile(join(owned, "value"), "utf8"), "owned");
+    deny = false;
+    await lifecycle.recover();
+    await lifecycle.recover();
+    assert.equal(calls, 3);
+    assert.equal(env.ledger.journal(), null);
+    await assert.rejects(readFile(join(owned, "value")), { code: "ENOENT" });
+    assert.equal(await readFile(join(other, "value"), "utf8"), "outside");
+    const reinstall = await prepareInstallation(await env.context(), [
+      { source: "local-copy", bytes: await buildPlugin(format("1.0.0"), options) },
+    ]);
+    await env.execute(reinstall);
+    assert.notEqual(
+      env.ledger.read().lineages.find((item) => item.current).lineage,
+      current.lineage,
+    );
+  } finally {
+    await env.close();
+  }
+});
+
+test("newer revocation does not strand a committed journal or reactivate withdrawn bytes", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env),
+      plugin = await cat.plugin("1.0.0"),
+      input = cat.publish()(plugin);
+    const plan = await prepareInstallation(await env.context(), [input]);
+    const broken = new InstallerLifecycle(
+      env.ledger,
+      env.host,
+      options,
+      async () => {},
+      (phase) => {
+        if (phase === "effect") throw Error("crash");
+      },
+    );
+    await assert.rejects(broken.execute(plan, approvalDigest(plan)), /recovery requires attention/);
+    cat.publish([
+      {
+        target: {
+          kind: "version",
+          id: plugin.entry.id,
+          version: plugin.entry.version,
+          sha256: plugin.entry.sha256,
+        },
+        action: "revoke",
+        reason: "Withdrawn",
+      },
+    ]);
+    const newest = env.ledger.trust();
+    await env.lifecycle.recover();
+    await env.lifecycle.recover();
+    assert.equal(env.ledger.journal(), null);
+    assert.deepEqual(env.ledger.trust(), newest);
+    await assert.rejects(
+      env.lifecycle.verifyForActivation(env.ledger.read().lineages[0].lineage),
+      /revoked/,
+    );
+    await env.execute(prepareRevocationReconciliation(await env.context()));
+    assert.equal(env.ledger.read().lineages[0].status, "revoked");
   } finally {
     await env.close();
   }
