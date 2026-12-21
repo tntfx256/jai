@@ -1,3 +1,4 @@
+import type { ReleaseDownload } from "./release-download.ts";
 import type { CatalogEntry, PluginKind } from "@jai/plugin-api/marketplace";
 import {
   artifactPath,
@@ -296,10 +297,16 @@ const home = `${heading("What is JAI?")}<section class="home-transcript" aria-la
 const terms = `${heading("Terms", "Draft for review before publication.")}${card("Marketplace packages", "<p>Plugins run on your device. Review the publisher, version, declared access and package information before installation.</p>")}${card("Support and reporting", `<p>Report concerns or ask about a withdrawn package through the Marketplace contact.</p>${link(CONTACT, "Contact the Marketplace")}`)}${card("Licenses", "<p>Each package lists its license and source details where available. Its own license applies.</p>")}`;
 const privacy = `${heading("Privacy", "Draft for review before publication.")}${card("Marketplace requests", "<p>This static site runs its search in your browser and has no account, analytics or tracking features. The hosting service receives ordinary web requests, including IP addresses and download requests.</p>")}${card("On your device", "<p>JAI keeps chats, settings and plugin state in your local profile. The services you connect receive data required by your requests and have their own privacy policies.</p>")}${card("Contact", link(CONTACT, "Privacy questions"))}`;
 const docs = `${heading("Plugin guide")}${card("Installing plugins", `<p>Browse ${link(MARKET, "Marketplace")}, review a package, and open its confirmation sheet in JAI. You can also download the exact archive, matching publisher signatures, signed catalog, delegation and revocation files. Select them together with Import Plugin in JAI while the metadata is current.</p>`)}<section class="card" id="publisher-identity"><h2>Publisher identity</h2><p>A verified package signature establishes integrity and the catalogued signing identity. The publisher's real-world identity and the behavior of its code have not been verified. Review the access declarations and code before installing.</p></section>${card("Local access", "<p>Plugins run in separate processes with your operating-system permissions. User approval controls JAI-mediated actions. Local plugins have the access of your account.</p>")}${card("Package verification", "<p>Each package page exposes its version, SHA-256 digest and signed metadata. JAI checks the signed catalog, artifact digest, publisher proof and revocations before installation.</p>")}`;
-const download = `${heading("Download")}${card("JAI for Mac", "<p>The first public release is being prepared. Download will be available when it is ready.</p><p>Apple silicon macOS is the first supported desktop platform. The phone app is in development.</p>")}${card("After you open it", `<p>Open Marketplace to connect a provider and install Context. Choose a pack or individual plugins to add other capabilities.</p>${link(MARKET, "Explore Marketplace", "button")}`)}`;
+function downloadPage(release?: ReleaseDownload): string {
+  const content = release
+    ? `<p>Developer preview ${e(release.version)} · Apple silicon macOS · ${Math.ceil(release.size / (1024 * 1024))} MB</p><div class="actions">${link(release.url, "Download JAI for Mac", "button primary")}${link(release.checksumUrl, "SHA-256 checksum")}</div><label class="hash-field">SHA-256<input class="hash" readonly value="${e(release.sha256)}"></label><button type="button" class="button copy-hash">Copy SHA-256</button><p>Open the downloaded ZIP and move JAI to Applications. The phone app is in development.</p>`
+    : "<p>The first public release is being prepared. Download will be available when it is ready.</p><p>Apple silicon macOS is the first supported desktop platform. The phone app is in development.</p>";
+  return `${heading("Download")}${card("JAI for Mac", content)}${card("After you open it", `<p>Open Marketplace to connect a provider and install Context. Choose a pack or individual plugins to add other capabilities.</p>${link(MARKET, "Explore Marketplace", "button")}`)}`;
+}
 export function renderPages(
   listings: readonly Listing[],
   mode: "fixture" | "release",
+  release?: ReleaseDownload,
 ): ReadonlyMap<string, string> {
   const pages = new Map<string, string>();
   const add = (path: string, title: string, body: string, current = path) => {
@@ -310,7 +317,7 @@ export function renderPages(
   add("/terms/", "Terms", terms);
   add("/privacy/", "Privacy", privacy);
   add("/docs/plugins/", "Docs", docs);
-  add("/download/", "Download", download);
+  add("/download/", "Download", downloadPage(release));
   add(MARKET, "Marketplace", marketplace(listings));
   for (const group of groupById(listings))
     add(urlFor(group[0]!.entry), label(group[0]!), detail(group, listings), MARKET);
