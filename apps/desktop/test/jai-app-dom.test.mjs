@@ -509,7 +509,15 @@ test("the installed app opens required Marketplace setup without remounting its 
         contextReady: false,
         requiredReady: false,
       }),
-      list: async () => ({ revision: "fixture", lineages: [], packs: [] }),
+      list: async () => ({
+        revision: 1,
+        lineages: [],
+        packs: [],
+        updates: [],
+        activity: [],
+        retained: [],
+        rollbackAvailable: false,
+      }),
       refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
       intent: async () => null,
     },
@@ -563,7 +571,15 @@ test("installed Planner and Router choices disappear immediately on off/revocati
   more = {
     marketplace: {
       readiness: async () => ({ modelsConnected: true, contextReady: true, requiredReady: true }),
-      list: async () => ({ revision: "fixture", lineages: list, packs: [] }),
+      list: async () => ({
+        revision: 1,
+        lineages: list,
+        packs: [],
+        updates: [],
+        activity: [],
+        retained: [],
+        rollbackAvailable: false,
+      }),
       refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
       intent: async () => null,
       onChange: (callback) => {

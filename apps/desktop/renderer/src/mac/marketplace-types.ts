@@ -24,21 +24,63 @@ export interface InstalledPlugin {
   source: string;
   metadataStale: boolean;
   hash: string;
+  ownerLabels: { id: string; label: string }[];
+  reapprovalRequired: boolean;
+  linkedChanged: boolean;
+  withdrawalReason: string | null;
 }
 export interface InstalledPack {
   key: string;
   pack: PluginPack;
   status: string;
+  withdrawalReason: string | null;
+  manual: string[];
+  provenance: { label: string; chosen: string; actual: string }[];
+}
+export interface MarketplaceUpdate {
+  kind: "plugin" | "pack";
+  lineage: string;
+  entry: CatalogEntry;
+  firstObserved: number;
+  badge: boolean;
+  identityChanged: boolean;
+}
+export interface MarketplaceActivity {
+  id: string;
+  at: number;
+  action: string;
+  label: string;
+  detail?: string;
 }
 export interface InstalledMarketplace {
-  revision: string;
+  revision: number;
   lineages: InstalledPlugin[];
   packs: InstalledPack[];
+  updates: MarketplaceUpdate[];
+  activity: MarketplaceActivity[];
+  retained: { lineage: string; id: string; local: boolean }[];
+  rollbackAvailable: boolean;
+  rollbackReason: string | null;
 }
+export type MarketplaceLifecycle =
+  | "off"
+  | "on"
+  | "remove"
+  | "remove-direct"
+  | "remove-pack"
+  | "rollback"
+  | "delete-data"
+  | "reapprove"
+  | "refresh-link";
+type ReviewChange = { label: string; before: string; after: string };
 export interface MarketplaceReview {
   token: string;
   expiresAt: number;
   changes: { key: string; before: unknown; after: unknown }[];
+  setupChanges: ReviewChange[];
+  warnings: string[];
+  personalList: boolean;
+  deleteData: string[];
   plugins: {
     id: string;
     lineage: string;
@@ -48,8 +90,31 @@ export interface MarketplaceReview {
     desired: "on" | "off";
     source: string;
     owners: string[];
+    previousOwners: string[];
+    ownerLabels: { id: string; label: string }[];
+    previousHash: string | null;
+    previousSource: string | null;
+    approvalReset: boolean;
+    firstPublisher: boolean;
+    declarationChanges: (ReviewChange & { widened: boolean })[];
   }[];
-  packs: InstalledPack[];
+  packs: {
+    key: string;
+    pack: PluginPack;
+    status: string;
+    previous: PluginPack | null;
+    current: PluginPack | null;
+    publisher: string | null;
+    firstPublisher: boolean;
+    members: {
+      id: string;
+      label: string;
+      version: string;
+      publisher: string;
+      source: string;
+      status: string;
+    }[];
+  }[];
 }
 export type ModelSetting = {
   kind:
@@ -76,19 +141,17 @@ export interface MarketplaceAPI {
   list(): Promise<InstalledMarketplace>;
   refresh(
     manual?: boolean,
-  ): Promise<{ catalog: CatalogEntry[]; indexError: string | null; updates: unknown }>;
+  ): Promise<{ catalog: CatalogEntry[]; indexError: string | null; updates: MarketplaceUpdate[] }>;
   prepare(
-    entry: Pick<CatalogEntry, "kind" | "id" | "version" | "sha256">,
+    entry: Pick<CatalogEntry, "kind" | "id" | "version" | "sha256"> & { replacements?: string[] },
   ): Promise<MarketplaceReview>;
   local(request: {
     mode: "archive" | "folder" | "offline";
     linked: boolean;
     reuseLineage?: string;
+    replacements?: string[];
   }): Promise<MarketplaceReview | null>;
-  lifecycle(request: {
-    kind: "off" | "on" | "remove" | "remove-pack" | "rollback";
-    target?: string;
-  }): Promise<MarketplaceReview>;
+  lifecycle(request: { kind: MarketplaceLifecycle; target?: string }): Promise<MarketplaceReview>;
   approve(token: string): Promise<unknown>;
   cancel(token?: string): Promise<void>;
   intent(): Promise<MarketplaceIntent | null>;
@@ -101,7 +164,7 @@ export interface MarketplaceAPI {
     revision?: string;
     lineage: string;
     kind: SlotKind | "tool";
-    tag: string;
+    tag: string | null;
   }): Promise<unknown>;
   discoverySettings?(request: { lineage: string; hash: string }): Promise<DiscoverySettings>;
   discoveryChange?(request: DiscoveryChange): Promise<DiscoverySettings>;

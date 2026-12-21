@@ -1,7 +1,6 @@
 import * as React from "react";
-import { Check, Package, RefreshCw, Search } from "lucide-react";
+import { Check, RefreshCw, Search } from "lucide-react";
 import { Button } from "@jai/ui/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +10,7 @@ import {
   DialogTitle,
 } from "@jai/ui/components/ui/dialog";
 import { Input } from "@jai/ui/components/ui/input";
-import type { CatalogEntry, JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import type { CatalogEntry } from "@jai/plugin-api/marketplace";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 import {
   catalogDescription,
@@ -20,68 +19,18 @@ import {
   installedLabel,
   pluginReady,
   type InstalledPlugin,
+  type MarketplaceActivity,
   type ModelSetting,
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
 import { MemorySources } from "./MemorySources";
+import { AccessNotice, Action, Group, Manifest, Notice, Row } from "./marketplace-controls";
+export { MarketplaceReviewDialog } from "./MarketplaceReview";
 
-function Row({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: React.ReactNode;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="flex min-h-[42px] items-center justify-between gap-3 py-1">
-      <div className="min-w-0">
-        <div className="text-sm font-medium break-words">{title}</div>
-        <div className="mt-0.5 text-[13px] break-words text-muted-foreground">{description}</div>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">{children}</div>
-    </div>
-  );
-}
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="gap-0 px-3 pt-3 pb-0">
-        <CardTitle className="text-[15px] font-semibold">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="divide-y divide-border px-3 py-1">{children}</CardContent>
-    </Card>
-  );
-}
-function Action({
-  children,
-  onClick,
-  disabled = false,
-  primary = false,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-  primary?: boolean;
-}) {
-  return (
-    <Button
-      type="button"
-      size="sm"
-      variant={primary ? "default" : "outline"}
-      className={
-        primary ? "bg-[var(--link)] text-[var(--on)] hover:bg-[var(--t-accent)]" : undefined
-      }
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  );
-}
 function status(plugin: InstalledPlugin) {
-  if (plugin.status === "revoked") return "Revoked";
+  if (plugin.status === "revoked") return "Withdrawn by the Marketplace";
+  if (plugin.linkedChanged) return "Linked plugin unavailable";
+  if (plugin.reapprovalRequired) return "Approval required";
   if (plugin.desired === "off") return "Off";
   if (plugin.status === "ready") return "Active";
   if (plugin.status === "starting" || plugin.status === "stopping") return "Updating…";
@@ -90,196 +39,11 @@ function status(plugin: InstalledPlugin) {
 function identity(plugin: InstalledPlugin) {
   return `${plugin.manifest.publisher} · ${plugin.id} · ${plugin.version}`;
 }
-function Manifest({
-  manifest,
-  hash,
-  source,
-}: {
-  manifest: JaiPluginManifest;
-  hash?: string;
-  source?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <Package size={18} aria-hidden="true" />
-        <div className="min-w-0">
-          <div className="font-medium">{manifest.label}</div>
-          <div className="text-xs break-words text-muted-foreground">
-            {manifest.publisher} · {manifest.id} · {manifest.version}
-            {source ? ` · ${source}` : ""}
-          </div>
-          <div className="text-xs text-muted-foreground">Unverified publisher</div>
-        </div>
-      </div>
-      <p className="text-xs">{manifest.line}</p>
-      <Group title="Declared access">
-        <Row
-          title="Operations"
-          description={
-            manifest.operations.length
-              ? manifest.operations
-                  .map((operation) => `${operation.id} (${operation.effect}, ${operation.default})`)
-                  .join(" · ")
-              : "None"
-          }
-        />
-        <Row title="Network" description={manifest.hosts.join(", ") || "None"} />
-        <Row title="Programs" description={manifest.programs.join(", ") || "None"} />
-        <Row
-          title="Settings"
-          description={
-            manifest.settings.map((setting) => `${setting.id} (${setting.type})`).join(", ") ||
-            "None"
-          }
-        />
-        <Row
-          title="Choices"
-          description={
-            manifest.choices.map((choice) => `${choice.kind} · ${choice.tag}`).join(", ") || "None"
-          }
-        />
-        {hash && (
-          <Row title="Package SHA-256" description={<span className="break-all">{hash}</span>} />
-        )}
-      </Group>
-    </div>
-  );
-}
-function AccessNotice() {
-  return (
-    <div className="rounded-md bg-muted p-3 text-xs">
-      <strong>Runs with your access</strong>
-      <p className="mt-1 text-muted-foreground">
-        Plugin code can read or change files and use the network with your Mac account. JAI does not
-        sandbox plugins. The declarations describe access through JAI. The Marketplace checks
-        package signatures and authorized publisher keys, rather than verifying real-world identity
-        or auditing code.
-      </p>
-    </div>
-  );
-}
-
-export function MarketplaceReviewDialog({ market }: { market: MarketplaceController }) {
-  const { phase, request, review } = market;
-  const cancelRef = React.useRef<HTMLButtonElement>(null);
-  return (
-    <Dialog
-      open={phase !== null}
-      onOpenChange={(open) => {
-        if (!open && phase !== "applying") void market.cancel();
-      }}
-    >
-      <DialogContent
-        className="flex max-h-[85vh] max-w-xl flex-col gap-3 overflow-hidden"
-        initialFocus={cancelRef}
-        showCloseButton={false}
-      >
-        <DialogHeader>
-          <DialogTitle>
-            {phase === "applying" ? "Applying changes…" : (request?.title ?? "Marketplace")}
-          </DialogTitle>
-          <DialogDescription>
-            {request?.intent
-              ? "Opened from Marketplace. Review the exact package before installation."
-              : request?.offline
-                ? "Choose the downloaded archives and their signed Marketplace files together."
-                : "Review the requested changes before continuing."}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="min-h-0 space-y-3 overflow-auto">
-          {phase === "preparing" && (
-            <p role="status" className="flex items-center gap-2 text-sm">
-              <RefreshCw className="size-4 animate-spin" />
-              Checking package and current trust…
-            </p>
-          )}
-          {phase === "applying" && (
-            <p role="status" className="flex items-center gap-2 text-sm">
-              <RefreshCw className="size-4 animate-spin" />
-              Applying verified changes…
-            </p>
-          )}
-          {phase === "error" && (
-            <p role="alert" className="text-sm text-destructive">
-              {request?.offline
-                ? "The Marketplace files couldn’t be verified. Select the archives, current signed catalog, delegation, revocations and matching signatures together. For a pack, include every pinned member archive and proof."
-                : "The change couldn’t be completed. Check for updates and review it again."}
-            </p>
-          )}
-          {review && (
-            <>
-              <AccessNotice />
-              {review.plugins.map((plugin) => (
-                <div key={plugin.lineage} className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {!plugin.current
-                      ? "Remove"
-                      : plugin.desired === "off"
-                        ? "Turn off"
-                        : plugin.previous
-                          ? "Change"
-                          : "Install"}
-                  </p>
-                  <Manifest
-                    manifest={plugin.current ?? plugin.previous!}
-                    source={plugin.source}
-                    hash={plugin.hash}
-                  />
-                </div>
-              ))}
-              {review.packs.length > 0 && (
-                <Group title="Packs">
-                  {review.packs.map(({ key, pack, status }) => (
-                    <Row
-                      key={key}
-                      title={pack.label}
-                      description={`${pack.members.length} plugins · ${status}`}
-                    />
-                  ))}
-                </Group>
-              )}
-              {review.changes.length > 0 && (
-                <Group title="Settings changes">
-                  {review.changes.map((change) => (
-                    <Row
-                      key={change.key}
-                      title={change.key}
-                      description={`${change.before == null ? "None" : String(change.before)} → ${change.after == null ? "None" : String(change.after)}`}
-                    />
-                  ))}
-                </Group>
-              )}
-            </>
-          )}
-        </div>
-        <DialogFooter>
-          {phase !== "applying" && (
-            <Button
-              ref={cancelRef}
-              size="sm"
-              variant="outline"
-              onClick={() => void market.cancel()}
-            >
-              Cancel
-            </Button>
-          )}
-          {phase === "review" && (
-            <Action primary onClick={() => void market.approve()}>
-              {request?.approveLabel ?? "Confirm"}
-            </Action>
-          )}
-          {phase === "error" && (
-            <Action primary onClick={market.retry}>
-              Review Again
-            </Action>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
+const appeal = (
+  <a className="text-[var(--link)] underline" href="mailto:jai@tntfx.io">
+    Report or appeal
+  </a>
+);
 function ProviderConnection({
   plugin,
   market,
@@ -526,6 +290,10 @@ function PluginDetails({
 }) {
   const [error, setError] = React.useState(false),
     [choosing, setChoosing] = React.useState(false);
+  const update = market.installed.updates.find(
+    (item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge,
+  );
+  const shared = plugin.owners.includes("user") && plugin.owners.length > 1;
   return (
     <Dialog
       open
@@ -543,6 +311,25 @@ function PluginDetails({
         <div className="min-h-0 space-y-3 overflow-auto">
           <AccessNotice />
           <Manifest manifest={plugin.manifest} hash={plugin.hash} source={plugin.source} />
+          <Row
+            title="Owners"
+            description={plugin.ownerLabels.map((owner) => owner.label).join(", ") || "None"}
+          />
+          {plugin.withdrawalReason && (
+            <Notice title="Withdrawn by the Marketplace" warning>
+              {plugin.withdrawalReason}
+              <p className="mt-1">The plugin is disabled and its data is kept.</p>
+              {appeal}
+            </Notice>
+          )}
+          {plugin.linkedChanged && (
+            <Notice title="Linked plugin unavailable" warning>
+              Review the current folder before running it again.
+            </Notice>
+          )}
+          {plugin.reapprovalRequired && !plugin.withdrawalReason && (
+            <Notice title="Approval required">Review the package before enabling it again.</Notice>
+          )}
           {plugin.metadataStale && (
             <p role="status" className="text-sm">
               Marketplace metadata is out of date. Refresh before installing an update.
@@ -603,7 +390,37 @@ function PluginDetails({
               Connect / Manage
             </Action>
           )}
-          {plugin.status !== "revoked" && (
+          {update && (
+            <Action
+              onClick={() => {
+                onClose();
+                market.reviewCatalog(update.entry, undefined, true);
+              }}
+            >
+              Review Update
+            </Action>
+          )}
+          {plugin.linkedChanged && (
+            <Action
+              onClick={() => {
+                onClose();
+                market.lifecycle("refresh-link", plugin.lineage);
+              }}
+            >
+              Review Changes
+            </Action>
+          )}
+          {plugin.reapprovalRequired && !plugin.withdrawalReason && !plugin.linkedChanged && (
+            <Action
+              onClick={() => {
+                onClose();
+                market.lifecycle("reapprove", plugin.lineage);
+              }}
+            >
+              Review Approval
+            </Action>
+          )}
+          {plugin.status !== "revoked" && !plugin.reapprovalRequired && !plugin.linkedChanged && (
             <Action
               onClick={() => {
                 onClose();
@@ -613,13 +430,23 @@ function PluginDetails({
               {plugin.desired === "off" ? "Turn On" : "Turn Off"}
             </Action>
           )}
+          {shared && (
+            <Action
+              onClick={() => {
+                onClose();
+                market.lifecycle("remove-direct", plugin.lineage);
+              }}
+            >
+              Remove My Copy
+            </Action>
+          )}
           <Action
             onClick={() => {
               onClose();
               market.lifecycle("remove", plugin.lineage);
             }}
           >
-            Remove
+            {shared ? "Remove From All Packs…" : "Remove"}
           </Action>
         </DialogFooter>
       </DialogContent>
@@ -644,6 +471,7 @@ export function MarketplacePanel({
     [contextError, setContextError] = React.useState(false);
   const [advanced, setAdvanced] = React.useState(false),
     [browse, setBrowse] = React.useState(false);
+  const [activityDetail, setActivityDetail] = React.useState<MarketplaceActivity | null>(null);
   const catalog = market.catalog.filter((entry) =>
     [catalogLabel(entry), entry.id, catalogDescription(entry), entry.publisher]
       .join(" ")
@@ -667,7 +495,10 @@ export function MarketplacePanel({
     const already =
       entry.kind === "plugin"
         ? market.installed.lineages.find(
-            (plugin) => plugin.id === entry.id && plugin.hash === entry.sha256,
+            (plugin) =>
+              plugin.id === entry.id &&
+              plugin.hash === entry.sha256 &&
+              plugin.source === "marketplace",
           )
         : undefined;
     if (already) return null;
@@ -678,8 +509,19 @@ export function MarketplacePanel({
           )
         : undefined;
     if (pack) return null;
-    const update =
-      entry.kind === "plugin" && market.installed.lineages.some((plugin) => plugin.id === entry.id);
+    const existing =
+      entry.kind === "plugin"
+        ? market.installed.lineages.find((plugin) => plugin.id === entry.id)
+        : market.installed.packs.find((pack) => pack.pack.id === entry.id);
+    const update = market.installed.updates.find(
+      (item) =>
+        item.entry.kind === entry.kind &&
+        item.entry.id === entry.id &&
+        item.entry.sha256 === entry.sha256 &&
+        item.badge,
+    );
+    const localReplacement = existing && "source" in existing && existing.source !== "marketplace";
+    if (existing && !update && !localReplacement) return null;
     return (
       <Row
         key={`${entry.id}:${entry.version}:${entry.sha256}`}
@@ -689,9 +531,15 @@ export function MarketplacePanel({
         <Action
           disabled={disabled}
           primary={setup && catalogGroup(entry) === "context" && connected && !context}
-          onClick={() => market.reviewCatalog(entry)}
+          onClick={() => market.reviewCatalog(entry, undefined, Boolean(update))}
         >
-          {update ? "Review Update" : entry.kind === "pack" ? "Review Pack" : "Install"}
+          {localReplacement
+            ? "Review Replacement"
+            : update
+              ? "Review Update"
+              : entry.kind === "pack"
+                ? "Review Pack"
+                : "Install"}
         </Action>
       </Row>
     );
@@ -700,7 +548,7 @@ export function MarketplacePanel({
     <Row
       key={plugin.lineage}
       title={installedLabel(plugin)}
-      description={`${status(plugin)} · ${identity(plugin)}${plugin.metadataStale ? " · Metadata out of date" : ""}`}
+      description={`${status(plugin)} · ${identity(plugin)}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
     >
       {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (
         <Action disabled={disabled} onClick={() => setConnect(plugin.lineage)}>
@@ -738,13 +586,55 @@ export function MarketplacePanel({
       </Action>
     </Row>
   );
-  const packs = market.installed.packs.map(({ key, pack, status }) => (
-    <Row key={key} title={pack.label} description={`${pack.members.length} plugins · ${status}`}>
-      <Action disabled={disabled} onClick={() => market.lifecycle("remove-pack", key)}>
-        Remove Pack
-      </Action>
-    </Row>
-  ));
+  const packs = market.installed.packs.map(
+    ({ key, pack, status, withdrawalReason, manual, provenance }) => {
+      const update = market.installed.updates.find(
+        (item) => item.kind === "pack" && item.lineage === key && item.badge,
+      );
+      return (
+        <Row
+          key={key}
+          title={pack.label}
+          description={
+            <>
+              {pack.members.length} plugins ·{" "}
+              {status === "changed"
+                ? "Changed by you"
+                : status === "withdrawn"
+                  ? "Withdrawn by the Marketplace"
+                  : "Installed"}
+              {update ? " · Update available" : ""}
+              {provenance.map((item) => (
+                <span key={item.label} className="block">
+                  {item.label} · Changed by you · {item.actual} (pack chose {item.chosen})
+                </span>
+              ))}
+              {manual.length > 0 && !provenance.length && (
+                <span className="block">Your changes are kept.</span>
+              )}
+              {withdrawalReason && (
+                <span className="block">
+                  {withdrawalReason} · {appeal}
+                </span>
+              )}
+            </>
+          }
+        >
+          {update && (
+            <Action
+              disabled={disabled}
+              onClick={() => market.reviewCatalog(update.entry, undefined, true)}
+            >
+              Review Update
+            </Action>
+          )}
+          <Action disabled={disabled} onClick={() => market.lifecycle("remove-pack", key)}>
+            Remove Pack
+          </Action>
+        </Row>
+      );
+    },
+  );
   const details = market.installed.lineages.find((plugin) => plugin.lineage === manage),
     connection = market.installed.lineages.find((plugin) => plugin.lineage === connect);
   return (
@@ -783,7 +673,10 @@ export function MarketplacePanel({
                   size="sm"
                   variant={item === tab ? "secondary" : "ghost"}
                   aria-current={item === tab ? "page" : undefined}
-                  onClick={() => setTab(item)}
+                  onClick={() => {
+                    setTab(item);
+                    if (item === "activity") void market.refreshInstalled();
+                  }}
                 >
                   {item === "catalog"
                     ? "Marketplace"
@@ -800,8 +693,8 @@ export function MarketplacePanel({
         <div className="flex items-center gap-2">
           <Search size={16} className="shrink-0 text-muted-foreground" />
           <Input
-            aria-label="Search Marketplace"
-            placeholder="Search plugins and packs"
+            aria-label={tab === "activity" ? "Search plugin activity" : "Search Marketplace"}
+            placeholder={tab === "activity" ? "Search plugin activity" : "Search plugins and packs"}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -928,6 +821,40 @@ export function MarketplacePanel({
             )}
           </Group>
           {packs.length > 0 && <Group title="Packs">{packs}</Group>}
+          {market.installed.retained.length > 0 && (
+            <Group title="Retained plugin data">
+              {market.installed.retained.map((item) => (
+                <Row
+                  key={item.lineage}
+                  title={item.id}
+                  description="Private data kept for a future reinstall"
+                >
+                  {item.local && (
+                    <Action
+                      disabled={disabled}
+                      onClick={() => market.reviewLocal("archive", false, item.lineage)}
+                    >
+                      Reimport Local Plugin…
+                    </Action>
+                  )}
+                  {item.local && (
+                    <Action
+                      disabled={disabled}
+                      onClick={() => market.reviewLocal("folder", false, item.lineage)}
+                    >
+                      Reimport Folder…
+                    </Action>
+                  )}
+                  <Action
+                    disabled={disabled}
+                    onClick={() => market.lifecycle("delete-data", item.lineage)}
+                  >
+                    Delete Data…
+                  </Action>
+                </Row>
+              ))}
+            </Group>
+          )}
         </>
       ) : tab === "catalog" ? (
         <Group title="Marketplace">
@@ -938,21 +865,40 @@ export function MarketplacePanel({
         </Group>
       ) : (
         <Group title="Activity">
-          {market.activity.length ? (
-            market.activity.map((item, index) => (
-              <Row key={index} title={item} description="This session" />
-            ))
+          {market.installed.activity.length ? (
+            market.installed.activity
+              .filter((item) =>
+                `${item.label} ${item.action} ${item.detail ?? ""}`
+                  .toLowerCase()
+                  .includes(query.trim().toLowerCase()),
+              )
+              .map((item) => (
+                <Row
+                  key={item.id}
+                  title={item.label}
+                  description={`${new Date(item.at).toLocaleString()} · ${item.action}`}
+                >
+                  {item.detail && <Action onClick={() => setActivityDetail(item)}>Details</Action>}
+                </Row>
+              ))
           ) : (
             <p className="py-2 text-xs text-muted-foreground">
-              No Marketplace activity in this session.
+              Plugin installs and permission decisions will appear here.
             </p>
           )}
           <Row
             title="Previous change"
-            description="Review whether the last change can be rolled back."
+            description={
+              market.installed.rollbackAvailable
+                ? "The previous version is available until successful use."
+                : (market.installed.rollbackReason ?? "No previous version is available.")
+            }
           >
-            <Action disabled={disabled} onClick={() => market.lifecycle("rollback")}>
-              Review Rollback
+            <Action
+              disabled={disabled || !market.installed.rollbackAvailable}
+              onClick={() => market.lifecycle("rollback")}
+            >
+              Go Back
             </Action>
           </Row>
         </Group>
@@ -995,6 +941,27 @@ export function MarketplacePanel({
       )}{" "}
       {connection && (
         <ProviderConnection plugin={connection} market={market} onClose={() => setConnect(null)} />
+      )}
+      {activityDetail && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setActivityDetail(null);
+          }}
+        >
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>{activityDetail.label} · Activity</DialogTitle>
+              <DialogDescription>
+                {new Date(activityDetail.at).toLocaleString()} · {activityDetail.action}
+              </DialogDescription>
+            </DialogHeader>
+            <p className="text-sm whitespace-pre-wrap">{activityDetail.detail}</p>
+            <DialogFooter>
+              <Action onClick={() => setActivityDetail(null)}>Close</Action>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

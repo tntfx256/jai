@@ -56,13 +56,51 @@ const manifest = (id) => ({
   assets: [],
   migrations: [],
 });
-function fixture({ initial = [], deepLink = null, connected = false } = {}) {
+const installedDetails = {
+  ownerLabels: [],
+  reapprovalRequired: false,
+  linkedChanged: false,
+  withdrawalReason: null,
+};
+const reviewDetails = {
+  previousOwners: [],
+  ownerLabels: [],
+  previousHash: null,
+  previousSource: null,
+  approvalReset: false,
+  firstPublisher: false,
+  declarationChanges: [],
+};
+const reviewSummary = {
+  changes: [],
+  packs: [],
+  setupChanges: [],
+  warnings: [],
+  personalList: false,
+  deleteData: [],
+};
+function fixture({
+  initial = [],
+  deepLink = null,
+  connected = false,
+  updates = [],
+  activity = [],
+  shared = false,
+} = {}) {
   let lineages = initial.map((id) => ({
+      ...installedDetails,
       lineage: `lineage-${id}`,
       id,
       status: "ready",
       desired: "on",
-      owners: [],
+      owners: shared && id === "jai/web" ? ["user", "pack-1"] : [],
+      ownerLabels:
+        shared && id === "jai/web"
+          ? [
+              { id: "user", label: "You" },
+              { id: "pack-1", label: "Starter Pack" },
+            ]
+          : [],
       manifest: manifest(id),
       version: "1.0.0",
       source: "marketplace",
@@ -70,7 +108,8 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
       hash: entry(id).sha256,
     })),
     pending = null,
-    sequence = 0;
+    sequence = 0,
+    retained = [];
   let contextReady = initial.includes("jai/context"),
     modelReady = connected;
   const calls = [],
@@ -79,7 +118,7 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
       entry("jai/context"),
       entry("jai/web"),
       entry("jai/starter", "pack"),
-    ];
+    ].map((entry) => updates.find((item) => item.entry.id === entry.id)?.entry ?? entry);
   const api = {
     readiness: async () => ({
       modelsConnected: modelReady,
@@ -87,7 +126,15 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
       requiredReady: modelReady && contextReady,
       settingsRevision: "settings-1",
     }),
-    list: async () => ({ revision: "installed-1", lineages, packs: [] }),
+    list: async () => ({
+      revision: 1,
+      lineages,
+      packs: [],
+      updates,
+      activity,
+      retained,
+      rollbackAvailable: false,
+    }),
     refresh: async () => ({ catalog, indexError: null, updates: [] }),
     prepare: async (selected) => {
       calls.push(["prepare", selected]);
@@ -96,10 +143,12 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
       const token = `token-${++sequence}`;
       pending = { token, id: selected.id, kind: "install" };
       return {
+        ...reviewSummary,
         token,
         expiresAt: Date.now() + 300000,
         plugins: [
           {
+            ...reviewDetails,
             lineage: `lineage-${selected.id}`,
             id: selected.id,
             previous: null,
@@ -110,8 +159,6 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
             owners: [],
           },
         ],
-        changes: [],
-        packs: [],
       };
     },
     approve: async (token) => {
@@ -122,6 +169,7 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
         lineages = [
           ...lineages,
           {
+            ...installedDetails,
             lineage: `lineage-${id}`,
             id,
             status: "ready",
@@ -135,6 +183,12 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
           },
         ];
         if (id === "jai/context") contextReady = true;
+      } else if (pending.kind === "remove") {
+        const plugin = lineages.find((item) => item.lineage === pending.target);
+        retained = [...retained, { lineage: plugin.lineage, id: plugin.id, local: false }];
+        lineages = lineages.filter((item) => item.lineage !== pending.target);
+      } else if (pending.kind === "delete-data") {
+        retained = retained.filter((item) => item.lineage !== pending.target);
       }
       pending = null;
     },
@@ -149,13 +203,36 @@ function fixture({ initial = [], deepLink = null, connected = false } = {}) {
     lifecycle: async (request) => {
       calls.push(["lifecycle", request]);
       const plugin = lineages.find((item) => item.lineage === request.target);
-      pending = { token: `token-${++sequence}`, kind: request.kind };
+      pending = { token: `token-${++sequence}`, kind: request.kind, target: request.target };
       return {
+        ...reviewSummary,
         token: pending.token,
         expiresAt: Date.now() + 300000,
-        plugins: [{ ...plugin, previous: plugin.manifest, current: null }],
-        changes: [],
-        packs: [],
+        warnings:
+          request.kind === "delete-data" ? ["Permanently delete retained private data."] : [],
+        deleteData:
+          request.kind === "delete-data"
+            ? [retained.find((item) => item.lineage === request.target).id]
+            : [],
+        plugins: plugin
+          ? [
+              {
+                ...reviewDetails,
+                ...plugin,
+                previous: plugin.manifest,
+                current: request.kind === "remove" ? null : plugin.manifest,
+                previousOwners: plugin.owners,
+                owners:
+                  request.kind === "remove-direct"
+                    ? plugin.owners.filter((owner) => owner !== "user")
+                    : request.kind === "remove"
+                      ? []
+                      : plugin.owners,
+                previousHash: plugin.hash,
+                previousSource: plugin.source,
+              },
+            ]
+          : [],
       };
     },
     intent: async () => {
@@ -290,8 +367,78 @@ test("installed Settings exposes protected tool secret and explicit lifecycle re
     f.calls.some((call) => call[0] === "approve"),
     false,
   );
-  assert.ok(Boolean(popup("Turn off plugin")));
-  await press("Cancel", popup("Turn off plugin"));
+  assert.ok(Boolean(popup("Turn off plugin?")));
+  await press("Cancel", popup("Turn off plugin?"));
+});
+
+test("removal keeps private data until the person separately confirms deletion", async (t) => {
+  const f = fixture({ initial: ["jai/web", "jai/openrouter", "jai/context"], connected: true }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Manage");
+  await press("Remove", popup("Web"));
+  const sheet = popup("Remove plugin?");
+  assert.ok(sheet.textContent.includes("Data is kept by default"));
+  const checkbox = sheet.querySelector('input[type="checkbox"]');
+  assert.equal(checkbox.checked, false);
+  await dom.click(checkbox);
+  await press("Remove", sheet);
+  assert.ok(popup("Delete private plugin data?").textContent.includes("This cannot be undone"));
+  assert.deepEqual(
+    f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
+    ["token-1"],
+  );
+  await press("Delete Data", popup("Delete private plugin data?"));
+  assert.deepEqual(
+    f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
+    ["token-1", "token-2"],
+  );
+});
+
+test("shared ownership, delayed update and durable activity use the host's review facts", async (t) => {
+  const update = {
+    kind: "plugin",
+    lineage: "lineage-jai/web",
+    entry: { ...entry("jai/web"), version: "2.0.0", sha256: "f".repeat(64) },
+    firstObserved: 0,
+    badge: true,
+    identityChanged: false,
+  };
+  const f = fixture({
+      initial: ["jai/web", "jai/openrouter", "jai/context"],
+      connected: true,
+      shared: true,
+      updates: [update],
+      activity: [
+        {
+          id: "permission:1",
+          at: 1,
+          label: "Web",
+          action: "Search request: allowed",
+          detail: "Ask · Allow once",
+        },
+      ],
+    }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(doc.body.textContent.includes("Update available"));
+  await press("Manage");
+  assert.ok(popup("Web").textContent.includes("Starter Pack"));
+  await press("Remove My Copy", popup("Web"));
+  assert.ok(
+    popup("Remove your separate installation?").textContent.includes("Shared installation"),
+  );
+  assert.equal(
+    Boolean(popup("Remove your separate installation?").querySelector('input[type="checkbox"]')),
+    false,
+  );
+  await press("Cancel", popup("Remove your separate installation?"));
+  await press("Activity");
+  assert.ok(doc.body.textContent.includes("Search request: allowed"));
+  await press("Details");
+  assert.ok(popup("Web · Activity").textContent.includes("Ask · Allow once"));
 });
 
 test("Import Plugin selects verified offline files, while Advanced explicitly offers Local import", async (t) => {
@@ -314,4 +461,71 @@ test("Import Plugin selects verified offline files, while Advanced explicitly of
     f.calls.some((call) => call[0] === "approve"),
     false,
   );
+});
+
+test("update sheet shows the host-approved before/after access and reset before installation", async (t) => {
+  const updated = { ...entry("jai/web"), version: "2.0.0", sha256: "f".repeat(64) };
+  const f = fixture({
+    initial: ["jai/web", "jai/openrouter", "jai/context"],
+    connected: true,
+    updates: [
+      {
+        kind: "plugin",
+        lineage: "lineage-jai/web",
+        entry: updated,
+        firstObserved: 0,
+        badge: true,
+        identityChanged: false,
+      },
+    ],
+  });
+  const previousPrepare = f.api.prepare;
+  f.api.prepare = async (selection) => {
+    const review = await previousPrepare(selection);
+    const previous = manifest("jai/web");
+    const current = {
+      ...previous,
+      version: "2.0.0",
+      hosts: ["fixture.example", "downloads.example"],
+    };
+    review.plugins = [
+      {
+        ...review.plugins[0],
+        previous,
+        current,
+        previousHash: entry("jai/web").sha256,
+        approvalReset: true,
+        declarationChanges: [
+          {
+            label: "Network",
+            before: "fixture.example",
+            after: "fixture.example, downloads.example",
+            widened: true,
+          },
+        ],
+      },
+    ];
+    review.setupChanges = [{ label: "Selected Context", before: "None", after: "Context" }];
+    return review;
+  };
+  const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Manage");
+  await press("Review Update", popup("Web"));
+  const sheet = popup("Update Web");
+  for (const text of [
+    "This plugin is asking for more access",
+    "Previous approvals",
+    "Before: fixture.example",
+    "After: fixture.example, downloads.example",
+    "1.0.0 → 2.0.0",
+    "Changes to your setup",
+  ])
+    assert.ok(sheet.textContent.includes(text), text);
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+  await press("Cancel", sheet);
 });

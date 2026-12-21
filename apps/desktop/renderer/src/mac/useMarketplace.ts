@@ -6,11 +6,21 @@ import type {
   InstalledMarketplace,
   MarketplaceAPI,
   MarketplaceIntent,
+  MarketplaceLifecycle,
   MarketplaceReadiness,
   MarketplaceReview,
 } from "./marketplace-types";
 
-const empty: InstalledMarketplace = { revision: "", lineages: [], packs: [] };
+const empty: InstalledMarketplace = {
+  revision: 0,
+  lineages: [],
+  packs: [],
+  updates: [],
+  activity: [],
+  retained: [],
+  rollbackAvailable: false,
+  rollbackReason: null,
+};
 type ReviewRequest = {
   title: string;
   approveLabel: string;
@@ -18,6 +28,7 @@ type ReviewRequest = {
   catalogKey?: Pick<CatalogEntry, "kind" | "id">;
   intent?: MarketplaceIntent;
   offline?: boolean;
+  lifecycleKind?: MarketplaceLifecycle;
 };
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
   const [enabled, setEnabled] = React.useState(cleanRenderer);
@@ -28,7 +39,6 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
   const [loading, setLoading] = React.useState(false);
   const [catalogError, setCatalogError] = React.useState(false);
   const [installedError, setInstalledError] = React.useState(false);
-  const [activity, setActivity] = React.useState<string[]>([]);
   const [request, setRequest] = React.useState<ReviewRequest | null>(null);
   const [review, setReview] = React.useState<MarketplaceReview | null>(null);
   const [phase, setPhase] = React.useState<"preparing" | "review" | "applying" | "error" | null>(
@@ -188,31 +198,50 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     await closeIntent(request?.intent ?? null);
     busy.current = false;
   }, [api, phase, review, request, closeIntent]);
-  const approve = React.useCallback(async () => {
-    if (!api || !review || !request || phase !== "review" || applying.current) return;
-    applying.current = true;
-    const generation = ++action.current;
-    setPhase("applying");
-    try {
-      await api.approve(review.token);
-      if (generation !== action.current) return;
-      setActivity((previous) => [`${request.title} completed`, ...previous].slice(0, 50));
-      setReview(null);
-      setRequest(null);
-      setPhase(null);
-      busy.current = false;
-      await closeIntent(request.intent ?? null);
-      await refreshInstalled();
-    } catch {
-      if (generation === action.current) {
+  const approve = React.useCallback(
+    async (deleteAfter?: string) => {
+      if (!api || !review || !request || phase !== "review" || applying.current) return;
+      applying.current = true;
+      const generation = ++action.current;
+      let followup: string | undefined;
+      setPhase("applying");
+      try {
+        await api.approve(review.token);
+        if (generation !== action.current) return;
+        if (
+          request.lifecycleKind === "remove" &&
+          review.plugins.some((plugin) => plugin.lineage === deleteAfter && !plugin.current)
+        )
+          followup = deleteAfter;
         setReview(null);
-        setPhase("error");
+        setRequest(null);
+        setPhase(null);
+        busy.current = false;
+        await closeIntent(request.intent ?? null);
         await refreshInstalled();
+      } catch {
+        if (generation === action.current) {
+          setReview(null);
+          setPhase("error");
+          await refreshInstalled();
+        }
+      } finally {
+        applying.current = false;
+        // Removal keeps data by default. Even after choosing deletion, a second exact host review
+        // and separate approval are required before any data is deleted.
+        if (followup) {
+          const target = followup;
+          await prepare({
+            title: "Delete private plugin data?",
+            approveLabel: "Delete Data",
+            lifecycleKind: "delete-data",
+            run: () => api.lifecycle({ kind: "delete-data", target }),
+          });
+        }
       }
-    } finally {
-      applying.current = false;
-    }
-  }, [api, review, request, phase, closeIntent, refreshInstalled]);
+    },
+    [api, review, request, phase, closeIntent, refreshInstalled, prepare],
+  );
   const retry = () => {
     if (!request || !api || applying.current) return;
     busy.current = false;
@@ -241,11 +270,14 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
       },
     });
   };
-  const reviewCatalog = (entry: CatalogEntry, from?: MarketplaceIntent) =>
+  const reviewCatalog = (entry: CatalogEntry, from?: MarketplaceIntent, update = false) =>
     void prepare({
-      title:
-        entry.kind === "pack" ? `Review ${catalogLabel(entry)}` : `Install ${catalogLabel(entry)}`,
-      approveLabel: "Install",
+      title: update
+        ? `Update ${catalogLabel(entry)}`
+        : entry.kind === "pack"
+          ? `Review ${catalogLabel(entry)}`
+          : `Install ${catalogLabel(entry)}`,
+      approveLabel: update ? "Update" : "Install",
       intent: from,
       catalogKey: { kind: entry.kind, id: entry.id },
       run: () =>
@@ -256,28 +288,36 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
           sha256: entry.sha256,
         }),
     });
-  const reviewLocal = (mode: "archive" | "folder" | "offline", linked = false) =>
+  const reviewLocal = (
+    mode: "archive" | "folder" | "offline",
+    linked = false,
+    reuseLineage?: string,
+  ) =>
     void prepare({
       title: mode === "offline" ? "Review Marketplace import" : "Review imported local plugin",
       offline: mode === "offline",
       approveLabel: "Install",
-      run: () => api!.local({ mode, linked }),
+      run: () => api!.local({ mode, linked, ...(reuseLineage ? { reuseLineage } : {}) }),
     });
-  const lifecycle = (
-    kind: "off" | "on" | "remove" | "remove-pack" | "rollback",
-    target?: string,
-  ) => {
-    const title =
-      kind === "off"
-        ? "Turn off plugin"
-        : kind === "on"
-          ? "Turn on plugin"
-          : kind === "rollback"
-            ? "Roll back change"
-            : kind === "remove-pack"
-              ? "Remove pack"
-              : "Remove plugin";
-    void prepare({ title, approveLabel: title, run: () => api!.lifecycle({ kind, target }) });
+  const lifecycle = (kind: MarketplaceLifecycle, target?: string) => {
+    const labels: Record<MarketplaceLifecycle, [string, string]> = {
+      off: ["Turn off plugin?", "Turn Off"],
+      on: ["Turn on plugin?", "Turn On"],
+      rollback: ["Go back to previous version?", "Go Back"],
+      "remove-pack": ["Remove pack?", "Remove Pack"],
+      "remove-direct": ["Remove your separate installation?", "Remove My Copy"],
+      remove: ["Remove plugin?", "Remove"],
+      "delete-data": ["Delete private plugin data?", "Delete Data"],
+      reapprove: ["Review plugin approval", "Approve"],
+      "refresh-link": ["Linked plugin changed", "Approve Changes"],
+    };
+    const [title, approveLabel] = labels[kind];
+    void prepare({
+      title,
+      approveLabel,
+      lifecycleKind: kind,
+      run: () => api!.lifecycle({ kind, target }),
+    });
   };
   return {
     api,
@@ -290,7 +330,6 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     loading,
     catalogError,
     installedError,
-    activity,
     refreshInstalled,
     refreshCatalog,
     request,
