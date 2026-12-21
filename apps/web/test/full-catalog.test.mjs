@@ -141,8 +141,10 @@ test("all fifteen launch packages and both official packs build a fully signed f
     );
     assert.ok(page.includes(publisherProofPath(entry)));
     assert.ok(page.includes("Unverified publisher"));
+    assert.ok(page.includes('href="/marketplace/publishers/jai/"'));
   }
   assert.equal(paths.length, 24);
+  assert.ok(paths.includes("/marketplace/publishers/jai/"));
   const plugin = structuredClone(listings.find(({ kind }) => kind === "plugin"));
   plugin.manifest.label = '<img src=x onerror="alert(1)">';
   plugin.standard.repository = "javascript:alert(1)";
@@ -233,5 +235,10 @@ test("all fifteen launch packages and both official packs build a fully signed f
     assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
     assert.equal(digest(Buffer.from(await response.arrayBuffer())), entry.sha256);
   }
+  const publisherPage = await fetch(origin + "/marketplace/publishers/jai/");
+  assert.equal(publisherPage.status, 200);
+  const publisherHtml = await publisherPage.text();
+  assert.ok(publisherHtml.includes('href="/marketplace/jai/context/"'));
+  assert.equal((await fetch(origin + "/publishers/jai/")).status, 404);
   assert.equal((await fetch(origin + "/marketplace/unknown/")).status, 404);
 });

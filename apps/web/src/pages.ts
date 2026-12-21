@@ -64,7 +64,8 @@ const groupsFor = (item: Listing) =>
       );
 const urlFor = (entry: CatalogEntry) =>
   `${MARKET}${entry.kind === "pack" ? "packs/" : ""}${entry.id}/`;
-const publisherUrl = (entry: CatalogEntry) => `/publishers/${entry.identity.publisherId}/`;
+const publisherUrl = (entry: CatalogEntry) =>
+  `${MARKET}publishers/${encodeURIComponent(entry.identity.publisherId)}/`;
 const badge = '<span class="badge">Unverified publisher</span>';
 const whatMeans = '<a href="/docs/plugins/#publisher-identity">What this means</a>';
 const link = (href: string, title: string, className = "") =>
