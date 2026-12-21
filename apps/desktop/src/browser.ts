@@ -639,6 +639,8 @@ export type Deps = {
   placeView(view: ViewLike, where: "pane" | "holder", size?: ViewportSize): void;
   /** Removes the view from the window it is in; the manager then closes its contents. */
   removeView(view: ViewLike): void;
+  /** Native input cover over the visible view while pointing has yielded to an agent. */
+  pointingShield?(view: ViewLike, blocked: boolean): void;
   /** The window's page zoom factor, which scales the rectangle the pane measures. */
   zoomFactor(): number;
   emit(event: BrowserEvent): void;
@@ -2369,6 +2371,7 @@ export function createBrowserManager(deps: Deps) {
       view.setVisible(false);
       tab.appliedVisible = false;
     }
+    deps.pointingShield?.(view, tab.pointer?.paused === true);
   }
 
   /**
@@ -2429,6 +2432,7 @@ export function createBrowserManager(deps: Deps) {
       // Not on show, the view keeps the pane's size and only the page is told of the device, at full scale.
       applySize(tab, pageLayout(tab, size, 1));
     }
+    deps.pointingShield?.(view, tab.pointer?.paused === true);
   }
 
   /**
@@ -2516,6 +2520,9 @@ export function createBrowserManager(deps: Deps) {
           ? Array.from(tab.agentFrames, ([sessionId, url]) => ({ sessionId, url }))
           : null,
       pageUrl: () => shown(contents.getURL()),
+      onInputBlocked: (blocked) => {
+        if (tab.view) deps.pointingShield?.(tab.view, blocked);
+      },
       onHover: (hover) =>
         said(
           !hover ? {} : "refused" in hover ? { refused: hover.refused } : { hover: hover.label },

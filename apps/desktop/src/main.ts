@@ -1534,6 +1534,7 @@ async function start() {
     createView: views.createView,
     placeView: views.placeView,
     removeView: views.removeView,
+    pointingShield: views.pointingShield,
     // The two corners over the bottom of the page on show, which is square: the container's rounded bottom is drawn by them.
     corners: views.corners,
     // An agent's tab is kept while its chat works a turn that has used it (or a call is running); the manager decides that from this and

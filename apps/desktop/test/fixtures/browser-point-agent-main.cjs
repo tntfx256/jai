@@ -107,26 +107,32 @@ app.whenReady().then(async () => {
     const before = picked().length;
     const debug = contents().debugger;
     const send = debug.sendCommand.bind(debug);
+    const dispatchAck = Promise.withResolvers();
     const inputAck = Promise.withResolvers();
     const restoreAck = Promise.withResolvers();
     let delivered = 0;
+    let dispatchPending = 0;
     let restoring = false;
     let restored = false;
-    // Hold the host-side acknowledgements only after the genuine CDP press and release have
-    // reached Electron. This makes the person's concurrent, different-coordinate input deterministic.
+    // Hold the genuine CDP gesture before dispatch and its acknowledgements after dispatch.
+    // A person-first click at the exact agent coordinate and concurrent different-coordinate
+    // input are delivered to the actual native cover, never to the underlying page.
     debug.sendCommand = (method, params, ...rest) => {
-      const sent = send(method, params, ...rest);
       if (
         method === "Input.dispatchMouseEvent" &&
         (params.type === "mousePressed" || params.type === "mouseReleased") &&
         delivered < 2
       ) {
-        return sent.then(async (value) => {
-          delivered++;
-          await inputAck.promise;
-          return value;
-        });
+        dispatchPending++;
+        return dispatchAck.promise
+          .then(() => send(method, params, ...rest))
+          .then(async (value) => {
+            delivered++;
+            await inputAck.promise;
+            return value;
+          });
       }
+      const sent = send(method, params, ...rest);
       if (method === "Overlay.enable" && delivered === 2 && !restored) {
         return sent.then(async (value) => {
           restoring = true;
@@ -142,33 +148,48 @@ app.whenReady().then(async () => {
       }
       return sent;
     };
-    const buy = async () => {
-      contents().sendInputEvent({
+    const physicalClick = async (x, y) => {
+      const shield = h.viewHost.inputShield();
+      if (!shield || !shield.getVisible() || !h.pane().contentView.children.includes(shield))
+        throw Error("the native input shield is not covering the page");
+      const pageBounds = manager.viewOf(tabId).getBounds();
+      if (JSON.stringify(shield.getBounds()) !== JSON.stringify(pageBounds))
+        throw Error("input shield differs from the page bounds");
+      const children = h.pane().contentView.children;
+      if (children.indexOf(shield) <= children.indexOf(manager.viewOf(tabId)))
+        throw Error("input shield is not above the page");
+      shield.webContents.sendInputEvent({
         type: "mouseDown",
-        x: 300,
-        y: 120,
+        x,
+        y,
         button: "left",
         clickCount: 1,
       });
-      contents().sendInputEvent({ type: "mouseUp", x: 300, y: 120, button: "left", clickCount: 1 });
+      shield.webContents.sendInputEvent({ type: "mouseUp", x, y, button: "left", clickCount: 1 });
       await wait(100);
       return contents().executeJavaScript("window.buys ?? 0");
     };
     const clicking = tap ? call.click({ n: Number(tap[1]) }) : Promise.resolve(null);
     let clicked;
     try {
+      if (!(await h.until(() => dispatchPending === 2, 5000)))
+        throw new Error("agent input not queued");
+      await physicalClick(100, 120);
+      result.beforeAgentTitle = title();
+      dispatchAck.resolve();
       if (!(await h.until(() => delivered === 2, 5000)))
         throw new Error("agent input not delivered");
-      result.buysInPause = await buy();
+      result.buysInPause = await physicalClick(300, 120);
       inputAck.resolve();
       // The inspector is restoring, but the host has not yet received the enable acknowledgement.
       if (!(await h.until(() => restoring, 5000))) throw new Error("inspector did not restore");
-      result.buysInRestore = await buy();
+      result.buysInRestore = await physicalClick(300, 120);
       restoreAck.resolve();
       clicked = await clicking;
       if (!(await h.until(() => restored, 5000)))
         throw new Error("inspector restore not delivered");
     } finally {
+      dispatchAck.resolve();
       inputAck.resolve();
       restoreAck.resolve();
       debug.sendCommand = send;

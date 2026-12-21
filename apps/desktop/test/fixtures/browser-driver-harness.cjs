@@ -156,6 +156,7 @@ module.exports = function createHarness({
     },
     placeView: viewHost.placeView,
     removeView: viewHost.removeView,
+    pointingShield: viewHost.pointingShield,
     zoomFactor: () => 1,
     emit: (event) => {
       const said = by.event(event);

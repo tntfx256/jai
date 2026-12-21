@@ -118,6 +118,8 @@ export type PointerOptions = {
   pageUrl(): string;
   /** What the strip says while pointing: the element under the pointer, or a reason it cannot be picked. */
   onHover(hover: { label: string } | { refused: string } | null): void;
+  /** Keep physical presses out of the page while the agent owns the mouse. */
+  onInputBlocked?(blocked: boolean): void;
   /** An element was picked: pointing goes on (more may be picked) until Done, Esc or the page goes. */
   onPick(element: PickedElement): void;
   /**
@@ -391,6 +393,7 @@ export function createPointer(options: PointerOptions): Pointer {
         const pending = sessions().filter((session) => !restored.has(session));
         if (pending.length === 0) {
           cancelRestore();
+          options.onInputBlocked?.(false);
           return;
         }
         await Promise.all(
@@ -512,6 +515,7 @@ export function createPointer(options: PointerOptions): Pointer {
     if (resumeTimer) clearTimeout(resumeTimer);
     resumeTimer = null;
     cancelRestore();
+    options.onInputBlocked?.(false);
     dbg.removeListener("message", onMessage);
     dbg.removeListener("detach", onDetach);
     if (detach)
@@ -633,6 +637,13 @@ export function createPointer(options: PointerOptions): Pointer {
       resumeTimer = null;
       cancelRestore();
       if (!active) return Promise.resolve();
+      // The native host covers the real view before disabling the inspector. A physical click
+      // and a debugger event can otherwise have indistinguishable coordinates and buttons.
+      try {
+        options.onInputBlocked?.(true);
+      } catch (error) {
+        return Promise.reject(error);
+      }
       // The person's own presses are dropped meanwhile (browser.ts, `before-mouse-event`): `Input.setIgnoreInputEvents` would drop the
       // agent's too (measured 2026-12-10).
       // The inspector is turned off whole, in every session: with its mode only set to none it still takes a press that follows a move
