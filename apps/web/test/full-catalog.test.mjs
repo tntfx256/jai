@@ -241,4 +241,14 @@ test("all fifteen launch packages and both official packs build a fully signed f
   assert.ok(publisherHtml.includes('href="/marketplace/jai/context/"'));
   assert.equal((await fetch(origin + "/publishers/jai/")).status, 404);
   assert.equal((await fetch(origin + "/marketplace/unknown/")).status, 404);
+  if (process.env.JAI_WEB_PRODUCT_EVIDENCE_DIR) {
+    const { checkProduct } = await import("./product-evidence.mjs");
+    await checkProduct({
+      origin,
+      paths,
+      entries,
+      evidenceDir: process.env.JAI_WEB_PRODUCT_EVIDENCE_DIR,
+      driver: process.env.JAI_WEB_PLAYWRIGHT_MODULE,
+    });
+  }
 });
