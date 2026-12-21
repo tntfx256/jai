@@ -88,7 +88,11 @@ test("Clean Slate release inventory refuses compatibility and bundled plugin cod
   ].map((name) => ({
     name,
   }));
-  const production = { packages: required, code: { fixture: false }, content: [{}] };
+  const production = {
+    packages: required,
+    code: { fixture: false, dependencies: [] },
+    content: [{}],
+  };
   assert.doesNotThrow(() => assertCleanSlateInventory(production));
   assert.throws(() => assertCleanSlateInventory({ packages: required }), /complete code inventory/);
   assert.throws(

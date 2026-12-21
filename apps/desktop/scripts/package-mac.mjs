@@ -14,7 +14,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artifactInventory } from "./artifact-inventory.mjs";
-import { sealCleanPayload, validateCompiledOutputs } from "./artifact-code.mjs";
+import {
+  cleanWorkspacePackages,
+  dependencySourceInventory,
+  sealCleanPayload,
+  validateCompiledOutputs,
+} from "./artifact-code.mjs";
+import { parseAllDocuments } from "yaml";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
 import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
 import { readMarketplaceConfig } from "../src/marketplace-config.ts";
@@ -100,19 +106,73 @@ function copyCompiled(source, dest, excluded = () => false, clean = false) {
 
 // Third-party packages the workspace packages import (picomatch, ignore, yaml), with their own dependencies. They are copied from
 // the pnpm store as real directories, because the bundle has no symlinks and no install step.
-function copyDependencies(fromDir, target, copied = new Set(), clean = false) {
+const includeDependency = (relative, clean) =>
+  !/(^|\/)(test|tests|\.github)(\/|$)/.test(relative) && !(clean && relative.endsWith(".map"));
+
+function includeNodePty(relative) {
+  if (relative === "") return true;
+  const [top, second] = relative.split(path.sep);
+  if (top === "package.json" || top === "LICENSE") return true;
+  if (top === "lib") return !/\.(test\.js|d\.ts|map)$/.test(relative);
+  if (top === "prebuilds") return second === undefined || second.startsWith("darwin-");
+  return false;
+}
+
+/** The frozen release checkout uses a fresh pnpm install. Verify each copied package's exact
+ * identity against both the source lockfile and the installed virtual-store lockfile. */
+function dependencyRecorder() {
+  const lockPackages = (filename) => {
+    const packages = new Map();
+    // pnpm catalogs can use a multi-document lockfile. Check every package identity without
+    // letting a later document silently change an earlier package's integrity.
+    for (const document of parseAllDocuments(readFileSync(filename, "utf8"))) {
+      if (document.errors.length) throw document.errors[0];
+      for (const [key, value] of Object.entries(document.toJS()?.packages ?? {})) {
+        const integrity = value.resolution?.integrity;
+        if (packages.has(key) && packages.get(key) !== integrity)
+          throw Error(`Conflicting lockfile integrity: ${key}`);
+        packages.set(key, integrity);
+      }
+    }
+    return packages;
+  };
+  const projectLock = lockPackages(path.join(root, "pnpm-lock.yaml"));
+  const store = realpathSync(path.join(root, "node_modules/.pnpm"));
+  const installedLock = lockPackages(path.join(store, "lock.yaml"));
+  const entries = [];
+  return {
+    entries,
+    async record(source, include) {
+      if (!source.startsWith(store + path.sep))
+        throw Error("Dependency is outside the installed pnpm store");
+      const { name, version } = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8"));
+      const key = `${name}@${version}`;
+      const integrity = projectLock.get(key);
+      if (!integrity || installedLock.get(key) !== integrity)
+        throw Error(`Copied dependency does not match the frozen lockfile: ${key}`);
+      entries.push(await dependencySourceInventory(source, integrity, include));
+    },
+  };
+}
+
+async function copyDependencies(fromDir, target, copied = new Map(), clean = false, recorder) {
   const manifest = JSON.parse(readFileSync(path.join(fromDir, "package.json"), "utf8"));
   for (const name of Object.keys(manifest.dependencies ?? {})) {
-    if (workspacePackages.includes(name) || copied.has(name)) continue;
-    copied.add(name);
+    if (workspacePackages.includes(name)) continue;
     const source = dependencyDirectory(fromDir, name);
+    if (copied.has(name)) {
+      if (clean && copied.get(name) !== source)
+        throw Error(`Conflicting copied dependency source: ${name}`);
+      continue;
+    }
+    copied.set(name, source);
+    const include = (relative) => includeDependency(relative, clean);
+    if (recorder) await recorder.record(source, include);
     cpSync(source, path.join(target, "node_modules", name), {
       recursive: true,
-      filter: (file) =>
-        !/(^|\/)(test|tests|\.github)(\/|$)/.test(path.relative(source, file)) &&
-        !(clean && file.endsWith(".map")),
+      filter: (file) => include(path.relative(source, file)),
     });
-    copyDependencies(source, target, copied, clean);
+    await copyDependencies(source, target, copied, clean, recorder);
   }
 }
 
@@ -122,24 +182,19 @@ function copyDependencies(fromDir, target, copied = new Set(), clean = false) {
  * N-API (one binary for any Electron). The tarball ships `spawn-helper` without the executable bit, so it is set here. Returns the native
  * code paths for inspection; the shared signer inventories and signs them in Resources.
  */
-export function copyNodePty(target, fromDir = desktop) {
-  const source = realpathSync(
+function nodePtySource(fromDir) {
+  return realpathSync(
     path.dirname(
       createRequire(path.join(fromDir, "package.json")).resolve("node-pty/package.json"),
     ),
   );
+}
+export function copyNodePty(target, fromDir = desktop) {
+  const source = nodePtySource(fromDir);
   const dest = path.join(target, "node_modules", "node-pty");
   cpSync(source, dest, {
     recursive: true,
-    filter: (file) => {
-      const relative = path.relative(source, file);
-      if (relative === "") return true;
-      const [top, second] = relative.split(path.sep);
-      if (top === "package.json" || top === "LICENSE") return true;
-      if (top === "lib") return !/\.(test\.js|d\.ts|map)$/.test(file);
-      if (top === "prebuilds") return second === undefined || second.startsWith("darwin-");
-      return false;
-    },
+    filter: (file) => includeNodePty(path.relative(source, file)),
   });
   const programs = [];
   for (const arch of ["darwin-arm64", "darwin-x64"]) {
@@ -210,14 +265,7 @@ async function packageMac() {
     throw new Error(
       "Renderer build does not match the requested Marketplace package mode. Rebuild with the same configuration.",
     );
-  const packagedWorkspaces = cleanConfig
-    ? workspacePackages.filter(
-        (name) =>
-          name !== "@tntfx/jai-core" &&
-          name !== "@jai/providers" &&
-          !/^@jai\/[^/]+-plugin$/.test(name),
-      )
-    : workspacePackages;
+  const packagedWorkspaces = cleanConfig ? cleanWorkspacePackages : workspacePackages;
   const destination = path.join(root, "release", `${appIdentity.display}.app`);
   const rehearsal = process.env.JAI_UNSIGNED_PACKAGE === "1";
   for (const required of [
@@ -255,7 +303,8 @@ async function packageMac() {
   // Cookies the Browser stores are encrypted at rest. Flipping the fuse breaks the signature, which is made last.
   await enableCookieEncryption(destination);
   const target = path.join(destination, "Contents/Resources/app");
-  const copiedDependencies = new Set();
+  const copiedDependencies = new Map();
+  const recorder = cleanConfig ? dependencyRecorder() : undefined;
   if (cleanConfig) {
     // Electron's default welcome app is not part of the shipped JAI runtime.
     rmSync(path.join(destination, "Contents/Resources/default_app.asar"), { force: true });
@@ -308,7 +357,7 @@ async function packageMac() {
       Boolean(cleanConfig),
     );
     copyAssets(path.join(source, "src"), path.join(dest, "dist"));
-    copyDependencies(source, target, copiedDependencies, Boolean(cleanConfig));
+    await copyDependencies(source, target, copiedDependencies, Boolean(cleanConfig), recorder);
     if (name === "memory-retrieval") {
       cpSync(path.join(root, "LICENSE"), path.join(dest, "LICENSE"));
       cpSync(path.join(root, "NOTICE"), path.join(dest, "NOTICE"));
@@ -328,6 +377,7 @@ async function packageMac() {
       }),
     );
   }
+  if (recorder) await recorder.record(nodePtySource(desktop), includeNodePty);
   copyNodePty(target);
   writeFileSync(
     path.join(target, "package.json"),
@@ -394,7 +444,8 @@ async function packageMac() {
   }
   // Before the signature: the signature covers Info.plist.
   setUsageDescriptions(plist);
-  if (cleanConfig) await sealCleanPayload(target, { allowFixture: signedFixture });
+  if (cleanConfig)
+    await sealCleanPayload(target, { allowFixture: signedFixture, dependencies: recorder.entries });
   if (cleanConfig || process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
     const inventory = await artifactInventory(destination, {
       requireRenderer: true,

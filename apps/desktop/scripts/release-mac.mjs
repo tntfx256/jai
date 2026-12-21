@@ -104,7 +104,12 @@ export function assertCleanSlateInventory(inventory) {
     "@jai/native-shell",
   ])
     if (!names.has(required)) throw new Error(`Clean Slate release is missing ${required}`);
-  if (!inventory.code || inventory.code.fixture || !inventory.content?.length)
+  if (
+    !inventory.code ||
+    inventory.code.fixture ||
+    !Array.isArray(inventory.code.dependencies) ||
+    !inventory.content?.length
+  )
     throw Error("Clean Slate release requires a production payload and complete code inventory");
 }
 
@@ -140,6 +145,11 @@ async function main() {
     if (!code.length) throw Error("No nested Mach-O code found.");
     const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
     assertCleanSlateInventory(inventory);
+    if (
+      JSON.stringify(unsignedInventory.code.dependencies) !==
+      JSON.stringify(inventory.code.dependencies)
+    )
+      throw Error("Dependency source provenance changed after packaging");
     console.log(JSON.stringify({ app, nestedCode: code, inventory }, null, 2));
     return;
   }

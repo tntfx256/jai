@@ -7,6 +7,23 @@ import { parseSync, traverse } from "@babel/core";
 
 export const FIXTURE_MARKER = "jai-signed-fixture-adapter-v1";
 const SEAL = "payload-inventory.json";
+// The complete neutral workspace composition shipped by Clean Slate. Everything else under
+// node_modules is a locked third-party dependency and needs exact source-file provenance.
+export const cleanWorkspacePackages = Object.freeze([
+  "@jai/core-host",
+  "@tntfx/jai-core-client",
+  "@tntfx/jai-theme",
+  "@jai/engine",
+  "@jai/accounts",
+  "@jai/account-auth",
+  "@jai/chat-state",
+  "@jai/plugin-api",
+  "@jai/plugin-host",
+  "@jai/native-shell",
+  "@jai/plugin-store",
+  "memory-retrieval",
+]);
+const workspaceNames = new Set(cleanWorkspacePackages);
 const roots = ["dist/main.js", "dist/preload.cjs", "dist/plugin-utility-bootstrap.cjs"];
 const rendererRoots = [
   "dist/appearance.js",
@@ -50,6 +67,93 @@ export async function payloadFiles(root) {
   }
   await walk("");
   return files.sort();
+}
+
+/** Capture the exact selected source files before copying an installed dependency. The predicate
+ * is also passed to the copier, so exclusions cannot drift from the verification rule. */
+export async function dependencySourceInventory(source, integrity, include) {
+  const { name, version } = JSON.parse(await readFile(path.join(source, "package.json"), "utf8"));
+  if (
+    typeof name !== "string" ||
+    typeof version !== "string" ||
+    !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(integrity)
+  )
+    throw Error("Expected a lockfile-authenticated dependency identity");
+  const files = [];
+  async function walk(directory) {
+    for (const entry of await readdir(path.join(source, directory), { withFileTypes: true })) {
+      const relative = path.posix.join(directory, entry.name);
+      if (!include(relative)) continue;
+      if (entry.isDirectory()) await walk(relative);
+      else if (entry.isFile())
+        files.push({ path: relative, sha256: await digestFile(path.join(source, relative)) });
+      else throw Error(`Unexpected dependency source entry: ${name}/${relative}`);
+    }
+  }
+  await walk("");
+  return { name, version, integrity, files: files.sort((a, b) => a.path.localeCompare(b.path)) };
+}
+
+function dependencyPath(relative) {
+  const match = /^node_modules\/((?:@[^/]+\/)?[^/]+)\/(.+)$/.exec(relative);
+  if (!match) throw Error(`Unexpected dependency path: ${relative}`);
+  return { name: match[1], file: match[2] };
+}
+
+/** Compare every copied third-party file, including unreachable code and arbitrary resources,
+ * against the independent source inventory. No inspection of its JavaScript semantics is used
+ * to decide file membership. Only known signed native binaries change bytes after sealing. */
+async function verifyDependencies(app, packages, { unsigned = false } = {}) {
+  if (!Array.isArray(packages)) throw Error("Expected a pre-copy dependency inventory");
+  const expected = new Map(),
+    identities = new Set();
+  for (const pkg of packages) {
+    if (
+      !pkg ||
+      typeof pkg.name !== "string" ||
+      !/^(?:@[\w.-]+\/)?[\w.-]+$/.test(pkg.name) ||
+      pkg.name.split("/").some((part) => part === "." || part === "..") ||
+      typeof pkg.version !== "string" ||
+      !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(pkg.integrity) ||
+      workspaceNames.has(pkg.name) ||
+      identities.has(pkg.name) ||
+      !Array.isArray(pkg.files)
+    )
+      throw Error("Invalid expected dependency identity");
+    identities.add(pkg.name);
+    for (const entry of pkg.files) {
+      if (
+        !entry ||
+        typeof entry.path !== "string" ||
+        !entry.path ||
+        path.isAbsolute(entry.path) ||
+        entry.path.split("/").some((part) => !part || part === "." || part === "..") ||
+        !/^[a-f0-9]{64}$/.test(entry.sha256)
+      )
+        throw Error(`Invalid expected dependency file: ${pkg.name}`);
+      const relative = `node_modules/${pkg.name}/${entry.path}`;
+      if (expected.has(relative)) throw Error(`Duplicate expected dependency file: ${relative}`);
+      expected.set(relative, entry.sha256);
+    }
+    const metadata = `node_modules/${pkg.name}/package.json`;
+    if (!expected.has(metadata)) throw Error(`Missing expected package metadata: ${pkg.name}`);
+    const actual = JSON.parse(await readFile(path.join(app, metadata), "utf8"));
+    if (actual.name !== pkg.name || actual.version !== pkg.version)
+      throw Error(`Copied dependency identity changed: ${pkg.name}`);
+  }
+  for (const relative of await payloadFiles(app)) {
+    if (!relative.startsWith("node_modules/")) continue;
+    const { name } = dependencyPath(relative);
+    if (workspaceNames.has(name)) continue;
+    if (!expected.has(relative)) throw Error(`Unexpected copied dependency file: ${relative}`);
+    if (
+      (unsigned || !signedNative.test(relative)) &&
+      expected.get(relative) !== (await digestFile(path.join(app, relative)))
+    )
+      throw Error(`Copied dependency file changed: ${relative}`);
+    expected.delete(relative);
+  }
+  if (expected.size) throw Error(`Missing copied dependency file: ${expected.keys().next().value}`);
 }
 
 /** The workspace source must account for each compiled module. Generated browser bundles and
@@ -319,21 +423,21 @@ async function payloadManifest(app) {
   return files;
 }
 
-export async function sealCleanPayload(app, { allowFixture = false } = {}) {
+export async function sealCleanPayload(app, { allowFixture = false, dependencies } = {}) {
+  await verifyDependencies(app, dependencies, { unsigned: true });
   await inspectCode(app, { prune: true, allowFixture });
   await writeFile(
     path.join(app, SEAL),
-    JSON.stringify({ format: 1, files: await payloadManifest(app) }, null, 2) + "\n",
+    JSON.stringify({ format: 2, dependencies, files: await payloadManifest(app) }, null, 2) + "\n",
     { flag: "wx" },
   );
 }
 
 export async function verifyCleanPayload(app, { allowFixture = false } = {}) {
   const manifest = JSON.parse(await readFile(path.join(app, SEAL), "utf8"));
-  if (
-    manifest.format !== 1 ||
-    JSON.stringify(manifest.files) !== JSON.stringify(await payloadManifest(app))
-  )
+  if (manifest.format !== 2) throw Error("Packaged payload lacks pre-copy dependency provenance");
+  await verifyDependencies(app, manifest.dependencies);
+  if (JSON.stringify(manifest.files) !== JSON.stringify(await payloadManifest(app)))
     throw Error("Packaged payload differs from the sealed build inventory");
-  return inspectCode(app, { allowFixture });
+  return { ...(await inspectCode(app, { allowFixture })), dependencies: manifest.dependencies };
 }
