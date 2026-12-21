@@ -56,7 +56,8 @@ export async function signedMarketplaceCatalog(directory, now) {
   const fixtureKey = "synthetic-marketplace-key";
   let pendingTool = null,
     nextReply = "fixture reply",
-    requests = 0;
+    requests = 0,
+    holdNextTurn = false;
   const upstream = httpServer(async (request, response) => {
     try {
       assert.equal(request.headers.authorization, `Bearer ${fixtureKey}`);
@@ -68,7 +69,7 @@ export async function signedMarketplaceCatalog(directory, now) {
           JSON.stringify({
             data: [
               {
-                id: "example/model:free",
+                id: "nvidia/nemotron-3.5-super-vl:free",
                 name: "Fixture Model",
                 context_length: 65536,
                 architecture: { input_modalities: ["text"], output_modalities: ["text"] },
@@ -84,7 +85,10 @@ export async function signedMarketplaceCatalog(directory, now) {
       const input = JSON.parse(body);
       requests++;
       response.writeHead(200, { "Content-Type": "text/event-stream" });
-      if (pendingTool) {
+      if (holdNextTurn) {
+        holdNextTurn = false;
+        response.write(sse(delta("in-flight fixture")));
+      } else if (pendingTool) {
         const tool = pendingTool;
         pendingTool = null;
         assert.ok(input.tools.some((item) => item.function.name === tool.name));
@@ -322,6 +326,16 @@ export async function signedMarketplaceCatalog(directory, now) {
       packV2,
       rootId,
       publish,
+      wrongRoot(enabled) {
+        const untrusted = generateKeyPairSync("ed25519");
+        metadata(
+          "delegation",
+          enabled ? signDocument("delegation", delegation.bytes, untrusted.privateKey) : delegation,
+        );
+      },
+      holdTurn() {
+        holdNextTurn = true;
+      },
       bytes: (entry) => files.get(artifactPath(entry)),
       turn(reply, tool = null) {
         nextReply = reply;

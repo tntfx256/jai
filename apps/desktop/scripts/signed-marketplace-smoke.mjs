@@ -272,6 +272,13 @@ try {
   assert.equal((await list()).lineages.length, 0);
   await current.stop();
   record("Signed normal entry rejects untrusted HTTPS certificate");
+  fixture.wrongRoot(true);
+  await launch();
+  await assert.rejects(refresh, /signature|root/i);
+  assert.deepEqual((await list()).lineages, []);
+  await current.stop();
+  fixture.wrongRoot(false);
+  record("Trusted HTTPS still refuses catalogue signed by an untrusted root");
   await launch({ link: "jai://install/jai/unknown-fixture" });
   await refresh();
   assert.equal(await api("intent"), null);
@@ -281,6 +288,11 @@ try {
   await launch({ link: "jai://install/jai/openrouter" });
   assert.equal((await readiness()).requiredReady, false);
   assert.equal((await list()).lineages.length, 0);
+  const chat = (await evaluate('window.jai.createChat("Synthetic signed fixture")')).id;
+  await assert.rejects(
+    evaluate(`window.jai.send(${JSON.stringify(chat)},"Blocked before setup","automatic")`),
+    /Models plugin/,
+  );
   const loaded = await refresh();
   assert.equal(loaded.indexError, null);
   assert.equal(loaded.catalog.length, fixture.initial.length);
@@ -307,6 +319,10 @@ try {
   await until(async () => (await readiness()).modelsConnected, current.child);
   await waitBody("Manage OpenRouter");
   await button("Close", { top: true });
+  await assert.rejects(
+    evaluate(`window.jai.send(${JSON.stringify(chat)},"Blocked without context","automatic")`),
+    /Context plugin/,
+  );
   record("Actual signed provider setup starts disconnected and stores a synthetic key");
   await waitBody("Starter Pack");
   await button("Review Pack", { row: "Starter Pack" });
@@ -316,6 +332,10 @@ try {
   await until(async () => (await pack("jai/starter-pack"))?.status === "installed", current.child);
   assert.equal((await pack("jai/starter-pack")).pack.members.length, 7);
   await until(async () => (await readiness()).requiredReady, current.child);
+  const routes = await evaluate("window.jai.routes()");
+  const route = routes.find((item) => item.provider === "openrouter");
+  assert.ok(route);
+  await turn(chat, "automatic", "Starter sole model reply");
   await button("Review Pack", { row: "Pro Pack" });
   await waitBody("Changes to your setup");
   await screenshot("04-pro-review");
@@ -331,11 +351,28 @@ try {
   record(
     "Starter and Pro installed via the real wizard and all required capabilities reported ready",
   );
-  const routes = await evaluate("window.jai.routes()");
-  const route = routes.find((item) => item.provider === "openrouter");
-  assert.ok(route);
-  const chat = (await evaluate('window.jai.createChat("Synthetic signed fixture")')).id;
   await turn(chat, route.id, "synthetic streaming reply");
+  await turn(chat, "automatic", "Pro automatic Router reply");
+  await current.stop();
+  await launch();
+  await until(async () => (await readiness()).requiredReady, current.child);
+  const persisted = await evaluate(`window.jai.getChat(${JSON.stringify(chat)})`);
+  assert.ok(
+    persisted.messages.some(
+      (message) => message.content === "Starter sole model reply" && message.status === "complete",
+    ),
+  );
+  assert.ok(
+    persisted.messages.some(
+      (message) =>
+        message.content === "Pro automatic Router reply" && message.status === "complete",
+    ),
+  );
+  assert.equal((await installed("jai/router")).status, "ready");
+  assert.ok((await evaluate("window.jai.routes()")).some((model) => model.id === route.id));
+  record(
+    "Starter sole-model Automatic, Pro Router Automatic and persisted completed transcript and connection across restart",
+  );
   const work = join(profile, "data", "workspaces", chat);
   await mkdir(work, { recursive: true, mode: 0o700 });
   const sample = join(work, "fixture.txt");
@@ -398,6 +435,47 @@ try {
   record(
     "Exact pinned update, 12-hour badge, widening/reset, rollback, successful-use retirement and signed pack rotation",
   );
+  // Withdraw a real active provider while its synthetic upstream is still streaming.
+  const providerEntry = entry("jai/openrouter");
+  const providerWithdrawn = {
+    target: {
+      kind: "version",
+      id: providerEntry.id,
+      version: providerEntry.version,
+      sha256: providerEntry.sha256,
+    },
+    action: "revoke",
+    reason: "Synthetic active provider withdrawal",
+  };
+  fixture.holdTurn();
+  const beforeWithdrawal = fixture.requests();
+  const inFlight = evaluate(
+    `window.jai.send(${JSON.stringify(chat)},"Revoke in flight",${JSON.stringify(route.id)})`,
+  ).then(
+    () => null,
+    (error) => error,
+  );
+  await until(() => fixture.requests() > beforeWithdrawal, current.child);
+  fixture.publish(now, versions, [providerWithdrawn]);
+  await refresh();
+  assert.equal((await installed("jai/openrouter")).status, "revoked");
+  await until(async () => {
+    const messages = (await evaluate(`window.jai.getChat(${JSON.stringify(chat)})`)).messages;
+    const last = messages.filter((message) => message.role === "assistant").at(-1);
+    return last?.status === "error" || last?.status === "stopped";
+  }, current.child);
+  await inFlight;
+  fixture.publish(now, versions, [
+    { ...providerWithdrawn, action: "restore", reason: "Synthetic restoration" },
+  ]);
+  await refresh();
+  const restored = await installed("jai/openrouter");
+  assert.ok(restored.reapprovalRequired);
+  await apply("reapprove", restored.lineage);
+  await until(async () => (await readiness()).modelsConnected, current.child);
+  record(
+    "Actual in-flight streaming provider withdrawal aborts the turn and requires explicit reapproval",
+  );
   // A restored revision remains inactive without fresh consent.
   const revoked = {
     target: {
@@ -455,6 +533,11 @@ try {
     await writeFile(dest, bytes, { mode: 0o600 });
   }
   await setControl({ local: "linked-files" });
+  const copy = await api("local", { mode: "folder", linked: false });
+  assert.ok(copy.warnings.some((warning) => warning.includes("different source or publisher")));
+  await approve(copy);
+  const copied = await installed("jai/files");
+  assert.equal(copied.source, "local-copy");
   const replacement = await api("local", { mode: "folder", linked: true });
   assert.ok(
     replacement.warnings.some((warning) => warning.includes("different source or publisher")),
@@ -462,6 +545,7 @@ try {
   await approve(replacement);
   filePlugin = await installed("jai/files");
   assert.equal(filePlugin.source, "local-link");
+  assert.notEqual(filePlugin.lineage, copied.lineage);
   const sourceEntry = join(linked, "io.tntfx.jai/entry.mjs");
   const original = await readFile(sourceEntry);
   const edited = Buffer.concat([original, Buffer.from("\n// fixture edit\n")]);
@@ -474,7 +558,9 @@ try {
   assert.equal((await installed("jai/files")).status, "ready");
   await apply("remove", filePlugin.lineage);
   assert.deepEqual(await readFile(sourceEntry), edited);
-  record("Explicit local replacement, linked change reapproval and source-preserving removal");
+  record(
+    "Default local copy, explicit linked replacement, change reapproval and source-preserving removal",
+  );
   // Offline personal list carries independently authenticated member bytes and exact proof.
   const contextEntry = entry("jai/context");
   const personal = {
