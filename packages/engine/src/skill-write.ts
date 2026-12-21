@@ -465,6 +465,7 @@ export class SkillProposals {
     decisionId: string,
     answer: string,
     picked: boolean,
+    maySave = true,
   ): { outcome: string; note?: string } | null {
     const p = this.db
       .prepare("SELECT * FROM skill_proposals WHERE decision_id=? AND state='asking'")
@@ -485,6 +486,13 @@ export class SkillProposals {
     if (answer !== SKILL_SAVE) {
       close("declined", null);
       return { outcome: `Not saved: the user picked ${SKILL_DONT_SAVE}.` };
+    }
+    if (!maySave) {
+      close("failed", "The Skills plugin permission changed; propose the skill again.");
+      return {
+        outcome: "Not saved: the Skills plugin permission changed; propose the skill again.",
+        note: "Not saved.",
+      };
     }
     const saved = saveSkill({
       action: String(p.action),

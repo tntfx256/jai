@@ -742,6 +742,20 @@ async function start() {
       planner: installedPlanner?.planner,
       onUnavailable: (id) => console.warn(`Installed plugin unavailable: ${id}`),
       onChanged: () => publish("jai:marketplace-changed"),
+      askOperationPermission: async (request) => {
+        if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
+          return false;
+        const answer = await dialog.showMessageBox(window, {
+          type: "question",
+          message: `Allow ${request.label} to ${request.effect === "read" ? "read data" : request.effect === "delete" ? "delete data" : request.effect === "reaches-others" ? "reach others" : "make a change"}?`,
+          detail: `${request.pluginId} · ${request.operation}`,
+          buttons: ["Deny", "Allow Once"],
+          defaultId: 0,
+          cancelId: 0,
+          signal: request.signal,
+        });
+        return answer.response === 1 && !request.signal.aborted;
+      },
       askNativePermission: async (request) => {
         if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
           return false;

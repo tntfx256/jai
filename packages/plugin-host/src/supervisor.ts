@@ -1,4 +1,9 @@
 import { randomUUID } from "node:crypto";
+import {
+  operationForCall,
+  type OperationGrant,
+  type PermissionContext,
+} from "./operation-permissions.ts";
 import { type Identity, type Value, PluginRpcError } from "./wire.ts";
 import { type CallOptions, type Handler, type Invocation, type Method, RpcPeer } from "./rpc.ts";
 import type { LaunchedPlugin, LaunchPlugin, PluginLauncher } from "./node-launcher.ts";
@@ -26,6 +31,8 @@ export interface Authority {
   accountId?: string;
   /** Host-generated invocation identifier for parallel scoped reverse services. */
   invocationId?: string;
+  /** Host-only proof of a direct UI action. Never accepted from the plugin wire. */
+  userPresent?: boolean;
 }
 export interface ServiceInvocation extends Invocation {
   /** Must be called at the actual host mutation boundary after asynchronous preparation. */
@@ -48,6 +55,13 @@ export interface PluginPolicy {
   outbound(binding: InstalledBinding): ReadonlyMap<string, Method>;
   services(binding: InstalledBinding): ReadonlyMap<string, Service>;
   onStatus(binding: InstalledBinding, status: PluginStatus): void;
+  permissionContext?(authority: Authority): PermissionContext;
+  authorizeOperation?(
+    binding: InstalledBinding,
+    operation: string,
+    context: PermissionContext,
+    signal: AbortSignal,
+  ): Promise<OperationGrant>;
   /** Observe only a validated actual method result. Host lifecycle accounting must not change its outcome. */
   onUse?(
     binding: InstalledBinding,
@@ -57,13 +71,19 @@ export interface PluginPolicy {
     qualified?: boolean,
   ): void;
 }
+interface CallScope {
+  authority: Authority;
+  controller: AbortController;
+  permissionContext?: PermissionContext;
+  grants: Map<string, Promise<OperationGrant>>;
+}
 interface Active {
   binding: InstalledBinding;
   identity: Identity;
   process: LaunchedPlugin;
   peer: RpcPeer;
   status: PluginStatus;
-  scopes: Map<string, { authority: Authority; controller: AbortController }>;
+  scopes: Map<string, CallScope>;
   leases: Set<AbortController>;
   idleListeners: Set<() => void>;
 }
@@ -129,7 +149,7 @@ export class PluginSupervisor {
       const generation = (this.#generation.get(binding.id) ?? 0) + 1;
       this.#generation.set(binding.id, generation);
       const identity = { generation, session: randomUUID() };
-      const scopes = new Map<string, { authority: Authority; controller: AbortController }>();
+      const scopes = new Map<string, CallScope>();
       let outbound: Map<string, Method>;
       let reviewedServices: ReadonlyMap<string, Service>;
       try {
@@ -163,7 +183,51 @@ export class PluginSupervisor {
             };
             check();
             const signal = AbortSignal.any([invocation.signal, scope!.controller.signal]);
-            return service.run(args, { ...invocation, signal, check }, scope!.authority, binding);
+            const operation = this.#policy.authorizeOperation
+              ? operationForCall(name, args, "in")
+              : null;
+            const shared = operation ? scope!.grants.get(operation) : undefined;
+            let grant: OperationGrant | undefined;
+            let own = false;
+            if (operation && this.#policy.authorizeOperation && scope!.permissionContext) {
+              if (shared) grant = await shared;
+              else {
+                const approval = this.#policy.authorizeOperation(
+                  binding,
+                  operation,
+                  scope!.permissionContext,
+                  operation === "planner.read" ? scope!.controller.signal : signal,
+                );
+                // The intended Planner read may need several account queries in one scoped invocation.
+                // Share its grant only inside that invocation; each service still checks its exact scope.
+                if (operation === "planner.read") scope!.grants.set(operation, approval);
+                else own = true;
+                grant = await approval;
+              }
+            }
+            const checkEffect = () => {
+              check();
+              grant?.check();
+            };
+            try {
+              checkEffect();
+              const value = await service.run(
+                args,
+                { ...invocation, signal, check: checkEffect },
+                scope!.authority,
+                binding,
+              );
+              // A committed close/sign-out can consume its own service scope. Recheck the
+              // operation permit and generation without requiring the consumed resource again.
+              signal.throwIfAborted();
+              if (!this.#usable(active, true)) throw new PluginRpcError("PERMISSION_DENIED");
+              grant?.check();
+              if (own) grant?.finish(true);
+              return value;
+            } catch (error) {
+              if (own) grant?.finish(false);
+              throw error;
+            }
           },
         });
       }
@@ -247,14 +311,40 @@ export class PluginSupervisor {
           : lease.signal;
         const controller = new AbortController();
         const scopeSignal = AbortSignal.any([signal, controller.signal]);
-        const scope = {
+        const scope: CallScope = {
           authority: { ...authority, permissions: new Set(authority.permissions) },
           controller,
+          permissionContext: this.#policy.authorizeOperation
+            ? (this.#policy.permissionContext?.(authority) ?? {
+                chatId: authority.chatId,
+                planner: false,
+                present: false,
+              })
+            : undefined,
+          grants: new Map(),
         };
         active.scopes.set(handle, scope);
         const abortScope = () => controller.abort();
         signal.addEventListener("abort", abortScope, { once: true });
+        let ok = false;
         try {
+          if (this.#policy.authorizeOperation && scope.permissionContext) {
+            const operation = operationForCall(method, args, "out");
+            if (operation) {
+              const validator = this.#policy.outbound(active.binding).get(method);
+              if (!validator?.args(args)) throw new PluginRpcError("INVALID_ARGUMENT");
+              const approval = this.#policy.authorizeOperation(
+                active.binding,
+                operation,
+                scope.permissionContext,
+                scopeSignal,
+              );
+              scope.grants.set(operation, approval);
+              (await approval).check();
+              if (released || scopeSignal.aborted || !this.#usable(active, true))
+                throw new PluginRpcError("PERMISSION_DENIED");
+            }
+          }
           const result = await active.peer.call(method, args, {
             ...options,
             signal: scopeSignal,
@@ -263,8 +353,17 @@ export class PluginSupervisor {
           try {
             this.#policy.onUse?.(active.binding, scope.authority, method, result);
           } catch {}
+          for (const approval of scope.grants.values()) (await approval).check();
+          ok = true;
           return result;
         } finally {
+          if (!ok) controller.abort();
+          for (const approval of scope.grants.values()) {
+            // A rejected approval is already recorded; no operation ran under it.
+            try {
+              (await approval).finish(ok);
+            } catch {}
+          }
           signal.removeEventListener("abort", abortScope);
           controller.abort();
           active.scopes.delete(handle);

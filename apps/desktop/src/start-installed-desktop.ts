@@ -5,6 +5,8 @@ import { createNativeShellRunner } from "@jai/native-shell/bash-jobs";
 import { toolImage } from "@jai/plugin-api/media";
 import { createChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-backend";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
+import type { OperationPrompt } from "@jai/plugin-host/operation-permissions";
+import { deletePrivateLineageDirectory } from "@jai/plugin-store/data-backup";
 import {
   NativeModelServices,
   type NativeModelPermission,
@@ -35,12 +37,13 @@ interface Options {
   onUnavailable(id: string): void;
   onChanged?(): void;
   askNativePermission(request: NativeModelPermission): Promise<boolean>;
+  askOperationPermission(request: OperationPrompt): Promise<boolean>;
 }
 const inside = (root: string, target: string) => {
   const rel = relative(root, target);
   return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep));
 };
-const keyFor = (binding: InstalledBinding, key: string) =>
+const keyFor = (binding: Pick<InstalledBinding, "id" | "principal">, key: string) =>
   "jai.plugin." +
   createHash("sha256")
     .update(JSON.stringify([binding.id, binding.principal, key]))
@@ -85,6 +88,19 @@ export async function startInstalledDesktop(options: Options) {
     authorizeJournal() {},
     onUnavailable: options.onUnavailable,
     onChanged: options.onChanged,
+    askOperationPermission: options.askOperationPermission,
+    async deleteLineageHostData(target) {
+      const binding = { id: target.id, principal: target.lineage };
+      // The committed lifecycle supplies this exact lineage, after stopping its process.
+      for (const key of ["native-api-key", "tavily"])
+        await secrets.delete(keyFor(binding, key), () => {});
+      await deletePrivateLineageDirectory(
+        options.profile,
+        ["host-accounts", "chatgpt"],
+        target.lineage,
+      );
+      await deletePrivateLineageDirectory(options.profile, ["native-models"], target.lineage);
+    },
     secrets,
     planner: options.planner,
     models: {

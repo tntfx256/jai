@@ -1146,6 +1146,18 @@ export class ChatEngine extends EventEmitter {
   declare environmentDefault: readonly EnvironmentField[] | undefined;
   /** The proposals behind skill cards (skill-write.ts). */
   declare skillProposals: SkillProposals;
+  /** Installed composition supplies the permission checks for the engine-owned Skills capabilities. */
+  skillOperationPermission?: (
+    operation: "skill.search" | "skill.write",
+    tag: string,
+    chatId: string,
+    signal: AbortSignal,
+  ) => Promise<{
+    check(): void;
+    finish(ok: boolean): void;
+    rememberSkillSave?(proposalId: string): void;
+  }>;
+  skillSavePermission?: (proposalId: string, chatId: string, save: boolean) => boolean;
   /** The Planner's cards in other chats and the notes of the user's changes (planner-changes.ts). */
   declare plannerStore: PlannerStore;
   /** Cards being applied and changes being undone, so neither runs twice. */
@@ -8298,7 +8310,30 @@ export class ChatEngine extends EventEmitter {
                     }),
                     // Offered from a chat's first turn, whether or not the list is cut, so the tool list doesn't change mid-chat.
                     ...(canSearchSkills
-                      ? { skillSearch: () => ({ searchSkills: knowledge.searchSkills }) }
+                      ? {
+                          skillSearch: ({ signal }) => ({
+                            searchSkills: async (
+                              input: Parameters<typeof knowledge.searchSkills>[0],
+                            ) => {
+                              const grant = await this.skillOperationPermission?.(
+                                "skill.search",
+                                skillsTag(turnSkills),
+                                id,
+                                signal,
+                              );
+                              try {
+                                grant?.check();
+                                const result = await knowledge.searchSkills(input);
+                                grant?.check();
+                                grant?.finish(true);
+                                return result;
+                              } catch (error) {
+                                grant?.finish(false);
+                                throw error;
+                              }
+                            },
+                          }),
+                        }
                       : {}),
                   }
                 : {}),
@@ -8310,6 +8345,7 @@ export class ChatEngine extends EventEmitter {
                         toolCallId,
                         signal,
                         skills: knowledge.skillWrite,
+                        skillTag: skillsTag(turnSkills),
                       }),
                   }
                 : {}),
@@ -11916,7 +11952,20 @@ export class ChatEngine extends EventEmitter {
     // A skill card writes its file on Save, in this transaction; the model is told what happened, and the turn shows why nothing was.
     const skill =
       this.plannerDecided(decision.id) ??
-      this.skillProposals.decided(decision.id, effectiveAnswer, picked);
+      (() => {
+        const proposal = this.db
+          .prepare("SELECT id FROM skill_proposals WHERE decision_id=? AND state='asking'")
+          .get(decision.id);
+        const maySave =
+          !proposal ||
+          !this.skillSavePermission ||
+          this.skillSavePermission(
+            String(proposal.id),
+            chatId,
+            picked && effectiveAnswer === "Save",
+          );
+        return this.skillProposals.decided(decision.id, effectiveAnswer, picked, maySave);
+      })();
     const eventId = this.insertEvent(chatId, {
       kind: "decision_answered",
       sender: "user",
@@ -12135,11 +12184,13 @@ export class ChatEngine extends EventEmitter {
     toolCallId = null,
     signal,
     skills,
+    skillTag,
   }: {
     chatId: string;
     toolCallId?: string | null;
     signal: AbortSignal;
     skills: SkillWriteSnapshot;
+    skillTag?: string;
   }) {
     const check = () => {
       signal.throwIfAborted();
@@ -12148,16 +12199,32 @@ export class ChatEngine extends EventEmitter {
     return Object.freeze({
       propose: async (input: SkillWriteInput) => {
         check();
-        const prepared = await prepareSkillWrite(input, skills);
-        check();
-        let result: unknown;
-        this.transaction(() => {
-          result = this.skillProposals.open({ chatId, toolCallId, prepared });
-          // While the card is open a message would answer it: one sent now and not taken yet waits again.
-          this.cancelSendNow(chatId);
-        });
-        this.emitChange(chatId, "decision");
-        return result;
+        const grant = await this.skillOperationPermission?.(
+          "skill.write",
+          skillTag ?? this.skillsStatus().value,
+          chatId,
+          signal,
+        );
+        try {
+          grant?.check();
+          const prepared = await prepareSkillWrite(input, skills);
+          check();
+          grant?.check();
+          let result: unknown;
+          this.transaction(() => {
+            const proposal = this.skillProposals.open({ chatId, toolCallId, prepared });
+            grant?.rememberSkillSave?.(proposal.proposalId);
+            result = proposal;
+            // While the card is open a message would answer it: one sent now and not taken yet waits again.
+            this.cancelSendNow(chatId);
+          });
+          this.emitChange(chatId, "decision");
+          grant?.finish(true);
+          return result;
+        } catch (error) {
+          grant?.finish(false);
+          throw error;
+        }
       },
     });
   }

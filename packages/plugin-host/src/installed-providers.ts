@@ -345,6 +345,7 @@ export class InstalledProviders {
       ownerChatId: invocation?.workspaceChatId ?? hostId,
       turnId: invocation?.turnId ?? token,
       accountId,
+      userPresent: invocation?.userTurn === true || setting !== undefined,
       permissions: permissions(prepared, purpose),
     };
     const a: Admission = {

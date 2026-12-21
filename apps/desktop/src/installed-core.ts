@@ -28,6 +28,7 @@ import { PluginMarketplace } from "./plugin-marketplace.ts";
 import { InstallIntents } from "./plugin-install-intents.ts";
 import type { Value } from "@jai/plugin-host/wire";
 import type { ClaimBinding } from "@jai/plugin-host/claims";
+import { OperationPermissions, type OperationPrompt } from "@jai/plugin-host/operation-permissions";
 
 type EngineHostOptions = Omit<
   ChatEngineOptions,
@@ -69,6 +70,8 @@ export interface InstalledCoreOptions extends Pick<
   fetch: typeof fetch;
   engine?: EngineHostOptions;
   tools?: Pick<ManagedToolsOptions, "host" | "grants">;
+  askOperationPermission?(request: OperationPrompt): Promise<boolean>;
+  deleteLineageData?(target: { lineage: string; id: string }): Promise<void>;
   /** All adapters are built by the trusted host, with the installed manifest and actual supervisor. */
   prepare(
     engine: ChatEngine,
@@ -103,6 +106,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
   let marketplace: PluginMarketplace | undefined;
   let managedTools: ManagedTools | undefined;
   let discovery: InstalledDiscovery | undefined;
+  let permissions: OperationPermissions | undefined;
   let closing: Promise<void> | undefined;
   let ownershipReleased = false;
   let ledgerClosed = false;
@@ -151,6 +155,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
           }
         });
       }
+      await attempt(() => permissions?.close());
       if (ledgerClosed && !engine?.db.isOpen && !ownershipReleased) {
         unlock();
         ownershipReleased = true;
@@ -225,6 +230,49 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       } else assertLocalArtifact(store.trust(), lineage.id, version.version, version.sha256);
       return version.manifest;
     };
+    permissions = new OperationPermissions({
+      profile,
+      manifest: manifestFor,
+      prompt: options.askOperationPermission,
+    });
+    const permissionContext = (authority: Authority) => {
+      const scope = core.currentPluginInvocation();
+      const isChat = Boolean(
+        core.db.prepare("SELECT 1 FROM chats WHERE id=?").get(authority.chatId),
+      );
+      return {
+        chatId: isChat ? authority.chatId : null,
+        planner: isChat && core.isPlannerChat(authority.chatId),
+        present:
+          authority.userPresent === true ||
+          Boolean(scope?.userTurn && scope.chatId === authority.chatId),
+      };
+    };
+    core.on("change", (event: { type: string; removed?: string[] }) => {
+      if (event.type === "deleted")
+        for (const id of event.removed ?? []) permissions!.deleteChat(id);
+    });
+    core.skillOperationPermission = (operation, tag, chatId, signal) => {
+      const selected = settings.snapshot().values["choice:skills"];
+      const [principal, selectedTag] = typeof selected === "string" ? selected.split(":") : [];
+      const binding = principal && selectedTag === tag ? runtime?.bindingFor(principal) : undefined;
+      if (!binding) throw new Error("Skills plugin permission unavailable");
+      return permissions!.authorize(
+        binding,
+        operation,
+        permissionContext({ chatId, ownerChatId: chatId, turnId: "", permissions: new Set() }),
+        signal,
+      );
+    };
+    core.skillSavePermission = (proposalId, chatId, save) =>
+      permissions!.takeSkillSave(proposalId, chatId, save, (binding) => {
+        const selected = settings.snapshot().values["choice:skills"];
+        return (
+          typeof selected === "string" &&
+          selected.startsWith(binding.principal + ":") &&
+          runtime?.bindingFor(binding.principal)?.sha256 === binding.sha256
+        );
+      });
     const policy = options.policy(core, manifestFor, store, () => runtime!.supervisor, transport);
     const uses = new WeakMap<PluginInvocation, Map<string, string>>();
     const qualifyingMethods = new Set([
@@ -308,6 +356,9 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       admission: options.admission,
       policy: {
         ...policy,
+        permissionContext,
+        authorizeOperation: (binding, operation, context, signal) =>
+          permissions!.authorize(binding, operation, context, signal),
         outbound: (binding) =>
           new Map([
             ...policy.outbound(binding),
@@ -360,6 +411,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         await options.withdraw(core, affected);
       },
       authorizeJournal: options.authorizeJournal,
+      deleteLineageData: options.deleteLineageData,
       onUnavailable: (id, status) => {
         options.onUnavailable(id, status);
         options.onChanged?.();
@@ -372,6 +424,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       origin: options.marketplaceOrigin,
       admission: options.admission,
       fetch: options.fetch,
+      permissionActivity: () => permissions!.activity(),
     });
     await installed.initialize();
     return {
@@ -380,6 +433,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       ledger: store,
       runtime: installed,
       discovery,
+      permissions,
       async changeDiscovery(input: DiscoveryChange) {
         await installed.underAdmissionBarrier(async () => discovery!.change(input));
         return discovery!.settings(input.lineage, input.hash);

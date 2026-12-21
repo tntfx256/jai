@@ -183,6 +183,10 @@ test("only a completed Core turn retires the previous installed provider version
             ],
           },
     withdraw() {},
+    askOperationPermission: async ({ operation }) => {
+      assert.equal(operation, "provider.send");
+      return true;
+    },
     authorizeJournal() {},
     onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
   });
@@ -201,6 +205,9 @@ test("only a completed Core turn retires the previous installed provider version
       kinds: ["provider"],
       choices: [],
       routes: ["fixture"],
+      operations: [
+        { id: "provider.send", effect: "reaches-others", default: "ask", overrides: {} },
+      ],
       accountPrefix: "fixture",
     });
     const files = fixtureFiles(raw);

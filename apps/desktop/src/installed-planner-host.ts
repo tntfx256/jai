@@ -484,6 +484,7 @@ export function createInstalledPlannerHost({
         chatId: call.chatId,
         ownerChatId: who?.parent ?? call.chatId,
         turnId: turn?.turnId ?? randomUUID(),
+        userPresent: Boolean(windowRead || commit || turn?.userTurn),
         permissions,
       },
       accountIds: new Set(snapshot.keys()),

@@ -41,26 +41,19 @@ function reviewedOrganizer(manifest: JaiPluginManifest): boolean {
   if (!manifest.kinds.includes("organizer")) return false;
   const read = manifest.operations.find((operation) => operation.id === "planner.read");
   const change = manifest.operations.find((operation) => operation.id === "planner.change");
-  return (
-    manifest.operations.length === 2 &&
-    read?.effect === "read" &&
-    change?.effect === "change" &&
-    read.default === "ask" &&
-    change.default === "ask" &&
-    Object.keys(read.overrides).length === 0 &&
-    Object.keys(change.overrides).length === 0
-  );
+  return manifest.operations.length === 2 && read?.effect === "read" && change?.effect === "change";
 }
 interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approve" | "onProgress"> {
   services: PlannerHostServices;
 }
 export interface ReviewedInstalledCoreOptions extends Omit<
   InstalledCoreOptions,
-  "policy" | "prepare" | "withdraw"
+  "policy" | "prepare" | "withdraw" | "deleteLineageData"
 > {
   secrets: PluginSecretStore;
   models: ModelsOptions;
   planner?: PlannerOptions;
+  deleteLineageHostData?(target: { lineage: string; id: string }): Promise<void>;
 }
 
 /** Desktop composition of verified standard slots, Models, native tool host capabilities and optional Planner services. */
@@ -73,8 +66,13 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
   const bindings = new Map<string, InstalledBinding>();
   const organizers = new Map<string, ReturnType<typeof plannerProxy>>();
   let review: InstalledProvidersOptions["review"];
+  let storage: PluginStorage;
   const host = await startInstalledCore({
     ...options,
+    async deleteLineageData(target) {
+      await storage.deleteLineage(target.id, target.lineage);
+      await options.deleteLineageHostData?.(target);
+    },
     policy(engine, manifestFor, ledger, supervisor, providerTransport) {
       transport = providerTransport;
       const current = (binding: ClaimBinding) => {
@@ -95,7 +93,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       };
       slots = new StandardSlots(engine);
       const claims = new ClaimRegistry(engine.db, current);
-      const storage = new PluginStorage(
+      storage = new PluginStorage(
         engine.db,
         {
           allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
