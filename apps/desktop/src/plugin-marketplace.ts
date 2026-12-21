@@ -797,7 +797,13 @@ export class PluginMarketplace {
     const survivors = providerKeys(stable);
     const affectedProvider = [...oldProviders].some((key) => !survivors.has(key));
     const providerReadiness: ProviderReadinessReview | undefined = affectedProvider
-      ? { before: oldProviders, survivors, connected: await this.#connectedSnapshot(oldProviders) }
+      ? {
+          before: oldProviders,
+          survivors,
+          connected: await this.#options.runtime.withProviderReview(() =>
+            this.#connectedSnapshot(oldProviders),
+          ),
+        }
       : undefined;
     if (generation !== this.#generation || this.#preparingRenderer !== renderer)
       throw new Error("Installation review was replaced or cancelled");

@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPlugin } from "@jai/plugin-store/archive";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
-import { initializeTrust } from "@jai/plugin-store/trust";
+import { initializeTrust, keyId, signDocument } from "@jai/plugin-store/trust";
+import { digest } from "@jai/plugin-store/json";
 import { ManagedFiles } from "@jai/plugin-store/managed-files";
 import { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import { InstallSettings } from "@jai/plugin-host/install-settings";
@@ -16,6 +17,7 @@ import { nodeLauncher } from "@jai/plugin-host/node-launcher";
 import {
   fixture,
   fixtureFiles,
+  json,
   namespace,
   options,
 } from "../../../packages/plugin-store/test/fixtures.mjs";
@@ -23,7 +25,8 @@ import { PluginMarketplace } from "../src/plugin-marketplace.ts";
 
 test("native local selection needs one exact renderer-bound review, and Off retains the approved package", async (t) => {
   const profile = await realpath(await mkdtemp(join(tmpdir(), "jai-marketplace-review-")));
-  const { publicKey } = generateKeyPairSync("ed25519");
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  let signedMetadata;
   const ledger = new InstalledLedger(profile, initializeTrust(publicKey));
   const settingsDb = new DatabaseSync(join(profile, "settings.sqlite"));
   const settings = new InstallSettings(settingsDb);
@@ -52,7 +55,9 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     deleteLineageData: async (target) => {
       deleted.push(target);
     },
-    onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
+    onUnavailable: (id) => {
+      assert.ok(signedMetadata && id === "example/disconnected", `unexpected unavailable ${id}`);
+    },
   });
   const marketplace = new PluginMarketplace({
     ledger,
@@ -60,7 +65,12 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     root: publicKey,
     origin: new URL("https://marketplace.example"),
     admission: options,
-    fetch: async () => assert.fail("local import must stay offline"),
+    fetch: async (url) => {
+      assert.ok(signedMetadata, "local import must stay offline");
+      const [name, extension] = url.pathname.split("/").at(-1).split(".");
+      const document = signedMetadata[name];
+      return new Response(extension === "json" ? document.bytes : document.signature);
+    },
     connectedProviders: async () =>
       ledger.read().lineages.flatMap((item) => {
         const binding = runtime.bindingFor(item.lineage);
@@ -199,7 +209,7 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     target: connected.lineage,
   });
   assert(!reviewBoth.warnings.some((warning) => warning.includes("last connected model provider")));
-  await runtime.underLifecycleLock(async () => {
+  await runtime.withConnectionMutation(async () => {
     connectedIds.delete("disconnected");
   });
   await assert.rejects(
@@ -226,6 +236,107 @@ test("native local selection needs one exact renderer-bound review, and Off reta
     kind: "off",
     target: connected.lineage,
   });
-  const done = await marketplace.approve("renderer-2", unchanged.token);
+  const deferred = Promise.withResolvers();
+  const mutation = runtime.withConnectionMutation(() => deferred.promise);
+  try {
+    await assert.rejects(
+      runtime.withConnectionMutation(async () => {}),
+      /busy/,
+    );
+    await assert.rejects(marketplace.approve("renderer-2", unchanged.token), /busy/);
+    await assert.rejects(
+      marketplace.prepareLifecycle("renderer-2", { kind: "off", target: connected.lineage }),
+      /busy/,
+    );
+  } finally {
+    deferred.resolve();
+    await mutation;
+  }
+  const readyReview = await marketplace.prepareLifecycle("renderer-2", {
+    kind: "off",
+    target: connected.lineage,
+  });
+  const approval = marketplace.approve("renderer-2", readyReview.token);
+  await assert.rejects(
+    runtime.withConnectionMutation(async () => {}),
+    /busy/,
+  );
+  const done = await approval;
   assert.equal(done.lineages.find((item) => item.lineage === connected.lineage).desired, "off");
+
+  // A real signed withdrawal must be accepted while an interactive connection mutation is pending.
+  const other = done.lineages.find((item) => item.id === "example/disconnected");
+  const delegate = generateKeyPairSync("ed25519");
+  const now = Date.now();
+  const dates = {
+    issuedAt: new Date(now - 1_000).toISOString(),
+    expiresAt: new Date(now + 600_000).toISOString(),
+  };
+  const root = keyId(publicKey);
+  const delegation = signDocument(
+    "delegation",
+    json({
+      format: 1,
+      root,
+      epoch: 1,
+      key: delegate.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+      keyId: keyId(delegate.publicKey),
+      scope: ["index", "revocations"],
+      revokedKeyIds: [],
+      ...dates,
+    }),
+    privateKey,
+  );
+  const revocations = signDocument(
+    "revocations",
+    json({
+      format: 1,
+      root,
+      epoch: 1,
+      sequence: 1,
+      decisions: [
+        {
+          target: { kind: "version", id: other.id, version: other.version, sha256: other.hash },
+          action: "revoke",
+          reason: "Fixture withdrawal",
+        },
+      ],
+      ...dates,
+    }),
+    delegate.privateKey,
+  );
+  const index = signDocument(
+    "index",
+    json({
+      format: 1,
+      root,
+      epoch: 1,
+      sequence: 1,
+      revocations: { epoch: 1, sequence: 1, sha256: digest(revocations.bytes) },
+      entries: [],
+      ...dates,
+    }),
+    delegate.privateKey,
+  );
+  signedMetadata = { delegation, revocations, index };
+  const login = Promise.withResolvers();
+  const pendingLogin = runtime.withConnectionMutation(() => login.promise);
+  let timer;
+  try {
+    await Promise.race([
+      marketplace.refresh(true),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Revocation blocked behind sign-in")), 5_000);
+      }),
+    ]);
+    assert.equal(
+      marketplace.listInstalled().lineages.find((item) => item.lineage === other.lineage).status,
+      "revoked",
+    );
+    assert.equal(runtime.bindingFor(other.lineage), undefined);
+  } finally {
+    clearTimeout(timer);
+    login.resolve();
+    await pendingLogin;
+  }
 });

@@ -72,6 +72,7 @@ export class InstalledRuntime implements InstallerHost {
   readonly #unavailable = new Set<string>();
   #held = true;
   #tail: Promise<unknown> = Promise.resolve();
+  #connectionActivity: "review" | "mutation" | undefined;
 
   constructor(options: InstalledRuntimeOptions) {
     this.#options = options;
@@ -113,7 +114,9 @@ export class InstalledRuntime implements InstallerHost {
   ): Promise<void> {
     if (approvalDigest(plan) !== approvedDigest)
       throw new Error("Installation approval no longer matches this plan");
-    await this.#serial(() => this.#lifecycle.execute(plan, approvedDigest, reviewReadiness));
+    const execute = () =>
+      this.#serial(() => this.#lifecycle.execute(plan, approvedDigest, reviewReadiness));
+    await (reviewReadiness ? this.withProviderReview(execute) : execute());
   }
   /** Retire predecessor files only after a qualifying completed Core turn used this exact binding. */
   confirmSuccessfulTurn(lineage: string, hash: string): Promise<void> {
@@ -287,9 +290,28 @@ export class InstalledRuntime implements InstallerHost {
       return this.#options.settings.snapshot();
     });
   }
-  /** Serialize host connection mutations with installer approval and commit, without closing Core admission. */
-  underLifecycleLock<T>(operation: () => Promise<T>): Promise<T> {
-    return this.#serial(operation);
+  /** Hold the connection snapshot stable through provider review and approval. */
+  withProviderReview<T>(operation: () => Promise<T>): Promise<T> {
+    return this.#withConnectionActivity("review", operation);
+  }
+  /** Never queue interactive sign-in ahead of trust reconciliation or plugin revocation. */
+  withConnectionMutation<T>(operation: () => Promise<T>): Promise<T> {
+    return this.#withConnectionActivity("mutation", operation);
+  }
+  async #withConnectionActivity<T>(
+    kind: "review" | "mutation",
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    if (this.#connectionActivity)
+      throw new Error(
+        "Model connections or installation review are busy. Try again when finished.",
+      );
+    this.#connectionActivity = kind;
+    try {
+      return await operation();
+    } finally {
+      this.#connectionActivity = undefined;
+    }
   }
   underAdmissionBarrier<T>(operation: () => Promise<T>): Promise<T> {
     return this.#serial(async () => {

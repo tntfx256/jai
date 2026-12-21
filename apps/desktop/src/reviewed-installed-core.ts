@@ -207,11 +207,11 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           host.transport.invalidateRoutes();
         }
       };
-      // Credential changes and Marketplace consent use the same serialized lifecycle lane.
+      // Credential changes exclude provider review but never delay trust reconciliation.
       // Sign-in cancellation must still reach an in-progress sign-in.
       return ["connection", "status", "listAccounts", "cancelSignIn"].includes(setting.kind)
         ? perform()
-        : host.runtime.underLifecycleLock(perform);
+        : host.runtime.withConnectionMutation(perform);
     },
     organizer(lineage: string) {
       return organizers.get(lineage);
