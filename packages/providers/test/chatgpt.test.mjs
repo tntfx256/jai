@@ -2067,16 +2067,21 @@ test("the catalogue's account is checked again after its wait: a change during i
 });
 
 test("the catalogue read ends at its own deadline while a renewal made because of a 401 is still out; the renewal finishes and is stored afterwards", async (t) => {
-  // The catalogue's 20 s deadline, shortened; the token request's own 15 s deadline is left alone.
+  // Fire the catalogue's own deadline only after the renewal request is in flight.
+  // The token request's separate 15 s deadline is left alone.
+  const deadline = new AbortController();
   const timeout = AbortSignal.timeout.bind(AbortSignal);
-  t.mock.method(AbortSignal, "timeout", (ms) => timeout(ms === 20_000 ? 150 : ms));
+  t.mock.method(AbortSignal, "timeout", (ms) => (ms === 20_000 ? deadline.signal : timeout(ms)));
   let answer;
   const silent = new Promise((resolve) => (answer = resolve));
   await onRealAccounts(
     {
       discover: false,
       catalogs: (n) => (n === 0 ? refused() : Response.json(models)),
-      tokens: () => silent,
+      tokens: () => {
+        queueMicrotask(() => deadline.abort(new DOMException("Deadline expired", "TimeoutError")));
+        return silent;
+      },
       responses: alwaysRefused,
     },
     async (x) => {
