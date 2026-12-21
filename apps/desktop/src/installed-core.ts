@@ -242,6 +242,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       );
       return {
         chatId: isChat ? authority.chatId : null,
+        turnId: scope?.chatId === authority.chatId ? scope.turnId : authority.turnId,
         planner: isChat && core.isPlannerChat(authority.chatId),
         present:
           authority.userPresent === true ||
@@ -349,6 +350,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       }
       used.set(binding.principal, binding.sha256);
     };
+    let skillsChoice = settings.snapshot().values["choice:skills"];
     const installed = (runtime = new InstalledRuntime({
       ledger: store,
       settings,
@@ -369,6 +371,16 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
             ...policy.services(binding),
             ...(managedTools?.services(binding, manifestFor(binding)) ?? []),
           ]),
+        onStatus(binding, status) {
+          if (
+            status === "off" ||
+            status === "revoked" ||
+            status === "quarantined" ||
+            status === "unavailable"
+          )
+            permissions!.invalidateLineage(binding.principal);
+          policy.onStatus(binding, status);
+        },
         onUse(binding, authority, method, result, qualified) {
           observe(binding, authority, method, result, qualified);
           policy.onUse?.(binding, authority, method, result, qualified);
@@ -384,6 +396,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
       holdAdmission: (held) => core.holdPluginAdmission(held),
       publish: async (state, values, ready) => {
+        const selected = values.values["choice:skills"];
+        if (skillsChoice !== selected) {
+          permissions!.invalidateSkillSaves();
+          skillsChoice = selected;
+        }
         discovery!.suspend();
         await registry.publish(state, values, ready);
         const chosen = core.memoryStatus().value;
@@ -406,6 +423,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
       revokeGrants: (affected) => discovery!.revokeArtifacts(affected),
       withdraw: async (affected) => {
+        for (const binding of affected) permissions!.invalidateLineage(binding.principal);
         discovery!.withdraw(affected);
         await managedTools?.withdraw(affected);
         await options.withdraw(core, affected);
@@ -428,6 +446,9 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       fetch: options.fetch,
       now: options.now,
       permissionActivity: () => permissions!.activity(),
+      connectedProviders: async () => [
+        ...new Set((await transport.routes({ includeKeys: true })).map((route) => route.provider)),
+      ],
     });
     await installed.initialize();
     return {

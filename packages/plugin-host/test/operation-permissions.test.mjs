@@ -174,3 +174,129 @@ test("semantic methods map to declared operations, internal slot protocols keep 
     code: "PERMISSION_DENIED",
   });
 });
+
+test("Skills Save approval cannot survive mode, generation, choice, chat or process changes", async (t) => {
+  const profile = await mkdtemp(join(tmpdir(), "jai-skill-save-permissions-"));
+  t.after(() => rm(profile, { recursive: true, force: true }));
+  const options = {
+    profile,
+    manifest: () => ({
+      label: "Skills",
+      operations: [
+        { id: "skill.write", effect: "change", default: "ask", overrides: { auto: "deny" } },
+      ],
+    }),
+    prompt: async () => true,
+  };
+  let gate = new OperationPermissions(options);
+  async function proposal(id, chat = context.chatId) {
+    const grant = await gate.authorize(
+      binding,
+      "skill.write",
+      { ...context, chatId: chat },
+      signal,
+    );
+    grant.rememberSkillSave(id);
+    grant.finish(true);
+    return grant;
+  }
+  const save = (id, chat = context.chatId) => gate.takeSkillSave(id, chat, true, () => true);
+  try {
+    await proposal("once");
+    assert.equal(save("once"), true);
+    assert.equal(save("once"), false);
+    let grant = await proposal("mode");
+    gate.setMode("auto");
+    gate.setMode("ask");
+    assert.throws(() => grant.check());
+    assert.equal(save("mode"), false);
+    grant = await proposal("lifecycle");
+    gate.invalidateLineage(binding.principal);
+    // Fresh activation uses the same artifact identity but a different live generation.
+    await proposal("reactivated");
+    assert.throws(() => grant.check());
+    assert.equal(save("lifecycle"), false);
+    assert.equal(save("reactivated"), true);
+    grant = await proposal("choice");
+    gate.invalidateSkillSaves();
+    gate.invalidateSkillSaves();
+    assert.throws(() => grant.check());
+    assert.equal(save("choice"), false);
+    const otherChat = await proposal("other", "other chat");
+    grant = await proposal("deleted");
+    gate.deleteChat(context.chatId);
+    assert.throws(() => grant.check());
+    assert.equal(save("deleted"), false);
+    otherChat.check();
+    assert.equal(save("other", "other chat"), true);
+    await proposal("restart");
+    gate.close();
+    gate = new OperationPermissions(options);
+    assert.equal(save("restart"), false);
+    await proposal("fresh");
+    assert.equal(save("fresh"), true);
+  } finally {
+    gate.close();
+  }
+});
+
+test("audit v2 migration preserves historic rows and binds new entries to redacted host authority", async (t) => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { writeFile } = await import("node:fs/promises");
+  const profile = await mkdtemp(join(tmpdir(), "jai-permission-audit-migration-"));
+  t.after(() => rm(profile, { recursive: true, force: true }));
+  const path = join(profile, "permissions.sqlite");
+  await writeFile(path, "", { mode: 0o600 });
+  let db = new DatabaseSync(path);
+  db.exec(`CREATE TABLE audit(id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, chat TEXT, lineage TEXT NOT NULL,
+    pluginId TEXT NOT NULL, operation TEXT NOT NULL, mode TEXT NOT NULL, decision TEXT NOT NULL,
+    override TEXT, outcome TEXT NOT NULL, reason TEXT NOT NULL);
+    INSERT INTO audit(time,chat,lineage,pluginId,operation,mode,decision,override,outcome,reason)
+      VALUES(1,'chat','fixture','jai/files','native.fileAuthorize','ask','allow',NULL,'completed','Allowed');
+    PRAGMA user_version=1`);
+  db.close();
+  const gate = new OperationPermissions({ profile, manifest: () => manifest("allow") });
+  try {
+    const grant = await gate.authorize(
+      binding,
+      operation,
+      {
+        ...context,
+        callId: "host-call",
+        turnId: "private-turn",
+        invocationId: "private-invocation",
+        activationGeneration: 3,
+      },
+      signal,
+    );
+    grant.finish(true);
+    const [current, historic] = gate.activity();
+    assert.equal(current.artifactHash, binding.sha256);
+    assert.equal(current.callId, "host-call");
+    assert.equal(current.activationGeneration, 3);
+    assert.ok(current.lifecycleEpoch && current.policyEpoch);
+    assert.equal(historic.time, 1);
+    assert.equal(historic.artifactHash, null);
+    for (const row of [current, historic]) {
+      assert.equal(Object.hasOwn(row, "chat"), false);
+      assert.equal(Object.hasOwn(row, "turnId"), false);
+      assert.equal(Object.hasOwn(row, "invocationId"), false);
+    }
+    db = new DatabaseSync(path);
+    try {
+      const privateRow = db
+        .prepare("SELECT chat,turnId,invocationId FROM audit WHERE id=?")
+        .get(current.id);
+      assert.equal(privateRow.chat, context.chatId);
+      assert.equal(privateRow.turnId, "private-turn");
+      assert.equal(privateRow.invocationId, "private-invocation");
+      assert.equal(db.prepare("PRAGMA user_version").get().user_version, 2);
+    } finally {
+      db.close();
+    }
+    gate.deleteChat(context.chatId);
+    assert.deepEqual(gate.activity(), []);
+  } finally {
+    gate.close();
+  }
+});

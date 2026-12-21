@@ -76,6 +76,7 @@ interface CallScope {
   controller: AbortController;
   permissionContext?: PermissionContext;
   grants: Map<string, Promise<OperationGrant>>;
+  resolvedGrants: Set<OperationGrant>;
 }
 interface Active {
   binding: InstalledBinding;
@@ -96,6 +97,20 @@ export interface PluginLease {
   ): Promise<Value>;
   release(): void;
 }
+/** A subordinate effect must still be authorized by every resolved enclosing semantic grant. */
+function checkScopeGrants(scope: CallScope) {
+  for (const grant of scope.resolvedGrants) grant.check();
+}
+
+function shareGrant(scope: CallScope, operation: string, approval: Promise<OperationGrant>) {
+  const pending = approval.then((grant) => {
+    scope.resolvedGrants.add(grant);
+    return grant;
+  });
+  scope.grants.set(operation, pending);
+  return pending;
+}
+
 const readyMethod: Method = {
   args: (value) => value === null,
   result: (value) => value === true,
@@ -182,6 +197,7 @@ export class PluginSupervisor {
               }
             };
             check();
+            checkScopeGrants(scope!);
             const signal = AbortSignal.any([invocation.signal, scope!.controller.signal]);
             const operation = this.#policy.authorizeOperation
               ? operationForCall(name, args, "in")
@@ -200,13 +216,17 @@ export class PluginSupervisor {
                 );
                 // The intended Planner read may need several account queries in one scoped invocation.
                 // Share its grant only inside that invocation; each service still checks its exact scope.
-                if (operation === "planner.read") scope!.grants.set(operation, approval);
-                else own = true;
-                grant = await approval;
+                if (operation === "planner.read") {
+                  grant = await shareGrant(scope!, operation, approval);
+                } else {
+                  own = true;
+                  grant = await approval;
+                }
               }
             }
             const checkEffect = () => {
               check();
+              checkScopeGrants(scope!);
               grant?.check();
             };
             try {
@@ -221,6 +241,7 @@ export class PluginSupervisor {
               // operation permit and generation without requiring the consumed resource again.
               signal.throwIfAborted();
               if (!this.#usable(active, true)) throw new PluginRpcError("PERMISSION_DENIED");
+              checkScopeGrants(scope!);
               grant?.check();
               if (own) grant?.finish(true);
               return value;
@@ -315,13 +336,20 @@ export class PluginSupervisor {
           authority: { ...authority, permissions: new Set(authority.permissions) },
           controller,
           permissionContext: this.#policy.authorizeOperation
-            ? (this.#policy.permissionContext?.(authority) ?? {
-                chatId: authority.chatId,
-                planner: false,
-                present: false,
-              })
+            ? {
+                ...(this.#policy.permissionContext?.(authority) ?? {
+                  chatId: authority.chatId,
+                  planner: false,
+                  present: false,
+                }),
+                callId: handle,
+                turnId: authority.turnId,
+                invocationId: authority.invocationId ?? handle,
+                activationGeneration: active.identity.generation,
+              }
             : undefined,
           grants: new Map(),
+          resolvedGrants: new Set(),
         };
         active.scopes.set(handle, scope);
         const abortScope = () => controller.abort();
@@ -339,8 +367,8 @@ export class PluginSupervisor {
                 scope.permissionContext,
                 scopeSignal,
               );
-              scope.grants.set(operation, approval);
-              (await approval).check();
+              await shareGrant(scope, operation, approval);
+              checkScopeGrants(scope);
               if (released || scopeSignal.aborted || !this.#usable(active, true))
                 throw new PluginRpcError("PERMISSION_DENIED");
             }
@@ -350,10 +378,13 @@ export class PluginSupervisor {
             signal: scopeSignal,
             handle,
           });
+          for (const approval of scope.grants.values()) await approval;
+          scopeSignal.throwIfAborted();
+          if (!this.#usable(active, true)) throw new PluginRpcError("PERMISSION_DENIED");
+          checkScopeGrants(scope);
           try {
             this.#policy.onUse?.(active.binding, scope.authority, method, result);
           } catch {}
-          for (const approval of scope.grants.values()) (await approval).check();
           ok = true;
           return result;
         } finally {

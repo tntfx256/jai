@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { chmodSync, closeSync, existsSync, lstatSync, openSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -15,6 +16,11 @@ export interface PermissionContext {
   chatId: string | null;
   planner: boolean;
   present: boolean;
+  /** These identifiers originate only in trusted Core call scopes. */
+  callId?: string;
+  turnId?: string;
+  invocationId?: string;
+  activationGeneration?: number;
 }
 export interface OperationPrompt {
   pluginId: string;
@@ -30,6 +36,11 @@ export interface PermissionActivity {
   lineage: string;
   pluginId: string;
   operation: string;
+  artifactHash: string | null;
+  callId: string | null;
+  lifecycleEpoch: string | null;
+  policyEpoch: string | null;
+  activationGeneration: number | null;
   mode: PermissionMode;
   decision: PermissionDecision;
   override: PermissionMode | "planner" | null;
@@ -126,6 +137,14 @@ export class OperationPermissions {
   readonly #prompt?: (request: OperationPrompt) => Promise<boolean>;
   #closed = false;
   #generation = 0;
+  #skillsGeneration = 0;
+  readonly #session = randomUUID();
+  readonly #chatGenerations = new Map<string, string>();
+  readonly #lineageGenerations = new Map<string, string>();
+  readonly #skillSaves = new Map<
+    string,
+    { chatId: string; binding: OperationBinding; mode: PermissionMode }
+  >();
   constructor(options: {
     profile: string;
     manifest(binding: OperationBinding): JaiPluginManifest;
@@ -141,16 +160,27 @@ export class OperationPermissions {
     this.#db = new DatabaseSync(path);
     try {
       const version = this.#db.prepare("PRAGMA user_version").get()?.user_version;
-      if (version !== 0 && version !== 1) throw new Error("Unsupported permissions database");
+      if (version !== 0 && version !== 1 && version !== 2)
+        throw new Error("Unsupported permissions database");
       this.#db.exec(`PRAGMA synchronous=FULL;
+        BEGIN IMMEDIATE;
         CREATE TABLE IF NOT EXISTS modes(chat TEXT PRIMARY KEY, mode TEXT NOT NULL CHECK(mode IN ('ask','auto','bypass')));
         CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, chat TEXT, lineage TEXT NOT NULL,
           pluginId TEXT NOT NULL, operation TEXT NOT NULL, mode TEXT NOT NULL, decision TEXT NOT NULL,
           override TEXT, outcome TEXT NOT NULL, reason TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS skill_save(proposal TEXT PRIMARY KEY, chat TEXT NOT NULL, plugin TEXT NOT NULL,
-          lineage TEXT NOT NULL, hash TEXT NOT NULL, mode TEXT NOT NULL, audit INTEGER NOT NULL);
-        PRAGMA user_version=1;
-        UPDATE audit SET outcome='failed',reason='Interrupted' WHERE outcome IN ('pending','allowed')`);
+        UPDATE audit SET outcome='failed',reason='Interrupted' WHERE outcome IN ('pending','allowed');
+        DROP TABLE IF EXISTS skill_save`);
+      if (version < 2)
+        this.#db.exec(`
+        ALTER TABLE audit ADD COLUMN artifactHash TEXT;
+        ALTER TABLE audit ADD COLUMN callId TEXT;
+        ALTER TABLE audit ADD COLUMN turnId TEXT;
+        ALTER TABLE audit ADD COLUMN invocationId TEXT;
+        ALTER TABLE audit ADD COLUMN lifecycleEpoch TEXT;
+        ALTER TABLE audit ADD COLUMN policyEpoch TEXT;
+        ALTER TABLE audit ADD COLUMN activationGeneration INTEGER;
+        PRAGMA user_version=2`);
+      this.#db.exec("COMMIT");
       chmodSync(path, 0o600);
     } catch (error) {
       this.#db.close();
@@ -167,6 +197,7 @@ export class OperationPermissions {
   setMode(mode: PermissionMode, chatId: string | null = null) {
     if (!MODES.includes(mode) || chatId === "") throw new Error("Invalid permission mode");
     this.#generation++;
+    this.invalidateSkillSaves();
     this.#db
       .prepare(
         "INSERT INTO modes(chat,mode) VALUES (?,?) ON CONFLICT(chat) DO UPDATE SET mode=excluded.mode",
@@ -175,20 +206,43 @@ export class OperationPermissions {
   }
   deleteChat(chatId: string) {
     if (!chatId || this.#closed) return;
+    this.#chatGenerations.delete(chatId);
     this.#db.prepare("DELETE FROM modes WHERE chat=?").run(chatId);
     this.#db.prepare("DELETE FROM audit WHERE chat=?").run(chatId);
-    this.#db.prepare("DELETE FROM skill_save WHERE chat=?").run(chatId);
+    for (const [id, ticket] of this.#skillSaves)
+      if (ticket.chatId === chatId) this.#skillSaves.delete(id);
+  }
+  /** A withdrawn generation cannot authorize a pending Save, even when the same hash returns. */
+  invalidateLineage(lineage: string) {
+    if (this.#closed) return;
+    this.#lineageGenerations.delete(lineage);
+    for (const [id, ticket] of this.#skillSaves)
+      if (ticket.binding.principal === lineage) this.#skillSaves.delete(id);
+  }
+  /** A changed Skills choice requires a fresh proposal, even if the old choice is later restored. */
+  invalidateSkillSaves() {
+    if (this.#closed) return;
+    this.#skillsGeneration++;
+    this.#skillSaves.clear();
+  }
+  #generationFor(generations: Map<string, string>, key: string) {
+    const current = generations.get(key);
+    if (current) return current;
+    const next = randomUUID();
+    generations.set(key, next);
+    return next;
   }
   activity(): PermissionActivity[] {
     return this.#db
       .prepare(
-        "SELECT id,time,lineage,pluginId,operation,mode,decision,override,outcome,reason FROM audit ORDER BY id DESC LIMIT ?",
+        "SELECT id,time,lineage,pluginId,operation,artifactHash,callId,lifecycleEpoch,policyEpoch,activationGeneration,mode,decision,override,outcome,reason FROM audit ORDER BY id DESC LIMIT ?",
       )
       .all(maxActivity) as unknown as PermissionActivity[];
   }
   close() {
     if (this.#closed) return;
     this.#closed = true;
+    this.#skillSaves.clear();
     this.#db.close();
   }
   async authorize(
@@ -202,6 +256,12 @@ export class OperationPermissions {
     const declaration = manifest.operations.find((entry) => entry.id === operation);
     const mode = this.mode(context.chatId);
     const generation = this.#generation;
+    const chatGeneration =
+      context.chatId === null
+        ? undefined
+        : this.#generationFor(this.#chatGenerations, context.chatId);
+    const lineageGeneration = this.#generationFor(this.#lineageGenerations, binding.principal);
+    const skillsGeneration = this.#skillsGeneration;
     const override =
       context.planner && declaration?.overrides.planner !== undefined
         ? "planner"
@@ -212,7 +272,7 @@ export class OperationPermissions {
       (override && declaration?.overrides[override]) || declaration?.default || "deny";
     const id = this.#db
       .prepare(
-        "INSERT INTO audit(time,chat,lineage,pluginId,operation,mode,decision,override,outcome,reason) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO audit(time,chat,lineage,pluginId,operation,mode,decision,override,outcome,reason,artifactHash,callId,turnId,invocationId,lifecycleEpoch,policyEpoch,activationGeneration) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       )
       .run(
         Date.now(),
@@ -225,6 +285,13 @@ export class OperationPermissions {
         override,
         "pending",
         "Evaluated",
+        binding.sha256,
+        context.callId ?? randomUUID(),
+        context.turnId ?? null,
+        context.invocationId ?? null,
+        lineageGeneration,
+        `${this.#session}:${generation}`,
+        context.activationGeneration ?? null,
       ).lastInsertRowid;
     this.#db
       .prepare(
@@ -240,6 +307,9 @@ export class OperationPermissions {
       if (
         this.#closed ||
         generation !== this.#generation ||
+        (context.chatId !== null && this.#chatGenerations.get(context.chatId) !== chatGeneration) ||
+        this.#lineageGenerations.get(binding.principal) !== lineageGeneration ||
+        (operation.startsWith("skill.") && this.#skillsGeneration !== skillsGeneration) ||
         this.mode(context.chatId) !== mode ||
         !declaration ||
         JSON.stringify(
@@ -306,22 +376,15 @@ export class OperationPermissions {
         ? {
             rememberSkillSave: (proposalId: string) => {
               check();
-              this.#db
-                .prepare("INSERT INTO skill_save VALUES(?,?,?,?,?,?,?)")
-                .run(
-                  proposalId,
-                  context.chatId,
-                  binding.id,
-                  binding.principal,
-                  binding.sha256,
-                  mode,
-                  id,
-                );
-              this.#db
-                .prepare(
-                  "DELETE FROM skill_save WHERE proposal IN (SELECT proposal FROM skill_save ORDER BY rowid DESC LIMIT -1 OFFSET ?)",
-                )
-                .run(maxActivity);
+              // Save cards outlive the proposing turn, but an approval must never survive a
+              // lifecycle or process restart. Keep only host-owned one-shot in-memory tickets.
+              this.#skillSaves.set(proposalId, {
+                chatId: context.chatId!,
+                binding: { ...binding },
+                mode,
+              });
+              if (this.#skillSaves.size > maxActivity)
+                this.#skillSaves.delete(this.#skillSaves.keys().next().value!);
             },
           }
         : {}),
@@ -334,19 +397,13 @@ export class OperationPermissions {
     save: boolean,
     current: (binding: OperationBinding) => boolean,
   ): boolean {
-    const row = this.#db
-      .prepare("SELECT * FROM skill_save WHERE proposal=? AND chat=?")
-      .get(proposalId, chatId);
-    if (!row) return false;
-    this.#db.prepare("DELETE FROM skill_save WHERE proposal=?").run(proposalId);
+    const ticket = this.#skillSaves.get(proposalId);
+    if (!ticket || ticket.chatId !== chatId) return false;
+    this.#skillSaves.delete(proposalId);
     if (!save) return false;
     try {
-      const binding = {
-        id: String(row.plugin),
-        principal: String(row.lineage),
-        sha256: String(row.hash),
-      };
-      if (this.mode(chatId) !== row.mode || !current(binding)) return false;
+      const { binding, mode } = ticket;
+      if (this.mode(chatId) !== mode || !current(binding)) return false;
       // Manifest lookup rechecks the exact current approved artifact and revocation.
       return this.#manifest(binding).operations.some((entry) => entry.id === "skill.write");
     } catch {

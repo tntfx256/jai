@@ -11,6 +11,7 @@ peer = new RpcPeer({
   outbound: new Map([
     ["host.read", method],
     ["host.write", { ...method, mutates: true }],
+    ["nativeModel.write", { ...method, mutates: true }],
   ]),
   inbound: new Map([
     ["runtime.ready", { args: (v) => v === null, result: (v) => v === true, run: () => true }],
@@ -38,6 +39,22 @@ peer = new RpcPeer({
       },
     ],
     ["model.crash", { ...method, run: () => process.exit(1) }],
+    [
+      "provider.send",
+      {
+        ...method,
+        event: text,
+        run: async (value, { handle, emit }) => {
+          await emit("before reverse");
+          try {
+            return await peer.call("nativeModel.write", value, { handle });
+          } catch {
+            // A child can catch a refused service and still return a valid outbound result.
+            return "refused";
+          }
+        },
+      },
+    ],
   ]),
   onProtocolFault: () => process.exit(1),
 });

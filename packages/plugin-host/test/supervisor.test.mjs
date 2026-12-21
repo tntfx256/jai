@@ -169,3 +169,109 @@ test("a crashed generation is quarantined and cannot silently restart", async (t
   assert.equal(s.supervisor.status(s.binding.id), "quarantined");
   await assert.rejects(s.supervisor.activate(s.binding), { code: "CAPABILITY_UNAVAILABLE" });
 });
+
+test("outer semantic grants fence reverse prompts, effects and qualification after host mode changes", async (t) => {
+  const { OperationPermissions } = await import("../src/operation-permissions.ts");
+  const cwd = await mkdtemp(join(tmpdir(), "jai-supervisor-permissions-"));
+  const binding = {
+    id: "test/model",
+    version: "1.0.0",
+    principal: "fixture-publisher",
+    sha256: "fixture",
+    cwd,
+    entry: fixture,
+    environment: { HOME: cwd, TMPDIR: cwd },
+  };
+  const prompts = [],
+    effects = [],
+    qualified = [];
+  const permissions = new OperationPermissions({
+    profile: cwd,
+    manifest: () => ({
+      label: "Model",
+      operations: [
+        { id: "provider.send", effect: "reaches-others", default: "ask", overrides: {} },
+        { id: "nativeModel.write", effect: "change", default: "ask", overrides: {} },
+      ],
+    }),
+    prompt: async ({ operation }) => {
+      prompts.push(operation);
+      return true;
+    },
+  });
+  let pause = async () => {};
+  const supervisor = new PluginSupervisor(nodeLauncher(fixture), {
+    current: () => true,
+    outbound: () => new Map([["provider.send", { ...method, event: text }]]),
+    services: () =>
+      new Map([
+        [
+          "nativeModel.write",
+          {
+            ...method,
+            allowed: () => true,
+            run: async (value, { check }) => {
+              await pause();
+              check();
+              effects.push(value);
+              return "written";
+            },
+          },
+        ],
+      ]),
+    permissionContext: () => ({ chatId: "chat", planner: false, present: true }),
+    authorizeOperation: (binding, operation, context, signal) =>
+      permissions.authorize(binding, operation, context, signal),
+    onUse: (_binding, _authority, method) => qualified.push(method),
+    onStatus() {},
+  });
+  t.after(async () => {
+    await supervisor.close();
+    permissions.close();
+    await rm(cwd, { recursive: true, force: true });
+  });
+  await supervisor.activate(binding);
+  const lease = supervisor.acquire(binding.id);
+  const authority = {
+    chatId: "chat",
+    ownerChatId: "chat",
+    turnId: "turn",
+    permissions: new Set(["nativeModel.write"]),
+  };
+  await assert.rejects(
+    lease.call("provider.send", "must not ask", authority, {
+      onEvent: () => permissions.setMode("auto"),
+    }),
+    { code: "PERMISSION_DENIED" },
+  );
+  assert.deepEqual(
+    prompts,
+    ["provider.send"],
+    "stale enclosing grant suppresses a subsequent prompt",
+  );
+  assert.deepEqual(effects, []);
+  assert.deepEqual(qualified, []);
+  permissions.setMode("ask");
+  let entered, unblock;
+  const atBoundary = new Promise((resolve) => {
+    entered = resolve;
+  });
+  pause = () =>
+    new Promise((resolve) => {
+      unblock = resolve;
+      entered();
+    });
+  const call = lease.call("provider.send", "must not write", authority, { onEvent: () => {} });
+  await atBoundary;
+  permissions.setMode("auto");
+  unblock();
+  await assert.rejects(call, { code: "PERMISSION_DENIED" });
+  assert.deepEqual(prompts, ["provider.send", "provider.send", "nativeModel.write"]);
+  assert.deepEqual(effects, []);
+  assert.deepEqual(
+    qualified,
+    [],
+    "a caught reverse refusal must not qualify the stale outbound call",
+  );
+  lease.release();
+});
