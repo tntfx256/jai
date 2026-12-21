@@ -532,6 +532,105 @@ test("signed membership-changing update retains removed versions for rollback an
   }
 });
 
+test("membership-changing rollback keeps the newer pack membership after Off or Off then On", async () => {
+  for (const reenable of [false, true]) {
+    const env = await environment();
+    try {
+      const cat = await signedCatalog(env);
+      const context = await cat.plugin("1.0.0"),
+        memory = await cat.plugin("1.0.0", "memory"),
+        context2 = await cat.plugin("2.0.0"),
+        router = await cat.plugin("1.0.0", "router");
+      const first = cat.pack("1.0.0", [context, memory]),
+        second = cat.pack("2.0.0", [context2, router]),
+        input = cat.publish();
+      await env.execute(
+        await prepareInstallation(
+          await env.context(),
+          [input(context), input(memory)],
+          input(first),
+        ),
+      );
+      const oldMemory = env.ledger
+        .read()
+        .lineages.find((lineage) => lineage.id === memory.entry.id);
+      await env.execute(
+        await prepareInstallation(
+          await env.context(),
+          [input(context2), input(router)],
+          input(second),
+        ),
+      );
+      const newRouter = env.ledger
+        .read()
+        .lineages.find((lineage) => lineage.id === router.entry.id);
+      await env.execute(prepareDesiredState(await env.context(), newRouter.lineage, "off"));
+      if (reenable)
+        await env.execute(prepareDesiredState(await env.context(), newRouter.lineage, "on"));
+      await env.execute(prepareRollback(await env.context()));
+      const result = env.ledger.read();
+      assert.equal(result.packs[0].pack.version, "2.0.0");
+      assert.equal(result.packs[0].status, "changed");
+      assert.equal(
+        result.lineages.find((lineage) => lineage.lineage === oldMemory.lineage).current,
+        null,
+      );
+      assert.equal(
+        result.lineages.find((lineage) => lineage.lineage === newRouter.lineage).current.sha256,
+        router.entry.sha256,
+      );
+      assert.equal(
+        result.lineages.find((lineage) => lineage.lineage === newRouter.lineage).desired,
+        reenable ? "on" : "off",
+      );
+      assert.equal(
+        result.lineages.find((lineage) => lineage.id === context.entry.id).current.sha256,
+        context.entry.sha256,
+      );
+      assert.equal(result.rollback, undefined);
+      assert.equal(
+        await new ManagedFiles(env.profile).hasVersion(oldMemory.lineage, memory.entry.sha256),
+        false,
+      );
+    } finally {
+      await env.close();
+    }
+  }
+});
+
+test("installing another signed pack with a shared newer pin marks the first pack changed", async () => {
+  const env = await environment();
+  try {
+    const cat = await signedCatalog(env);
+    const a = await cat.plugin("1.0.0"),
+      b = await cat.plugin("1.0.0", "memory"),
+      a2 = await cat.plugin("2.0.0"),
+      c = await cat.plugin("1.0.0", "router");
+    const first = cat.pack("1.0.0", [a, b]),
+      second = cat.pack("1.0.0", [a2, c], { id: "example/second" }),
+      input = cat.publish();
+    await env.execute(
+      await prepareInstallation(await env.context(), [input(a), input(b)], input(first)),
+    );
+    const old = env.ledger.read().packs[0];
+    const plan = await prepareInstallation(
+      await env.context(),
+      [input(a2), input(c)],
+      input(second),
+    );
+    assert.equal(plan.next.packs.find((pack) => pack.key === old.key).status, "changed");
+    await env.execute(plan);
+    const result = env.ledger.read();
+    assert.equal(result.packs.find((pack) => pack.key === old.key).status, "changed");
+    assert.equal(result.packs.find((pack) => pack.pack.id === second.entry.id).status, "installed");
+    const shared = result.lineages.find((lineage) => lineage.id === a.entry.id);
+    assert.equal(shared.current.sha256, a2.entry.sha256);
+    assert.equal(shared.owners.length, 2);
+  } finally {
+    await env.close();
+  }
+});
+
 test("signed conflicting provider and slot claims fail before settings commit; distinct slot alternatives are admitted", async () => {
   const env = await environment();
   try {

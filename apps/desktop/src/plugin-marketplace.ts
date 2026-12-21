@@ -889,7 +889,12 @@ export class PluginMarketplace {
     const packs = [...packKeys].flatMap((key) => {
       const prior = before.packs.find((pack) => pack.key === key);
       const next = plan.next.packs.find((pack) => pack.key === key);
-      if (JSON.stringify(prior) === JSON.stringify(next)) return [];
+      const memberVersionChanged = details.some(
+        (member) =>
+          (member.owners.includes(key) || member.previousOwners.includes(key)) &&
+          member.previousHash !== (member.currentArtifact?.sha256 ?? null),
+      );
+      if (JSON.stringify(prior) === JSON.stringify(next) && !memberVersionChanged) return [];
       const item = (next ?? prior)!;
       const members = item.pack.members.map((pin) => {
         const member = (next ? plan.next.lineages : before.lineages).find(

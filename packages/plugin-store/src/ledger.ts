@@ -67,6 +67,8 @@ export interface InstalledState {
     prior: { lineages: PluginLineage[]; packs: InstalledPack[] };
     /** Scoped facts from the update commit. Missing on older pending records. */
     expected?: { lineages: PluginLineage[]; packs: InstalledPack[] };
+    /** A later change stays fenced even if a subsequent edit restores the exact value. */
+    fencedLineages?: string[];
     settings: SettingsChange[];
     waiting: string[];
     expectedRevision: number;

@@ -267,9 +267,10 @@ async function installMember(
   lineage.approvalHash = artifact.sha256;
   lineage.desired = manuallyOff ? "off" : "on";
   lineage.status = "inactive";
-  if (owner === "user" && current) {
+  if (current) {
     for (const pack of plan.next.packs) {
       if (
+        pack.key !== owner &&
         lineage.owners.includes(pack.key) &&
         pack.status !== "withdrawn" &&
         pack.pack.members.some(
@@ -650,8 +651,16 @@ function reconcileRollback(context: ExistingContext, plan: InstallPlan) {
     rollback.expected &&
     rollback.expectedRevision !== plan.next.revision
   ) {
+    // Remember intervening member changes even if another operation returns to the expected state.
+    const fenced = new Set(rollback.fencedLineages);
+    for (const expected of rollback.expected.lineages) {
+      const prior = context.installed.lineages.find((item) => item.lineage === expected.lineage);
+      const next = plan.next.lineages.find((item) => item.lineage === expected.lineage);
+      if (!equal(prior, next)) fenced.add(expected.lineage);
+    }
+    if (fenced.size) rollback.fencedLineages = [...fenced];
     // Later settings changes (including explicit selections equal to the current value) are not
-    // part of the rollback. Keep the old and expected facts for a changed member only as a fence.
+    // part of the rollback.
     const changed = new Set(plan.settings.map((setting) => setting.key));
     rollback.settings = rollback.settings.filter((setting) => !changed.has(setting.key));
   }
@@ -817,17 +826,13 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
   normalizeRollback(context.installed, rollback);
   if (!rollback.expected)
     throw new Error("Older rollback has conflicting changes; finish or turn off pending members");
-  for (const setting of rollback.settings) {
-    if ((context.settings.values[setting.key] ?? null) === setting.after)
-      change(plan, setting.key, setting.before);
-  }
   const warnings: string[] = [];
   const changedMembers = new Set<string>();
-  let restored = false;
+  const eligible = new Set<string>();
   for (const expected of rollback.expected.lineages) {
     const current = plan.next.lineages.find((item) => item.lineage === expected.lineage);
     const old = rollback.prior.lineages.find((item) => item.lineage === expected.lineage);
-    if (!equal(current, expected)) {
+    if (rollback.fencedLineages?.includes(expected.lineage) || !equal(current, expected)) {
       changedMembers.add(expected.id);
       warnings.push(
         `Kept the later change to ${expected.id}. Its state, ownership or approval changed after this update.`,
@@ -843,38 +848,63 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
       warnings.push(`Kept ${expected.id}. Its previous version is withdrawn or no longer trusted.`);
       continue;
     }
-    restored = true;
-    if (old) Object.assign(current!, structuredClone(old));
-    else for (const owner of current!.owners) removeOwner(current!, owner);
+    eligible.add(expected.lineage);
   }
+  // Decide pack rollback before restoring its members. A pack that stays at its newer revision
+  // must keep its later membership, even if an unchanged shared member can roll back individually.
+  const retainedPacks = new Set<string>();
+  const retainedSettings = new Set<string>();
+  let restored = false;
   for (const expected of rollback.expected.packs) {
     const current = plan.next.packs.find((item) => item.key === expected.key);
     const old = rollback.prior.packs.find((item) => item.key === expected.key);
+    let reason: string | undefined;
     if (
       !equal(current, expected) ||
       [...expected.pack.members, ...(old?.pack.members ?? [])].some((member) =>
         changedMembers.has(member.id),
       )
     ) {
-      if (current && current.status !== "withdrawn") current.status = "changed";
-      warnings.push(
-        `Kept later changes to ${expected.pack.label}. Its setup or members changed after this update.`,
-      );
-      continue;
+      reason = `Kept later changes to ${expected.pack.label}. Its setup or members changed after this update.`;
+    } else {
+      try {
+        if (old?.entry) assertNotRevoked(context.trust, old.entry);
+        for (const pin of old?.pack.members ?? []) assertNotRevoked(context.trust, pin);
+      } catch {
+        reason = `Kept ${expected.pack.label}. Its previous pack or a pinned member is withdrawn or no longer trusted.`;
+      }
     }
-    try {
-      if (old?.entry) assertNotRevoked(context.trust, old.entry);
-      for (const pin of old?.pack.members ?? []) assertNotRevoked(context.trust, pin);
-    } catch {
+    if (reason) {
       if (current && current.status !== "withdrawn") current.status = "changed";
-      warnings.push(
-        `Kept ${expected.pack.label}. Its previous pack or a pinned member is withdrawn or no longer trusted.`,
-      );
+      retainedPacks.add(expected.key);
+      for (const key of [...Object.keys(expected.baseline), ...Object.keys(old?.baseline ?? {})])
+        retainedSettings.add(key);
+      warnings.push(reason);
       continue;
     }
     restored = true;
     if (old) Object.assign(current!, structuredClone(old));
     else plan.next.packs = plan.next.packs.filter((item) => item.key !== expected.key);
+  }
+  for (const expected of rollback.expected.lineages) {
+    if (!eligible.has(expected.lineage)) continue;
+    const current = plan.next.lineages.find((item) => item.lineage === expected.lineage)!;
+    const old = rollback.prior.lineages.find((item) => item.lineage === expected.lineage);
+    const previousOwners = old?.owners ?? [];
+    const changedOwners = [...current.owners, ...previousOwners].filter(
+      (owner) => current.owners.includes(owner) !== previousOwners.includes(owner),
+    );
+    if (changedOwners.some((owner) => retainedPacks.has(owner))) continue;
+    restored = true;
+    if (old) Object.assign(current, structuredClone(old));
+    else for (const owner of current.owners) removeOwner(current, owner);
+  }
+  for (const setting of rollback.settings) {
+    if (
+      !retainedSettings.has(setting.key) &&
+      (context.settings.values[setting.key] ?? null) === setting.after
+    )
+      change(plan, setting.key, setting.before);
   }
   if (!restored)
     throw new Error("No eligible rollback remains. Finish or turn off pending members.");
@@ -882,7 +912,12 @@ export function prepareRollback(context: ExistingContext): InstallPlan {
   // pack still has its expected owners and is being rolled back, not after an explicit removal.
   for (const lineage of plan.next.lineages) {
     lineage.owners = lineage.owners.filter(
-      (owner) => owner === "user" || plan.next.packs.some((pack) => pack.key === owner),
+      (owner) =>
+        owner === "user" ||
+        plan.next.packs.some(
+          (pack) =>
+            pack.key === owner && pack.pack.members.some((member) => member.id === lineage.id),
+        ),
     );
     if (!lineage.owners.length && lineage.current) removeOwner(lineage, "user");
     lineage.previous = null;
