@@ -10,6 +10,8 @@ import {
   DialogTitle,
 } from "@jai/ui/components/ui/dialog";
 import type { MarketplaceController } from "./useMarketplace";
+import type { ReviewedArtifact } from "./marketplace-types";
+import type { PackagePin } from "@jai/plugin-api/marketplace";
 import {
   AccessNotice,
   Action,
@@ -19,6 +21,75 @@ import {
   Row,
   sourceLabel,
 } from "./marketplace-controls";
+
+function ArtifactDetails({
+  before,
+  after,
+}: {
+  before: ReviewedArtifact | null;
+  after: ReviewedArtifact | null;
+}) {
+  if (!before && !after) return null;
+  const fields = [
+    ["Package", "id"],
+    ["Version", "version"],
+    ["SHA-256", "sha256"],
+    ["Source", "source"],
+    ["Publisher", "publisher"],
+    ["Publisher ID", "publisherId"],
+    ["Publisher lineage", "publisherLineageId"],
+    ["Signing key fingerprint", "keyId"],
+    ["Signing policy", "policy"],
+    ["Publisher proof SHA-256", "publisherProofSha256"],
+    ["Continuity proof SHA-256", "continuityProofSha256"],
+  ] as const;
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer text-[var(--link)]">Package verification details</summary>
+      {fields.map(([label, key]) => {
+        const old = before?.[key],
+          next = after?.[key];
+        if (!old && !next) return null;
+        return (
+          <Row
+            key={key}
+            title={label}
+            description={
+              <span className="break-all">
+                {before && after && old !== next
+                  ? `${old ?? "None"} → ${next ?? "None"}`
+                  : (next ?? old)}
+              </span>
+            }
+          />
+        );
+      })}
+    </details>
+  );
+}
+
+function PinDetails({ before, after }: { before: PackagePin | null; after: PackagePin | null }) {
+  return (
+    <div className="space-y-1 text-xs break-all text-muted-foreground">
+      {[before, after].flatMap((pin, index) =>
+        pin
+          ? [
+              <div key={index}>
+                <strong>{index === 0 ? "Before" : "After"}</strong> · {pin.version}
+                <p>SHA-256 {pin.sha256}</p>
+                <p>
+                  Publisher {pin.identity.publisherId} · {pin.identity.lineageId}
+                </p>
+                <p>
+                  Key {pin.identity.keyId} · {pin.identity.policy}
+                </p>
+              </div>,
+            ]
+          : [],
+      )}
+    </div>
+  );
+}
 
 export function MarketplaceReviewDialog({ market }: { market: MarketplaceController }) {
   const { phase, request, review } = market;
@@ -87,9 +158,10 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
           )}
           {phase === "error" && (
             <p role="alert" className="text-sm text-destructive">
-              {request?.offline
-                ? "The Marketplace files couldn’t be verified. Select the archives, current signed catalog, delegation, revocations and matching signatures together. For a pack, include every pinned member archive and proof."
-                : "The change couldn’t be completed. Check for updates and review it again."}
+              {market.reviewError ??
+                (request?.offline
+                  ? "The Marketplace files couldn’t be verified. Select the archives, current signed catalog, delegation, revocations and matching signatures together. For a pack, include every pinned member archive and proof."
+                  : "The change couldn’t be completed. Check for updates and review it again.")}
             </p>
           )}
           {review && (
@@ -162,6 +234,12 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                       This publisher’s identity hasn’t been verified.
                     </Notice>
                   )}
+                  {plugin.rotated && (
+                    <Notice title="Publisher signing key changed">
+                      The previous and new keys signed the verified transition. Review the new key
+                      and package before continuing.
+                    </Notice>
+                  )}
                   {plugin.approvalReset && (
                     <Notice
                       title={
@@ -202,6 +280,10 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                     source={plugin.source}
                     hash={plugin.hash}
                   />
+                  <ArtifactDetails
+                    before={plugin.previousArtifact}
+                    after={plugin.currentArtifact}
+                  />
                   {JSON.stringify(plugin.previousOwners) !== JSON.stringify(plugin.owners) && (
                     <Row
                       title="Owners"
@@ -222,6 +304,10 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                       publisher,
                       firstPublisher,
                       members,
+                      previousArtifact,
+                      currentArtifact,
+                      rotated,
+                      pins,
                     }) => (
                       <div key={key} className="space-y-1 py-2">
                         <Row
@@ -233,6 +319,12 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                             This publisher’s identity hasn’t been verified.
                           </Notice>
                         )}
+                        {rotated && (
+                          <Notice title="Pack signing key changed">
+                            The previous and new keys signed the verified transition.
+                          </Notice>
+                        )}
+                        <ArtifactDetails before={previousArtifact} after={currentArtifact} />
                         {members.map((member) => (
                           <Row
                             key={member.id}
@@ -240,6 +332,17 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                             description={`${member.publisher} · ${member.version} · ${sourceLabel(member.source)} · ${member.status}`}
                           />
                         ))}
+                        <details className="text-xs">
+                          <summary className="cursor-pointer text-[var(--link)]">
+                            Exact member versions and publisher keys
+                          </summary>
+                          {pins.map((pin) => (
+                            <div key={pin.id} className="py-2">
+                              <strong>{pin.id}</strong>
+                              <PinDetails before={pin.before} after={pin.after} />
+                            </div>
+                          ))}
+                        </details>
                       </div>
                     ),
                   )}
@@ -262,11 +365,16 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
               )}
               {review.deleteData.length > 0 && (
                 <Group title="Private data to delete">
-                  {review.deleteData.map((id) => (
+                  {review.deletionTargets.map(({ id, lineage }) => (
                     <Row
-                      key={id}
+                      key={lineage}
                       title={id}
-                      description="Kept settings, credentials and plugin data"
+                      description={
+                        <>
+                          <span className="block">Kept settings, credentials and plugin data</span>
+                          <span className="block break-all">Installation {lineage}</span>
+                        </>
+                      }
                     />
                   ))}
                 </Group>

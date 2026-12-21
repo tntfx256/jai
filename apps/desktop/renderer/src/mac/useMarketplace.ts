@@ -30,6 +30,24 @@ type ReviewRequest = {
   offline?: boolean;
   lifecycleKind?: MarketplaceLifecycle;
 };
+
+/** Translate known store errors without displaying arbitrary plugin output or local paths. */
+function reviewFailure(error: unknown): string | null {
+  const message = error instanceof Error ? error.message : "";
+  if (/incompatible|API range/i.test(message))
+    return "This package is incompatible with the installed JAI version.";
+  if (/publisher changed|continuity|publisher signature/i.test(message))
+    return "The publisher change could not be verified. Choose a package with valid signing proof.";
+  if (/revoked|withdrawn/i.test(message))
+    return "The Marketplace withdrew a required package. It cannot be installed or restored.";
+  if (/linked source|linked folder|folder.*changed/i.test(message))
+    return "The linked files changed. Review their latest version before continuing.";
+  if (/rollback|pending update|migration backup|migration.*changed/i.test(message))
+    return "The previous version cannot be restored with the current data or settings. Finish the pending update or turn off its affected plugins.";
+  if (/metadata expired|trust changed/i.test(message))
+    return "Marketplace metadata has changed or expired. Refresh and review again.";
+  return null;
+}
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
   const [enabled, setEnabled] = React.useState(cleanRenderer);
   const [readiness, setReadiness] = React.useState<MarketplaceReadiness | null>(null);
@@ -41,6 +59,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
   const [installedError, setInstalledError] = React.useState(false);
   const [request, setRequest] = React.useState<ReviewRequest | null>(null);
   const [review, setReview] = React.useState<MarketplaceReview | null>(null);
+  const [reviewError, setReviewError] = React.useState<string | null>(null);
   const [phase, setPhase] = React.useState<"preparing" | "review" | "applying" | "error" | null>(
     null,
   );
@@ -166,6 +185,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
       const generation = ++action.current;
       setRequest(next);
       setReview(null);
+      setReviewError(null);
       setPhase("preparing");
       try {
         const result = await next.run(() => generation === action.current);
@@ -182,8 +202,11 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
           setPhase(null);
           await closeIntent(next.intent ?? null);
         }
-      } catch {
-        if (generation === action.current) setPhase("error");
+      } catch (error) {
+        if (generation === action.current) {
+          setReviewError(reviewFailure(error));
+          setPhase("error");
+        }
       }
     },
     [api, closeIntent],
@@ -219,9 +242,10 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         busy.current = false;
         await closeIntent(request.intent ?? null);
         await refreshInstalled();
-      } catch {
+      } catch (error) {
         if (generation === action.current) {
           setReview(null);
+          setReviewError(reviewFailure(error));
           setPhase("error");
           await refreshInstalled();
         }
@@ -334,6 +358,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     refreshCatalog,
     request,
     review,
+    reviewError,
     phase,
     intent,
     closeIntent,

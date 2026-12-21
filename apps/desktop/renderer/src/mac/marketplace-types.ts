@@ -2,6 +2,7 @@ import type {
   CatalogEntry,
   JaiPluginManifest,
   PluginPack,
+  PackagePin,
   SlotKind,
 } from "@jai/plugin-api/marketplace";
 import type { DiscoverySettings, DiscoveryChange } from "@jai/plugin-api/tools";
@@ -73,6 +74,19 @@ export type MarketplaceLifecycle =
   | "reapprove"
   | "refresh-link";
 type ReviewChange = { label: string; before: string; after: string };
+export interface ReviewedArtifact {
+  id: string;
+  version: string;
+  sha256: string | null;
+  source: string;
+  publisher: string;
+  publisherId: string | null;
+  publisherLineageId: string | null;
+  keyId: string | null;
+  policy: string | null;
+  publisherProofSha256: string | null;
+  continuityProofSha256: string | null;
+}
 export interface MarketplaceReview {
   token: string;
   expiresAt: number;
@@ -81,6 +95,7 @@ export interface MarketplaceReview {
   warnings: string[];
   personalList: boolean;
   deleteData: string[];
+  deletionTargets: { id: string; lineage: string }[];
   plugins: {
     id: string;
     lineage: string;
@@ -97,6 +112,9 @@ export interface MarketplaceReview {
     approvalReset: boolean;
     firstPublisher: boolean;
     declarationChanges: (ReviewChange & { widened: boolean })[];
+    previousArtifact: ReviewedArtifact | null;
+    currentArtifact: ReviewedArtifact | null;
+    rotated: boolean;
   }[];
   packs: {
     key: string;
@@ -106,6 +124,10 @@ export interface MarketplaceReview {
     current: PluginPack | null;
     publisher: string | null;
     firstPublisher: boolean;
+    previousArtifact: ReviewedArtifact | null;
+    currentArtifact: ReviewedArtifact | null;
+    rotated: boolean;
+    pins: { id: string; before: PackagePin | null; after: PackagePin | null }[];
     members: {
       id: string;
       label: string;

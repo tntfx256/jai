@@ -70,6 +70,9 @@ const reviewDetails = {
   approvalReset: false,
   firstPublisher: false,
   declarationChanges: [],
+  previousArtifact: null,
+  currentArtifact: null,
+  rotated: false,
 };
 const reviewSummary = {
   changes: [],
@@ -78,6 +81,7 @@ const reviewSummary = {
   warnings: [],
   personalList: false,
   deleteData: [],
+  deletionTargets: [],
 };
 function fixture({
   initial = [],
@@ -213,6 +217,10 @@ function fixture({
         deleteData:
           request.kind === "delete-data"
             ? [retained.find((item) => item.lineage === request.target).id]
+            : [],
+        deletionTargets:
+          request.kind === "delete-data"
+            ? retained.filter((item) => item.lineage === request.target)
             : [],
         plugins: plugin
           ? [
