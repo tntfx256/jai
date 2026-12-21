@@ -56,6 +56,22 @@ const denied = () => new PluginRpcError("PERMISSION_DENIED");
 const MODES = ["ask", "auto", "bypass"] as const;
 const maxActivity = 2000;
 
+/** A Planner-specific override wins; otherwise evaluation uses the active host mode. */
+export function resolveOperationDecision(
+  declaration: OperationDeclaration | undefined,
+  mode: PermissionMode,
+  planner: boolean,
+): { decision: PermissionDecision; override: PermissionMode | "planner" | null } {
+  const override =
+    planner && declaration?.overrides.planner !== undefined
+      ? "planner"
+      : declaration?.overrides[mode] !== undefined
+        ? mode
+        : null;
+  const decision = (override && declaration?.overrides[override]) || declaration?.default || "deny";
+  return { decision, override };
+}
+
 const nativeOperations = new Set([
   "native.webKey",
   "native.webRequest",
@@ -67,6 +83,7 @@ const nativeOperations = new Set([
   "native.shell",
   "nativeModel.describe",
   "nativeModel.start",
+  "nativeModel.discover",
   "nativeModel.read",
   "nativeModel.write",
   "nativeModel.close",
@@ -262,14 +279,7 @@ export class OperationPermissions {
         : this.#generationFor(this.#chatGenerations, context.chatId);
     const lineageGeneration = this.#generationFor(this.#lineageGenerations, binding.principal);
     const skillsGeneration = this.#skillsGeneration;
-    const override =
-      context.planner && declaration?.overrides.planner !== undefined
-        ? "planner"
-        : declaration?.overrides[mode] !== undefined
-          ? mode
-          : null;
-    const decision =
-      (override && declaration?.overrides[override]) || declaration?.default || "deny";
+    const { decision, override } = resolveOperationDecision(declaration, mode, context.planner);
     const id = this.#db
       .prepare(
         "INSERT INTO audit(time,chat,lineage,pluginId,operation,mode,decision,override,outcome,reason,artifactHash,callId,turnId,invocationId,lifecycleEpoch,policyEpoch,activationGeneration) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

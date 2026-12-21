@@ -32,6 +32,12 @@
           "overrides": {}
         },
         {
+          "id": "nativeModel.discover",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
           "id": "nativeModel.start",
           "effect": "reaches-others",
           "default": "ask",

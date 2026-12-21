@@ -65,8 +65,9 @@ const ACP_METHODS = new Set([
   "session/prompt",
   "session/cancel",
 ]);
-const operationNames = ["claude.status", "claude.reply", "agy.status", "agy.acp"] as const;
-type Operation = (typeof operationNames)[number];
+const discoveryOperations = ["claude.status", "agy.status", "agy.discovery"] as const;
+const turnOperations = ["claude.reply", "agy.acp"] as const;
+type Operation = (typeof discoveryOperations)[number] | (typeof turnOperations)[number];
 interface Permission {
   request: string | number;
   session: string;
@@ -183,7 +184,9 @@ export class NativeModelServices {
           try {
             if (!args(value)) return false;
             this.#config(binding, authority, name);
-            if (name !== "nativeModel.describe" && name !== "nativeModel.start")
+            if (
+              !["nativeModel.describe", "nativeModel.start", "nativeModel.discover"].includes(name)
+            )
               this.#job((value as Record<string, Value>).job, binding, authority, name);
             return true;
           } catch {
@@ -212,7 +215,7 @@ export class NativeModelServices {
       (v) =>
         object(v) &&
         exact(v, ["operation"], ["model", "effort", "system", "schema"]) &&
-        operationNames.includes(v.operation as Operation) &&
+        turnOperations.includes(v.operation as (typeof turnOperations)[number]) &&
         (v.operation === "claude.reply"
           ? typeof v.model === "string" &&
             MODEL.test(v.model) &&
@@ -224,7 +227,31 @@ export class NativeModelServices {
           : Object.keys(v).length === 1),
       object,
       (args, invocation, authority, binding) =>
-        this.#start(args as Record<string, Value>, invocation, authority, binding),
+        this.#start(
+          args as Record<string, Value>,
+          invocation,
+          authority,
+          binding,
+          "nativeModel.start",
+        ),
+      true,
+      60_000,
+    );
+    add(
+      "nativeModel.discover",
+      (v) =>
+        object(v) &&
+        exact(v, ["operation"]) &&
+        discoveryOperations.includes(v.operation as (typeof discoveryOperations)[number]),
+      object,
+      (args, invocation, authority, binding) =>
+        this.#start(
+          args as Record<string, Value>,
+          invocation,
+          authority,
+          binding,
+          "nativeModel.discover",
+        ),
       true,
       60_000,
     );
@@ -296,6 +323,7 @@ export class NativeModelServices {
       async (args, invocation, authority, binding) => {
         const { job: id, request } = args as Record<string, Value>;
         const job = this.#job(id, binding, authority, "nativeModel.permission");
+        if (job.operation !== "agy.acp") throw deny();
         invocation.check();
         const permission = job.permissions.get(request as string | number);
         if (
@@ -345,8 +373,9 @@ export class NativeModelServices {
     invocation: ServiceInvocation,
     authority: Authority,
     binding: InstalledBinding,
+    service: "nativeModel.start" | "nativeModel.discover",
   ): Promise<Value> {
-    const config = this.#config(binding, authority, "nativeModel.start");
+    const config = this.#config(binding, authority, service);
     invocation.check();
     const operation = args.operation as Operation;
     if ((config.provider === "claude") !== operation.startsWith("claude.")) throw deny();
@@ -400,7 +429,7 @@ export class NativeModelServices {
       if (operation === "claude.status")
         cli = ["--safe-mode", "--setting-sources", "", "auth", "status"];
       else if (operation === "agy.status") cli = ["login", "--status"];
-      else if (operation === "agy.acp")
+      else if (operation === "agy.acp" || operation === "agy.discovery")
         cli = ["acp", "--sandbox", "--process-per-session", "--disable-telemetry"];
       else {
         const system = join(directory, "system.txt");
@@ -481,7 +510,7 @@ export class NativeModelServices {
           void this.#stop(id, job).catch(() => {});
           return;
         }
-        if (operation === "agy.acp") this.#observe(job, line);
+        if (operation === "agy.acp" || operation === "agy.discovery") this.#observe(job, line);
         if (job.failed) {
           void this.#stop(id, job).catch(() => {});
           return;
@@ -567,6 +596,10 @@ export class NativeModelServices {
       return;
     }
     if (rpcId(value.id) && value.method === "session/request_permission") {
+      if (job.operation === "agy.discovery") {
+        job.failed = true;
+        return;
+      }
       const params = value.params;
       if (
         !object(params) ||
@@ -692,7 +725,18 @@ export class NativeModelServices {
         value.message.role === "user" &&
         Array.isArray(value.message.content)
       );
-    if (job.operation !== "agy.acp" || value.jsonrpc !== "2.0") return false;
+    if (
+      (job.operation !== "agy.acp" && job.operation !== "agy.discovery") ||
+      value.jsonrpc !== "2.0"
+    )
+      return false;
+    // Model discovery may perform only the fixed ACP handshake and read advertised model choices.
+    // It can never select a model, prompt, cancel a turn, or answer a tool permission request.
+    if (
+      job.operation === "agy.discovery" &&
+      !["initialize", "authenticate", "session/new"].includes(String(value.method))
+    )
+      return false;
     if (typeof value.method === "string") {
       if (
         !ACP_METHODS.has(value.method) ||

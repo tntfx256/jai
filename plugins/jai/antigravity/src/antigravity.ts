@@ -135,8 +135,8 @@ function advertised(session: Record<string, Value>): {
     current: typeof models?.currentModelId === "string" ? models.currentModelId : undefined,
   };
 }
-async function start(context: RuntimeContext, config: NativeDescription) {
-  const process = await NativeModelProcess.start(context, "agy.acp");
+async function start(context: RuntimeContext, config: NativeDescription, discovery = false) {
+  const process = await NativeModelProcess.start(context, discovery ? "agy.discovery" : "agy.acp");
   const client = new AcpSession(process);
   try {
     const hello = await client.request("initialize", {
@@ -242,7 +242,7 @@ function prompt(messages: readonly ChatMessage[], hello: Record<string, Value>):
 }
 async function routes(context: RuntimeContext, config: NativeDescription): Promise<Route[]> {
   if (!(await connected(context, config))) return [];
-  const { client, session, hello } = await start(context, config);
+  const { client, session, hello } = await start(context, config, true);
   try {
     return advertised(session)
       .choices.filter(

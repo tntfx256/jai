@@ -4,9 +4,16 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { ChatEngine } from "@jai/engine";
+import { TestContextSlot } from "../../engine/test/fixtures/test-context.mjs";
+import { InstalledProviders } from "../src/installed-providers.ts";
+import { PluginStorage } from "../src/storage.ts";
+import { OperationPermissions } from "../src/operation-permissions.ts";
+import { stageVerifiedFixture } from "./signed-fixture.mjs";
 import test from "node:test";
 import { buildNativeModel } from "../../../plugins/jai/build-native-models.mjs";
-import { stagePlugin } from "../../plugin-store/src/archive.ts";
 import { createTransport, providerPluginEntry } from "../../providers/src/index.ts";
 import { ClaimRegistry, pickOnlyPolicy } from "../src/claims.ts";
 import { PluginSupervisor } from "../src/supervisor.ts";
@@ -51,6 +58,7 @@ if (name === "claude") {
   for await (const line of input) {
     const user = JSON.parse(line);
     assert.equal(user.type, "user");
+    appendFileSync(log,"model prompt\n");
     const structured = args.includes("--json-schema");
     if (++turns === 1) send({ type: "system", subtype: "init", tools: structured ? ["StructuredOutput"] : [] });
     const usage = { input_tokens: 24, output_tokens: 2 };
@@ -84,6 +92,7 @@ if (name === "claude") {
     }
     else if (method === "session/prompt") {
       promptId=id;
+      appendFileSync(log,"model prompt\n");
       if (params.prompt.some(p=>p.text==="cancel fixture")) { appendFileSync(log,"cancel prompt\n"); continue; }
       const toolCall={toolCallId:"call",kind:"execute",title:"Echo fixture",rawInput:{command:"echo synthetic"}};
       update({sessionUpdate:"tool_call",...toolCall});
@@ -114,16 +123,7 @@ for (const name of ["claude", "antigravity"])
       await chmod(cli, 0o700);
       const built = await buildNativeModel(name);
       assert.deepEqual(built.bytes, (await buildNativeModel(name)).bytes);
-      const staged = await stagePlugin(built.bytes, admission, dir);
-      const binding = {
-        id: `jai/${name}`,
-        principal: `lineage-${name}`,
-        sha256: staged.sha256,
-        version: "1.0.0",
-        entry: join(staged.directory, "io.tntfx.jai/entry.mjs"),
-        cwd: dir,
-        environment: { HOME: dir, TMPDIR: dir },
-      };
+      const binding = await stageVerifiedFixture(built, admission, dir);
       const policy = pickOnlyPolicy(name, mode === "api-key" ? "api-key" : "subscription");
       policy.managedSession = policy.userTurnOnly = name === "antigravity";
       const rawModel = name === "claude" ? "claude-sonnet-5-5" : "test-model";
@@ -299,6 +299,53 @@ for (const name of ["claude", "antigravity"])
             binding,
           );
         };
+        // Read-only discovery cannot start a turn even when a plugin tries the raw reverse RPC.
+        await assert.rejects(invoke("discover", { operation: "agy.acp" }), {
+          code: "PERMISSION_DENIED",
+        });
+        await assert.rejects(
+          invoke("discover", { operation: "claude.reply", model: rawModel, system: "" }),
+          { code: "PERMISSION_DENIED" },
+        );
+        const discovery = await invoke("discover", { operation: "agy.discovery" });
+        const discoveryRpc = (id, method, params) =>
+          invoke("write", { job: discovery.job, message: { jsonrpc: "2.0", id, method, params } });
+        const discoveryResponse = async (id) => {
+          for (let i = 0; i < 8; i++) {
+            const reply = await invoke("read", { job: discovery.job });
+            const response = reply.lines.map(JSON.parse).find((frame) => frame.id === id);
+            if (response) return response;
+            if (reply.done) break;
+          }
+          throw new Error("No discovery response");
+        };
+        await discoveryRpc(1, "initialize", {
+          protocolVersion: 1,
+          clientCapabilities: {},
+          clientInfo: { name: "fixture" },
+        });
+        assert.equal((await discoveryResponse(1)).result.protocolVersion, 1);
+        await discoveryRpc(2, "session/new", { cwd: discovery.cwd, mcpServers: [] });
+        assert.equal((await discoveryResponse(2)).result.configOptions[0].category, "model");
+        await assert.rejects(
+          discoveryRpc(3, "session/set_config_option", {
+            sessionId: "fixture",
+            configId: "model-choice",
+            value: rawModel,
+          }),
+          { code: "PERMISSION_DENIED" },
+        );
+        await assert.rejects(
+          discoveryRpc(4, "session/prompt", {
+            sessionId: "fixture",
+            prompt: [{ type: "text", text: "must not send" }],
+          }),
+          { code: "PERMISSION_DENIED" },
+        );
+        await assert.rejects(invoke("permission", { job: discovery.job, request: "permission" }), {
+          code: "PERMISSION_DENIED",
+        });
+        await invoke("close", { job: discovery.job });
         const { job, cwd } = await invoke("start", { operation: "agy.acp" });
         const write = (message, authority) => invoke("write", { job, message }, authority);
         const sendRpc = (id, method, params) => write({ jsonrpc: "2.0", id, method, params });
@@ -392,3 +439,218 @@ for (const name of ["claude", "antigravity"])
       assert.equal((await readdir(dir)).filter((x) => x.startsWith("jai-native-model-")).length, 0);
     });
   }
+
+for (const name of ["claude", "antigravity"])
+  for (const mode of ["native-login", "api-key"])
+    test(`signed ${name} ${mode} completes a Core turn through D19 and installed account/model authority`, async (t) => {
+      const dir = await mkdtemp(join(tmpdir(), "jai-installed-native-turn-"));
+      const log = join(dir, "log"),
+        cli = join(dir, "fixture.mjs");
+      await writeFile(
+        cli,
+        `#!/usr/bin/env node\nconst name=${JSON.stringify(name)},mode=${JSON.stringify(mode)},home=${JSON.stringify(dir)},log=${JSON.stringify(log)};\n${cliFixture}`,
+      );
+      await chmod(cli, 0o700);
+      const artifact = await buildNativeModel(name);
+      const binding = await stageVerifiedFixture(artifact, admission, dir);
+      const manifest = artifact.inspected.manifest;
+      const transport = createTransport();
+      const engine = new ChatEngine({
+        dbPath: ":memory:",
+        contextSlots: { "test-context@1": TestContextSlot },
+        pluginInvocationStorage: new AsyncLocalStorage(),
+        transport,
+      });
+      engine.setSetting("router", "none@1");
+      const rawModel = name === "claude" ? "claude-sonnet-5-5" : "test-model";
+      const model = name === "claude" ? rawModel : `agy/model/${rawModel}`;
+      const accountId = `${name}-fixture`,
+        preferred = `${name}:${model}`;
+      const config = {
+        provider: name,
+        mode,
+        billing: mode === "api-key" ? "api-key" : "subscription",
+        accountId,
+        command: await realpath(cli),
+        home: dir,
+        tmp: dir,
+        path: [dirname(process.execPath), "/usr/bin", "/bin"],
+        models: [rawModel],
+        readKey: async () => "synthetic-key-only",
+      };
+      const exact = (candidate) =>
+        candidate.id === binding.id &&
+        candidate.principal === binding.principal &&
+        candidate.sha256 === binding.sha256;
+      let consent = true,
+        billingConsent = true,
+        askAllowed = true,
+        nativeApproved = true;
+      const asks = [],
+        nativePrompts = [],
+        streams = [];
+      engine.on("change", (event) => {
+        if (event.type === "delta") streams.push(event.delta);
+      });
+      const permissions = new OperationPermissions({
+        profile: dir,
+        manifest: (candidate) => {
+          assert.ok(exact(candidate));
+          return manifest;
+        },
+        prompt: async (request) => {
+          asks.push(request.operation);
+          return askAllowed;
+        },
+      });
+      let composition;
+      const claims = new ClaimRegistry(engine.db, exact);
+      const storage = new PluginStorage(engine.db, {
+        allowed: (candidate, authority, method) =>
+          composition.allowed(candidate, authority, method),
+        ownsChat: (chat, owner) =>
+          composition.ownsHostScope(chat, owner) ||
+          (chat === owner && !!engine.db.prepare("SELECT 1 FROM chats WHERE id=?").get(chat)),
+      });
+      const broker = new NativeModelServices({
+        configuration: (candidate) => (exact(candidate) ? config : undefined),
+        allowed: (candidate, scope, method) => composition.allowed(candidate, scope, method),
+        modelAllowed: (candidate, scope, raw) => composition.modelAllowed(candidate, scope, raw),
+        askPermission: async (_candidate, _scope, request) => {
+          nativePrompts.push(request.detail);
+          return nativeApproved;
+        },
+      });
+      const supervisor = new PluginSupervisor(
+        nodeLauncher(join(root, "packages/plugin-host/src/node-bootstrap.ts")),
+        {
+          current: exact,
+          outbound: (candidate) => composition.outbound(candidate, manifest),
+          services: (candidate) => composition.services(candidate, manifest),
+          permissionContext: (authority) => ({
+            chatId: engine.db.prepare("SELECT 1 FROM chats WHERE id=?").get(authority.chatId)
+              ? authority.chatId
+              : null,
+            planner: false,
+            present: authority.userPresent === true,
+          }),
+          authorizeOperation: (candidate, operation, context, signal) =>
+            permissions.authorize(candidate, operation, context, signal),
+          onStatus() {},
+        },
+      );
+      composition = new InstalledProviders({
+        engine,
+        supervisor: () => supervisor,
+        claims,
+        storage,
+        current: exact,
+        review: () => ({ kind: "native", configuration: config }),
+        native: broker,
+        consent: () => ({
+          allowed: consent,
+          billingConsent,
+          backgroundConsent: false,
+          automaticKeyBilling: false,
+          incomingEmail: false,
+        }),
+        settingsAllowed: () => true,
+      });
+      t.after(async () => {
+        await composition.withdraw([binding]);
+        await supervisor.close();
+        await broker.close();
+        await engine.shutdown();
+        engine.close();
+        permissions.close();
+        await rm(dir, { recursive: true, force: true });
+      });
+      await supervisor.activate(binding);
+      const { providers } = await composition.prepare(binding, manifest);
+      transport.replaceProviders(providers);
+      const all = await transport.routes({ preferred, includeKeys: true });
+      assert.equal(all.length, 1, "noninteractive discovery is available before a user turn");
+      assert.deepEqual(asks, [], "discovery never prompts or starts a model turn");
+      const route = all[0];
+      assert.equal(route.model, model);
+      assert.equal(route.chatPickOnly, true);
+      assert.equal(route.billing, mode === "api-key" ? "key" : undefined);
+      const account = (await composition.settings(binding, { kind: "listAccounts" }))[0];
+      assert.equal(account.id, accountId);
+      assert.equal(account.connected, true);
+      assert.equal(account.canSignOut, false);
+      assert.deepEqual(asks, []);
+      const chat = engine.createChat("Native fixture");
+      const expected = name === "claude" ? "native done" : "approved";
+      const answer = await engine.send(chat.id, "hello", preferred);
+      assert.equal(answer.messages.at(-1).content, expected);
+      assert.equal(streams.join(""), expected);
+      assert.ok(asks.includes("provider.send"));
+      assert.ok(asks.includes("nativeModel.start"));
+      assert.ok(
+        permissions
+          .activity()
+          .some(
+            ({ operation, artifactHash, outcome }) =>
+              operation === "provider.send" &&
+              artifactHash === binding.sha256 &&
+              outcome === "completed",
+          ),
+      );
+      if (name === "antigravity") {
+        assert.ok(nativePrompts[0].includes("echo synthetic"));
+        assert.ok(asks.includes("nativeModel.permission"));
+        nativeApproved = false;
+        const denied = await engine.send(
+          engine.createChat("Native tool declined").id,
+          "hello",
+          preferred,
+        );
+        assert.equal(denied.messages.at(-1).content, "denied");
+        nativeApproved = true;
+      }
+      const sends = async () => (await readFile(log, "utf8")).match(/model prompt\n/g)?.length ?? 0;
+      const baseline = await sends();
+      const request = {
+        route,
+        messages: [{ role: "user", content: "fixture" }],
+        chatPick: true,
+        userTurn: true,
+        agentSession: { chatId: chat.id, interactive: true },
+      };
+      const scoped = (userTurn, work) =>
+        engine.withPluginInvocation(
+          {
+            chatId: chat.id,
+            workspaceChatId: chat.id,
+            turnId: randomUUID(),
+            signal: new AbortController().signal,
+            purpose: "turn",
+            userTurn,
+            preferred,
+          },
+          work,
+        );
+      await assert.rejects(
+        scoped(true, () =>
+          providers[0].run({ ...request, route: { ...route, identity: "wrong-account" } }),
+        ),
+      );
+      await assert.rejects(scoped(false, () => providers[0].run(request)));
+      assert.equal(await sends(), baseline);
+      if (mode === "api-key") {
+        billingConsent = false;
+        await engine.send(engine.createChat("No billing").id, "hello", preferred).catch(() => {});
+        assert.equal(await sends(), baseline);
+        billingConsent = true;
+      }
+      consent = false;
+      await engine
+        .send(engine.createChat("Host no consent").id, "hello", preferred)
+        .catch(() => {});
+      assert.equal(await sends(), baseline);
+      consent = true;
+      askAllowed = false;
+      await engine.send(engine.createChat("D19 denied").id, "hello", preferred).catch(() => {});
+      assert.equal(await sends(), baseline);
+    });

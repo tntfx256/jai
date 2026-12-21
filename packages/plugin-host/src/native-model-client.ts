@@ -14,6 +14,7 @@ export interface NativeDescription {
 export const nativeModelHostMethods = [
   "nativeModel.describe",
   { name: "nativeModel.start", timeoutMs: 60_000 },
+  { name: "nativeModel.discover", timeoutMs: 60_000 },
   "nativeModel.read",
   "nativeModel.write",
   "nativeModel.close",
@@ -49,10 +50,14 @@ export class NativeModelProcess {
   }
   static async start(
     context: RuntimeContext,
-    operation: "claude.status" | "claude.reply" | "agy.status" | "agy.acp",
+    operation: "claude.status" | "claude.reply" | "agy.status" | "agy.acp" | "agy.discovery",
     options: Record<string, unknown> = {},
   ): Promise<NativeModelProcess> {
-    const started = await context.host.call("nativeModel.start", dto({ operation, ...options }));
+    const method =
+      operation === "claude.reply" || operation === "agy.acp"
+        ? "nativeModel.start"
+        : "nativeModel.discover";
+    const started = await context.host.call(method, dto({ operation, ...options }));
     if (!object(started) || typeof started.job !== "string" || typeof started.cwd !== "string")
       throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
     return new NativeModelProcess(context, started.job, started.cwd);

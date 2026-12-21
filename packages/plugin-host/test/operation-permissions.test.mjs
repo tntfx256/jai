@@ -148,6 +148,7 @@ test("semantic methods map to declared operations, internal slot protocols keep 
     "native.shell",
     "nativeModel.describe",
     "nativeModel.start",
+    "nativeModel.discover",
     "nativeModel.read",
     "nativeModel.write",
     "nativeModel.close",

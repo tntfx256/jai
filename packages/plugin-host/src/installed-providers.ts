@@ -98,6 +98,7 @@ const isModel = (id: string) => /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,255}$/.test(id
 const nativeMethods = [
   "nativeModel.describe",
   "nativeModel.start",
+  "nativeModel.discover",
   "nativeModel.read",
   "nativeModel.write",
   "nativeModel.close",
@@ -163,7 +164,10 @@ function permissions(prepared: Prepared, purpose: ProviderPurpose): ReadonlySet<
     if (purpose === "signOut") requested = ["chatgpt.signOut"];
   } else if (kind === "native" && (reads || purpose === "listAccounts")) {
     requested = nativeMethods.filter(
-      (name) => name !== "nativeModel.permission" || purpose === "send" || purpose === "open",
+      (name) =>
+        !["nativeModel.start", "nativeModel.permission"].includes(name) ||
+        purpose === "send" ||
+        purpose === "open",
     );
   }
   return new Set(
