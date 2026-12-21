@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "../scripts/phone-node-surface.mjs";
+import { cleanWorkspacePackages } from "../scripts/artifact-code.mjs";
 
 const src = join(root, "packages/chat-state/src");
 const files = readdirSync(src).filter((file) => file.endsWith(".ts"));
@@ -91,15 +92,18 @@ test("every transitive workspace dependency of packaged packages has metadata an
   // Both modes obtain workspace metadata directly and publish an explicit package.json export.
   assert.match(script, /const manifest = path.join\(lookup, name, "package.json"\)/);
   assert.match(script, /exports: \{[^]*?"\.\/package.json": "\.\/package.json"/);
-  assert.match(script, /const packagedWorkspaces = cleanConfig\s*\? workspacePackages.filter\(/);
-  const clean = new Set(
-    [...listed].filter(
-      (name) =>
-        name !== "@tntfx/jai-core" &&
-        name !== "@jai/providers" &&
-        !/^@jai\/[^/]+-plugin$/.test(name),
-    ),
+  assert.match(
+    script,
+    /const packagedWorkspaces = cleanConfig \? cleanWorkspacePackages : workspacePackages/,
   );
+  const clean = new Set(cleanWorkspacePackages);
+  for (const name of clean) {
+    assert.ok(listed.has(name), `Clean Slate package ${name} has no preview metadata`);
+    assert.ok(
+      name !== "@tntfx/jai-core" && name !== "@jai/providers" && !/^@jai\/[^/]+-plugin$/.test(name),
+      `${name} is preview-only`,
+    );
+  }
   const manifestByName = new Map();
   for (const parent of ["packages", "packages/plugins"]) {
     for (const entry of readdirSync(join(root, parent), { withFileTypes: true })) {
