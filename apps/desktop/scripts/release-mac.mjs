@@ -256,6 +256,7 @@ async function main() {
         {
           source,
           archive: path.basename(archive),
+          archiveSha256: checksum,
           rehearsal,
           marketplaceConfigSha256: configHash,
           inventory,

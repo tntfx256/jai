@@ -4,17 +4,30 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildCatalog } from "./catalog.ts";
 import { renderPages } from "./pages.ts";
+import { readReleaseDownload } from "./release-download.ts";
 
-type SiteOptions = Parameters<typeof buildCatalog>[0];
+type SiteOptions = Parameters<typeof buildCatalog>[0] & {
+  download?: { archive: string; config: string };
+};
 const webRoot = fileURLToPath(new URL("../", import.meta.url)); // identical in src and dist
 const repoRoot = resolve(webRoot, "../..");
 
 /** A site is a snapshot of the exact verified catalog and artifacts. Every path is a real static file. */
 export async function buildSite(options: SiteOptions) {
+  if (options.mode === "fixture" && options.download)
+    throw new Error("A public download is release-only");
   const listings = await buildCatalog(options);
   const target = resolve(options.output);
   try {
-    const pages = renderPages(listings, options.mode);
+    const download = options.download
+      ? await readReleaseDownload(
+          options.download.archive,
+          options.download.config,
+          options.root,
+          listings,
+        )
+      : undefined;
+    const pages = renderPages(listings, options.mode, download);
     for (const [path, html] of pages) {
       const file = join(target, path.slice(1), "index.html");
       await mkdir(dirname(file), { recursive: true });
@@ -40,7 +53,16 @@ export async function buildSite(options: SiteOptions) {
 }
 
 async function main() {
-  const [mode, input, output, publicKeyFile, apiVersion, ...admissions] = process.argv.slice(2);
+  const [mode, input, output, publicKeyFile, apiVersion, ...rest] = process.argv.slice(2);
+  const downloadAt = rest.indexOf("--download");
+  const admissions = downloadAt === -1 ? rest : rest.slice(0, downloadAt);
+  const archive = rest[downloadAt + 1];
+  const config = rest[downloadAt + 2];
+  if (
+    downloadAt !== -1 &&
+    (mode !== "release" || !archive || !config || rest.length !== downloadAt + 3)
+  )
+    throw new Error("--download requires the final ZIP and Marketplace config in release mode");
   if (
     (mode !== "fixture" && mode !== "release") ||
     !input ||
@@ -49,7 +71,7 @@ async function main() {
     !apiVersion
   ) {
     throw new Error(
-      "Usage: build:site <fixture|release> <signed input directory> <new output directory> <root public key PEM> <API version> [explicit provider admission IDs]",
+      "Usage: build:site <fixture|release> <signed input directory> <new output directory> <root public key PEM> <API version> [explicit provider admission IDs] [--download <final ZIP> <Marketplace config>]",
     );
   }
   if (admissions.some((id) => id !== "jai/claude" && id !== "jai/antigravity"))
@@ -68,6 +90,7 @@ async function main() {
     now: Date.now(),
     admission: { apiVersion },
     providerAdmissions: new Set(admissions),
+    ...(downloadAt !== -1 ? { download: { archive: archive!, config: config! } } : {}),
   });
   console.log(
     `Built ${result.paths.length} pages from ${result.listings.length} verified listings.`,

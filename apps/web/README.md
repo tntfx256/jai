@@ -8,7 +8,13 @@ pnpm --filter @jai/web build:site fixture <signed-input> <new-output> <root-publ
 
 The signed input directory contains the `/store/v1/` metadata, detached signatures, archives and publisher proofs. Supply an unused output directory. The build fails before generating the site if a signed package, proof or pack member fails verification. Fixture builds use `noindex` and `nofollow` in the header rules and HTML.
 
-Use `release` with the approved signed catalog after the release admission checks. Native Claude and Antigravity providers require their explicit cleared IDs when included. Legal pages are marked as drafts and the download page remains a release-preparation notice until the public release is ready.
+Use `release` with the approved signed catalog after the release admission checks. Native Claude and Antigravity providers require their explicit cleared IDs when included. Legal pages are marked as drafts pending review. To build a release site with a downloadable macOS release, supply the final, versioned ZIP from the notarized release command, its adjacent `.json` and `.sha256` files, and the exact public Marketplace configuration used by that command:
+
+```sh
+pnpm --filter @jai/web build:site release <signed-input> <new-output> <root-public-key.pem> 1.0.0 --download /absolute/path/JAI-v0.1.0-preview.1-mac-arm64.zip /absolute/path/marketplace.json
+```
+
+The site checks the ZIP digest against the release checksum and binds the release configuration to the catalog root and JAI publisher. It links to the matching immutable GitHub Release assets, so upload both the ZIP and checksum when publishing. The release ZIP stays outside the static site. Omit `--download` for a release-preparation notice.
 
 ```sh
 pnpm --filter @jai/web typecheck

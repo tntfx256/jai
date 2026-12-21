@@ -145,6 +145,66 @@ test("all fifteen launch packages and both official packs build a fully signed f
   }
   assert.equal(paths.length, 24);
   assert.ok(paths.includes("/marketplace/publishers/jai/"));
+  // The real release build consumes exactly the ZIP, checksum and config from release-mac.
+  // Synthetic bytes exercise the release metadata contract without claiming notarization.
+  const archive = join(directory, "JAI-v0.1.0-preview.1-mac-arm64.zip");
+  const archiveBytes = Buffer.from("synthetic release artifact");
+  const config = join(directory, "marketplace.json");
+  const configBytes = json({
+    origin: "https://jai.tntfx.io/",
+    rootPublicKey: root.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    officialPublisher: { id: "jai", lineage: identity.lineageId, keyIds: [identity.keyId] },
+  });
+  await writeFile(archive, archiveBytes);
+  await writeFile(config, configBytes);
+  const metadata = {
+    source: "a".repeat(40),
+    archive: "JAI-v0.1.0-preview.1-mac-arm64.zip",
+    archiveSha256: digest(archiveBytes),
+    rehearsal: false,
+    marketplaceConfigSha256: digest(configBytes),
+  };
+  await writeFile(archive + ".json", json(metadata));
+  await writeFile(archive + ".sha256", `${digest(archiveBytes)}  ${metadata.archive}\n`);
+  const releaseOptions = {
+    input,
+    output: join(directory, "release-site"),
+    root: root.publicKey,
+    now,
+    admission,
+    mode: "release",
+    download: { archive, config },
+  };
+  await assert.rejects(buildSite({ ...releaseOptions, mode: "fixture" }), /release-only/);
+  await buildSite(releaseOptions);
+  const download = await readFile(join(releaseOptions.output, "download/index.html"), "utf8");
+  assert.ok(
+    download.includes(
+      `https://github.com/tntfx256/jai/releases/download/v0.1.0-preview.1/${metadata.archive}`,
+    ),
+  );
+  assert.ok(download.includes(digest(archiveBytes)));
+  assert.ok(!download.includes("being prepared"));
+  const fixtureDownload = await readFile(join(output, "download/index.html"), "utf8");
+  assert.ok(fixtureDownload.includes("being prepared"));
+  assert.ok(!fixtureDownload.includes("/releases/download/"));
+  await writeFile(archive + ".json", json({ ...metadata, rehearsal: true }));
+  await assert.rejects(
+    buildSite({ ...releaseOptions, output: join(directory, "reject-rehearsal") }),
+    /verified release Marketplace configuration/,
+  );
+  await writeFile(archive + ".json", json(metadata));
+  await writeFile(archive, "altered artifact");
+  // A matching new checksum must not pair the replacement ZIP with stale release metadata.
+  await writeFile(
+    archive + ".sha256",
+    `${digest(Buffer.from("altered artifact"))}  ${metadata.archive}\n`,
+  );
+  await assert.rejects(
+    buildSite({ ...releaseOptions, output: join(directory, "reject-altered") }),
+    /checksum/,
+  );
+
   const plugin = structuredClone(listings.find(({ kind }) => kind === "plugin"));
   plugin.manifest.label = '<img src=x onerror="alert(1)">';
   plugin.standard.repository = "javascript:alert(1)";
