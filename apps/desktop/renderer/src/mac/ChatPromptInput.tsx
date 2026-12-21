@@ -28,6 +28,7 @@ import { attachmentsKey, extractClipboardFiles, shouldResetSendGuard } from "./a
 import type { ComposerAssist } from "./useRefPicker";
 import { effortLabel } from "./EffortSelect";
 import { modelGroups, modelLabel, type ModelOption } from "./ModelSelect";
+import { singleModel, useInstalledCapabilities } from "./InstalledCapabilities";
 
 /**
  * Dictation in the composer (docs/design/voice-mic.md). Every part is optional and drawn by MicButton.tsx; with none given the
@@ -145,20 +146,33 @@ export function ChatPromptInput({
   dictation,
   screen,
 }: ChatPromptInputProps) {
+  const capabilities = useInstalledCapabilities();
+  const showAutomatic = capabilities.router || !capabilities.installed;
+  const sole = showAutomatic ? undefined : singleModel(routes);
+  const needsPick = !showAutomatic && modelValue === "automatic" && !sole;
   const groups = React.useMemo(() => modelGroups(routes), [routes]);
   const selected = groups
     .flatMap((group) => group.models)
     .find((route) => modelKey(route) === modelValue);
   const selectedLabel =
     modelValue === "automatic"
-      ? "Automatic"
+      ? showAutomatic
+        ? "Automatic"
+        : sole
+          ? modelLabel(sole)
+          : "Choose a model"
       : selected
         ? modelLabel(selected)
         : (unavailableModel ?? "Saved model unavailable");
   const submitted = React.useRef(false);
   const attKey = attachmentsKey(attachments) + referencesKey;
   const hasPendingOrError = Boolean(attachments?.some((item) => item.status !== "ready"));
-  const effectiveCanSend = canSend && !hasPendingOrError && !compatibilityWarning?.blocksSend;
+  const effectiveCanSend =
+    canSend &&
+    capabilities.requiredReady &&
+    !needsPick &&
+    !hasPendingOrError &&
+    !compatibilityWarning?.blocksSend;
   const previousGuardContext = React.useRef({ chatId, draft, attachmentsKey: attKey });
   const dragDepth = React.useRef(0);
   const showStop = Boolean(stop && !draft.trim() && !attachments?.length && !referencesKey);
@@ -354,9 +368,11 @@ export function ChatPromptInput({
             className="w-max max-w-(--available-width) min-w-[min(max(8rem,var(--anchor-width)),var(--available-width))]"
           >
             <DropdownMenuRadioGroup value={modelValue} onValueChange={onModelChange}>
-              <DropdownMenuRadioItem value="automatic" closeOnClick>
-                Automatic
-              </DropdownMenuRadioItem>
+              {showAutomatic && (
+                <DropdownMenuRadioItem value="automatic" closeOnClick>
+                  Automatic
+                </DropdownMenuRadioItem>
+              )}
               {unavailableModel && modelValue !== "automatic" && !selected && (
                 <DropdownMenuRadioItem value={modelValue} disabled>
                   <span className="pointer-events-auto truncate" title={unavailableModel}>

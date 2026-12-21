@@ -171,7 +171,12 @@ test(
     const whole = png(300, 200, noise(8));
     writeFileSync(join(folder, "whole.png"), whole);
     execFileSync("/usr/bin/sips", [
-      ...["-s", "format", "jpeg", join(folder, "whole.png"), "--out", join(folder, "whole.jpg")],
+      "-s",
+      "format",
+      "jpeg",
+      join(folder, "whole.png"),
+      "--out",
+      join(folder, "whole.jpg"),
     ]);
     const jpeg = readFileSync(join(folder, "whole.jpg"));
     const changed = Buffer.from(whole);

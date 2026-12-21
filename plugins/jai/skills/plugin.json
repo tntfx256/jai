@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skills",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/skills",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Skills",
+      "line": "Workspace skills",
+      "publisher": "JAI",
+      "kinds": [
+        "skills"
+      ],
+      "choices": [
+        {
+          "kind": "skills",
+          "tag": "workspace@1"
+        },
+        {
+          "kind": "skills",
+          "tag": "workspace@2"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [
+        {
+          "id": "skill.search",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "skill.write",
+          "effect": "change",
+          "default": "ask",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

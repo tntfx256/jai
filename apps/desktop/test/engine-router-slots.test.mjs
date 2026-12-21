@@ -1,34 +1,29 @@
-// Automatic needs the router plugin's slots. The desktop now builds its engine through the shared
-// Core host. Check the desktop-to-Core binding and exercise the actual shared constructor.
+// The installed desktop starts with empty slots. Preview retains its explicit bundled router composition.
+// Exercise both shared constructors, and verify each desktop entry point selects the corresponding host.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createEngine } from "@tntfx/jai-core/host";
+import { createEngine as createNeutralEngine } from "@jai/core-host";
 import { routers } from "@jai/router-plugin/routers";
 
 const desktop = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const main = readFileSync(join(desktop, "src", "main.ts"), "utf8");
 
-test("the desktop uses Core's engine constructor and Automatic receives the router plugin's routers", async () => {
-  const imports = main.match(/const \[([\s\S]*?)\] = await Promise\.all\(\[([\s\S]*?)\]\);/);
-  assert.ok(imports, "main.ts loads startup modules in parallel");
-  const bindings = [...imports[1].matchAll(/\{([^}]+)\}/g)].map((match) => match[1].trim());
-  const modules = [...imports[2].matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1]);
-  assert.equal(bindings.length, modules.length);
-  assert.equal(
-    modules[bindings.findIndex((binding) => binding.split(/,\s*/).includes("createEngine"))],
-    "@tntfx/jai-core/host",
+test("the installed desktop starts with no bundled router, while explicit preview retains the router plugin's slots", async () => {
+  assert.match(
+    main,
+    /const preview =[^]*?installedPluginConfig\s*\? undefined\s*:\s*await Promise.all\(\[\s*import\("@tntfx\/jai-core\/host"\)/,
   );
-  const options = main.match(/engine = createEngine\(\{([^]*?)\n  \}\);/);
-  assert.ok(options, "main.ts uses the shared Core constructor");
-  assert.doesNotMatch(
-    options[1],
-    /^ {4}routers(?:,|:)/m,
-    "desktop does not override the shared router slots",
-  );
-  const engine = createEngine({
+  assert.match(main, /const createEngine = preview\?\.\[0\]\.createEngine/);
+  assert.match(main, /else\s+engine = createEngine!\(\{/);
+  assert.match(main, /installedHost = await startInstalledDesktop\(/);
+  const installed = readFileSync(join(desktop, "src", "installed-core.ts"), "utf8");
+  assert.match(installed, /import \{ createEngine \} from "@jai\/core-host"/);
+  assert.match(installed, /const core = \(engine = createEngine\(/);
+  const options = {
     dbPath: ":memory:",
     transport: {
       run() {
@@ -39,14 +34,18 @@ test("the desktop uses Core's engine constructor and Automatic receives the rout
     retriever: null,
     knowledgeRoot: null,
     spillRoot: null,
-  });
+  };
+  const preview = createEngine(options);
+  const neutral = createNeutralEngine(options);
   try {
+    assert.equal(preview.routers, routers, "explicit preview still receives the bundled router");
     assert.equal(
-      engine.routers,
-      routers,
-      "the actual Core engine receives the router plugin's slots",
+      Object.keys(neutral.routers ?? {}).length,
+      0,
+      "installed Core starts with no routers",
     );
   } finally {
-    await engine.close();
+    await preview.close();
+    await neutral.close();
   }
 });

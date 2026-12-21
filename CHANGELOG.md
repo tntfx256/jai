@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.0-preview.1 — initial public developer preview
+## 0.1.0-preview.1 — unreleased
 
 - Portable JAI Core (`@tntfx/jai-core`, `@tntfx/jai-core-client`) and theme package (`@tntfx/jai-theme`), plus independent Node, Python and Tauri UI examples.
-- Signed and notarized Apple silicon (arm64) macOS desktop app with local workspace tools, attachments, Planner, schedules, themes and connected accounts.
+- Clean-profile Apple silicon (arm64) macOS desktop app with Marketplace setup, signed plugin and pack installation, lifecycle recovery, local workspace tools, attachments, Planner, schedules, themes and connected accounts. Public signing and notarization are pending.
 - Session-specific Bash approval and revocation, native consent for interactive Terminal sessions, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages.
-- Search and read capability fixture contracts, public developer and contributor documentation, deterministic source checks and release packaging tooling.
-- Claude and Antigravity subscription routes remain disabled pending provider compliance review. Automatic system wake, mobile app-store distribution, and external plugin installation remain future work. Automatic background API-key billing is disabled.
+- Search and read capability discovery, user-approved Memory sources, public developer and contributor documentation, deterministic source checks and release packaging tooling.
+- Claude and Antigravity local developer adapters require explicit review of the exact plugin, native CLI and selected billing mode. Public catalog listings remain pending provider compliance review. Automatic system wake and mobile app-store distribution remain future work. Automatic background API-key billing is disabled.

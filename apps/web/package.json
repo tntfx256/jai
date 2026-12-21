@@ -1,0 +1,17 @@
+{
+  "name": "@jai/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs",
+    "build:site": "node src/site.ts"
+  },
+  "dependencies": {
+    "@jai/plugin-api": "workspace:*",
+    "@jai/plugin-store": "workspace:*"
+  }
+}

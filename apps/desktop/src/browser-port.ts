@@ -10,11 +10,41 @@
 import type { DeviceChoice } from "./browser-devices.ts";
 import { escapeBrowserText } from "@jai/plugin-api/browser-text";
 
+/** Pointer coordinates in the page, the target document and the root viewport of its CDP session. */
+export type MovePoint = {
+  x: number;
+  y: number;
+  localX: number;
+  localY: number;
+  sessionX: number;
+  sessionY: number;
+};
+
+/** The layout viewport projected into the view on screen, including Chromium's mobile page zoom. */
+export type VisualViewport = { offsetX: number; offsetY: number; scale: number };
+export type NativeMovePoint = MovePoint & { viewX: number; viewY: number };
+
+/** Hold the inspector off for the entire mouse turn. `release` is safe before `ready` resolves. */
+export interface InputTurn {
+  ready: Promise<void>;
+  current(): boolean;
+  release(): void;
+}
+
+/** The host observes native events independently of the isolated-world routing receipt. */
+export interface MoveObservation {
+  current(): boolean;
+  release(): void;
+}
+
 /** The part of Electron's `webContents.debugger` the session uses. */
 export interface DebuggerLike {
   attach(protocolVersion?: string): void;
   detach(): void;
   isAttached(): boolean;
+  /** Optional host coordination for a real browser manager. Plain debugger fixtures do not own an inspector. */
+  beginInputTurn?(): InputTurn;
+  observeMove?(point: NativeMovePoint): MoveObservation;
   /**
    * Electron's version rejects an empty or undefined `sessionId` ("Empty session id is not allowed"), and reports the page's own session
    * as "" in events. The session never passes one on, and a wrapper around the real debugger must not either: leave the argument out.
@@ -105,7 +135,8 @@ export const goneText = (reason: string | null | undefined): string =>
 export type PersonEvent =
   | { kind: "navigated"; url: string | null }
   | { kind: "reloaded" }
-  | { kind: "used" };
+  | { kind: "used" }
+  | { kind: "input" };
 
 /** The longest host a sentence names: it must stay inside what a result keeps of a note. */
 const HOST_CHARS = 60;
@@ -113,7 +144,9 @@ const HOST_CHARS = 60;
  * What the agent is told of a person's navigation or reload, in the browser's own words: where the tab went by its host (the URL
  * parser's, never a word of the page, cut short and escaped), and that the numbers it holds are of the page before.
  */
-export const personSaid = (event: Exclude<PersonEvent, { kind: "used" }>): string => {
+export const personSaid = (
+  event: Exclude<PersonEvent, { kind: "used" } | { kind: "input" }>,
+): string => {
   if (event.kind === "reloaded")
     return "the user reloaded this page; earlier element numbers are gone";
   let host = "";

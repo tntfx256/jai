@@ -161,7 +161,7 @@ test("package-mac.mjs flips the fuse after the copy and before it signs, and pic
   assert.ok(at("findIdentity()") < at("rmSync(destination"), "the identity is chosen first");
   assert.ok(at("/usr/bin/ditto") < at("enableCookieEncryption(destination)"), "after the copy");
   assert.ok(
-    at("enableCookieEncryption(destination)") < at("signApp(destination, identity)"),
+    at("enableCookieEncryption(destination)") < at("signApp(destination, identity,"),
     "before the signature",
   );
   assert.equal(

@@ -74,7 +74,14 @@
 import { MAX_SIDE, MIN_SIDE, deviceCommands, layoutKey } from "./browser-devices.ts";
 import type { PageDevice, PageLayout } from "./browser-devices.ts";
 import { goneText } from "./browser-port.ts";
-import type { DebuggerLike, Clock } from "./browser-port.ts";
+import type {
+  DebuggerLike,
+  Clock,
+  InputTurn,
+  MovePoint,
+  MoveObservation,
+  VisualViewport,
+} from "./browser-port.ts";
 import { ACTIVE_ELEMENT } from "./browser-page.ts";
 import type { AxCapture, AxFrame, AxNode, RefTarget } from "./browser-snapshot.ts";
 
@@ -239,7 +246,7 @@ export type ActiveElement =
   | { kind: "none" };
 
 /** What one measurement of an element in a frame gives: the point to click, or why not. */
-type Measured = { ok: true; x: number; y: number } | Extract<FramePoint, { ok: false }>;
+type Measured = (MovePoint & { ok: true }) | Extract<FramePoint, { ok: false }>;
 
 /** Where to click an element in a frame, in the page's layout pixels, or why not. */
 export type FramePoint =
@@ -247,6 +254,12 @@ export type FramePoint =
       ok: true;
       x: number;
       y: number;
+      /** Where the same point is in the target document's CSS viewport. */
+      localX: number;
+      localY: number;
+      /** Where the point is in the root viewport of the target session. Electron reports this for same-process nested frames. */
+      sessionX: number;
+      sessionY: number;
       /** A frame of another process is around the element: its frames scroll after the command is answered, so the point can still move. */
       cross: boolean;
       /** Measures the same element again, without scrolling it: where its point is now. */
@@ -1249,6 +1262,13 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       const quad = quads.find((q) => q.length === 8 && quadArea(q) > 0);
       if (!quad) return { ok: false, reason: "not-visible" };
       let area = BOX(quad);
+      let offsetX = 0;
+      let offsetY = 0;
+      let sessionOffsetX = 0;
+      let sessionOffsetY = 0;
+      // Within one session the quads share its root viewport. A non-root target document uses
+      // its immediate frame's content origin; crossing sessions adds each outer origin.
+      let immediateFrame = true;
       for (const { owner, cross } of chain) {
         if (!owner) continue;
         const { model } = await guarded<{
@@ -1256,13 +1276,21 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
         }>("DOM.getBoxModel", { backendNodeId: owner.backendNodeId }, owner.sessionId);
         if (!upright(model)) return { ok: false, reason: "transformed" };
         const inside = BOX(model.content);
-        if (cross)
+        if (cross || immediateFrame) {
+          offsetX += inside.left;
+          offsetY += inside.top;
+        }
+        immediateFrame = false;
+        if (cross) {
+          sessionOffsetX += inside.left;
+          sessionOffsetY += inside.top;
           area = {
             left: area.left + inside.left,
             right: area.right + inside.left,
             top: area.top + inside.top,
             bottom: area.bottom + inside.top,
           };
+        }
         area = {
           left: Math.max(area.left, inside.left),
           top: Math.max(area.top, inside.top),
@@ -1282,7 +1310,17 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       };
       if (area.right <= area.left || area.bottom <= area.top)
         return { ok: false, reason: "offscreen" };
-      return { ok: true, x: (area.left + area.right) / 2, y: (area.top + area.bottom) / 2 };
+      const x = (area.left + area.right) / 2;
+      const y = (area.top + area.bottom) / 2;
+      return {
+        ok: true,
+        x,
+        y,
+        localX: x - offsetX,
+        localY: y - offsetY,
+        sessionX: x - sessionOffsetX,
+        sessionY: y - sessionOffsetY,
+      };
     };
     /** What an error of the browser means for the point: the element or its frame is not there, or it has no box. */
     const refusal = (error: unknown): FramePoint => {
@@ -1330,7 +1368,12 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
           const next = await measure(chain);
           agreed =
             next.ok && point.ok
-              ? Math.abs(next.x - point.x) < 0.5 && Math.abs(next.y - point.y) < 0.5
+              ? Math.abs(next.x - point.x) < 0.5 &&
+                Math.abs(next.y - point.y) < 0.5 &&
+                Math.abs(next.localX - point.localX) < 0.5 &&
+                Math.abs(next.localY - point.localY) < 0.5 &&
+                Math.abs(next.sessionX - point.sessionX) < 0.5 &&
+                Math.abs(next.sessionY - point.sessionY) < 0.5
               : !next.ok && !point.ok && next.reason === point.reason;
           point = next;
           // Two that agree end it: on a point, or on a refusal that more scrolling would not change (`offscreen` is the one that waits).
@@ -1466,7 +1509,11 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
   /** One input command of a gesture. */
   type Command = { method: string; params: object };
   /** Sends one gesture at once, inside a turn (see `turn`). */
-  type Gesture = (build: () => Command[], landsHere?: () => boolean) => Promise<void>;
+  type Gesture = (
+    build: () => Command[],
+    landsHere?: () => boolean,
+    continueTurn?: boolean,
+  ) => Promise<void>;
 
   /**
    * Sends one gesture's input commands: all in the same tick, and the next queued item starts only when every one has returned.
@@ -1476,12 +1523,12 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
    */
   async function gesture(
     cancelled: () => boolean,
-    build: () => Command[],
+    built: Command[],
     landsHere: () => boolean,
   ): Promise<void> {
     if (cancelled()) throw new Error("stopped");
     if (!landsHere()) throw new PageChangedError();
-    const commands = build().map(onScreen);
+    const commands = built.map(onScreen);
     try {
       await Promise.all(commands.map((c) => send(c.method, c.params, undefined, inputLimitMs)));
     } catch (error) {
@@ -1519,7 +1566,11 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
    */
   function turn<T>(
     cancelled: () => boolean,
-    task: (dispatch: Gesture, ended: () => boolean) => Promise<T>,
+    task: (
+      dispatch: Gesture,
+      ended: () => boolean,
+      observeMove: (point: MovePoint, viewport: VisualViewport) => () => boolean,
+    ) => Promise<T>,
   ): Promise<T> {
     return serial(async () => {
       if (cancelled()) throw new Error("stopped");
@@ -1527,29 +1578,87 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       // for a command's whole timeout. What comes before the input ends at the input limit, and sends nothing more after it. Only a page
       // that did not answer input is stuck (`PageStuckError`, which closes the tab): one that was slow to be measured is not.
       let expired = false;
+      let movedInput = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let armWatchdog!: () => void;
       const stuck = new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(
-            new Error(
-              `the page did not answer in ${Math.round(inputLimitMs / 1000)} s; nothing was sent`,
-            ),
-          );
-        }, inputLimitMs);
+        armWatchdog = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            expired = true;
+            reject(
+              new Error(
+                `the page did not answer in ${Math.round(inputLimitMs / 1000)} s; ${movedInput ? "no further input was sent" : "nothing was sent"}`,
+              ),
+            );
+          }, inputLimitMs);
+        };
+        armWatchdog();
       });
       const live = () => expired || cancelled();
+      let inputTurn: InputTurn | undefined;
+      let observation: MoveObservation | undefined;
+      const observeMove = (point: MovePoint, viewport: VisualViewport) => {
+        if (live()) throw new Error("stopped");
+        if (observation) throw new Error("a browser move is already being observed");
+        const observed = debuggerLike.observeMove?.({
+          ...point,
+          x: point.x * inputScale,
+          y: point.y * inputScale,
+          // Electron's native event can be in view pixels after the browser's additional mobile
+          // page zoom (for example a desktop-width page on a phone without a viewport meta tag).
+          viewX: (point.x - viewport.offsetX) * inputScale * viewport.scale,
+          viewY: (point.y - viewport.offsetY) * inputScale * viewport.scale,
+        });
+        observation = observed;
+        return () => !live() && (observed?.current() ?? true);
+      };
       try {
         return await Promise.race([
-          task((build, landsHere = () => true) => {
-            // The input itself has its own limit.
-            if (!expired) clearTimeout(timer);
-            return gesture(live, build, landsHere);
-          }, live),
+          task(
+            async (build, landsHere = () => true, continueTurn = false) => {
+              if (live()) throw new Error("stopped");
+              const commands = build();
+              // Pause the inspector at the first mouse gesture, while the preparation watchdog is
+              // still running. The lease stays in place through hover proof and the press/release.
+              if (
+                !inputTurn &&
+                commands.some(({ method }) => method === "Input.dispatchMouseEvent")
+              ) {
+                inputTurn = debuggerLike.beginInputTurn?.();
+                if (inputTurn) await inputTurn.ready;
+              }
+              if (live()) throw new Error("stopped");
+              // The actual Input commands have their own limits. No asynchronous work remains
+              // between the final validity checks and dispatch of the whole gesture.
+              clearTimeout(timer);
+              await gesture(live, commands, () => {
+                if (inputTurn && !inputTurn.current()) return false;
+                if (observation && !observation.current()) return false;
+                if (!landsHere()) return false;
+                // The move is being proved only until the initiating press. Its press/release
+                // events are handled by ordinary native input attribution from then on.
+                if (!continueTurn) {
+                  observation?.release();
+                  observation = undefined;
+                }
+                return true;
+              });
+              if (continueTurn && !live()) {
+                movedInput = true;
+                armWatchdog();
+              }
+            },
+            live,
+            observeMove,
+          ),
           stuck,
         ]);
       } finally {
+        expired = true;
         clearTimeout(timer);
+        observation?.release();
+        inputTurn?.release();
       }
     });
   }
@@ -1703,6 +1812,23 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
     focusStoppedAbove,
     framePoint,
     nodeAt,
+    async visualViewport(): Promise<VisualViewport> {
+      const metrics = await send<{ cssVisualViewport?: VisualViewport }>(
+        "Page.getLayoutMetrics",
+        {},
+      );
+      const viewport = metrics.cssVisualViewport;
+      if (!viewport) return { offsetX: 0, offsetY: 0, scale: 1 };
+      const { offsetX, offsetY, scale } = viewport;
+      if (
+        !Number.isFinite(offsetX) ||
+        !Number.isFinite(offsetY) ||
+        !Number.isFinite(scale) ||
+        scale <= 0
+      )
+        throw new Error("The page's visual viewport is unavailable");
+      return { offsetX, offsetY, scale };
+    },
     /** The main frame's id: where `evaluate` runs for the page itself. */
     mainFrameId: () => mainFrameId,
     isCurrent,

@@ -137,7 +137,11 @@ app.whenReady().then(async () => {
       const was = events.length;
       await what();
       await wait(80);
-      return events.length - was;
+      const observed = events.slice(was);
+      return {
+        input: observed.filter(({ kind }) => kind === "input").length,
+        used: observed.filter(({ kind }) => kind === "used").length,
+      };
     };
     const box = await contents()
       .executeJavaScript(

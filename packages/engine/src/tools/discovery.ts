@@ -281,6 +281,21 @@ export class ToolDiscoveryHost {
     }
     return { status: "ok" };
   }
+  hasGrant(
+    consumer: ToolBinding,
+    operation: ToolOperation,
+    bindings: readonly ToolBinding[],
+  ): boolean {
+    return [...this.grants.values()].some(
+      (grant) =>
+        same(grant.consumer, identity(consumer)) &&
+        grant.operation === operation &&
+        bindings.some(
+          (binding) =>
+            same(grant.target, identity(binding)) && Boolean(binding.provides?.[operation]),
+        ),
+    );
+  }
   settings(
     consumer: ToolIdentity,
     bindings: readonly ToolBinding[],

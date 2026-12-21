@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "memory",
+  "version": "1.0.0",
+  "description": "Learned memories, recall and reflection.",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/memory",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Memory",
+      "line": "Learned memories and lessons",
+      "publisher": "JAI",
+      "kinds": ["memory"],
+      "choices": [
+        { "kind": "memory", "tag": "learned@1" },
+        { "kind": "memory", "tag": "learned@2" },
+        { "kind": "memory", "tag": "learned@3" },
+        { "kind": "memory", "tag": "learned@4" }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

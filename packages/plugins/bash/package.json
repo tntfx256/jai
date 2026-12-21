@@ -13,6 +13,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@jai/native-shell": "workspace:*",
     "@jai/plugin-api": "workspace:*"
   }
 }

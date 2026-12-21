@@ -80,7 +80,10 @@ test("a plugin imports only the plugin API, Node, its own files and what it list
     }
     for (const name of deps)
       assert.ok(
-        !name.startsWith("@jai/") || name === "@jai/plugin-api",
+        !name.startsWith("@jai/") ||
+          name === "@jai/plugin-api" ||
+          // The compatibility Bash package forwards to the neutral native host service.
+          (slot === "bash" && name === "@jai/native-shell"),
         `${slot} plugin depends on ${name}`,
       );
   }

@@ -14,8 +14,17 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artifactInventory } from "./artifact-inventory.mjs";
+import {
+  cleanWorkspacePackages,
+  dependencySourceInventory,
+  sealCleanPayload,
+  validateCompiledOutputs,
+} from "./artifact-code.mjs";
+import { parseAllDocuments } from "yaml";
+import { readPnpmPackageIndex } from "./pnpm-store-index.mjs";
 import { enableCookieEncryption } from "./cookie-fuse.mjs";
-import { findIdentity, signApp, signHelper } from "./mac-signing.mjs";
+import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
+import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
 // Run by `pnpm package:mac` after `pnpm build`, which compiles the TypeScript to dist/ and builds the renderer there.
 const desktop = path.resolve(import.meta.dirname, "..");
@@ -27,13 +36,18 @@ const require = createRequire(path.join(desktop, "package.json"));
 // so the bundle holds no TypeScript (Node will not strip types under node_modules), no tests and no pnpm symlinks.
 const workspacePackages = [
   "@tntfx/jai-core",
+  "@jai/core-host",
   "@tntfx/jai-core-client",
   "@tntfx/jai-theme",
   "@jai/engine",
   "@jai/providers",
   "@jai/accounts",
+  "@jai/account-auth",
   "@jai/chat-state",
   "@jai/plugin-api",
+  "@jai/plugin-host",
+  "@jai/native-shell",
+  "@jai/plugin-store",
   "@jai/logger-plugin",
   "@jai/context-plugin",
   "@jai/memory-plugin",
@@ -47,10 +61,24 @@ const workspacePackages = [
   "@jai/files-plugin",
   "@jai/bash-plugin",
 ];
+// Inventory reads package metadata even when the package does not export package.json.
+function dependencyDirectory(fromDir, name) {
+  const resolver = createRequire(path.join(fromDir, "package.json"));
+  for (const lookup of resolver.resolve.paths(name) ?? []) {
+    const manifest = path.join(lookup, name, "package.json");
+    if (!existsSync(manifest)) continue;
+    if (JSON.parse(readFileSync(manifest, "utf8")).name !== name)
+      throw new Error(`Unexpected package metadata for ${name}`);
+    return realpathSync(path.dirname(manifest));
+  }
+  throw new Error(`Cannot locate dependency ${name}`);
+}
 const packageDir = (name) =>
   name === "memory-retrieval"
     ? path.join(root, "packages/memory-retrieval")
-    : path.dirname(require.resolve(`${name}/package.json`));
+    : name === "@jai/account-auth"
+      ? path.join(root, "packages/account-auth")
+      : dependencyDirectory(desktop, name);
 
 // Files in src/ that are not TypeScript (embedding.swift) are read next to the compiled modules.
 function copyAssets(source, dest) {
@@ -65,11 +93,13 @@ function copyAssets(source, dest) {
   }
 }
 
-function copyCompiled(source, dest) {
+function copyCompiled(source, dest, excluded = () => false, clean = false) {
   cpSync(source, dest, {
     recursive: true,
     // Build hashes and the deferred wake programs are excluded from the public package.
     filter: (file) =>
+      !excluded(file) &&
+      !(clean && file.endsWith(".map")) &&
       !/(\.d\.[cm]?ts|\.tsbuildinfo|\.sha256)$/.test(file) &&
       !/(^|\/)(jai-wake|jai-wake-helper)$/.test(file),
   });
@@ -77,48 +107,103 @@ function copyCompiled(source, dest) {
 
 // Third-party packages the workspace packages import (picomatch, ignore, yaml), with their own dependencies. They are copied from
 // the pnpm store as real directories, because the bundle has no symlinks and no install step.
-function copyDependencies(fromDir, target, copied = new Set()) {
+const includeDependency = (relative, clean) =>
+  !/(^|\/)(test|tests|\.github)(\/|$)/.test(relative) &&
+  // pnpm generates nested .bin wrappers after extraction. The app resolves real runtime
+  // dependencies from its own node_modules, so these generated files are not copied.
+  !(clean && (relative.endsWith(".map") || /(^|\/)node_modules(\/|$)/.test(relative)));
+
+function includeNodePty(relative) {
+  if (relative === "") return true;
+  const [top, second] = relative.split(path.sep);
+  if (top === "package.json" || top === "LICENSE") return true;
+  if (top === "lib") return !/\.(test\.js|d\.ts|map)$/.test(relative);
+  if (top === "prebuilds") return second === undefined || second.startsWith("darwin-");
+  return false;
+}
+
+/** The frozen release checkout uses a fresh pnpm install. Verify each copied package's exact
+ * identity against both the source lockfile and the installed virtual-store lockfile. */
+function dependencyRecorder() {
+  const lockPackages = (filename) => {
+    const packages = new Map();
+    // pnpm catalogs can use a multi-document lockfile. Check every package identity without
+    // letting a later document silently change an earlier package's integrity.
+    for (const document of parseAllDocuments(readFileSync(filename, "utf8"))) {
+      if (document.errors.length) throw document.errors[0];
+      for (const [key, value] of Object.entries(document.toJS()?.packages ?? {})) {
+        const integrity = value.resolution?.integrity;
+        if (packages.has(key) && packages.get(key) !== integrity)
+          throw Error(`Conflicting lockfile integrity: ${key}`);
+        packages.set(key, integrity);
+      }
+    }
+    return packages;
+  };
+  const projectLock = lockPackages(path.join(root, "pnpm-lock.yaml"));
+  const store = realpathSync(path.join(root, "node_modules/.pnpm"));
+  const installedLock = lockPackages(path.join(store, "lock.yaml"));
+  const contentStore = execFileSync("pnpm", ["store", "path"], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+  const entries = [];
+  return {
+    entries,
+    async record(source, include) {
+      if (!source.startsWith(store + path.sep))
+        throw Error("Dependency is outside the installed pnpm store");
+      const { name, version } = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8"));
+      const key = `${name}@${version}`;
+      const integrity = projectLock.get(key);
+      if (!integrity || installedLock.get(key) !== integrity)
+        throw Error(`Copied dependency does not match the frozen lockfile: ${key}`);
+      const indexedFiles = readPnpmPackageIndex(contentStore, { name, version, integrity });
+      entries.push(await dependencySourceInventory(source, integrity, include, indexedFiles));
+    },
+  };
+}
+
+async function copyDependencies(fromDir, target, copied = new Map(), clean = false, recorder) {
   const manifest = JSON.parse(readFileSync(path.join(fromDir, "package.json"), "utf8"));
   for (const name of Object.keys(manifest.dependencies ?? {})) {
-    if (workspacePackages.includes(name) || copied.has(name)) continue;
-    copied.add(name);
-    const source = realpathSync(
-      path.dirname(
-        createRequire(path.join(fromDir, "package.json")).resolve(`${name}/package.json`),
-      ),
-    );
+    if (workspacePackages.includes(name)) continue;
+    const source = dependencyDirectory(fromDir, name);
+    if (copied.has(name)) {
+      if (clean && copied.get(name) !== source)
+        throw Error(`Conflicting copied dependency source: ${name}`);
+      continue;
+    }
+    copied.set(name, source);
+    const include = (relative) => includeDependency(relative, clean);
+    if (recorder) await recorder.record(source, include);
     cpSync(source, path.join(target, "node_modules", name), {
       recursive: true,
-      filter: (file) => !/(^|\/)(test|tests|\.github)(\/|$)/.test(path.relative(source, file)),
+      filter: (file) => include(path.relative(source, file)),
     });
-    copyDependencies(source, target, copied);
+    await copyDependencies(source, target, copied, clean, recorder);
   }
 }
 
 /**
  * The Terminal's pty (docs/terminal-plan.md): `node-pty`, which the main process imports, so it must be in the app's own node_modules. The
  * package is 64 MB unpacked, most of it for Windows; what the app needs is its `lib`, its package.json and the macOS prebuilds, which are
- * N-API (one binary for any Electron). The tarball ships `spawn-helper` without the executable bit, so it is set here. Returns the two
- * programs to sign: `pty.node` and `spawn-helper` (each in Resources, where the app's --deep signature does not reach).
+ * N-API (one binary for any Electron). The tarball ships `spawn-helper` without the executable bit, so it is set here. Returns the native
+ * code paths for inspection; the shared signer inventories and signs them in Resources.
  */
-export function copyNodePty(target, fromDir = desktop) {
-  const source = realpathSync(
+function nodePtySource(fromDir) {
+  return realpathSync(
     path.dirname(
       createRequire(path.join(fromDir, "package.json")).resolve("node-pty/package.json"),
     ),
   );
+}
+export function copyNodePty(target, fromDir = desktop) {
+  const source = nodePtySource(fromDir);
   const dest = path.join(target, "node_modules", "node-pty");
   cpSync(source, dest, {
     recursive: true,
-    filter: (file) => {
-      const relative = path.relative(source, file);
-      if (relative === "") return true;
-      const [top, second] = relative.split(path.sep);
-      if (top === "package.json" || top === "LICENSE") return true;
-      if (top === "lib") return !/\.(test\.js|d\.ts|map)$/.test(file);
-      if (top === "prebuilds") return second === undefined || second.startsWith("darwin-");
-      return false;
-    },
+    filter: (file) => includeNodePty(path.relative(source, file)),
   });
   const programs = [];
   for (const arch of ["darwin-arm64", "darwin-x64"]) {
@@ -164,6 +249,32 @@ export function setUsageDescriptions(plist, run = execFileSync) {
 
 async function packageMac() {
   const appIdentity = packageIdentity();
+  const cleanConfig = process.env.JAI_MARKETPLACE_CONFIG
+    ? path.resolve(process.env.JAI_MARKETPLACE_CONFIG)
+    : undefined;
+  if (appIdentity.official && !cleanConfig)
+    throw new Error("Official packages require JAI_MARKETPLACE_CONFIG");
+  const config = cleanConfig ? readMarketplaceConfig(cleanConfig, false) : null;
+  const signedFixture = process.env.JAI_SIGNED_FIXTURE === "1";
+  if (
+    signedFixture &&
+    (appIdentity.official ||
+      !config ||
+      config.origin.protocol !== "https:" ||
+      !["127.0.0.1", "[::1]"].includes(config.origin.hostname))
+  )
+    throw Error(
+      "Signed fixture adapters require a separate fork with an HTTPS loopback Marketplace.",
+    );
+  const rendererMode = path.join(desktop, "dist", "renderer-mode.json");
+  if (
+    !existsSync(rendererMode) ||
+    JSON.parse(readFileSync(rendererMode, "utf8")).cleanSlate !== Boolean(cleanConfig)
+  )
+    throw new Error(
+      "Renderer build does not match the requested Marketplace package mode. Rebuild with the same configuration.",
+    );
+  const packagedWorkspaces = cleanConfig ? cleanWorkspacePackages : workspacePackages;
   const destination = path.join(root, "release", `${appIdentity.display}.app`);
   const rehearsal = process.env.JAI_UNSIGNED_PACKAGE === "1";
   for (const required of [
@@ -201,15 +312,61 @@ async function packageMac() {
   // Cookies the Browser stores are encrypted at rest. Flipping the fuse breaks the signature, which is made last.
   await enableCookieEncryption(destination);
   const target = path.join(destination, "Contents/Resources/app");
-  const copiedDependencies = new Set();
-  copyCompiled(path.join(desktop, "dist"), path.join(target, "dist"));
-  for (const name of workspacePackages) {
+  const copiedDependencies = new Map();
+  const recorder = cleanConfig ? dependencyRecorder() : undefined;
+  if (cleanConfig) {
+    // Electron's default welcome app is not part of the shipped JAI runtime.
+    rmSync(path.join(destination, "Contents/Resources/default_app.asar"), { force: true });
+    await validateCompiledOutputs(path.join(desktop, "src"), path.join(desktop, "dist"), {
+      desktop: true,
+    });
+  }
+  copyCompiled(
+    path.join(desktop, "dist"),
+    path.join(target, "dist"),
+    () => false,
+    Boolean(cleanConfig),
+  );
+  if (cleanConfig) {
+    const entry = path.join(target, "dist", "main.js");
+    const compiled = await require("esbuild").transform(readFileSync(entry, "utf8"), {
+      loader: "js",
+      format: "esm",
+      target: "node26",
+      define: {
+        __JAI_CLEAN_SLATE_PACKAGE__: "true",
+        __JAI_SIGNED_FIXTURE__: String(signedFixture),
+      },
+      minifySyntax: true,
+    });
+    if (
+      /import\(["'](?:@tntfx\/jai-core(?:\/|["'])|@jai\/providers(?:\/|["'])|@jai\/[^/]+-plugin)/.test(
+        compiled.code,
+      )
+    )
+      throw new Error("Clean Slate entry still imports compatibility packages");
+    writeFileSync(entry, compiled.code);
+    cpSync(cleanConfig, path.join(target, "marketplace.json"));
+  }
+  for (const name of packagedWorkspaces) {
     const source = packageDir(name),
       dest = path.join(target, "node_modules", name);
     const workspaceManifest = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8"));
-    copyCompiled(path.join(source, "dist"), path.join(dest, "dist"));
+    if (cleanConfig)
+      await validateCompiledOutputs(path.join(source, "src"), path.join(source, "dist"));
+    copyCompiled(
+      path.join(source, "dist"),
+      path.join(dest, "dist"),
+      (file) =>
+        Boolean(
+          cleanConfig &&
+          name === "@jai/accounts" &&
+          /\/(planner|planner-cache)\.[cm]?js(?:\.map)?$/.test(file),
+        ),
+      Boolean(cleanConfig),
+    );
     copyAssets(path.join(source, "src"), path.join(dest, "dist"));
-    copyDependencies(source, target, copiedDependencies);
+    await copyDependencies(source, target, copiedDependencies, Boolean(cleanConfig), recorder);
     if (name === "memory-retrieval") {
       cpSync(path.join(root, "LICENSE"), path.join(dest, "LICENSE"));
       cpSync(path.join(root, "NOTICE"), path.join(dest, "NOTICE"));
@@ -229,7 +386,8 @@ async function packageMac() {
       }),
     );
   }
-  const ptyPrograms = copyNodePty(target);
+  if (recorder) await recorder.record(nodePtySource(desktop), includeNodePty);
+  copyNodePty(target);
   writeFileSync(
     path.join(target, "package.json"),
     JSON.stringify({
@@ -267,12 +425,6 @@ async function packageMac() {
     plist,
   ]);
   const frameworks = path.join(destination, "Contents/Frameworks");
-  const helperSuffixes = new Map([
-    ["Electron Helper.app", "helper"],
-    ["Electron Helper (GPU).app", "helper.gpu"],
-    ["Electron Helper (Plugin).app", "helper.plugin"],
-    ["Electron Helper (Renderer).app", "helper.renderer"],
-  ]);
   for (const [helper, suffix] of helperSuffixes) {
     const helperPlist = path.join(frameworks, helper, "Contents/Info.plist");
     if (existsSync(helperPlist))
@@ -286,22 +438,35 @@ async function packageMac() {
   }
   cpSync(path.join(root, "LICENSE"), path.join(destination, "Contents/Resources/LICENSE.jai"));
   cpSync(path.join(root, "NOTICE"), path.join(destination, "Contents/Resources/NOTICE.jai"));
+  if (cleanConfig && appIdentity.official) {
+    const urls = JSON.stringify([
+      { CFBundleURLName: appIdentity.bundle, CFBundleURLSchemes: ["jai"] },
+    ]);
+    try {
+      execFileSync("/usr/bin/plutil", ["-extract", "CFBundleURLTypes", "json", "-o", "-", plist], {
+        stdio: "ignore",
+      });
+      execFileSync("/usr/bin/plutil", ["-replace", "CFBundleURLTypes", "-json", urls, plist]);
+    } catch {
+      execFileSync("/usr/bin/plutil", ["-insert", "CFBundleURLTypes", "-json", urls, plist]);
+    }
+  }
   // Before the signature: the signature covers Info.plist.
   setUsageDescriptions(plist);
-  if (!rehearsal) {
-    await signHelper(path.join(target, "dist/speech-helper"), identity);
-    await signHelper(path.join(target, "dist/reminders-helper"), identity);
-    await signHelper(path.join(target, "dist/file-move"), identity);
-    for (const program of ptyPrograms) await signHelper(program, identity);
-  }
-  if (process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
-    const inventory = await artifactInventory(destination, { requireRenderer: true });
+  if (cleanConfig)
+    await sealCleanPayload(target, { allowFixture: signedFixture, dependencies: recorder.entries });
+  if (cleanConfig || process.env.JAI_VERIFY_ARTIFACT_LICENSES === "1") {
+    const inventory = await artifactInventory(destination, {
+      requireRenderer: true,
+      cleanSlate: Boolean(cleanConfig),
+      allowFixture: signedFixture,
+    });
     writeFileSync(
       path.join(destination, "Contents/Resources/JAI-ARTIFACT-INVENTORY.json"),
       JSON.stringify(inventory, null, 2) + "\n",
     );
   }
-  if (!rehearsal) await signApp(destination, identity);
+  if (!rehearsal) await signApp(destination, identity, { bundleId: appIdentity.bundle });
   console.log(destination);
 }
 

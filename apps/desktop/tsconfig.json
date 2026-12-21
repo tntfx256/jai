@@ -5,9 +5,7 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../../packages/accounts"
@@ -37,6 +35,9 @@
       "path": "../../packages/plugins/memory"
     },
     {
+      "path": "../../packages/memory-retrieval"
+    },
+    {
       "path": "../../packages/plugins/context"
     },
     {
@@ -62,6 +63,15 @@
     },
     {
       "path": "../../packages/theme"
+    },
+    {
+      "path": "../../packages/plugin-host"
+    },
+    {
+      "path": "../../packages/native-shell"
+    },
+    {
+      "path": "../../packages/plugin-store"
     }
   ]
 }

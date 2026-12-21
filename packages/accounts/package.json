@@ -13,8 +13,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@jai/account-auth": "workspace:*",
     "@jai/engine": "workspace:*",
-    "@jai/plugin-api": "workspace:*",
-    "@jai/providers": "workspace:*"
+    "@jai/plugin-api": "workspace:*"
   }
 }

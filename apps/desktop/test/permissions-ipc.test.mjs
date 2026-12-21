@@ -215,11 +215,11 @@ test("main.ts registers the channels for the main window's contents only, and ha
     return main.slice(start, end);
   };
   const toolSide = [
-    slice("const toolRegistry = createMacTools(", "// --jai-memory"),
-    slice("engine = createEngine({", "// Daily-use log"),
+    slice("const toolRegistry = installedPluginConfig", "// --jai-memory"),
+    slice("engine = createEngine!({", "// Daily-use log"),
   ];
   const coreHost = await readFile(
-    join(desktopRoot, "..", "..", "packages", "core", "src", "host.ts"),
+    join(desktopRoot, "..", "..", "packages", "core-host", "src", "index.ts"),
     "utf8",
   );
   const constructor = coreHost.match(
@@ -229,6 +229,21 @@ test("main.ts registers the channels for the main window's contents only, and ha
   assert.match(constructor[1], /\.\.\.options,\s*$/);
   toolSide.push(constructor[1]);
   assert.match(toolSide[0], /approveShellCommand: bashPermissions\.approve/);
+  const installed = slice(
+    "installedHost = await startInstalledDesktop({",
+    "engine = installedHost.engine",
+  );
+  assert.match(installed, /approveShellCommand: bashPermissions\.approve/);
+  assert.match(
+    installed,
+    /pathPermissions.allowedFile\(request.canonical, request.execution.chatId, true\)/,
+  );
+  assert.match(installed, /askNativePermission: async \(request\) => \{/);
+  // Installed plugins get scoped path and command approvals, never the Settings permission controller.
+  assert.doesNotMatch(
+    installed,
+    /registerPermissionsIpc|createPermissionsIpc|systemPreferences|tccutil|permissions-request/,
+  );
   for (const text of toolSide)
     assert.doesNotMatch(
       text.replace("approveShellCommand: bashPermissions.approve,", ""),

@@ -214,11 +214,15 @@ function setup({ plans = {}, driverOptions = {}, portOptions = {}, handlers = {}
   const call = (signal = new AbortController().signal) => driver.forCall(signal);
   /** A call with the send gate: `answer` is what the gate says; every request it was asked is kept in `asked`. */
   const asked = [];
-  const gated = (answer = { held: "the user is asked" }) =>
-    driver.forCall(new AbortController().signal, (request) => {
-      asked.push(request);
-      return typeof answer === "function" ? answer(request) : answer;
-    });
+  const gated = (answer = { held: "the user is asked" }, validate = () => true) =>
+    driver.forCall(
+      new AbortController().signal,
+      (request) => {
+        asked.push(request);
+        return typeof answer === "function" ? answer(request) : answer;
+      },
+      validate,
+    );
   const timed = async (promise) => {
     const started = clock.now();
     const result = await clock.run(promise);
@@ -297,9 +301,15 @@ test("click: it is called a click only when the element heard the press; otherwi
     )
     .filter(Boolean);
   assert.deepEqual(steps, [
+    "sendCheck",
     "prepareClick",
-    "armClick",
+    "armMove",
     "mouseMoved",
+    "moveReceived",
+    "prepareClick",
+    "sendCheck",
+    "armClick",
+    "moveReceived",
     "mousePressed",
     "mouseReleased",
     "clickReceived",
@@ -318,8 +328,8 @@ test("click: it is called a click only when the element heard the press; otherwi
   dbg.click.arm = false;
   const sent = input().length;
   const gone = (await timed(call().click({ n: SEND }))).result;
-  assert.match(gone.outcome, /is gone \(the page changed\)/);
-  assert.equal(input().length, sent);
+  assert.match(gone.outcome, /no press was sent/);
+  assert.equal(input().length, sent + 1);
 });
 
 test("click: nothing changed says so, and the page is not sent again", async () => {
@@ -2099,7 +2109,7 @@ test("upload: a chooser of another frame or session, or with no input behind it,
       "a picker",
       { backendNodeId: undefined },
       undefined,
-      /the page asked for no file.*file upload is not available$/,
+      /nothing was uploaded.*file upload is not available$/,
     ],
   ]) {
     const s = setup();
@@ -2356,7 +2366,7 @@ test("a frame the page has and the snapshot cannot read is said in the header: t
 /* ---------- Stopping ---------- */
 
 test("a call stopped while its click is on its way sends no further input and returns at once", async () => {
-  // The click's three events are in flight (each takes 300 ms to come back); the call is stopped at 100 ms.
+  // The routing move is in flight (300 ms to come back); the call is stopped at 100 ms.
   const s = setup({ portOptions: { delays: { "Input.dispatchMouseEvent": 300 } } });
   await s.open();
   const stop = new AbortController();
@@ -2365,14 +2375,10 @@ test("a call stopped while its click is on its way sends no further input and re
   await assert.rejects(s.timed(s.call(stop.signal).click({ n: SEND })), /abort/i);
   // Returned when it was stopped, not when the browser answered.
   assert.ok(s.clock.now() - begun < 300, `${s.clock.now() - begun} ms`);
-  assert.equal(
-    s.input().length,
-    3,
-    "the gesture went out whole: a press is never left without its release",
-  );
+  assert.equal(s.input().length, 1, "only the routing move was sent");
   const sent = s.dbg.commands.length;
   await s.clock.run(s.clock.sleep(3000));
-  assert.equal(s.input().length, 3, "nothing more was sent");
+  assert.equal(s.input().length, 1, "nothing more was sent");
   assert.equal(s.dbg.commands.length, sent);
 });
 
@@ -2407,7 +2413,11 @@ test("a call stopped while its click waits behind a size change sends nothing wh
   await s.clock.run(s.clock.sleep(3000));
   assert.deepEqual(s.input(), [], "the queued click was dropped when its turn came");
   assert.equal(
-    s.dbg.methods().filter((m) => m === "Runtime.callFunctionOn").length,
+    s.dbg.commands.filter(
+      (c) =>
+        c.method === "Runtime.callFunctionOn" &&
+        c.params.functionDeclaration.includes("jai:prepareClick"),
+    ).length,
     0,
     "and the element was not even measured: the whole click waits for its turn",
   );
@@ -2887,7 +2897,7 @@ test("page side: the click probe hears a press on a control inside a closed shad
       };
       return n;
     };
-    const win = place("window");
+    const win = place("window", { setTimeout: () => 1, clearTimeout: () => {} });
     const doc = place("document", { defaultView: win });
     const host = place("host");
     const root = place("root");
@@ -3279,7 +3289,7 @@ test("the quiet period of an action counts from the end of its input, not from i
   });
   await open();
   const { ms } = await timed(call().click({ n: SEND }));
-  assert.ok(ms >= 400 + QUIET_MS && ms < 400 + QUIET_MS + 100, `${ms} ms`);
+  assert.ok(ms >= 800 + QUIET_MS && ms < 800 + QUIET_MS + 100, `${ms} ms`);
 });
 
 /* ---------- Enter sent by a submit, disabled in all its forms, and what lies under a click ---------- */
@@ -3715,7 +3725,9 @@ test("send gate: a send the gate allows is clicked; a control not named for send
   const { gated, asked, page, open, timed, input } = setup();
   await open();
   page.sends = "Send";
-  const sent = (await timed(gated({ allowed: true }).click({ n: SEND }))).result;
+  const sent = (
+    await timed(gated({ allowed: true, approvalId: "test-approval" }).click({ n: SEND }))
+  ).result;
   assert.equal(sent.outcome, 'clicked [9 button "Send"] · same page');
   assert.equal(input().filter((c) => c.params.type === "mousePressed").length, 1);
   page.sends = null;
@@ -3798,7 +3810,7 @@ test("send gate: an async Enter approval is only for the focused control on the 
         if (changed === "focus") page.focusNode = "node-1";
         if (changed === "send") page.activeSends = "Send to a different recipient";
         if (changed === "document") dbg.emit("Page.frameNavigated", { frame: { id: "MAIN" } });
-        return { allowed: true };
+        return { allowed: true, approvalId: "test-approval" };
       }).press({ key: "Enter" }),
     );
     assert.equal(asked.length, 1);
@@ -3821,7 +3833,7 @@ test("send gate: async approval after typing or filling cannot submit another fi
     const gate = gated(async () => {
       await clock.sleep(1);
       page.focusNode = "node-9";
-      return { allowed: true };
+      return { allowed: true, approvalId: "test-approval" };
     });
     const { result } = await timed(
       action === "type"
@@ -3845,7 +3857,7 @@ test("send gate: async approval of the unchanged typed field still submits exact
   const { result } = await timed(
     gated(async () => {
       await clock.sleep(1);
-      return { allowed: true };
+      return { allowed: true, approvalId: "test-approval" };
     }).type({ n: NAME, text: "Hello", submit: true }),
   );
   assert.equal(asked.length, 1);
@@ -3868,4 +3880,101 @@ test("send gate: an upload aimed at a control named for sending is held before t
   );
   assert.deepEqual(input(), []);
   assert.equal(asked.length, 1);
+});
+
+test("prepress: absent or ambiguous routing proof cannot send a press", async () => {
+  for (const move of [
+    { received: false, ambiguous: false },
+    { received: true, ambiguous: true },
+  ]) {
+    const { call, dbg, open, timed, input } = setup();
+    await open();
+    dbg.move = move;
+    const { result } = await timed(call().click({ n: SEND }));
+    assert.equal(result.isError, true);
+    assert.match(result.outcome, /no press was sent/);
+    assert.deepEqual(
+      input().map((c) => c.params.type),
+      ["mouseMoved"],
+    );
+  }
+});
+
+test("prepress: hover changes to geometry, viewport, send meaning, user input or approval refuse the press", async () => {
+  for (const change of ["geometry", "viewport", "send", "person", "approval"]) {
+    let scale = 1;
+    const { gated, page, port, open, timed, input, asked } = setup({
+      handlers: {
+        "Page.getLayoutMetrics": () => ({
+          cssVisualViewport: { offsetX: 0, offsetY: 0, scale },
+        }),
+      },
+    });
+    await open();
+    page.sends = "Send";
+    let approved = true;
+    page.onMouse = (event) => {
+      if (event.type !== "mouseMoved") return;
+      if (change === "geometry") page.click = { ok: true, x: 220, y: 100 };
+      if (change === "viewport") scale = 0.5;
+      if (change === "send") page.sends = "Send to another recipient";
+      if (change === "person") port.person({ kind: "input" });
+      if (change === "approval") approved = false;
+    };
+    const { result } = await timed(
+      gated({ allowed: true, approvalId: "test-approval" }, () => approved).click({ n: SEND }),
+    );
+    assert.equal(result.isError, true, change);
+    assert.match(result.outcome, /no press was sent/, change);
+    assert.deepEqual(
+      input().map((c) => c.params.type),
+      ["mouseMoved"],
+      change,
+    );
+    assert.equal(asked.length, 1, change);
+  }
+});
+
+test("upload: an early, foreign or duplicate chooser invalidates the whole upload", async () => {
+  for (const mode of ["early", "foreign", "duplicate"]) {
+    const s = setup();
+    await s.open();
+    s.page.onMouse = (event) => {
+      const choose = (frameId = "MAIN", backendNodeId = 500) =>
+        s.dbg.emit("Page.fileChooserOpened", { frameId, mode: "selectSingle", backendNodeId });
+      if (mode === "early" && event.type === "mouseMoved") choose();
+      if (event.type !== "mouseReleased") return;
+      if (mode === "foreign") choose("F2");
+      choose();
+      if (mode === "duplicate") choose("MAIN", 501);
+    };
+    const { result } = await s.timed(s.call().upload({ n: SEND, files: [FILE] }));
+    assert.equal(result.isError, true, mode);
+    assert.deepEqual(s.page.given, [], mode);
+    if (mode === "early")
+      assert.deepEqual(
+        s.input().map((c) => c.params.type),
+        ["mouseMoved"],
+      );
+  }
+});
+
+test("upload: a send approval revoked during the chooser continuation supplies no files", async () => {
+  const s = setup();
+  await s.open();
+  s.page.sends = "Send";
+  choosesOnClick(s);
+  let approved = true;
+  s.page.fieldState = () => {
+    approved = false;
+    return { file: true, directory: false, disabled: false, multiple: false };
+  };
+  const { result } = await s.timed(
+    s
+      .gated({ allowed: true, approvalId: "test-approval" }, () => approved)
+      .upload({ n: SEND, files: [FILE] }),
+  );
+  assert.equal(result.isError, true);
+  assert.match(result.outcome, /nothing was uploaded/);
+  assert.deepEqual(s.page.given, []);
 });

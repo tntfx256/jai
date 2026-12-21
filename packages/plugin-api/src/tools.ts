@@ -236,3 +236,21 @@ export interface OrganizerPlugin<E extends ToolCallContext = ToolCallContext> {
   onProgress?(listener: (event: OrganizerProgressEvent) => void): () => void;
   dispose?(): void | Promise<void>;
 }
+
+/** Settings list contains grants a person may edit; invocation handles never leave the broker. */
+export interface DiscoverySettings {
+  active: boolean;
+  sources: {
+    id: string;
+    pluginId: string;
+    name: string;
+    operation: ToolOperation;
+    enabled: boolean;
+  }[];
+}
+export interface DiscoveryChange {
+  lineage: string;
+  hash: string;
+  source: string;
+  enabled: boolean;
+}

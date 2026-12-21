@@ -60,8 +60,14 @@ test("Send picked on the card lets that send go on once; the next one asks again
   engine.sendGate(chat.id, "chat", at());
   engine.answerDecision(engine.getChat(chat.id).decision.id, 0);
   await engine.whenIdle();
-  assert.deepEqual(engine.sendGate(chat.id, "chat", at()), { allowed: true });
+  const grant = engine.sendGate(chat.id, "chat", at());
+  assert.equal(grant.allowed, true);
+  const check = { ...at(), approvalId: grant.approvalId };
+  assert.ok(grant.approvalId);
+  assert.equal(engine.validateSendApproval(chat.id, check), true);
+  assert.equal(engine.validateSendApproval(chat.id, check), true, "verification is non-consuming");
   assert.ok("held" in engine.sendGate(chat.id, "chat", at()), "the approval is spent");
+  assert.equal(engine.validateSendApproval(chat.id, check), false, "the old grant is retired");
   assert.equal(openCards(engine, chat.id), 1, "a new card for the next send");
 });
 
@@ -104,7 +110,6 @@ test("an approval lasts only for the turn the answer starts: anything that reach
   engine.sendGate(chat.id, "chat", at());
   engine.answerDecision(engine.getChat(chat.id).decision.id, 0);
   await engine.whenIdle();
-  await new Promise((resolve) => setTimeout(resolve, 5));
   await engine.send(chat.id, "actually, wait");
   await engine.whenIdle();
   assert.ok("held" in engine.sendGate(chat.id, "chat", at()));
@@ -132,5 +137,165 @@ test("an agent never sends, and no card is opened for it", (t) => {
     engine.sendGate(chat.id, "agent", at()).held,
     /^an agent can't send a message or email/,
   );
+  assert.equal(openCards(engine, chat.id), 0);
+});
+
+function approve(engine, chatId, request = at(), signal) {
+  assert.ok("held" in engine.sendGate(chatId, "chat", request));
+  engine.recordDecisionAnswer(chatId, "Send", undefined, [], true);
+  const grant = engine.sendGate(chatId, "chat", request, signal);
+  assert.equal(grant.allowed, true);
+  assert.ok(grant.approvalId);
+  return { ...request, approvalId: grant.approvalId };
+}
+
+test("validation binds the spent approval to the chat, tab, host and exact control without asking again", (t) => {
+  const engine = setup(t);
+  for (const change of [
+    at("t2"),
+    at("t1", "https://mail.google.com/"),
+    { ...at(), control: "Send now" },
+  ]) {
+    const chat = engine.createChat();
+    const check = approve(engine, chat.id);
+    assert.equal(engine.validateSendApproval(chat.id, check), true);
+    assert.equal(engine.validateSendApproval(chat.id, { ...check, ...change }), false);
+    assert.equal(
+      engine.validateSendApproval(chat.id, check),
+      false,
+      "no restoration after a failed check",
+    );
+    assert.equal(openCards(engine, chat.id), 0);
+  }
+  const chat = engine.createChat();
+  const other = engine.createChat();
+  const check = approve(engine, chat.id);
+  assert.equal(engine.validateSendApproval(other.id, check), false);
+  assert.equal(engine.validateSendApproval(chat.id, check), true);
+  assert.equal(openCards(engine, other.id), 0);
+});
+
+test("a newer event at exactly the same timestamp invalidates both an answered hold and a spent approval", (t) => {
+  const engine = setup(t);
+  // Insert through the DB too, proving that current validity does not depend solely on the in-memory event hook.
+  const insertLaterEvent = (chatId) => {
+    const answer = engine.db
+      .prepare("SELECT payload,created_at FROM events WHERE chat_id=? AND kind='decision_answered'")
+      .get(chatId);
+    engine.db
+      .prepare(
+        "INSERT INTO events(id,chat_id,kind,sender,payload,created_at) VALUES(?,?,'user_reply','user',?,?)",
+      )
+      .run(`later-${chatId}`, chatId, JSON.stringify({ content: "Wait" }), answer.created_at);
+  };
+  const beforeGrant = engine.createChat();
+  engine.sendGate(beforeGrant.id, "chat", at());
+  engine.recordDecisionAnswer(beforeGrant.id, "yes");
+  insertLaterEvent(beforeGrant.id);
+  assert.ok("held" in engine.sendGate(beforeGrant.id, "chat", at()));
+
+  const duringHover = engine.createChat();
+  const check = approve(engine, duringHover.id);
+  assert.equal(engine.validateSendApproval(duringHover.id, check), true);
+  insertLaterEvent(duringHover.id);
+  assert.equal(engine.validateSendApproval(duringHover.id, check), false);
+  assert.equal(openCards(engine, duringHover.id), 0, "a pre-press validation never reopens a card");
+  assert.ok(
+    "held" in engine.sendGate(duringHover.id, "chat", at()),
+    "a subsequent action needs fresh approval",
+  );
+});
+
+test("an arrival invalidates the grant even if that event is removed before the pre-press check", (t) => {
+  const engine = setup(t);
+  const chat = engine.createChat();
+  const check = approve(engine, chat.id);
+  const eventId = engine.insertEvent(chat.id, {
+    kind: "user_reply",
+    sender: "user",
+    payload: { content: "Wait" },
+  });
+  engine.db.prepare("DELETE FROM events WHERE id=?").run(eventId);
+  assert.equal(engine.validateSendApproval(chat.id, check), false);
+  assert.equal(openCards(engine, chat.id), 0);
+});
+
+test("a spent approval binds the current turn, call signal, and recorded decision answer", (t) => {
+  const engine = setup(t);
+  const chat = engine.createChat();
+  const turn = new AbortController();
+  const call = new AbortController();
+  engine.runs.set(chat.id, turn);
+  try {
+    let check = approve(engine, chat.id, at(), call.signal);
+    assert.equal(engine.validateSendApproval(chat.id, check, call.signal), true);
+    assert.equal(engine.validateSendApproval(chat.id, check, new AbortController().signal), false);
+    check = approve(engine, chat.id, at(), call.signal);
+    call.abort();
+    assert.equal(engine.validateSendApproval(chat.id, check, call.signal), false);
+    const nextCall = new AbortController();
+    check = approve(engine, chat.id, at(), nextCall.signal);
+    engine.runs.set(chat.id, new AbortController());
+    assert.equal(engine.validateSendApproval(chat.id, check, nextCall.signal), false);
+    check = approve(engine, chat.id);
+    engine.runs.get(chat.id).abort();
+    assert.equal(engine.validateSendApproval(chat.id, check), false);
+    engine.runs.delete(chat.id);
+    check = approve(engine, chat.id);
+    engine.db
+      .prepare(
+        "UPDATE decisions SET answer='No' WHERE id=(SELECT source_id FROM events WHERE chat_id=? ORDER BY rowid DESC LIMIT 1)",
+      )
+      .run(chat.id);
+    assert.equal(engine.validateSendApproval(chat.id, check), false);
+    assert.equal(openCards(engine, chat.id), 0);
+  } finally {
+    engine.runs.delete(chat.id);
+  }
+});
+
+test("a newer user message with the same timestamp or a new decision invalidates the spent approval", (t) => {
+  const engine = setup(t);
+  const chat = engine.createChat();
+  const grant = approve(engine, chat.id);
+  const decision = engine.db
+    .prepare("SELECT closed_at FROM decisions WHERE chat_id=?")
+    .get(chat.id);
+  engine.db
+    .prepare(
+      "INSERT INTO messages(id,chat_id,role,content,status,sender,created_at) VALUES(?,?,'user','Wait','complete','user',?)",
+    )
+    .run("same-time-message", chat.id, decision.closed_at);
+  assert.equal(engine.validateSendApproval(chat.id, grant), false);
+  assert.equal(openCards(engine, chat.id), 0);
+  const fresh = approve(engine, chat.id);
+  assert.notEqual(fresh.approvalId, grant.approvalId);
+  assert.equal(engine.validateSendApproval(chat.id, grant), false);
+  assert.equal(engine.validateSendApproval(chat.id, fresh), true);
+  engine.questionsApi({ chatId: chat.id, signal: new AbortController().signal }).askUser({
+    question: "Is this still correct?",
+    options: ["Yes", "No"],
+    recommended: 2,
+  });
+  assert.equal(engine.validateSendApproval(chat.id, fresh), false);
+  assert.equal(openCards(engine, chat.id), 1, "validation never adds a second question");
+});
+
+test("steering the card answer into the running turn preserves its meaning, while changing the answer payload does not", (t) => {
+  const engine = setup(t);
+  const chat = engine.createChat();
+  engine.sendGate(chat.id, "chat", at());
+  const eventId = engine.recordDecisionAnswer(chat.id, "Send", undefined, [], true);
+  engine.db
+    .prepare("UPDATE events SET payload=json_set(payload,'$.steered',json('true')) WHERE id=?")
+    .run(eventId);
+  const grant = engine.sendGate(chat.id, "chat", at());
+  assert.equal(grant.allowed, true);
+  const check = { ...at(), approvalId: grant.approvalId };
+  assert.equal(engine.validateSendApproval(chat.id, check), true);
+  engine.db
+    .prepare("UPDATE events SET payload=json_set(payload,'$.picked',json('false')) WHERE id=?")
+    .run(eventId);
+  assert.equal(engine.validateSendApproval(chat.id, check), false);
   assert.equal(openCards(engine, chat.id), 0);
 });

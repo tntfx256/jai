@@ -21,6 +21,7 @@ export function createShellPermissions(prompt: (request: ShellPrompt) => Promise
       if (
         !command ||
         command.length > 4096 ||
+        // eslint-disable-next-line no-control-regex -- Reject ambiguous command displays.
         /[\u0000\u001b\u202a-\u202e\u2066-\u2069]/u.test(command)
       )
         throw new Error("This command cannot be displayed safely for approval.");

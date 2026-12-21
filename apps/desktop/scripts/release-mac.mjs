@@ -1,82 +1,42 @@
 import { createHash } from "node:crypto";
-import {
-  readFile,
-  readdir,
-  open,
-  writeFile,
-  access,
-  mkdtemp,
-  rm,
-  copyFile,
-} from "node:fs/promises";
+import { readFile, writeFile, access, mkdtemp, rm, copyFile, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { execRunner } from "./mac-signing.mjs";
+import { execRunner, findReleaseIdentity, nestedCode, signApp } from "./mac-signing.mjs";
+import { packageIdentity } from "./app-identity.mjs";
 import { artifactInventory } from "./artifact-inventory.mjs";
+import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
-const CODESIGN = "/usr/bin/codesign";
 const XCRUN = "/usr/bin/xcrun";
 const SPCTL = "/usr/sbin/spctl";
+const releaseIdentitySelection = (identity) =>
+  typeof identity === "string" &&
+  (identity.startsWith("Developer ID Application:") || /^[A-Fa-f0-9]{40}$/.test(identity));
 
-/** Sign already-built nested code in caller-supplied inside-out order, then notarize and verify the app. */
-export async function releaseMac({
-  app,
-  nestedCode,
-  identity,
-  notaryProfile,
-  archive,
-  entitlements,
-  run = execRunner,
-}) {
+/** Sign already-built code using the shared inventory, then notarize and verify the app. */
+export async function releaseMac({ app, identity, notaryProfile, archive, run = execRunner }) {
   if (
     typeof app !== "string" ||
     !app.endsWith(".app") ||
-    !Array.isArray(nestedCode) ||
-    nestedCode.length === 0 ||
-    nestedCode.some(
-      (entry) =>
-        typeof entry !== "string" ||
-        !entry.startsWith(`${app}/`) ||
-        path.normalize(entry) !== entry,
-    ) ||
-    new Set(nestedCode).size !== nestedCode.length ||
     typeof identity !== "string" ||
-    !identity.startsWith("Developer ID Application:") ||
+    !releaseIdentitySelection(identity) ||
     typeof notaryProfile !== "string" ||
     !notaryProfile.trim() ||
     typeof archive !== "string" ||
     !archive.endsWith(".zip")
   )
     throw new Error(
-      "Release requires an app, its nested code, a Developer ID identity, notary profile and ZIP path.",
+      "Release requires an app, a Developer ID identity, notary profile and ZIP path.",
     );
-  for (const file of nestedCode) {
-    await run(CODESIGN, [
-      "--force",
-      "--options",
-      "runtime",
-      "--timestamp",
-      "--sign",
-      identity,
-      ...(entitlements && file.endsWith(".app") ? ["--entitlements", entitlements] : []),
-      file,
-    ]);
-    await run(CODESIGN, ["--verify", "--strict", file]);
-  }
-  await run(CODESIGN, [
-    "--force",
-    "--options",
-    "runtime",
-    "--timestamp",
-    "--sign",
-    identity,
-    ...(entitlements ? ["--entitlements", entitlements] : []),
-    app,
-  ]);
-  await run(CODESIGN, ["--verify", "--deep", "--strict", app]);
+  const certificate = await findReleaseIdentity(identity, { run });
+  await signApp(app, certificate, {
+    bundleId: packageIdentity("", { official: true }).bundle,
+    release: true,
+    run,
+  });
   await run("/usr/bin/ditto", ["-c", "-k", "--keepParent", app, archive]);
   const submission = await run(XCRUN, [
     "notarytool",
@@ -108,65 +68,107 @@ export async function sha256(file) {
     .digest("hex");
 }
 
-/** Discover Mach-O files and nested bundles without following symlinks. Sign children first. */
-export async function nestedCode(app) {
-  const found = [];
-  const magic = new Set([
-    "feedface",
-    "cefaedfe",
-    "feedfacf",
-    "cffaedfe",
-    "cafebabe",
-    "bebafeca",
-    "cafebabf",
-    "bfbafeca",
-  ]);
-  async function walk(directory) {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const file = path.join(directory, entry.name);
-      if (entry.isSymbolicLink()) continue;
-      if (entry.isDirectory()) {
-        await walk(file);
-        if (/\.(?:app|framework|xpc|bundle|plugin)$/.test(entry.name)) found.push(file);
-      } else if (entry.isFile()) {
-        const handle = await open(file, "r");
-        try {
-          const bytes = Buffer.alloc(4);
-          const { bytesRead } = await handle.read(bytes, 0, 4, 0);
-          if (bytesRead === 4 && magic.has(bytes.toString("hex"))) found.push(file);
-        } finally {
-          await handle.close();
-        }
-      }
-    }
-  }
-  await walk(path.join(app, "Contents"));
-  return found;
+/** Approval covers the exact public trust configuration as well as the frozen source. */
+export async function validateReleaseMarketplace(file, rehearsal, expectedHash) {
+  const config = readMarketplaceConfig(file, false);
+  const hash = await sha256(file);
+  if (
+    !rehearsal &&
+    (config.origin.origin !== "https://jai.tntfx.io" ||
+      config.officialPublisher.id !== "jai" ||
+      !/^[a-f0-9]{64}$/.test(expectedHash ?? "") ||
+      hash !== expectedHash)
+  )
+    throw new Error(
+      "Release requires the approved JAI Marketplace origin, publisher and exact public configuration SHA-256.",
+    );
+  return hash;
+}
+
+/** A clean-slate desktop release cannot contain the in-process compatibility composition or bundled plugin implementations. */
+export function assertCleanSlateInventory(inventory) {
+  const names = new Set(inventory.packages.map(({ name }) => name));
+  const forbidden = [...names].filter(
+    (name) =>
+      name === "@jai/providers" || name === "@tntfx/jai-core" || /^@jai\/[^/]+-plugin$/.test(name),
+  );
+  if (forbidden.length)
+    throw new Error(
+      `Clean Slate release still bundles plugin implementations: ${forbidden.sort().join(", ")}`,
+    );
+  for (const required of [
+    "@jai/core-host",
+    "@jai/account-auth",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+  ])
+    if (!names.has(required)) throw new Error(`Clean Slate release is missing ${required}`);
+  if (
+    !inventory.code ||
+    inventory.code.fixture ||
+    !Array.isArray(inventory.code.dependencies) ||
+    !inventory.content?.length
+  )
+    throw Error("Clean Slate release requires a production payload and complete code inventory");
+}
+
+/** Round trip the distribution with the same macOS archive tool used to create it. */
+export async function verifyReleaseArchive(archive, app, inventory, scratch) {
+  const extracted = path.join(scratch, "archive-check");
+  await execRunner("/usr/bin/ditto", ["-x", "-k", archive, extracted]);
+  const entries = await readdir(extracted);
+  if (entries.length !== 1 || entries[0] !== path.basename(app))
+    throw Error("Release ZIP contains unexpected entries outside the app bundle");
+  const archived = await artifactInventory(path.join(extracted, path.basename(app)), {
+    requireRenderer: true,
+    cleanSlate: true,
+  });
+  assertCleanSlateInventory(archived);
+  if (
+    JSON.stringify(archived.content) !== JSON.stringify(inventory.content) ||
+    JSON.stringify(archived.links) !== JSON.stringify(inventory.links)
+  )
+    throw Error("Release ZIP does not contain the exact final app inventory");
 }
 
 async function main() {
   const [mode, arg] = process.argv.slice(2);
   if (!arg || process.argv.length !== 4 || (mode !== "--rehearse" && mode !== "--release"))
-    throw Error("Usage: node release-mac.mjs --rehearse APP or --release ARCHIVE.zip");
-  if (mode === "--rehearse") {
+    throw Error(
+      "Usage: node release-mac.mjs --rehearse APP or ARCHIVE.zip, or --release ARCHIVE.zip",
+    );
+  if (mode === "--rehearse" && arg.endsWith(".app")) {
     const app = path.resolve(arg);
     if (!app.endsWith(".app")) throw Error("Expected an app bundle.");
     const code = await nestedCode(app);
     if (!code.length) throw Error("No nested Mach-O code found.");
-    console.log(JSON.stringify({ app, nestedCode: code }, null, 2));
+    const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
+    assertCleanSlateInventory(inventory);
+    console.log(JSON.stringify({ app, nestedCode: code, inventory }, null, 2));
     return;
   }
+  const rehearsal = mode === "--rehearse";
   const identity = process.env.JAI_RELEASE_SIGN_IDENTITY;
   const notaryProfile = process.env.JAI_NOTARY_PROFILE;
   const source = process.env.JAI_SOURCE_SHA;
   if (
-    !identity?.startsWith("Developer ID Application:") ||
-    !notaryProfile ||
+    (!rehearsal && (!releaseIdentitySelection(identity) || !notaryProfile)) ||
     !/^[a-f0-9]{40}$/.test(source ?? "")
   )
     throw Error(
-      "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
+      rehearsal
+        ? "Rehearsal requires a ZIP destination and frozen source SHA."
+        : "Release requires a ZIP destination, Developer ID signing identity, notary profile and frozen source SHA.",
     );
+  const config = process.env.JAI_MARKETPLACE_CONFIG;
+  if (!config || !path.isAbsolute(config))
+    throw Error("JAI_MARKETPLACE_CONFIG must name an absolute public configuration file.");
+  const configHash = await validateReleaseMarketplace(
+    config,
+    rehearsal,
+    process.env.JAI_MARKETPLACE_CONFIG_SHA256,
+  );
   const archive = path.resolve(arg);
   if (!archive.endsWith(".zip")) throw Error("Expected a ZIP destination.");
   for (const output of [archive, `${archive}.sha256`, `${archive}.json`]) {
@@ -183,6 +185,8 @@ async function main() {
   if (current.stdout.trim() !== source || changes.stdout.trim())
     throw Error("Release requires a clean checkout of the frozen SHA.");
   const root = (await execRunner("git", ["rev-parse", "--show-toplevel"])).stdout.trim();
+  if (archive === root || archive.startsWith(root + path.sep))
+    throw Error("Release output must be outside the source checkout.");
   const scratch = await mkdtemp(path.join(tmpdir(), "jai-release-"));
   const created = [];
   try {
@@ -202,24 +206,43 @@ async function main() {
     run("git", ["clone", "--no-local", "--no-tags", "--no-checkout", root, checkout], scratch);
     run("git", ["checkout", "--detach", source], checkout);
     run("pnpm", ["install", "--frozen-lockfile"], checkout);
+    const stagedConfig = path.join(scratch, "marketplace.json");
+    await copyFile(config, stagedConfig, constants.COPYFILE_EXCL);
+    if (
+      (await validateReleaseMarketplace(
+        stagedConfig,
+        rehearsal,
+        process.env.JAI_MARKETPLACE_CONFIG_SHA256,
+      )) !== configHash
+    )
+      throw new Error("Marketplace configuration changed during the release preparation.");
     run("pnpm", ["package:mac"], checkout, {
+      JAI_MARKETPLACE_CONFIG: stagedConfig,
       JAI_UNSIGNED_PACKAGE: "1",
       JAI_VERIFY_ARTIFACT_LICENSES: "1",
       JAI_OFFICIAL_PACKAGE: "1",
     });
     const app = path.join(checkout, "release", "JAI.app");
     const stagedArchive = path.join(scratch, "JAI.zip");
-    const inventory = await artifactInventory(app, { requireRenderer: true });
-    const code = await nestedCode(app);
-    const entitlements = path.join(checkout, "apps/desktop/scripts/release-entitlements.plist");
-    await releaseMac({
-      app,
-      nestedCode: code,
-      identity,
-      notaryProfile,
-      archive: stagedArchive,
-      entitlements,
+    const unsignedInventory = await artifactInventory(app, {
+      requireRenderer: true,
+      cleanSlate: true,
     });
+    assertCleanSlateInventory(unsignedInventory);
+    if (rehearsal) {
+      await nestedCode(app);
+      await execRunner("/usr/bin/ditto", ["-c", "-k", "--keepParent", app, stagedArchive]);
+    } else {
+      await releaseMac({ app, identity, notaryProfile, archive: stagedArchive });
+    }
+    const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
+    assertCleanSlateInventory(inventory);
+    if (
+      JSON.stringify(unsignedInventory.code.dependencies) !==
+      JSON.stringify(inventory.code.dependencies)
+    )
+      throw Error("Dependency source provenance changed after packaging");
+    await verifyReleaseArchive(stagedArchive, app, inventory, scratch);
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);
     created.push(archive);
@@ -229,7 +252,17 @@ async function main() {
     created.push(`${archive}.sha256`);
     await writeFile(
       `${archive}.json`,
-      JSON.stringify({ source, archive: path.basename(archive), inventory }, null, 2) + "\n",
+      JSON.stringify(
+        {
+          source,
+          archive: path.basename(archive),
+          rehearsal,
+          marketplaceConfigSha256: configHash,
+          inventory,
+        },
+        null,
+        2,
+      ) + "\n",
       { flag: "wx" },
     );
     created.push(`${archive}.json`);

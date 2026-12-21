@@ -198,6 +198,105 @@ export function createViewHost(options: ViewHostOptions) {
     return win && !win.isDestroyed() ? win : null;
   };
 
+  // Electron reports both physical and CDP-generated mouse input without a provenance bit.
+  // Cover the page in the native view hierarchy so real mouse presses cannot reach it while
+  // its inspector is disabled. The agent continues to address the page directly via CDP.
+  let shield: View | undefined;
+  let shielded: View | undefined;
+  let shieldParent: Window | undefined;
+  const hideShield = () => {
+    if (!shield) return;
+    if (shieldParent && !shieldParent.isDestroyed())
+      shieldParent.contentView.removeChildView(shield);
+    shield.setVisible(false);
+    shieldParent = undefined;
+    shielded = undefined;
+  };
+  const makeShield = () => {
+    const cover = new Views({
+      webPreferences: {
+        partition: "jai-pointing-shield",
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        javascript: false,
+        webSecurity: true,
+        disableDialogs: true,
+        navigateOnDragDrop: false,
+        focusOnNavigation: false,
+      },
+    });
+    cover.setBackgroundColor("#00000000");
+    const contents = cover.webContents;
+    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+    const stop = (event: { preventDefault(): void }) => event.preventDefault();
+    contents.on("will-navigate", stop);
+    contents.on("will-frame-navigate", stop);
+    contents.on("before-mouse-event", (event, mouse) => {
+      stop(event);
+      // Preserve the person's ordinary movement and scrolling; the manager observes these
+      // through the page's own input handler and can fence an outstanding routing proof.
+      if (
+        shielded &&
+        !shielded.webContents.isDestroyed() &&
+        (mouse.type === "mouseMove" || mouse.type === "mouseWheel")
+      )
+        shielded.webContents.sendInputEvent(mouse);
+    });
+    contents.on("before-input-event", (event) => {
+      stop(event);
+      options.keyboard?.give();
+    });
+    contents.on("focus", () => options.keyboard?.give());
+    // A dead cover cannot be trusted to capture physical input. Hide the underlying page.
+    contents.on("render-process-gone", () => {
+      shielded?.setVisible(false);
+      hideShield();
+    });
+    void contents
+      .loadURL(
+        "data:text/html;charset=utf-8," +
+          encodeURIComponent(
+            '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'"><body>',
+          ),
+      )
+      .catch(() => {});
+    return cover;
+  };
+  const pointingShield = (view: ViewLike, blocked: boolean) => {
+    const page = view as unknown as View;
+    if (!blocked || where.get(page) === "holder" || !page.getVisible()) {
+      if (shielded === page) hideShield();
+      return;
+    }
+    const parent = parentOf(page);
+    if (!parent) throw Error("Cannot protect the displayed browser page");
+    try {
+      const attaching = shielded !== page || shieldParent !== parent;
+      if (attaching) hideShield();
+      if (!shield || shield.webContents.isDestroyed()) shield = makeShield();
+      const bounds = page.getBounds();
+      const old = shield.getBounds();
+      if (
+        bounds.x !== old.x ||
+        bounds.y !== old.y ||
+        bounds.width !== old.width ||
+        bounds.height !== old.height
+      )
+        shield.setBounds(bounds);
+      if (attaching) {
+        parent.contentView.addChildView(shield);
+        shield.setVisible(true);
+        shieldParent = parent;
+        shielded = page;
+        corners.raise();
+      }
+    } catch (error) {
+      page.setVisible(false);
+      throw error;
+    }
+  };
+
   return {
     createView(
       partition: string,
@@ -261,14 +360,21 @@ export function createViewHost(options: ViewHostOptions) {
     },
     removeView(view: ViewLike) {
       const real = view as unknown as View;
+      if (shielded === real) hideShield();
       parentOf(real)?.contentView.removeChildView(real);
       where.delete(real);
     },
     /** Puts the corners over the bottom of the page on show (`Deps.corners`), or hides them. */
     corners: corners.set,
+    pointingShield,
+    /** The test harness can send simulated physical input to the actual native cover. */
+    inputShield: () => (shielded ? shield : undefined),
     /** The main window is closing: the holder goes with it, or the app would never see its last window close. The corners go too. */
     closeHolder() {
       closed = true;
+      hideShield();
+      if (shield && !shield.webContents.isDestroyed()) shield.webContents.close();
+      shield = undefined;
       corners.destroy();
       if (holder && !holder.isDestroyed()) holder.destroy();
       holder = null;
@@ -309,10 +415,10 @@ export function engineBrowserOptions(
   hostNotes: NonNullable<ChatEngineOptions["hostNotes"]>;
 } {
   return {
-    browser: ({ chatId, signal, sendGate }) => {
+    browser: ({ chatId, signal, sendGate, validateSendApproval }) => {
       const current = manager();
       if (!current) throw new Error("The browser is not ready.");
-      return current.agent(chatId, signal, sendGate);
+      return current.agent(chatId, signal, sendGate, validateSendApproval);
     },
     onChatsStopped: (ids, reason) => manager()?.chatsStopped(ids, reason),
     hostNotes: (chatId) => manager()?.hostNotes(chatId) ?? [],

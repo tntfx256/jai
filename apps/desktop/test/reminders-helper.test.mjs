@@ -19,7 +19,6 @@ test("pnpm build compiles it, and the package requires it and signs it before th
   assert.match(build, /node scripts\/build-reminders-helper\.mjs/);
   const source = read("../scripts/package-mac.mjs").replace(/\/\/.*$/gm, "");
   assert.match(source, /path\.join\(desktop, "dist\/reminders-helper"\),/);
-  const sign = source.indexOf('signHelper(path.join(target, "dist/reminders-helper"), identity)');
-  assert.ok(sign > 0);
-  assert.ok(sign < source.indexOf("signApp(destination, identity)"));
+  assert.match(source, /signApp\(destination, identity,/);
+  assert.match(read("../scripts/mac-signing.mjs"), /"reminders-helper"/);
 });

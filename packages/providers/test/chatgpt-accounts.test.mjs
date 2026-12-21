@@ -191,7 +191,7 @@ async function signInSigned(alg, verifySignature) {
         : generateKeyPairSync("ec", { namedCurve: "P-256" });
     const jwk = { ...publicKey.export({ format: "jwk" }), kid: "key", alg, use: "sig" };
     let params;
-    const fetch = async (url, init) => {
+    const fetch = async (url) => {
       if (url.endsWith("openid-configuration")) return Response.json(discovery);
       if (url.endsWith("/keys")) return Response.json({ keys: [jwk] });
       const enc = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");

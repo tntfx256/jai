@@ -217,15 +217,24 @@ const KNOWN: Record<string, { graph: string; gmail: string; name: string }> = {
 const NEVER = /^(outbox|drafts?|sent( items| mail)?|sentitems|recoverable.*)$/i;
 const TRASH = /^(trash|bin|deleted( items)?|deleteditems)$/i;
 
+export type MailLocator = {
+  provider: "google" | "microsoft";
+  account: string;
+  id: string;
+  subject: string;
+};
+
 export interface EmailOptions {
   views(account?: string): Promise<AccountView[]>;
   /** The stored defaults, settled over these accounts (account-defaults.ts). */
   defaults(views: AccountView[]): Promise<AccountDefaults>;
   send(view: AccountView): MailSend;
+  /** Host-approved native writer may resolve ids independently observed by its account broker. */
+  knownMail?(key: string): MailLocator | undefined;
 }
 
-export function createEmail({ views, defaults, send }: EmailOptions) {
-  type Known = { provider: "google" | "microsoft"; account: string; id: string; subject: string };
+export function createEmail({ views, defaults, send, knownMail }: EmailOptions) {
+  type Known = MailLocator;
   const known = new Map<string, Known>();
   const keyOf = (row: Known) => {
     const key = keyFor(row.provider, row.account, "mail", row.id);
@@ -402,7 +411,7 @@ export function createEmail({ views, defaults, send }: EmailOptions) {
   }
 
   const found = (key: string): Known => {
-    const row = known.get(key);
+    const row = known.get(key) ?? knownMail?.(key);
     if (!row) throw new WriteRefused("No email has that id here. Search for it again first.");
     return row;
   };

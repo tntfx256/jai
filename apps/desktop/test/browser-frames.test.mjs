@@ -117,6 +117,7 @@ function setup({ capture = "iframe2", fix = (c) => c, children = false, driverOp
     "Runtime.callFunctionOn": (params) => {
       const fn = params.functionDeclaration;
       const value = (v) => ({ result: { value: v } });
+      if (fn.includes("jai:sendCheck")) return value(null);
       if (fn.includes("jai:checkClick")) return value(page.check);
       if (fn.includes("jai:judgeHit")) {
         page.judged.push({ objectId: params.objectId, arguments: params.arguments });
@@ -627,7 +628,7 @@ test("a frame inside a frame: every frame around the element is measured, and th
   assert.deepEqual(owners, ["F4", "F1"]);
   assert.deepEqual(
     commands.filter((c) => c.method === "DOM.getBoxModel").map((c) => c.params.backendNodeId),
-    [7001, OWNER.F1],
+    [7001, OWNER.F1, 7001, OWNER.F1, 7001, OWNER.F1, 7001, OWNER.F1],
   );
   // The inner frame's content starts at x 102: the visible part is 102..250.
   assert.equal(s.input()[0].params.x, 176);
@@ -664,7 +665,7 @@ test("type into a field of a frame: its world, the focus followed from the top d
   );
   assert.deepEqual(
     walk.map((c) => s.dbg.frameOfContext(c.params.contextId)),
-    ["MAIN", "F1"],
+    ["MAIN", "F1", "MAIN", "F1"],
   );
   const insert = commands.findIndex((c) => c.method === "Input.insertText");
   const firstWalk = commands.findIndex(

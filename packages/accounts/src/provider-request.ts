@@ -363,7 +363,10 @@ function headerNames(headers: RequestInit["headers"]): string[] {
  * fields of its body, the version it changes, and no redirect (which would carry it somewhere not on the list).
  */
 export function guardedFetch(provider: ProviderName, request: Fetch = globalThis.fetch): Fetch {
-  return async (input, init) => {
+  return async (input, supplied) => {
+    // AccountSession carries a host-only fence through this guard. Strip it before the network transport.
+    const { check, ...init } = (supplied ?? {}) as RequestInit & { check?: () => void };
+    check?.();
     const method = String(init?.method ?? "GET").toUpperCase();
     if (typeof input !== "string" && !(input instanceof URL))
       throw new ProviderRequestRefused(provider, method, "(not an address)");
@@ -398,7 +401,10 @@ export function guardedFetch(provider: ProviderName, request: Fetch = globalThis
       (r) => r.method === method && r.host === url.hostname && r.path.test(url.pathname),
     );
     if (!rule) return refuse();
-    if (method === "GET") return request(url.href, init);
+    if (method === "GET") {
+      check?.();
+      return request(url.href, init);
+    }
     if (url.search !== (rule.query ?? "")) refuse();
     if (rule.ifMatch) {
       const version = new Headers(init?.headers).get("if-match")?.trim();
@@ -408,6 +414,7 @@ export function guardedFetch(provider: ProviderName, request: Fetch = globalThis
     if (!sent) return refuse();
     if (rule.folder && (await closedFolder(request, JSON.parse(sent.body!).destinationId, init)))
       return refuse();
+    check?.();
     return request(url.href, { ...init, ...sent, method, redirect: "error" });
   };
 }

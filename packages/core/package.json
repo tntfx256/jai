@@ -23,6 +23,7 @@
     "@jai/browser-plugin": "workspace:*",
     "@jai/chat-state": "workspace:*",
     "@jai/context-plugin": "workspace:*",
+    "@jai/core-host": "workspace:*",
     "@jai/engine": "workspace:*",
     "@jai/files-plugin": "workspace:*",
     "@jai/images-plugin": "workspace:*",

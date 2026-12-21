@@ -1339,3 +1339,62 @@ test("the engine passes the call's own signal to the host's factory: it aborts w
     ["complete", "interrupted"],
   );
 });
+
+test("the live browser factory rechecks a spent send grant only for the model action that consumed it", async (t) => {
+  const fake = createFakeBrowser({ pages });
+  const request = { tab: "send-tab", url: "https://example.com/", control: "Send" };
+  const checks = [];
+  let granted;
+  let issuingContext;
+  const engine = engineFixture(t, {
+    browser: (ctx) => {
+      const api = fake.browser(ctx);
+      return {
+        ...api,
+        open: async (openRequest) => {
+          if (granted) {
+            checks.push(ctx.validateSendApproval(granted));
+          } else {
+            const verdict = await ctx.sendGate(request);
+            if (verdict.allowed) {
+              granted = { ...request, approvalId: verdict.approvalId };
+              issuingContext = ctx;
+              checks.push(ctx.validateSendApproval(granted), ctx.validateSendApproval(granted));
+            }
+          }
+          return api.open(openRequest);
+        },
+      };
+    },
+    transport: {
+      async run({ messages, tools }) {
+        const answer = messages.findLast((m) => m.role === "user").content;
+        await tools.call({
+          id: "try-send",
+          name: "browser",
+          arguments: { action: "open", url: request.url },
+        });
+        if (answer !== "go") {
+          // Different model action, same chat and turn: the previous call's grant is not usable here.
+          checks.push(issuingContext.validateSendApproval(granted));
+          await tools.call({
+            id: "another-action",
+            name: "browser",
+            arguments: { action: "open", url: request.url },
+          });
+        }
+        return "ok";
+      },
+    },
+  });
+  const chat = engine.createChat();
+  await engine.send(chat.id, "go");
+  await engine.whenIdle();
+  assert.equal(engine.getChat(chat.id).decision.options[0], "Send");
+  engine.answerDecision(engine.getChat(chat.id).decision.id, 0);
+  await engine.whenIdle();
+  assert.ok(granted?.approvalId);
+  assert.deepEqual(checks, [true, true, false, false]);
+  assert.equal(issuingContext.validateSendApproval(granted), false);
+  assert.equal(engine.getChat(chat.id).decision, null);
+});

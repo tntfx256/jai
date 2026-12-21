@@ -7,14 +7,12 @@ import { load } from "./fixtures/renderer-load.mjs";
 
 // A schedule's own chat (docs/design/schedule-chat.md), the parts a person meets: Ask on a run, a change card that says what changes, the
 // empty chat's questions, and a run named in a reply that opens its chat.
-const {
-  RunRow,
-  ScheduleCard,
-  ScheduleChatEmpty,
-  ScheduleCardEntry,
-  ChatMarkdown,
-  OpenChatContext,
-} = await load("Schedules", "SchedulesHost", "ChatTranscript", "LinkMenu");
+const { RunRow, ScheduleCard, ScheduleCardEntry, ChatMarkdown, OpenChatContext } = await load(
+  "Schedules",
+  "SchedulesHost",
+  "ChatTranscript",
+  "LinkMenu",
+);
 await stopEsbuild();
 after(() => dom.close());
 afterEach(() => dom.document.body.replaceChildren());

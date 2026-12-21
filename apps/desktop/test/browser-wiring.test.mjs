@@ -419,7 +419,9 @@ test("what is not the person taking an agent's tab to another page says nothing 
 /* ---------- The person's use of the agent's page, and a navigation of theirs while the agent navigates ---------- */
 
 /** What the driver of "a" heard the person do, after an event of the page's. */
-const heard = (shown) => shown.env.drivers[0].person.splice(0);
+// Input epochs fence actions internally. Only the other events describe user activity to a model.
+const heard = (shown) =>
+  shown.env.drivers[0].person.splice(0).filter(({ kind }) => kind !== "input");
 const keyEvent = (extra = {}) => ({
   type: "keyDown",
   key: "h",
@@ -1085,10 +1087,15 @@ test("main.ts has no switch for the browser, and wires what the pane needs", asy
   assert.match(main, /import\("@tntfx\/jai-core\/host"\)/);
   assert.match(
     main,
-    /engine = createEngine\(\{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\}\)/,
+    /engine = createEngine!\(\{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\}\)/,
+  );
+  // Installed Core receives the same host browser options, independently of the preview entry.
+  assert.match(
+    main,
+    /startInstalledDesktop\(\{[^]*?engine: \{[^]*?\.\.\.engineBrowserOptions\(\(\) => browserManager\),\s*\},/,
   );
   const coreHost = await readFile(
-    join(desktopRoot, "..", "..", "packages", "core", "src", "host.ts"),
+    join(desktopRoot, "..", "..", "packages", "core-host", "src", "index.ts"),
     "utf8",
   );
   assert.match(
@@ -2002,6 +2009,90 @@ test("the page's events for the events the agent's own debugger sent are not the
   assert.deepEqual(key.emitAll(key.contents), [1, 1, 1, 1], "its Enter");
   await key.answer();
   await key.end();
+});
+
+test("a routing proof accepts at most one native move at the mapped point", async () => {
+  const point = {
+    x: 210,
+    y: 110,
+    localX: 200,
+    localY: 54,
+    sessionX: 205,
+    sessionY: 70,
+    viewX: 86,
+    viewY: 45,
+  };
+  for (const events of [
+    [{ type: "mouseMove", x: 200, y: 54 }],
+    [{ type: "mouseMove", x: 210, y: 110 }],
+    [{ type: "mouseMove", x: 205, y: 70 }],
+    [{ type: "mouseMove", x: 86, y: 45 }],
+    [{ type: "mouseMove", x: 86, y: 70 }],
+    [{ type: "mouseMove", x: 205, y: 54 }], // Mixing coordinate spaces cannot establish routing.
+    [{ type: "mouseMove", x: 9, y: 9 }],
+    [
+      { type: "mouseMove", x: 200, y: 54 },
+      { type: "mouseMove", x: 200, y: 54 },
+    ],
+  ]) {
+    const shown = await shownAgent();
+    const running = startCall(shown.env);
+    await flush();
+    const dbg = shown.env.manager.agentPort("a").debugger();
+    const proof = dbg.observeMove(point);
+    let answer;
+    shown.contents.debugger.sendCommand = () => new Promise((resolve) => (answer = resolve));
+    const sent = dbg.sendCommand("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      x: 210,
+      y: 110,
+    });
+    for (const mouse of events) shown.contents.emit("before-mouse-event", noop, mouse);
+    const expected =
+      events.length === 1 &&
+      [
+        [210, 110],
+        [200, 54],
+        [205, 70],
+        [86, 45],
+      ].some(([x, y]) => x === events[0].x && y === events[0].y);
+    assert.equal(proof.current(), expected);
+    assert.equal(
+      shown.env.drivers[0].person.some(({ kind }) => kind === "input"),
+      !expected,
+    );
+    answer({});
+    await sent;
+    proof.release();
+    await running.end();
+  }
+});
+
+test("a native move before dispatch or a user's key or press invalidates the pending route proof", async () => {
+  const shown = await shownAgent();
+  const running = startCall(shown.env);
+  await flush();
+  const dbg = shown.env.manager.agentPort("a").debugger();
+  for (const [event, input] of [
+    ["before-mouse-event", { type: "mouseMove", x: 210, y: 110 }],
+    ["before-mouse-event", pageClick],
+    ["before-input-event", pageKey()],
+  ]) {
+    const proof = dbg.observeMove({
+      x: 210,
+      y: 110,
+      localX: 200,
+      localY: 54,
+      sessionX: 205,
+      sessionY: 70,
+      viewX: 86,
+      viewY: 45,
+    });
+    shown.contents.emit(event, noop, input);
+    assert.equal(proof.current(), false);
+    proof.release();
+  }
+  await running.end();
 });
 
 test("a person's click that lands while the agent's command is in flight is the person's, and the keyboard stays where they put it", async () => {

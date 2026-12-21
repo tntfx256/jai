@@ -52,7 +52,7 @@ test(
       ["folder", /takes a folder/],
       ["off", /is disabled/],
       ["two", /there are 2 file fields/],
-      ["picker", /the page asked for no file.*file upload is not available$/],
+      ["picker", /nothing was uploaded.*file upload is not available$/],
       ["through", /another frame of the page asked for files; it was given none/],
     ]) {
       assert.equal(r[name].isError, true, name);
@@ -67,7 +67,8 @@ test(
     assert.match(r.chooseLeave, /^upload \d+ (failed|stopped)/);
     assert.equal(r.leaveSet, 0);
     // What lies over the element as the click arrives, and what the person presses meanwhile, are given nothing.
-    assert.match(r.victim.outcome, /did not report receiving it; nothing was uploaded/);
+    assert.match(r.victim.outcome, /no press was sent/);
+    assert.equal(r.victim.presses, 0);
     assert.match(r.pressed.outcome, /the user used the page before it asked for files/);
     for (const step of [r.victim, r.pressed])
       assert.ok(!step.log.some((line) => line.startsWith("evil:")), step.log.join());

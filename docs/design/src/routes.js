@@ -221,6 +221,25 @@ const desktopSections = {
     ["panes", "The other panes at 1100 × 760 · window", "sz-panes"],
     ["today", "Today, for comparison, at 1100 × 760 · window", "sz-today"],
   ],
+  cleanslate: [
+    ["models", "Marketplace · connect a provider · window", "sl-models"],
+    ["connect", "Provider connection · parts", "sl-connect"],
+    ["model-states", "Provider connection states · parts", "sl-model-states"],
+    ["packs", "Marketplace · install Context · window", "sl-packs"],
+    ["choices", "Marketplace · chat ready · parts", "sl-choices"],
+    ["install", "Install plugin and trust · parts", "sl-install"],
+    ["pack-install", "Install packs · parts", "sl-pack-install"],
+    ["local", "Local plugin · parts", "sl-local"],
+    ["installed", "Installed plugins · window", "sl-installed"],
+    ["installed-states", "Installed states · parts", "sl-installed-states"],
+    ["browse", "Marketplace · window", "sl-browse"],
+    ["detail", "Plugin details · window", "sl-detail"],
+    ["activity", "Activity · window", "sl-activity"],
+    ["activity-states", "Activity and browse states · parts", "sl-activity-parts"],
+    ["update", "Update and Go Back · parts", "sl-update"],
+    ["remove", "Turn Off and Remove · parts", "sl-remove"],
+    ["chat-paused", "Chat readiness · parts", "sl-chat-paused"],
+  ],
   plugins: [
     ["window", "Settings, Plugins · window", "plugins-window"],
     ["fold", "Revision 8 (a): folded rows · window", "plugins-fold"],
@@ -320,6 +339,7 @@ const mobileSections = {
     ["parts", "Phone parts", "phone-parts"],
     ["mac-phones", "Mac: Phones · parts", "phone-mac"],
   ],
+  phonemarket: [["browse", "Browse and details · parts", "sl-phone-market"]],
 };
 // The website and the Marketplace it hosts. Each is a page in a browser frame, at 1280 wide unless the label says otherwise, drawn in the app's own
 // window; small screens are drawn with the phone app's design.
@@ -336,6 +356,7 @@ const webSections = {
     ["download-parts", "Download · parts", "web-download-parts"],
     ["docs", "Docs, the plugin guide · window", "web-docs"],
     ["privacy", "What the Marketplace learns · window", "web-privacy"],
+    ["terms", "Terms · window", "sl-web-terms"],
     ["chrome", "Sidebar, tab bar and not found · parts", "web-chrome-parts"],
   ],
   marketplace: [
@@ -343,7 +364,7 @@ const webSections = {
     ["plugin-1100", "Plugin page, 1100 wide · window", "web-plugin-mid"],
     ["plugin-narrow", "Plugin page, small screen · window", "web-plugin-narrow"],
     ["plugin-parts", "Plugin page · parts", "web-plugin-parts"],
-    ["install-parts", "Install in JAI and How this was measured · parts", "web-install-parts"],
+    ["install-parts", "Install in JAI · parts", "web-install-parts"],
     ["home", "Marketplace home · window", "web-market-home"],
     ["home-1100", "Marketplace home, 1100 wide · window", "web-market-home-mid"],
     ["browse-parts", "Browse · parts", "web-browse-parts"],
@@ -352,6 +373,7 @@ const webSections = {
     ["search", "Search · window", "web-search"],
     ["no-results", "Search, no results · window", "web-no-results"],
     ["pack", "Starter Pack · window", "web-pack"],
+    ["pro-pack", "Pro Pack · window", "sl-web-pro"],
     ["pack-parts", "Pack · parts", "web-pack-parts"],
     ["publisher", "Publisher · window", "web-publisher"],
   ],
@@ -387,6 +409,8 @@ const sectionLabels = {
   terminal: "Terminal",
   notifications: "Notifications",
   plugins: "Settings plugins",
+  cleanslate: "Clean Slate setup and plugins",
+  phonemarket: "Marketplace (read-only)",
   settingssize: "Settings size",
   skills: "Saving skills",
   prompt: "Settings prompt",
@@ -404,6 +428,7 @@ const apps = {
 };
 const appIds = Object.keys(apps);
 /** The label of a section in the picker. */
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 const sectionLabel = (section) =>
   sectionLabels[section] ?? section[0].toUpperCase() + section.slice(1);
 /** Every screen of an app in the order the previous and next buttons walk. */
@@ -416,6 +441,7 @@ const orderOf = (app) =>
  * is missing or unknown falls back to the first one there is: an unknown app or section to the first screen of Desktop. `all` is every
  * screen of a section.
  */
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 function resolveRoute(hash) {
   const parts = hash.replace(/^#/, "").split("/");
   const app = Object.hasOwn(apps, parts[0])
@@ -429,4 +455,5 @@ function resolveRoute(hash) {
   const screen = known && (screens.some(([id]) => id === parts[1]) || parts[1] === "all");
   return [app, section, screen ? parts[1] : screens[0][0]];
 }
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 const routeHash = ([app, section, screen]) => `#${app}/${section}/${screen}`;

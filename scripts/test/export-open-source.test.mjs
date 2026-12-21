@@ -30,6 +30,10 @@ test("exports a reviewed commit with modes and rejects private material and syml
   writeFileSync(join(repo, "scripts/run.sh"), "#!/bin/sh\nexit 0\n");
   chmodSync(join(repo, "scripts/run.sh"), 0o755);
   writeFileSync(join(repo, "private.txt"), "not exported");
+  mkdirSync(join(repo, "apps/web"), { recursive: true });
+  mkdirSync(join(repo, "plugins/jai/context"), { recursive: true });
+  writeFileSync(join(repo, "apps/web/index.html"), "site source");
+  writeFileSync(join(repo, "plugins/jai/context/plugin.json"), "plugin source");
   git("add", ".");
   git("commit", "-qm", "fixture");
   const run = (target) =>
@@ -38,6 +42,11 @@ test("exports a reviewed commit with modes and rejects private material and syml
   assert.equal(run(target).status, 0);
   assert.equal(statSync(join(target, "scripts/run.sh")).mode & 0o777, 0o755);
   assert.equal(readFileSync(join(target, "README.md"), "utf8"), "fixture\n");
+  assert.equal(readFileSync(join(target, "apps/web/index.html"), "utf8"), "site source");
+  assert.equal(
+    readFileSync(join(target, "plugins/jai/context/plugin.json"), "utf8"),
+    "plugin source",
+  );
   assert.notEqual(run(target).status, 0);
   writeFileSync(join(repo, "scripts/private.txt"), "/Users/example/secret\n");
   git("add", ".");

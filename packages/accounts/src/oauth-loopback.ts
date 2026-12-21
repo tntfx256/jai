@@ -1,8 +1,8 @@
-// Google's and Microsoft's sign-ins on the shared loopback (@jai/providers/oauth-loopback): the code that comes back, checked, is
+// Google's and Microsoft's sign-ins on the shared loopback (@jai/account-auth/oauth-loopback): the code that comes back, checked, is
 // exchanged by the caller. Nothing here sees a token.
-import { loopbackRedirect } from "@jai/providers/oauth-loopback";
+import { loopbackRedirect } from "@jai/account-auth/oauth-loopback";
 
-export { checkAbort } from "@jai/providers/oauth-loopback";
+export { checkAbort } from "@jai/account-auth/oauth-loopback";
 
 export type LoopbackSignIn<T> = {
   /** The provider's name in the sentences a person reads: "Google", "Microsoft". */

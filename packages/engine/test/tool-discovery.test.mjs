@@ -44,7 +44,8 @@ function fakeClock() {
     },
     advance(ms) {
       now += ms;
-      for (const [id, timer] of [...timers]) {
+      // A timer can schedule another timer; only advance the original set.
+      for (const [id, timer] of Array.from(timers)) {
         if (timer.at <= now && timers.delete(id)) timer.callback();
       }
     },

@@ -107,7 +107,7 @@ test("Cancel with no sign-in running is nothing, and only ChatGPT's is a provide
 test("Erase empties the keychain, deletes the database by file, and leaves the host closed", async () => {
   const secrets = memorySecrets();
   const erased = [];
-  const { host, bridge } = await makeHost({
+  const { bridge } = await makeHost({
     secrets,
     fetch: async (url) =>
       String(url).endsWith("/key") ? json({ data: { label: "k" } }) : json({ data: [] }),
@@ -132,7 +132,7 @@ test("Erase is refused, with its sentence, while a reply runs, and nothing is er
   let finish;
   const held = new Promise((resolve) => (finish = resolve));
   const provider = scripted(async () => (await held, "done"));
-  const { host, bridge } = await makeHost({
+  const { bridge } = await makeHost({
     secrets,
     extraProviders: [provider.entry],
     eraseDatabase: (path) => void erased.push(path),
@@ -156,7 +156,7 @@ test("Erase ends a sign-in first, so its tokens cannot land after the keychain i
   const world = signInWorld();
   const opened = [];
   const secrets = memorySecrets();
-  const { host, bridge } = await makeHost({
+  const { bridge } = await makeHost({
     secrets,
     fetch: world.fetch,
     openExternal: (url) => void opened.push(url),
@@ -176,7 +176,7 @@ const chunks = (text) =>
     { status: 200, headers: { "content-type": "text/event-stream" } },
   );
 function routerWorld(models) {
-  return async (url, init = {}) => {
+  return async (url) => {
     const address = String(url);
     if (address.endsWith("/key")) return json({ data: { label: "k" } });
     if (address.includes("/models")) return json({ data: models.map((id) => ({ id })) });

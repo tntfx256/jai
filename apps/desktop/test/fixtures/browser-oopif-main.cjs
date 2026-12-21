@@ -161,6 +161,55 @@ app.whenReady().then(async () => {
       result.clicks = r;
     }
 
+    // Route the trusted move to the preceding frame while retaining the intended DOM hit.
+    // This reproduces the compositor failure independently of platform scheduling.
+    if (want("wrongRoute")) {
+      const tab = h.fresh();
+      const page = await open(tab, "oopif.html");
+      const first = ref(page.body, "button", "Child button", "Pay");
+      const second = ref(page.body, "button", "Child button", "Bordered");
+      const r = {};
+      const beforeFirst = h.commands.length;
+      r.first = await tab.call().click({ n: first });
+      const preceding = h.commands
+        .slice(beforeFirst)
+        .find((c) => c.params?.type === "mouseMoved").params;
+      const capture = `window.__routingEvents = []; for (const type of ["pointermove", "mousemove", "pointerdown", "mousedown", "pointerup", "mouseup"]) window.addEventListener(type, event => { if (event.isTrusted) window.__routingEvents.push({ type, x: event.clientX, y: event.clientY, time: performance.timeOrigin + event.timeStamp }); }, true);`;
+      await pageValue(tab, capture);
+      await inFrame(tab, "cross", capture);
+      await inFrame(tab, "bordered", capture);
+      const debuggerPort = tab.port.contents().debugger;
+      const send = debuggerPort.sendCommand.bind(debuggerPort);
+      let redirected = false;
+      debuggerPort.sendCommand = (method, params, sessionId) => {
+        if (!redirected && method === "Input.dispatchMouseEvent" && params.type === "mouseMoved") {
+          redirected = true;
+          return send(method, { ...params, x: preceding.x, y: preceding.y }, sessionId);
+        }
+        return send(method, params, sessionId);
+      };
+      const before = h.commands.length;
+      try {
+        r.refusal = await tab.call().click({ n: second });
+      } finally {
+        debuggerPort.sendCommand = send;
+      }
+      r.redirected = redirected;
+      r.input = h.commands
+        .slice(before)
+        .filter((c) => c.method.startsWith("Input."))
+        .map((c) => c.params.type);
+      r.events = {
+        parent: await pageValue(tab, "window.__routingEvents"),
+        cross: await inFrame(tab, "cross", "window.__routingEvents"),
+        bordered: await inFrame(tab, "bordered", "window.__routingEvents"),
+      };
+      r.firstState = await childState(tab, "cross");
+      r.secondState = await childState(tab, "bordered");
+      tab.release();
+      result.wrongRoute = r;
+    }
+
     // 1b. A click that navigates the frame itself: the element's world is gone when it is asked whether it heard the press, and the
     // frame's own new document is what says the click landed (the page's document stays).
     if (want("link")) {

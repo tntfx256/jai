@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import test from "node:test";
+import { MAX_SECRET_BYTES, PluginStorage } from "../src/storage.ts";
+import { PluginRpcError } from "../src/wire.ts";
+
+const original = {
+  id: "vendor/tool",
+  principal: "lineage-1",
+  sha256: "a".repeat(64),
+  version: "1.0.0",
+};
+const owner = {
+  chatId: "child",
+  ownerChatId: "owner",
+  turnId: "turn-1",
+  permissions: new Set([
+    "storage.get",
+    "storage.set",
+    "storage.delete",
+    "secrets.get",
+    "secrets.set",
+    "secrets.delete",
+  ]),
+};
+const permissionDenied = () => new PluginRpcError("PERMISSION_DENIED");
+function fixture(db, backend) {
+  const valid = new Set([original.sha256]);
+  const storage = new PluginStorage(
+    db,
+    {
+      allowed: (binding) => valid.has(binding.sha256),
+      ownsChat: (chat, id) => (chat === "child" && id === "owner") || chat === id,
+    },
+    backend,
+  );
+  const call = async (name, args, binding = original, authority = owner, check = () => {}) => {
+    const service = storage.services().get(name);
+    assert.ok(service);
+    if (!service.args(args)) throw new PluginRpcError("INVALID_ARGUMENT");
+    if (!service.allowed(binding, authority, args)) throw permissionDenied();
+    const result = await service.run(
+      args,
+      { handle: "host-handle", signal: new AbortController().signal, emit: async () => {}, check },
+      authority,
+      binding,
+    );
+    assert.equal(service.result(result), true);
+    return result;
+  };
+  return { storage, call, valid };
+}
+function secure() {
+  const values = new Map();
+  return {
+    values,
+    get: async (key, check) => {
+      check();
+      return values.get(key) ?? null;
+    },
+    set: async (key, value, check) => {
+      check();
+      values.set(key, value);
+    },
+    delete: async (key, check) => {
+      check();
+      values.delete(key);
+    },
+  };
+}
+const global = { scope: "plugin", key: "setting" };
+const scoped = { scope: "chat", key: "setting" };
+
+test("private storage persists by opaque lineage, separates chats and supports 16 KiB secure entries without plaintext in SQLite", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "jai-plugin-storage-"));
+  const file = join(dir, "state.sqlite");
+  const backend = secure();
+  const canary = "private-credential-canary".padEnd(MAX_SECRET_BYTES, "x");
+  try {
+    let db = new DatabaseSync(file);
+    let f = fixture(db, backend);
+    await f.call("storage.set", { ...global, value: { nested: [1, "text"] } });
+    await f.call("storage.set", { ...scoped, value: "chat data" });
+    await f.call("secrets.set", { ...scoped, value: canary });
+    await f.call("secrets.set", { ...global, value: "global secret" });
+    assert.deepEqual(await f.call("storage.get", global), { nested: [1, "text"] });
+    assert.equal(await f.call("secrets.get", scoped), canary);
+    assert.equal(
+      await f.call("storage.get", scoped, original, {
+        ...owner,
+        chatId: "other",
+        ownerChatId: "other",
+      }),
+      null,
+    );
+    assert.equal(
+      await f.call("secrets.get", scoped, original, {
+        ...owner,
+        chatId: "other",
+        ownerChatId: "other",
+      }),
+      null,
+    );
+    await assert.rejects(
+      f.call("storage.get", scoped, original, { ...owner, ownerChatId: "other" }),
+      { code: "PERMISSION_DENIED" },
+    );
+    await assert.rejects(f.call("secrets.set", { ...global, value: canary + "x" }), {
+      code: "INVALID_ARGUMENT",
+    });
+    assert.equal(
+      await f.call("storage.get", global, { ...original, principal: "lineage-replacement" }),
+      null,
+    );
+    assert.equal(
+      await f.call("secrets.get", global, { ...original, principal: "lineage-replacement" }),
+      null,
+    );
+    db.close();
+    assert.equal(readFileSync(file).includes(Buffer.from("private-credential-canary")), false);
+    assert.equal(readFileSync(file).includes(Buffer.from("global secret")), false);
+    db = new DatabaseSync(file);
+    f = fixture(db, backend);
+    const updated = { ...original, sha256: "b".repeat(64) };
+    await assert.rejects(f.call("secrets.get", global, updated), { code: "PERMISSION_DENIED" });
+    f.valid.add(updated.sha256);
+    assert.equal(await f.call("secrets.get", scoped, updated), canary);
+    f.valid.delete(original.sha256);
+    await assert.rejects(f.call("storage.get", global, original), { code: "PERMISSION_DENIED" });
+    assert.equal(await f.call("storage.get", scoped, updated), "chat data");
+    await f.storage.deleteChat("owner");
+    await assert.rejects(f.call("storage.get", scoped, updated), { code: "PERMISSION_DENIED" });
+    assert.equal(backend.values.size, 1);
+    await f.storage.deleteLineage(original.id, original.principal);
+    assert.equal(backend.values.size, 0);
+    await assert.rejects(
+      f.call("storage.get", global, updated, { ...owner, chatId: "new", ownerChatId: "new" }),
+      { code: "PERMISSION_DENIED" },
+    );
+    db.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("revocation after async preparation blocks a mutation at the injected backend boundary; unavailable backend reveals no secrets", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    let unblock;
+    let ready;
+    const began = new Promise((resolve) => {
+      ready = resolve;
+    });
+    const backend = secure();
+    const originalSet = backend.set;
+    backend.set = async (key, value, check) => {
+      await new Promise((resolve) => {
+        unblock = resolve;
+        ready();
+      });
+      return originalSet(key, value, check);
+    };
+    const f = fixture(db, backend);
+    const mutation = f.call("secrets.set", { ...global, value: "canary" });
+    await began;
+    f.valid.clear();
+    unblock();
+    await assert.rejects(mutation, { code: "PERMISSION_DENIED" });
+    assert.equal(backend.values.size, 0);
+    const noStore = fixture(db);
+    await assert.rejects(noStore.call("secrets.get", global), { code: "CAPABILITY_UNAVAILABLE" });
+    const bad = fixture(db, {
+      ...backend,
+      get: async () => {
+        throw new Error("private secret canary");
+      },
+    });
+    await assert.rejects(
+      bad.call("secrets.get", global),
+      (error) => error.code === "CAPABILITY_UNAVAILABLE" && !error.message.includes("canary"),
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("interrupted protected-store mutation reports unknown and keeps enough host metadata to purge later", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const backend = secure();
+    let finish;
+    let started;
+    const entered = new Promise((resolve) => {
+      started = resolve;
+    });
+    const originalSet = backend.set;
+    backend.set = async (key, value, check) => {
+      await originalSet(key, value, check);
+      await new Promise((resolve) => {
+        finish = resolve;
+        started();
+      });
+    };
+    const f = fixture(db, backend);
+    const writing = f.call("secrets.set", { ...global, value: "uncertain secret" });
+    await entered;
+    f.valid.clear();
+    const deleteOperation = f.storage.deleteLineage(original.id, original.principal);
+    finish();
+    await assert.rejects(writing, { code: "OUTCOME_UNKNOWN" });
+    await deleteOperation;
+    assert.equal(backend.values.size, 0);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM plugin_protected_keys").get().n, 0);
+  } finally {
+    db.close();
+  }
+});

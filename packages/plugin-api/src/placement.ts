@@ -19,13 +19,11 @@ export interface Placed {
 /** Each guide labelled with its path, which says where it came from and what it governs. */
 export function guidePlacement(guides: readonly Guide[]): Placed[] {
   if (!guides.length) return [];
-  return [
-    ...guides.map(({ source, text, under }) => ({
-      where: "system" as const,
-      text: under
-        ? `Workspace instructions for files under ${under}, from ${source}:\n${text}`
-        : `Workspace instructions from ${source}:\n${text}`,
-      sources: [source],
-    })),
-  ];
+  return guides.map(({ source, text, under }) => ({
+    where: "system" as const,
+    text: under
+      ? `Workspace instructions for files under ${under}, from ${source}:\n${text}`
+      : `Workspace instructions from ${source}:\n${text}`,
+    sources: [source],
+  }));
 }

@@ -44,17 +44,18 @@ test(
     // of another site (in the frame's own coordinates), and only a press or a key of theirs is told as use. A modifier alone, moving,
     // scrolling and letting go are not, and the app's own shortcut (⌘K) is forwarded and is not.
     assert.equal(
-      r.control.quiet,
+      r.control.quiet.used,
       0,
       "moving, scrolling, a key let go, a modifier and a press let go are not use",
     );
-    assert.equal(r.control.press, 1, "a press of theirs is");
-    assert.equal(r.control.key, 1, "a key of theirs is");
-    assert.equal(r.control.shortcut, 0, "the app's own shortcut is not");
+    assert.ok(r.control.quiet.input > 0, "independent mouse or key input fences routing proof");
+    assert.deepEqual(r.control.press, { input: 1, used: 1 }, "a press of theirs is");
+    assert.deepEqual(r.control.key, { input: 1, used: 1 }, "a key of theirs is");
+    assert.deepEqual(r.control.shortcut, { input: 0, used: 0 }, "the app's own shortcut is not");
     assert.deepEqual(r.control.forwarded, [{ key: "k", shift: false }], "it is forwarded");
-    assert.equal(
+    assert.deepEqual(
       r.control.frame,
-      1,
+      { input: 1, used: 1 },
       "a press of theirs inside a frame of another site is too, though the page reports it in the frame's own coordinates",
     );
     assert.equal(r.nativeDialogs, 0);

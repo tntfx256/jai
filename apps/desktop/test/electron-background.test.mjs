@@ -58,7 +58,7 @@ for (const file of mains) {
       /\.(focus|show|moveTop|setAlwaysOnTop)\(/,
       "no focus(), show(), moveTop() or setAlwaysOnTop()",
     );
-    assert.doesNotMatch(source, /app\.focus\(|activate\(/);
+    assert.doesNotMatch(source, /app\.focus\(|(?:^|[^\w.])activate\(|app\.activate\(/m);
     // Windows come from the helper (or are never shown).
     assert.deepEqual(
       windowsThatShow(source),

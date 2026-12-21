@@ -45,11 +45,11 @@ const rootFiles = new Set([
 ]);
 const include = (name) =>
   rootFiles.has(name) ||
-  /^(apps|packages|scripts|third_party|examples)\//.test(name) ||
+  /^(apps|packages|plugins|scripts|third_party|examples)\//.test(name) ||
   /^\.github\/(workflows|ISSUE_TEMPLATE)\//.test(name) ||
   name === ".github/pull_request_template.md" ||
   name === ".githooks/pre-commit" ||
-  /^docs\/public\//.test(name) ||
+  name.startsWith("docs/public/") ||
   /^docs\/design\/(src|test)\//.test(name) ||
   ["docs/design/build.mjs", "docs/design/index.dc.html", "docs/phone-node-surface.json"].includes(
     name,
@@ -59,7 +59,7 @@ const entries = names.map((entry) => {
   if (!match) throw new Error("Unable to parse tracked file metadata.");
   return { mode: match[1], type: match[2], hash: match[3], name: match[4] };
 });
-const selected = entries.filter(({ name }) => include(name) && !name.startsWith("apps/web/"));
+const selected = entries.filter(({ name }) => include(name));
 if (selected.some((entry) => entry.type !== "blob" || !["100644", "100755"].includes(entry.mode)))
   throw new Error("The export includes a symlink or unsupported Git object.");
 for (const required of ["LICENSE", "README.md", "package.json", "pnpm-lock.yaml"]) {

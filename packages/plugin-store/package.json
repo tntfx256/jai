@@ -1,0 +1,29 @@
+{
+  "name": "@jai/plugin-store",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@jai/plugin-api": "workspace:*",
+    "acorn": "8.19.2",
+    "acorn-walk": "8.3.5",
+    "jsonc-parser": "3.3.1",
+    "semver": "7.8.6",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/semver": "7.8.0",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.1"
+  }
+}

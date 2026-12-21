@@ -1,0 +1,920 @@
+<!-- board/sl-models -->
+{{#sl/setup}}
+<li><span>Provider · Not connected</span></li>
+<li><span>Context · Not installed</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Connect a provider</h2>
+<p>Install a provider from Marketplace, then sign in or add a key to access its models.</p>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search Marketplace" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Models · providers{{|}}
+{{sl/model-list}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}Chooses what JAI sends each turn · not installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{/}}
+{{#sl/card}}Optional packs · include Context{{|}}
+{{sl/pack-list}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+
+<!-- board/sl-connect -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Provider installed · sign in</figcaption>
+{{#sl/setup}}
+<li><span>Provider · Not connected</span></li>
+<li><span>Context · Not installed</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Connect a provider</h2>
+<p>Sign in to ChatGPT to access its models.</p>
+</header>
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}Installed provider · sign in to access models{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Sign In</button>
+{{/}}
+{{#sl/row}}OpenRouter{{|}}Many models with one key{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{#sl/row}}OrcaRouter{{|}}Models through OrcaRouter{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}Chooses what JAI sends each turn · not installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Install</button>
+{{/}}
+{{/}}
+{{#sl/card}}Optional packs · include Context{{|}}
+{{sl/pack-list}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Provider connected · install Context</figcaption>
+{{#sl/setup}}
+<li> {{icon/check}}<span>Provider · Connected</span></li>
+<li><span>Context · Not installed</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Install Context</h2>
+<p>Context is required for chat. Install it on its own or choose a pack that includes it.</p>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search Marketplace" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}{{icon/check}} Connected · signed-in account{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}Chooses what JAI sends each turn · not installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{/}}
+{{/}}
+{{#sl/card}}Optional packs · include Context{{|}}
+{{sl/pack-list}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-model-states -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Offline, no verified catalog</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Can’t reach the Marketplace</strong>
+<p>Retry when connected, or import a downloaded plugin archive.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Retry</button>
+</div>
+{{sl/model-actions}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Loading</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div class="sl-loading" role="status">
+{{icon/refresh-cw}} Checking the Marketplace…</div>
+{{sl/model-actions}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Sign-in failed</figcaption>
+{{#sl/sheet}}Connect ChatGPT{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Sign-in didn’t finish</strong>
+<p>ChatGPT is installed. Sign in when you’re ready.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Try Again</button>
+</div>
+{{#sl/row}}Other provider{{|}}Choose another provider from Marketplace.{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse Providers</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">API key entry</figcaption>
+{{#sl/sheet}}Connect OpenRouter{{|}}
+<label class="sl-field">API key<input type="password" placeholder="Paste your API key" aria-label="OpenRouter API key">
+</label>
+<a href="#" class="sl-link">Get an API key</a>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Connect</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Downloaded archive offline</figcaption>
+{{#sl/sheet}}Install OpenRouter{{|}}
+<p>Import the downloaded plugin archive and its Marketplace proof to review it offline.</p>
+{{#sl/row}}OpenRouter.jaiplugin{{|}}Saved file · checking package and current trust{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose File…</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Install</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-packs -->
+{{#sl/setup}}
+<li> {{icon/check}}<span>Provider · Connected</span></li>
+<li><span>Context · Not installed</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Install Context</h2>
+<p>Install Context on its own, or choose a pack that includes it.</p>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search Marketplace" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}{{icon/check}} Connected · signed-in account{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}Chooses what JAI sends each turn · not installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{/}}
+{{/}}
+{{#sl/card}}Optional packs · include Context{{|}}
+{{sl/pack-list}}
+{{/}}
+{{#sl/card}}Individual plugins{{|}}
+{{#sl/row}}Memory{{|}}Remembers what JAI learns{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Tools{{|}}Web, files, images, browser and shell{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Planner{{|}}Mail, calendar, to-dos and reminders{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Instructions, Logs, Skills, Router{{|}}Additional plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Open Chats</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" disabled data-disabled >Start Chatting</button>
+{{/}}
+
+<!-- board/sl-choices -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Context active · start chatting</figcaption>
+{{#sl/setup}}
+<li> {{icon/check}}<span>Provider · Connected</span></li>
+<li> {{icon/check}}<span>Context · Active</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Ready to chat</h2>
+<p>ChatGPT is connected and Context is active. Add plugins whenever you need them.</p>
+</header>
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search Marketplace" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}{{icon/check}} Connected · signed-in account{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}{{icon/check}} Active{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Change</button>
+{{/}}
+{{/}}
+{{#sl/card}}Optional packs · include Context{{|}}
+{{sl/pack-list}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Start Chatting</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Starter Pack installed · manage optional plugins</figcaption>
+{{#sl/setup}}
+<li> {{icon/check}}<span>Provider · Connected</span></li>
+<li> {{icon/check}}<span>Context · Active</span></li>
+{{|}}
+<header class="sl-heading">
+<h2>Ready to chat</h2>
+<p>Starter Pack is installed. Manage or add plugins in Marketplace.</p>
+</header>
+{{#sl/card}}Models · providers{{|}}
+{{#sl/row}}ChatGPT{{|}}{{icon/check}} Connected · signed-in account{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Required to chat{{|}}
+{{#sl/row}}Context{{|}}{{icon/check}} Active · Starter Pack{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Change</button>
+{{/}}
+{{/}}
+{{#sl/card}}Installed pack{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review Pack</button>
+{{/}}
+{{/}}
+{{#sl/card}}Individual plugins{{|}}
+{{#sl/row}}Memory{{|}}Remembers what JAI learns{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Tools{{|}}Web, files, images, browser and shell{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Planner{{|}}Mail, calendar, to-dos and reminders{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Instructions, Logs, Skills, Router{{|}}Additional plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{/}}
+{{|}}
+{{sl/model-actions}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Start Chatting</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-install -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">First-time publisher · install review</figcaption>
+{{#sl/sheet}}Install Web{{|}}
+{{sl/plugin-identity}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>First plugin from JAI</strong>
+<p>This publisher’s identity hasn’t been verified.</p>
+</div>
+</div>
+{{sl/access}}
+{{sl/web-declarations}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Deep link: verified confirmation, never automatic</figcaption>
+{{#sl/sheet}}Install Web{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Opened from Marketplace</strong>
+<p>Review the exact package before installation.</p>
+</div>
+</div>
+{{sl/plugin-identity}}
+{{sl/access}}
+{{sl/web-declarations}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Install in progress</figcaption>
+{{#sl/sheet}}Installing Web{{|}}
+<div class="sl-loading" role="status">
+{{icon/refresh-cw}} Checking downloaded files…</div>
+<p>Web isn’t active yet.</p>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Package changed or download invalid</figcaption>
+{{#sl/sheet}}Web wasn’t installed{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>The package couldn’t be verified</strong>
+<p>Get the current details and review them again.</p>
+</div>
+</div>
+{{sl/plugin-identity}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Review Again</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">What this means</figcaption>
+{{#sl/sheet}}Unverified publisher{{|}}
+<p>The Marketplace checks signed package bytes and whether their publisher key is authorized. It has not checked the publisher’s real-world identity or audited the code.</p>
+{{sl/access}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-pack-install -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Starter Pack · changes first</figcaption>
+{{#sl/sheet}}Install Starter Pack{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>This will add 7 plugins</strong>
+<p>Set Context to JAI, Memory to Learned, Instructions to JAI, Skills to Workspace and Logs to File. No model connection or paid search key is added.</p>
+</div>
+</div>
+{{#sl/card}}Changes to your setup{{|}}
+{{#sl/row}}Context{{|}}Required · JAI{{|}}
+{{/}}
+{{#sl/row}}Memory{{|}}Learned · learning from work off{{|}}
+{{/}}
+{{#sl/row}}Web{{|}}Search and read · no paid key{{|}}
+{{/}}
+{{#sl/row}}Planner{{|}}Mail and calendar · no account connected{{|}}
+{{/}}
+{{/}}
+{{sl/access}}
+{{#sl/card}}7 plugins · JAI · Unverified publishers{{|}}
+{{sl/starter-members}}
+{{/}}
+{{#sl/card}}Ownership{{|}}
+<p>Starter Pack will own these installations. Plugins you installed separately remain yours.</p>
+{{/}}
+{{#sl/card}}Declared access{{|}}
+{{#sl/row}}Operations{{|}}Read and change memory, rules and logs; search web; read mail and calendar and propose changes{{|}}
+{{/}}
+{{#sl/row}}Hosts{{|}}Search services; account providers{{|}}
+{{/}}
+{{#sl/row}}Programs{{|}}None declared in this fixture{{|}}
+{{/}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install Pack</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Pro Pack · exact addition</figcaption>
+{{#sl/sheet}}Install Pro Pack{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>This will add 5 plugins and keep 7</strong>
+<p>Files will be enabled. No model connection or paid search key is added.</p>
+</div>
+</div>
+{{#sl/card}}Changed settings{{|}}
+{{#sl/row}}Files{{|}}Off → On{{|}}
+{{/}}
+{{#sl/row}}Router{{|}}None → Automatic{{|}}
+{{/}}
+{{/}}
+{{sl/access}}
+{{#sl/card}}12 plugins · JAI · Unverified publishers{{|}}
+{{sl/pro-members}}
+{{/}}
+{{#sl/card}}Shared ownership{{|}}
+<p>Starter’s 7 plugins stay installed if you later remove Pro.</p>
+{{/}}
+{{#sl/card}}Declared access{{|}}
+{{#sl/row}}Operations{{|}}Includes file changes, shell commands and browser actions{{|}}
+{{/}}
+{{#sl/row}}Programs{{|}}Shell commands{{|}}
+{{/}}
+{{#sl/row}}Hosts{{|}}Web and account providers{{|}}
+{{/}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install Pack</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Pack blocked · nothing installed</figcaption>
+{{#sl/sheet}}Starter Pack wasn’t installed{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>One plugin is unavailable</strong>
+<p>Web has been withdrawn by the Marketplace. Nothing in the pack changed.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Browse Marketplace</button>
+{{/}}
+</figure>
+<figure class="part"><figcaption class="board-label">Starter Pack · exact members (scroll detail)</figcaption>{{#sl/card}}7 plugins{{|}}{{sl/starter-members}}{{/}}</figure><figure class="part"><figcaption class="board-label">Pro Pack · exact members (scroll detail)</figcaption>{{#sl/card}}12 plugins{{|}}{{sl/pro-members}}{{/}}</figure>
+</div>
+
+<!-- board/sl-local -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Choose a file or folder</figcaption>
+{{#sl/sheet}}Import Plugin{{|}}
+<p>Install a downloaded plugin archive or add a local folder for development.</p>
+{{#sl/card}}Source{{|}}
+{{#sl/row}}Plugin folder{{|}}Local development folder with plugin.json{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose Folder…</button>
+{{/}}
+{{#sl/row}}Plugin archive{{|}}Downloaded .jaiplugin archive{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose File…</button>
+{{/}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Local folder default: copy</figcaption>
+{{#sl/sheet}}Install Local Web{{|}}
+<div class="sl-identity">
+{{icon/package}}
+<div>
+<strong>Web</strong>
+<p>Local · ~/Example/Web · 1.0.0</p>
+</div>
+</div>
+{{sl/access}}
+<fieldset class="sl-radio">
+<legend>Files</legend>
+<label>
+<input type="radio" name="localmode" checked> Copy into JAI <span>Changes to your original folder won’t affect the installed plugin.</span>
+</label>
+<label>
+<input type="radio" name="localmode"> Link to this folder <span>JAI asks before running changed files.</span>
+</label>
+</fieldset>
+{{sl/web-declarations}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Source changed before activation</figcaption>
+{{#sl/sheet}}Linked plugin changed{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Web is paused</strong>
+<p>The plugin files changed since your approval. Review the new version before running it.</p>
+</div>
+</div>
+{{sl/access}}
+{{sl/web-declarations}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Review Changes</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Same ID · publisher/source changed</figcaption>
+{{#sl/sheet}}Replace Web?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>This changes the source of Web</strong>
+<p>The Marketplace version will be replaced by your local copy. It cannot access the previous publisher’s private data.</p>
+</div>
+</div>
+{{sl/access}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Replace Plugin</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-installed -->
+{{#sl/settings}}
+<button class="sl-nav-row">
+{{icon/settings}}
+<span>Appearance</span>
+</button>
+<button class="sl-nav-row">
+{{icon/circle-user-round}}
+<span>Accounts</span>
+</button>
+<button class="sl-nav-row">
+{{icon/plug-2}}
+<span>Models</span>
+</button>
+<button class="sl-nav-row" aria-current="page">
+{{icon/puzzle}}
+<span>Plugins</span>
+</button>
+<button class="sl-nav-row">
+{{icon/shield-check-2}}
+<span>Permissions</span>
+</button>
+<button class="sl-nav-row">
+{{icon/shuffle}}
+<span>Automatic</span>
+</button>
+{{|}}
+{{sl/desktop-head}}
+<div class="sl-actions">
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search installed plugins" placeholder="Search installed plugins" value="" class="{{look/input-group-control-base-2}}">
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse Marketplace</button>
+</div>
+{{#sl/card}}Models{{|}}
+{{#sl/row}}ChatGPT{{|}}Connected · JAI{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Context{{|}}
+{{#sl/row}}JAI context{{|}}Active · Starter Pack{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Change</button>
+{{/}}
+{{/}}
+{{#sl/card}}Tools{{|}}
+{{#sl/row}}Web{{|}}On · Starter Pack · <span data-slot="badge" class="{{look/badge-outline-2}}">Update available</span>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Update</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{#sl/row}}Files{{|}}On · Pro Pack{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{#sl/card}}Packs{{|}}
+{{#sl/row}}Starter Pack{{|}}7 installed{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 installed · shared members{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Manage</button>
+{{/}}
+{{/}}
+{{/}}
+
+<!-- board/sl-installed-states -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Empty profile</figcaption>
+{{#sl/sheet}}Installed plugins{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>No plugins installed</strong>
+<p>Connect a provider and install Context to start chatting.</p>
+</div>
+</div>
+<div class="sl-actions">
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Browse Marketplace</button>
+{{sl/model-actions}}
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Update badge after 12 hours</figcaption>
+{{#sl/sheet}}Web{{|}}
+{{#sl/row}}Web 1.0.0{{|}}On · update 1.1.0 available{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Update</button>
+{{/}}
+{{#sl/row}}Last checked{{|}}Today at 10:30{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Check for Updates</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">No pending update yet</figcaption>
+{{#sl/sheet}}Web{{|}}
+{{#sl/row}}Web 1.0.0{{|}}On · last checked just now{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Up to date</span>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Plugin crashed / cannot start</figcaption>
+{{#sl/sheet}}Browser{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Unavailable</strong>
+<p>The plugin stopped. Restart it to try again.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Restart</button>
+</div>
+{{#sl/row}}Browser{{|}}On · data kept{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Turn Off</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Withdrawn / revoked</figcaption>
+{{#sl/sheet}}Web{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Withdrawn by the Marketplace</strong>
+<p>Revoked: compromised publisher key. Web is disabled and its data is kept.</p>
+</div>
+</div>
+<a href="#" class="sl-link">Report or appeal</a>
+{{#sl/row}}Web{{|}}Unavailable · installed files kept{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Remove…</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Recovered after interruption</figcaption>
+{{#sl/sheet}}Plugins{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Recovered interrupted install</strong>
+<p>Your last completed setup is intact. Review the pack to try again.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review Pack</button>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Pack settings provenance</figcaption>
+{{#sl/sheet}}Starter Pack{{|}}
+{{#sl/row}}Memory{{|}}Changed by you · None (pack chose Learned){{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Change</button>
+{{/}}
+{{#sl/row}}Context{{|}}Active · Done by Starter Pack{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Change</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-browse -->
+{{#sl/settings}}
+<button class="sl-nav-row">
+{{icon/settings}}
+<span>Appearance</span>
+</button>
+<button class="sl-nav-row">
+{{icon/circle-user-round}}
+<span>Accounts</span>
+</button>
+<button class="sl-nav-row">
+{{icon/plug-2}}
+<span>Models</span>
+</button>
+<button class="sl-nav-row" aria-current="page">
+{{icon/puzzle}}
+<span>Plugins</span>
+</button>
+<button class="sl-nav-row">
+{{icon/shield-check-2}}
+<span>Permissions</span>
+</button>
+{{|}}
+{{sl/browse-head}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Packs{{|}}
+{{#sl/row}}Starter Pack{{|}}7 plugins · Start here{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review</button>
+{{/}}
+{{#sl/row}}Pro Pack{{|}}12 plugins{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Review</button>
+{{/}}
+{{/}}
+{{#sl/card}}Models · providers{{|}}
+{{sl/model-list}}
+{{/}}
+{{#sl/card}}Explore{{|}}
+{{#sl/row}}Context{{|}}Required to chat{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Tools{{|}}Search, read, use a browser, run commands{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{#sl/row}}Planner, Memory, Instructions, Logs and Skills{{|}}Install the plugins you need{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Browse</button>
+{{/}}
+{{/}}
+{{sl/model-actions}}
+{{/}}
+
+<!-- board/sl-detail -->
+{{#sl/settings}}
+<button class="sl-nav-row">
+{{icon/settings}}
+<span>Appearance</span>
+</button>
+<button class="sl-nav-row">
+{{icon/circle-user-round}}
+<span>Accounts</span>
+</button>
+<button class="sl-nav-row">
+{{icon/plug-2}}
+<span>Models</span>
+</button>
+<button class="sl-nav-row" aria-current="page">
+{{icon/puzzle}}
+<span>Plugins</span>
+</button>
+<button class="sl-nav-row">
+{{icon/shield-check-2}}
+<span>Permissions</span>
+</button>
+{{|}}
+{{sl/browse-head}}
+<a href="#" class="sl-link">Marketplace › Tools</a>
+{{sl/plugin-identity}}
+<p class="sl-description">Searches and reads the web.</p>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install</button>
+{{sl/access}}
+{{sl/web-declarations}}
+{{#sl/card}}Package{{|}}
+{{#sl/row}}Version{{|}}1.0.0 · requires JAI 0.1 or later{{|}}
+{{/}}
+{{#sl/row}}Publisher{{|}}JAI · Unverified{{|}}
+{{/}}
+{{#sl/row}}Where{{|}}Mac{{|}}
+{{/}}
+{{/}}
+{{/}}
+
+<!-- board/sl-activity -->
+{{#sl/settings}}
+<button class="sl-nav-row">
+{{icon/settings}}
+<span>Appearance</span>
+</button>
+<button class="sl-nav-row">
+{{icon/circle-user-round}}
+<span>Accounts</span>
+</button>
+<button class="sl-nav-row">
+{{icon/plug-2}}
+<span>Models</span>
+</button>
+<button class="sl-nav-row" aria-current="page">
+{{icon/puzzle}}
+<span>Plugins</span>
+</button>
+<button class="sl-nav-row">
+{{icon/shield-check-2}}
+<span>Permissions</span>
+</button>
+{{|}}
+{{sl/activity-head}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugin activity" placeholder="Search plugin activity" value="" class="{{look/input-group-control-base-2}}">
+</div>
+{{#sl/card}}Today{{|}}
+{{#sl/row}}Web updated{{|}}10:30 · 1.1.0 · approved widening{{|}}
+<a href="#" class="sl-link">Details</a>
+{{/}}
+{{#sl/row}}Browser stopped{{|}}10:24 · unavailable{{|}}
+<a href="#" class="sl-link">Details</a>
+{{/}}
+{{#sl/row}}Starter Pack installed{{|}}09:52 · 7 plugins{{|}}
+<a href="#" class="sl-link">Details</a>
+{{/}}
+{{/}}
+{{#sl/card}}Activity for Web{{|}}
+{{#sl/row}}Search request{{|}}10:31 · Allowed · user approved{{|}}
+<a href="#" class="sl-link">Details</a>
+{{/}}
+{{#sl/row}}Host access changed{{|}}10:30 · new declarations approved{{|}}
+<a href="#" class="sl-link">Details</a>
+{{/}}
+{{/}}
+{{/}}
+
+<!-- board/sl-activity-parts -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">No activity</figcaption>
+{{#sl/sheet}}Activity{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Nothing recorded yet</strong>
+<p>Plugin installs and permission decisions will appear here.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Review activity details</figcaption>
+{{#sl/sheet}}Web · Access decision{{|}}
+{{#sl/row}}10:31{{|}}Search request · Allowed{{|}}
+{{/}}
+{{#sl/row}}Source{{|}}Chat: Sample research{{|}}
+{{/}}
+{{#sl/row}}Operation{{|}}Search{{|}}
+{{/}}
+{{#sl/row}}Decision{{|}}Approved by you · sensitive values hidden{{|}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Marketplace offline</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Can’t reach the Marketplace</strong>
+<p>Last checked today at 10:30. New installs require current verification.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Retry</button>
+</div>
+{{sl/model-actions}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Search no results</figcaption>
+{{#sl/sheet}}Marketplace{{|}}
+<div data-slot="input-group" role="group" class="{{look/input-group-base-7}}">
+{{common/input-group-addon}}
+<input data-slot="input-group-control" aria-label="Search plugins and packs" placeholder="Search plugins and packs" value="moon journal import" class="{{look/input-group-control-base-2}}">
+</div>
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>No matching plugins</strong>
+<p>Try a different name or clear the search.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Clear Search</button>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+</div>

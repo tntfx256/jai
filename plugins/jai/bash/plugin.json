@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bash",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/bash",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Bash",
+      "line": "Run commands on this Mac",
+      "publisher": "JAI",
+      "kinds": [
+        "tool"
+      ],
+      "choices": [
+        {
+          "kind": "tool",
+          "tag": "mac-bash@2"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [
+        "/bin/bash"
+      ],
+      "operations": [
+        {
+          "id": "native.shell",
+          "effect": "change",
+          "default": "ask",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

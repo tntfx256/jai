@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
+import { lstat, readdir, readFile, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
+import { digestFile, rejectEmbeddedArchive, verifyCleanPayload } from "./artifact-code.mjs";
+import { nestedCode } from "./mac-signing.mjs";
 
 // License expressions present in the reviewed desktop artifact. New expressions require review.
 const reviewedLicenses = new Set(["MIT", "ISC", "Apache-2.0", "0BSD"]);
@@ -9,18 +11,54 @@ const requireLicense = (name, license) => {
 };
 
 /** Inventory package metadata and license files in the actual packaged app. */
-export async function artifactInventory(app, { requireRenderer = false } = {}) {
+export async function artifactInventory(
+  app,
+  { requireRenderer = false, cleanSlate = false, allowFixture = false } = {},
+) {
   const root = path.resolve(app, "Contents");
   const files = [];
+  const links = [];
+  if (!(await lstat(root)).isDirectory())
+    throw Error("Expected a real artifact Contents directory");
+  const realRoot = await realpath(root);
+  if (cleanSlate) await nestedCode(path.resolve(app));
   async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const file = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(file);
       else if (entry.isFile()) files.push(file);
+      else if (entry.isSymbolicLink()) {
+        const target = await readlink(file);
+        const resolved = await realpath(file);
+        if (path.isAbsolute(target) || !resolved.startsWith(realRoot + path.sep))
+          throw Error(`Artifact link escapes bundle: ${path.relative(root, file)}`);
+        links.push({ path: path.relative(root, file), target });
+      } else throw Error(`Unexpected artifact entry: ${path.relative(root, file)}`);
     }
   }
   await walk(root);
   files.sort();
+  const content = [];
+  for (const file of files) {
+    const relative = path.relative(root, file);
+    if (cleanSlate) {
+      await rejectEmbeddedArchive(file, relative);
+      if (
+        !relative.startsWith("Resources/app/") &&
+        /\.(?:[cm]?js|ts|wasm|html|map)$/i.test(relative) &&
+        relative !== "Resources/LICENSES.chromium.html"
+      )
+        throw Error(`Unexpected executable content outside app payload: ${relative}`);
+    }
+    content.push({
+      path: relative,
+      sha256: await digestFile(file),
+      size: (await lstat(file)).size,
+    });
+  }
+  const code = cleanSlate
+    ? await verifyCleanPayload(path.join(root, "Resources/app"), { allowFixture })
+    : null;
   const licenses = files.filter((file) =>
     /(?:^|\/)(?:LICEN[CS]E(?:[._-].*)?|COPYING(?:[._-].*)?|COPYRIGHT(?:[._-].*)?|LICENSES\.chromium\.html|NOTICE(?:[._-].*)?|THIRD_PARTY_NOTICES\.md)$/i.test(
       file,
@@ -34,6 +72,10 @@ export async function artifactInventory(app, { requireRenderer = false } = {}) {
     if (typeof data.name !== "string" || typeof data.version !== "string")
       throw Error(`Invalid package metadata: ${file}`);
     const directory = path.dirname(file);
+    if (cleanSlate && !path.relative(root, directory).endsWith(`/node_modules/${data.name}`))
+      throw Error(
+        `Copied package identity does not match its path: ${path.relative(root, directory)}`,
+      );
     const notices = licenses.filter((notice) => path.dirname(notice) === directory);
     if (!data.name.startsWith("@jai/") && !data.name.startsWith("@tntfx/jai-")) {
       if (!notices.length) throw Error(`Missing package license: ${data.name}`);
@@ -88,5 +130,13 @@ export async function artifactInventory(app, { requireRenderer = false } = {}) {
       notices: ["Resources/LICENSE.electron", "Resources/LICENSES.chromium.html"],
     };
   }
-  return { packages, renderer, electron, licenses: assets };
+  return {
+    packages,
+    renderer,
+    electron,
+    licenses: assets,
+    content,
+    links: links.sort((a, b) => a.path.localeCompare(b.path)),
+    code,
+  };
 }

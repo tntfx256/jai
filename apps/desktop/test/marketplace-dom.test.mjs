@@ -1,0 +1,544 @@
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { stop as stopEsbuild } from "esbuild";
+import React from "react";
+import dom from "./fixtures/dom.mjs";
+import { load } from "./fixtures/renderer-load.mjs";
+import { declarationChanges } from "../src/plugin-marketplace.ts";
+const { MarketplaceSetup, MarketplaceReviewDialog, useMarketplace, SettingsDialog } = await load(
+  "Marketplace",
+  "useMarketplace",
+  "SettingsDialog",
+);
+await stopEsbuild();
+after(() => dom.close());
+const h = React.createElement,
+  doc = dom.document;
+const button = (name, within = doc) =>
+  [...within.querySelectorAll("button")].find((item) => item.textContent.trim() === name);
+const press = async (name, within = doc) => {
+  const target = button(name, within);
+  assert.ok(Boolean(target), `button ${name}`);
+  await dom.click(target);
+  await dom.settle();
+};
+const popup = (title) =>
+  [...doc.querySelectorAll('[data-slot="dialog-content"]')].find(
+    (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === title,
+  );
+const entry = (id, kind = "plugin") => ({
+  id,
+  kind,
+  publisher: "JAI",
+  version: "1.0.0",
+  sha256: (
+    { "jai/openrouter": "a", "jai/context": "b", "jai/web": "c", "jai/starter": "d" }[id] ?? "e"
+  ).repeat(64),
+  size: 4000,
+});
+const manifest = (id) => ({
+  id,
+  version: "1.0.0",
+  apiVersion: "^1.0.0",
+  label: { "jai/openrouter": "OpenRouter", "jai/context": "Context", "jai/web": "Web" }[id],
+  line: "Fixture manifest",
+  publisher: "JAI",
+  kinds: [id === "jai/openrouter" ? "provider" : id === "jai/context" ? "context" : "tool"],
+  choices: id === "jai/context" ? [{ kind: "context", tag: "context@1" }] : [],
+  routes: [],
+  operations: [{ id: "native.test", effect: "read", default: "ask", overrides: {} }],
+  hosts: ["fixture.example"],
+  programs: [],
+  settings: id === "jai/web" ? [{ id: "tavily", type: "secret", packSettable: false }] : [],
+  things: [],
+  accountPrefix: null,
+  where: "mac",
+  entry: "io.tntfx.jai/entry.mjs",
+  assets: [],
+  migrations: [],
+});
+const installedDetails = {
+  ownerLabels: [],
+  reapprovalRequired: false,
+  linkedChanged: false,
+  withdrawalReason: null,
+};
+const reviewDetails = {
+  previousOwners: [],
+  ownerLabels: [],
+  previousHash: null,
+  previousSource: null,
+  approvalReset: false,
+  firstPublisher: false,
+  declarationChanges: [],
+  previousArtifact: null,
+  currentArtifact: null,
+  rotated: false,
+};
+const reviewSummary = {
+  changes: [],
+  packs: [],
+  setupChanges: [],
+  warnings: [],
+  personalList: false,
+  deleteData: [],
+  deletionTargets: [],
+};
+function fixture({
+  initial = [],
+  deepLink = null,
+  connected = false,
+  updates = [],
+  activity = [],
+  shared = false,
+} = {}) {
+  let lineages = initial.map((id) => ({
+      ...installedDetails,
+      lineage: `lineage-${id}`,
+      id,
+      status: "ready",
+      desired: "on",
+      owners: shared && id === "jai/web" ? ["user", "pack-1"] : [],
+      ownerLabels:
+        shared && id === "jai/web"
+          ? [
+              { id: "user", label: "You" },
+              { id: "pack-1", label: "Starter Pack" },
+            ]
+          : [],
+      manifest: manifest(id),
+      version: "1.0.0",
+      source: "marketplace",
+      metadataStale: false,
+      hash: entry(id).sha256,
+    })),
+    pending = null,
+    sequence = 0,
+    retained = [];
+  let contextReady = initial.includes("jai/context"),
+    modelReady = connected;
+  const calls = [],
+    catalog = [
+      entry("jai/openrouter"),
+      entry("jai/context"),
+      entry("jai/web"),
+      entry("jai/starter", "pack"),
+    ].map((entry) => updates.find((item) => item.entry.id === entry.id)?.entry ?? entry);
+  const api = {
+    readiness: async () => ({
+      modelsConnected: modelReady,
+      contextReady,
+      requiredReady: modelReady && contextReady,
+      settingsRevision: "settings-1",
+    }),
+    list: async () => ({
+      revision: 1,
+      lineages,
+      packs: [],
+      updates,
+      activity,
+      retained,
+      rollbackAvailable: false,
+    }),
+    refresh: async () => ({ catalog, indexError: null, updates: [] }),
+    prepare: async (selected) => {
+      calls.push(["prepare", selected]);
+      const exact = catalog.find((item) => item.id === selected.id);
+      assert.equal(exact.sha256, selected.sha256);
+      const token = `token-${++sequence}`;
+      pending = { token, id: selected.id, kind: "install" };
+      return {
+        ...reviewSummary,
+        token,
+        expiresAt: Date.now() + 300000,
+        plugins: [
+          {
+            ...reviewDetails,
+            lineage: `lineage-${selected.id}`,
+            id: selected.id,
+            previous: null,
+            current: manifest(selected.id),
+            hash: selected.sha256,
+            desired: "on",
+            source: "marketplace",
+            owners: [],
+          },
+        ],
+      };
+    },
+    approve: async (token) => {
+      calls.push(["approve", token]);
+      assert.equal(token, pending.token);
+      if (pending.kind === "install") {
+        const id = pending.id;
+        lineages = [
+          ...lineages,
+          {
+            ...installedDetails,
+            lineage: `lineage-${id}`,
+            id,
+            status: "ready",
+            desired: "on",
+            owners: [],
+            manifest: manifest(id),
+            version: "1.0.0",
+            source: "marketplace",
+            metadataStale: false,
+            hash: entry(id).sha256,
+          },
+        ];
+        if (id === "jai/context") contextReady = true;
+      } else if (pending.kind === "remove") {
+        const plugin = lineages.find((item) => item.lineage === pending.target);
+        retained = [...retained, { lineage: plugin.lineage, id: plugin.id, local: false }];
+        lineages = lineages.filter((item) => item.lineage !== pending.target);
+      } else if (pending.kind === "delete-data") {
+        retained = retained.filter((item) => item.lineage !== pending.target);
+      }
+      pending = null;
+    },
+    cancel: async (token) => {
+      calls.push(["cancel", token]);
+      pending = null;
+    },
+    local: async (request) => {
+      calls.push(["local", request]);
+      return null;
+    },
+    lifecycle: async (request) => {
+      calls.push(["lifecycle", request]);
+      const plugin = lineages.find((item) => item.lineage === request.target);
+      pending = { token: `token-${++sequence}`, kind: request.kind, target: request.target };
+      return {
+        ...reviewSummary,
+        token: pending.token,
+        expiresAt: Date.now() + 300000,
+        warnings:
+          request.kind === "delete-data" ? ["Permanently delete retained private data."] : [],
+        deleteData:
+          request.kind === "delete-data"
+            ? [retained.find((item) => item.lineage === request.target).id]
+            : [],
+        deletionTargets:
+          request.kind === "delete-data"
+            ? retained.filter((item) => item.lineage === request.target)
+            : [],
+        plugins: plugin
+          ? [
+              {
+                ...reviewDetails,
+                ...plugin,
+                previous: plugin.manifest,
+                current: request.kind === "remove" ? null : plugin.manifest,
+                previousOwners: plugin.owners,
+                owners:
+                  request.kind === "remove-direct"
+                    ? plugin.owners.filter((owner) => owner !== "user")
+                    : request.kind === "remove"
+                      ? []
+                      : plugin.owners,
+                previousHash: plugin.hash,
+                previousSource: plugin.source,
+              },
+            ]
+          : [],
+      };
+    },
+    intent: async () => {
+      const next = deepLink;
+      deepLink = null;
+      return next;
+    },
+    intentClosed: async (id) => {
+      calls.push(["intentClosed", id]);
+      return true;
+    },
+    modelSetting: async ({ lineage, setting }) => {
+      calls.push(["model", lineage, setting.kind, setting.key]);
+      if (setting.kind === "connection") return { mode: "key" };
+      if (setting.kind === "status")
+        return [{ id: "openrouter", status: modelReady ? "connected" : "signed-out" }];
+      if (setting.kind === "listAccounts") return [];
+      if (setting.kind === "saveKey") modelReady = true;
+    },
+    toolSetting: async (request) => {
+      calls.push(["secret", request]);
+    },
+    choice: async (request) => {
+      calls.push(["choice", request]);
+      contextReady = true;
+    },
+  };
+  return { api, calls };
+}
+function Harness({ api, settings = false }) {
+  const market = useMarketplace(api);
+  const legacy = { providerStatus: async () => [], permissions: {} };
+  return market.enabled
+    ? h(
+        React.Fragment,
+        null,
+        settings
+          ? h(SettingsDialog, {
+              open: true,
+              onClose() {},
+              api: legacy,
+              marketplace: market,
+              initialSection: "plugins",
+              preview: true,
+            })
+          : h(MarketplaceSetup, { market }),
+        h(MarketplaceReviewDialog, { market }),
+      )
+    : h("span", null, "Preview");
+}
+
+test("first launch reviews exact catalogue pin, cancels safely, connects provider and installs required Context", async (t) => {
+  const f = fixture(),
+    view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(doc.body.textContent.includes("Connect a provider"));
+  assert.equal(button("Start Chatting").disabled, true);
+  await press("Install");
+  assert.equal(f.calls.filter((call) => call[0] === "approve").length, 0);
+  assert.ok(popup("Install OpenRouter").textContent.includes("Runs with your access"));
+  assert.ok(popup("Install OpenRouter").textContent.includes("fixture.example"));
+  await press("Cancel", popup("Install OpenRouter"));
+  assert.deepEqual(f.calls.at(-1), ["cancel", "token-1"]);
+  await press("Install");
+  await press("Install", popup("Install OpenRouter"));
+  assert.deepEqual(
+    f.calls.find((call) => call[0] === "approve"),
+    ["approve", "token-2"],
+  );
+  await press("Connect");
+  const field = doc.querySelector('input[aria-label="OpenRouter API key"]');
+  assert.ok(Boolean(field));
+  assert.equal(field.type, "password");
+  await dom.type(field, "synthetic-key");
+  await press("Connect", popup("Connect OpenRouter"));
+  assert.ok(
+    f.calls.some(
+      (call) => call[0] === "model" && call[2] === "saveKey" && call[3] === "synthetic-key",
+    ),
+  );
+  await press("Close", popup("Manage OpenRouter"));
+  assert.ok(doc.body.textContent.includes("Install Context"));
+  assert.equal(button("Start Chatting").disabled, true);
+  await press("Install");
+  await press("Install", popup("Install Context"));
+  assert.equal(button("Start Chatting").disabled, false);
+  await press("Start Chatting");
+  assert.equal(Boolean(popup("Marketplace")), false);
+});
+
+test("deep link asks for review before preparing and acknowledges a cancelled sheet", async (t) => {
+  const f = fixture({
+      initial: ["jai/openrouter", "jai/context"],
+      connected: true,
+      deepLink: { requestId: "intent-fixture", kind: "plugin", id: "jai/web" },
+    }),
+    view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(doc.body.textContent.includes("Opened from Marketplace"));
+  assert.equal(
+    f.calls.some((call) => call[0] === "prepare"),
+    false,
+  );
+  await press("Review");
+  assert.ok(popup("Install Web").textContent.includes("Opened from Marketplace"));
+  await press("Cancel", popup("Install Web"));
+  assert.ok(f.calls.some((call) => call[0] === "intentClosed" && call[1] === "intent-fixture"));
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+});
+
+test("installed Settings exposes protected tool secret and explicit lifecycle review", async (t) => {
+  const f = fixture({ initial: ["jai/web", "jai/openrouter", "jai/context"], connected: true }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(doc.body.textContent.includes("Installed plugins"));
+  await press("Manage");
+  const field = doc.querySelector('input[aria-label="tavily key"]');
+  assert.ok(Boolean(field));
+  assert.equal(field.value, "");
+  await dom.type(field, "fixture-tavily");
+  await press("Save Key", popup("Web"));
+  assert.equal(field.value, "");
+  assert.ok(f.calls.some((call) => call[0] === "secret" && call[1].value === "fixture-tavily"));
+  await press("Turn Off", popup("Web"));
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+  assert.ok(Boolean(popup("Turn off plugin?")));
+  await press("Cancel", popup("Turn off plugin?"));
+});
+
+test("removal keeps private data until the person separately confirms deletion", async (t) => {
+  const f = fixture({ initial: ["jai/web", "jai/openrouter", "jai/context"], connected: true }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Manage");
+  await press("Remove", popup("Web"));
+  const sheet = popup("Remove plugin?");
+  assert.ok(sheet.textContent.includes("Data is kept by default"));
+  const checkbox = sheet.querySelector('input[type="checkbox"]');
+  assert.equal(checkbox.checked, false);
+  await dom.click(checkbox);
+  await press("Remove", sheet);
+  assert.ok(popup("Delete private plugin data?").textContent.includes("This cannot be undone"));
+  assert.deepEqual(
+    f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
+    ["token-1"],
+  );
+  await press("Delete Data", popup("Delete private plugin data?"));
+  assert.deepEqual(
+    f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
+    ["token-1", "token-2"],
+  );
+});
+
+test("shared ownership, delayed update and durable activity use the host's review facts", async (t) => {
+  const update = {
+    kind: "plugin",
+    lineage: "lineage-jai/web",
+    entry: { ...entry("jai/web"), version: "2.0.0", sha256: "f".repeat(64) },
+    firstObserved: 0,
+    badge: true,
+    identityChanged: false,
+  };
+  const f = fixture({
+      initial: ["jai/web", "jai/openrouter", "jai/context"],
+      connected: true,
+      shared: true,
+      updates: [update],
+      activity: [
+        {
+          id: "permission:1",
+          at: 1,
+          label: "Web",
+          action: "Search request: allowed",
+          detail: "Ask · Allow once",
+        },
+      ],
+    }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(doc.body.textContent.includes("Update available"));
+  await press("Manage");
+  assert.ok(popup("Web").textContent.includes("Starter Pack"));
+  await press("Remove My Copy", popup("Web"));
+  assert.ok(
+    popup("Remove your separate installation?").textContent.includes("Shared installation"),
+  );
+  assert.equal(
+    Boolean(popup("Remove your separate installation?").querySelector('input[type="checkbox"]')),
+    false,
+  );
+  await press("Cancel", popup("Remove your separate installation?"));
+  await press("Activity");
+  assert.ok(doc.body.textContent.includes("Search request: allowed"));
+  await press("Details");
+  assert.ok(popup("Web · Activity").textContent.includes("Ask · Allow once"));
+});
+
+test("Import Plugin selects verified offline files, while Advanced explicitly offers Local import", async (t) => {
+  const f = fixture();
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Import Plugin…");
+  assert.deepEqual(
+    f.calls.find((call) => call[0] === "local"),
+    ["local", { mode: "offline", linked: false }],
+  );
+  await press("Advanced");
+  await press("Import Local Plugin…");
+  assert.deepEqual(f.calls.filter((call) => call[0] === "local").at(-1), [
+    "local",
+    { mode: "archive", linked: false },
+  ]);
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+});
+
+test("update sheet shows the host-approved before/after access and reset before installation", async (t) => {
+  const updated = { ...entry("jai/web"), version: "2.0.0", sha256: "f".repeat(64) };
+  const f = fixture({
+    initial: ["jai/web", "jai/openrouter", "jai/context"],
+    connected: true,
+    updates: [
+      {
+        kind: "plugin",
+        lineage: "lineage-jai/web",
+        entry: updated,
+        firstObserved: 0,
+        badge: true,
+        identityChanged: false,
+      },
+    ],
+  });
+  const previousPrepare = f.api.prepare;
+  f.api.prepare = async (selection) => {
+    const review = await previousPrepare(selection);
+    const operation = {
+      id: "native.test",
+      effect: "read",
+      default: "deny",
+      overrides: { ask: "allow", planner: "deny" },
+    };
+    const previous = { ...manifest("jai/web"), operations: [operation] };
+    const current = {
+      ...previous,
+      version: "2.0.0",
+      hosts: ["fixture.example", "downloads.example"],
+      operations: [{ ...operation, overrides: { ask: "allow" } }],
+    };
+    const changes = declarationChanges(previous, current);
+    assert.equal(changes.find((change) => change.label === "Operations").widened, true);
+    review.plugins = [
+      {
+        ...review.plugins[0],
+        previous,
+        current,
+        previousHash: entry("jai/web").sha256,
+        approvalReset: true,
+        declarationChanges: changes,
+      },
+    ];
+    review.setupChanges = [{ label: "Selected Context", before: "None", after: "Context" }];
+    return review;
+  };
+  const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Manage");
+  await press("Review Update", popup("Web"));
+  const sheet = popup("Update Web");
+  for (const text of [
+    "This plugin is asking for more access",
+    "Previous approvals",
+    "Operations · More access",
+    "planner: deny",
+    "Before: fixture.example",
+    "After: fixture.example, downloads.example",
+    "1.0.0 → 2.0.0",
+    "Changes to your setup",
+  ])
+    assert.ok(sheet.textContent.includes(text), text);
+  assert.equal(
+    f.calls.some((call) => call[0] === "approve"),
+    false,
+  );
+  await press("Cancel", sheet);
+});

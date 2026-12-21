@@ -125,11 +125,11 @@ const JUDGE = String.raw`
  * not-visible, disabled, offscreen or covered (`by` is what covers it, as `tag#id "text"`).
  * An element in a frame is checked with CHECK_CLICK and placed by the driver (the frame's own geometry is the frame's, not the page's).
  */
-export const PREPARE_CLICK = String.raw`function () {
+export const PREPARE_CLICK = String.raw`function (scroll) {
   /*jai:prepareClick*/
   ${JUDGE}
   ${CLICK_CHECKS}
-  el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  if (scroll !== false) el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
   var rect = null;
   var rects = el.getClientRects();
   for (var i = 0; i < rects.length; i++)
@@ -301,6 +301,78 @@ export const JUDGE_HIT = String.raw`function (target) {
 }`;
 
 /**
+ * Captures evidence that Chromium actually routed the agent's move to this element. DOM hit tests
+ * alone do not observe the compositor's input routing. The CDP move carries a unique timestamp
+ * in the future, so physical input cannot serve as its receipt before that time.
+ */
+export const ARM_MOVE = String.raw`function (stamp, x, y) {
+  /*jai:armMove*/
+  var el = this;
+  if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+  var key = Symbol.for("jai.moveProbe");
+  var probes = globalThis[key] || (globalThis[key] = new WeakMap());
+  var old = probes.get(el);
+  if (old && old.stamp > stamp) return false;
+  if (old) old.stop();
+  var win = el.ownerDocument.defaultView;
+  var root = el.getRootNode();
+  var places = root && root !== el.ownerDocument ? [win, root] : [win];
+  var labels = el.labels ? Array.prototype.slice.call(el.labels) : [];
+  var around = el.closest ? el.closest("label") : null;
+  if (around && labels.indexOf(around) < 0) labels.push(around);
+  var timer;
+  var state = {
+    stamp: stamp,
+    received: false,
+    ambiguous: false,
+    stop: function () {
+      win.clearTimeout(timer);
+      for (var i = 0; i < places.length; i++) {
+        places[i].removeEventListener("pointermove", on, true);
+        places[i].removeEventListener("mousemove", on, true);
+      }
+      if (probes.get(el) === state) probes.delete(el);
+    },
+  };
+  function on(event) {
+    if (!event.isTrusted) return;
+    // A closed shadow root conceals its path outside the root; its own listener checks it.
+    var path = event.composedPath();
+    if (root !== el.ownerDocument && event.currentTarget === win && root.host &&
+        path.indexOf(root.host) >= 0 && path.indexOf(el) < 0) return;
+    if (win.performance.timeOrigin + win.performance.now() >= stamp - 10 ||
+        Math.abs(win.performance.timeOrigin + event.timeStamp - stamp) > 2 ||
+        Math.abs(event.clientX - x) > 1 || Math.abs(event.clientY - y) > 1 ||
+        event.buttons !== 0) {
+      state.ambiguous = true;
+      return;
+    }
+    if (path.indexOf(el) >= 0 || labels.some(function (label) { return path.indexOf(label) >= 0; }))
+      state.received = true;
+    else state.ambiguous = true;
+  }
+  for (var i = 0; i < places.length; i++) {
+    places[i].addEventListener("pointermove", on, true);
+    places[i].addEventListener("mousemove", on, true);
+  }
+  probes.set(el, state);
+  // A cancelled call may not send any more CDP commands. Expire its capture listener in its world.
+  timer = win.setTimeout(state.stop, 1000);
+  return true;
+}`;
+
+/** Read the one move probe and optionally dispose it. An absent probe never proves routing. */
+export const MOVE_RECEIVED = String.raw`function (stamp, consume) {
+  /*jai:moveReceived*/
+  var probes = globalThis[Symbol.for("jai.moveProbe")];
+  var state = probes && probes.get(this);
+  if (!state || state.stamp !== stamp) return { received: false, ambiguous: true };
+  var result = { received: state.received, ambiguous: state.ambiguous };
+  if (consume) state.stop();
+  return result;
+}`;
+
+/**
  * Before a click is sent: listens, in this isolated world (the page's own scripts cannot see it), for the real press of a pointer on
  * the element or on a label of it, and remembers whether one came. Only a trusted event (one the browser made from input, not one a
  * script dispatched) counts. The listeners are in the capture phase, on the element's window and on its root node when that is a
@@ -310,13 +382,14 @@ export const JUDGE_HIT = String.raw`function (target) {
  * the same element replaces the first.
  * Returns true when it is armed, false when the element is not on the page any more.
  */
-export const ARM_CLICK = String.raw`function () {
+export const ARM_CLICK = String.raw`function (stamp) {
   /*jai:armClick*/
   var el = this;
   if (!el || el.nodeType !== 1 || !el.isConnected) return false;
   var key = Symbol.for("jai.clickProbe");
   var probes = globalThis[key] || (globalThis[key] = new WeakMap());
   var old = probes.get(el);
+  if (old && old.stamp > stamp) return false;
   if (old) old.stop();
   var win = el.ownerDocument.defaultView;
   var labels = el.labels ? Array.prototype.slice.call(el.labels) : [];
@@ -325,13 +398,17 @@ export const ARM_CLICK = String.raw`function () {
   var places = [win];
   var root = el.getRootNode ? el.getRootNode() : null;
   if (root && root !== el.ownerDocument && places.indexOf(root) < 0) places.push(root);
+  var timer;
   var state = {
+    stamp: stamp,
     received: false,
     stop: function () {
+      win.clearTimeout(timer);
       for (var i = 0; i < places.length; i++) {
         places[i].removeEventListener("pointerdown", on, true);
         places[i].removeEventListener("mousedown", on, true);
       }
+      if (probes.get(el) === state) probes.delete(el);
     },
   };
   function on(event) {
@@ -345,17 +422,18 @@ export const ARM_CLICK = String.raw`function () {
     places[i].addEventListener("mousedown", on, true);
   }
   probes.set(el, state);
+  timer = win.setTimeout(state.stop, 3000);
   return true;
 }`;
 
 /**
  * After a click was sent: did the element (or a label of it) get the press? Stops listening. Returns `{ received }`.
  */
-export const CLICK_RECEIVED = String.raw`function () {
+export const CLICK_RECEIVED = String.raw`function (stamp) {
   /*jai:clickReceived*/
   var probes = globalThis[Symbol.for("jai.clickProbe")];
   var state = probes && probes.get(this);
-  if (!state) return { received: false };
+  if (!state || state.stamp !== stamp) return { received: false };
   state.stop();
   probes.delete(this);
   return { received: state.received };

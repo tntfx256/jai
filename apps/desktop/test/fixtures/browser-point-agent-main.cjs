@@ -105,24 +105,95 @@ app.whenReady().then(async () => {
     };
     if (!tap) result.read.body = read.body;
     const before = picked().length;
-    const sentBefore = h.commands.length;
+    const debug = contents().debugger;
+    const send = debug.sendCommand.bind(debug);
+    const dispatchAck = Promise.withResolvers();
+    const inputAck = Promise.withResolvers();
+    const restoreAck = Promise.withResolvers();
+    let delivered = 0;
+    let dispatchPending = 0;
+    let restoring = false;
+    let restored = false;
+    // Hold the genuine CDP gesture before dispatch and its acknowledgements after dispatch.
+    // A person-first click at the exact agent coordinate and concurrent different-coordinate
+    // input are delivered to the actual native cover, never to the underlying page.
+    debug.sendCommand = (method, params, ...rest) => {
+      if (
+        method === "Input.dispatchMouseEvent" &&
+        (params.type === "mousePressed" || params.type === "mouseReleased") &&
+        delivered < 2
+      ) {
+        dispatchPending++;
+        return dispatchAck.promise
+          .then(() => send(method, params, ...rest))
+          .then(async (value) => {
+            delivered++;
+            await inputAck.promise;
+            return value;
+          });
+      }
+      const sent = send(method, params, ...rest);
+      if (method === "Overlay.enable" && delivered === 2 && !restored) {
+        return sent.then(async (value) => {
+          restoring = true;
+          await restoreAck.promise;
+          return value;
+        });
+      }
+      if (method === "Overlay.setInspectMode" && params.mode === "searchForNode" && restoring) {
+        return sent.then((value) => {
+          restored = true;
+          return value;
+        });
+      }
+      return sent;
+    };
+    const physicalClick = async (x, y) => {
+      const shield = h.viewHost.inputShield();
+      if (!shield || !shield.getVisible() || !h.pane().contentView.children.includes(shield))
+        throw Error("the native input shield is not covering the page");
+      const pageBounds = manager.viewOf(tabId).getBounds();
+      if (JSON.stringify(shield.getBounds()) !== JSON.stringify(pageBounds))
+        throw Error("input shield differs from the page bounds");
+      const children = h.pane().contentView.children;
+      if (children.indexOf(shield) <= children.indexOf(manager.viewOf(tabId)))
+        throw Error("input shield is not above the page");
+      shield.webContents.sendInputEvent({
+        type: "mouseDown",
+        x,
+        y,
+        button: "left",
+        clickCount: 1,
+      });
+      shield.webContents.sendInputEvent({ type: "mouseUp", x, y, button: "left", clickCount: 1 });
+      await wait(100);
+      return contents().executeJavaScript("window.buys ?? 0");
+    };
     const clicking = tap ? call.click({ n: Number(tap[1]) }) : Promise.resolve(null);
-    // The person presses Buy just after the agent's press, while the inspector has let go of the mouse for the agent: their press is
-    // dropped, neither a pick nor a press of Buy.
-    await h.until(
-      () =>
-        h.commands
-          .slice(sentBefore)
-          .some(
-            (c) => c.method === "Input.dispatchMouseEvent" && c.params?.type === "mouseReleased",
-          ),
-      5000,
-    );
-    contents().sendInputEvent({ type: "mouseDown", x: 300, y: 120, button: "left", clickCount: 1 });
-    contents().sendInputEvent({ type: "mouseUp", x: 300, y: 120, button: "left", clickCount: 1 });
-    const clicked = await clicking;
-    await wait(100);
-    result.buysInPause = await contents().executeJavaScript("window.buys ?? 0");
+    let clicked;
+    try {
+      if (!(await h.until(() => dispatchPending === 2, 5000)))
+        throw new Error("agent input not queued");
+      await physicalClick(100, 120);
+      result.beforeAgentTitle = title();
+      dispatchAck.resolve();
+      if (!(await h.until(() => delivered === 2, 5000)))
+        throw new Error("agent input not delivered");
+      result.buysInPause = await physicalClick(300, 120);
+      inputAck.resolve();
+      // The inspector is restoring, but the host has not yet received the enable acknowledgement.
+      if (!(await h.until(() => restoring, 5000))) throw new Error("inspector did not restore");
+      result.buysInRestore = await physicalClick(300, 120);
+      restoreAck.resolve();
+      clicked = await clicking;
+      if (!(await h.until(() => restored, 5000)))
+        throw new Error("inspector restore not delivered");
+    } finally {
+      dispatchAck.resolve();
+      inputAck.resolve();
+      restoreAck.resolve();
+      debug.sendCommand = send;
+    }
     result.agentClick = {
       outcome: clicked?.outcome,
       isError: clicked?.isError ?? false,

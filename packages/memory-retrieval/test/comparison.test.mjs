@@ -106,7 +106,8 @@ test("explicit one-hop links compete with flat ranking on identical candidates u
     graph.hits.map((h) => h.attribution),
     ["decision", "follow-up"],
   );
-  const unlinked = [{ hits: hits.map(({ links: _, ...hit }) => hit), truncated: false }];
+  // eslint-disable-next-line no-unused-vars -- Remove only the links for the flat-ranking comparison.
+  const unlinked = [{ hits: hits.map(({ links, ...hit }) => hit), truncated: false }];
   assert.deepEqual(rankEvidence("launch", unlinked, { ...options, graph: true }), flat);
   t.diagnostic(
     `Required evidence: flat 1/2, graph 2/2; ${Buffer.byteLength(JSON.stringify(flat))} vs ${Buffer.byteLength(JSON.stringify(graph))} bytes; same 3 input candidates, no model calls.`,

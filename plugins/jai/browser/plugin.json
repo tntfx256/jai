@@ -1,0 +1,54 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "browser",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/browser",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Browser",
+      "line": "Use pages in the browser pane",
+      "publisher": "JAI",
+      "kinds": [
+        "tool"
+      ],
+      "choices": [
+        {
+          "kind": "tool",
+          "tag": "jai-browser@1"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [
+        {
+          "id": "native.browser",
+          "effect": "reaches-others",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "native.browserPaths",
+          "effect": "read",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "native.browserPicture",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

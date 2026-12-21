@@ -76,7 +76,8 @@ export async function rename(from: string, to: string): Promise<void> {
   }
   if (!dirs.has(from)) throw fail("ENOENT", from);
   for (const map of [dirs, files] as Map<string, unknown>[])
-    for (const [path, value] of [...map])
+    // Moving directory entries mutates the map, so iterate its original entries.
+    for (const [path, value] of Array.from(map))
       if (path === from || path.startsWith(`${from}/`)) {
         map.delete(path);
         map.set(to + path.slice(from.length), value);

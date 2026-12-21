@@ -1,0 +1,72 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "chatgpt",
+  "version": "1.0.0",
+  "description": "Connect your ChatGPT account and use the plan models available to it.",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/chatgpt",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "ChatGPT",
+      "line": "Connect your ChatGPT account",
+      "publisher": "JAI",
+      "kinds": ["provider"],
+      "choices": [],
+      "routes": ["codex"],
+      "accountPrefix": "codex",
+      "things": [],
+      "hosts": ["api.openai.com"],
+      "programs": ["/usr/bin/sips"],
+      "operations": [
+        {
+          "id": "provider.send",
+          "effect": "reaches-others",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.list",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.accounts",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.token",
+          "effect": "read",
+          "default": "allow",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.signIn",
+          "effect": "change",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.use",
+          "effect": "change",
+          "default": "ask",
+          "overrides": {}
+        },
+        {
+          "id": "chatgpt.signOut",
+          "effect": "delete",
+          "default": "ask",
+          "overrides": {}
+        }
+      ],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

@@ -134,6 +134,10 @@ import { agentCards, type ListedAgent } from "./agentCards";
 import { Spotlight } from "./Spotlight";
 import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
 import { SettingsDialog, type AppSettings, type ProviderSettingsAPI } from "./SettingsDialog";
+import { MarketplaceSetup, MarketplaceReviewDialog } from "./Marketplace";
+import { useMarketplace } from "./useMarketplace";
+import { InstalledCapabilitiesContext, useMarketplaceCapabilities } from "./InstalledCapabilities";
+import type { MarketplaceAPI } from "./marketplace-types";
 import { countWork } from "./Permissions";
 import {
   focusMessageField,
@@ -191,6 +195,7 @@ const readInspectorOpen = () => {
 };
 type Agent = ListedAgent;
 type API = Omit<ProviderSettingsAPI, "routes"> & {
+  marketplace?: MarketplaceAPI;
   /** The menu bar icon's Settings…: the window is shown, and this opens Settings. */
   onOpenSettings?(callback: () => void): () => void;
   /** Attach screen, and the menu bar icon's Ask About This Screen (docs/design/fullscreen-overlay.md). */
@@ -555,6 +560,14 @@ export function JaiApp() {
       setError(String((e as Error).message || e));
     }
   }, []);
+  const marketplace = useMarketplace(window.jai?.marketplace, refreshRoutes);
+  const capabilities = useMarketplaceCapabilities(marketplace, settings?.router);
+  React.useEffect(() => {
+    if (!capabilities.planner) {
+      setPlannerOpen(false);
+      setPlannerChat(null);
+    }
+  }, [capabilities.planner]);
   React.useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -749,8 +762,11 @@ export function JaiApp() {
   summariesRef.current = allSummaries;
   // A chat that was deleted gives up its page; Planner and Schedules are not chats.
   const pageExists = React.useCallback(
-    (group: string) => isPage(group) || summariesRef.current.some((c) => c.id === group),
-    [],
+    (group: string) =>
+      group === "page:planner"
+        ? capabilities.planner
+        : isPage(group) || summariesRef.current.some((c) => c.id === group),
+    [capabilities.planner],
   );
   /**
    * Reads a chat's transcript when it is not in the store (deduplicated there). A choice of the chat that is open already comes
@@ -1078,12 +1094,16 @@ export function JaiApp() {
   }, []);
   // A pane asked for from a card: shown once the Planner's page is up, in whichever layout the window is in.
   const [paneAsked, setPaneAsked] = React.useState(false);
-  const showPlannerPane = React.useCallback((pane: "calendar" | "todos") => {
-    setSchedulesView(null);
-    setPlannerOpen(true);
-    setPanes((all) => ({ ...all, planner: pane }));
-    setPaneAsked(true);
-  }, []);
+  const showPlannerPane = React.useCallback(
+    (pane: "calendar" | "todos") => {
+      if (!capabilities.planner) return;
+      setSchedulesView(null);
+      setPlannerOpen(true);
+      setPanes((all) => ({ ...all, planner: pane }));
+      setPaneAsked(true);
+    },
+    [capabilities.planner],
+  );
   const showPlanner = React.useCallback(
     (view: PlannerView, day: string) => {
       setPlannerAt({ view, day });
@@ -1362,12 +1382,20 @@ export function JaiApp() {
   const plannerActions = React.useMemo(
     () => ({
       openAccounts,
-      openFull: showPlanner,
-      openTodos: showPlannerTodos,
+      available: capabilities.planner,
+      openFull: capabilities.planner ? showPlanner : undefined,
+      openTodos: capabilities.planner ? showPlannerTodos : undefined,
       prefs: settings?.planner ?? NO_PREFS,
       setPrefs: setPlannerPrefs,
     }),
-    [openAccounts, showPlanner, showPlannerTodos, settings?.planner, setPlannerPrefs],
+    [
+      openAccounts,
+      showPlanner,
+      showPlannerTodos,
+      settings?.planner,
+      setPlannerPrefs,
+      capabilities.planner,
+    ],
   );
   // Add to Chat and Ask about it: the chat the card is in, else the Planner's own, whose page the panes are on.
   const askPlanner = React.useCallback(
@@ -1501,7 +1529,8 @@ export function JaiApp() {
   const hasAgents = chatAgents.length > 0 || archivedHere;
   const paneTabs = panesReady ? paneIds(hasBrowser).map((id) => paneTabById[id]) : [];
   // On the Planner's page the Calendar and Todos panes come first, and the pane on show is the page's own.
-  const dockTabs = plannerOpen ? [calendarTab, todosTab, ...paneTabs] : paneTabs;
+  const dockTabs =
+    plannerOpen && capabilities.planner ? [calendarTab, todosTab, ...paneTabs] : paneTabs;
   const paneKey = plannerOpen ? "planner" : active;
   const activePane = dockTabs.find((item) => item.id === panes[paneKey])?.id ?? dockTabs[0]?.id;
   const setPane = (id: string) => {
@@ -1973,7 +2002,7 @@ export function JaiApp() {
   const toasts = (
     <NotificationHost center={notifications.center} focusRequest={notificationFocus} />
   );
-  return (
+  const app = (
     <PlannerActionsContext.Provider value={plannerActions}>
       <PlannerEditing onAsk={askPlanner}>
         <GitHubRepoContext.Provider value={repo}>
@@ -2105,7 +2134,11 @@ export function JaiApp() {
                                         : active
                                   }
                                   id={scheduleChat ? schedulePane : (activePane ?? "agents")}
-                                  exists={paneGroupExists}
+                                  exists={(group) =>
+                                    group === "planner"
+                                      ? capabilities.planner
+                                      : paneGroupExists(group)
+                                  }
                                   fallback={
                                     <InspectorPane id="files" label="Files" flush>
                                       {null}
@@ -2276,13 +2309,15 @@ export function JaiApp() {
                                   active={schedulesView || plannerOpen ? "" : active}
                                   top={
                                     <div className="sc-entry-block">
-                                      <PlannerEntry
-                                        active={plannerOpen}
-                                        onClick={() => {
-                                          setSchedulesView(null);
-                                          setPlannerOpen(true);
-                                        }}
-                                      />
+                                      {capabilities.planner && (
+                                        <PlannerEntry
+                                          active={plannerOpen}
+                                          onClick={() => {
+                                            setSchedulesView(null);
+                                            setPlannerOpen(true);
+                                          }}
+                                        />
+                                      )}
                                       <SchedulesEntry
                                         active={
                                           schedulesView !== null ||
@@ -2378,6 +2413,7 @@ export function JaiApp() {
                                   dialog?.kind === "settings" ? dialog.section : undefined
                                 }
                                 api={window.jai}
+                                marketplace={marketplace.enabled ? marketplace : undefined}
                                 onProvidersChanged={refreshRoutes}
                                 onAutomaticChanged={setSettings}
                                 finalFocus={returnFocus}
@@ -2385,6 +2421,12 @@ export function JaiApp() {
                                   countWork(chatStore.getSummaries(), agentStore.all())
                                 }
                               />
+                              {marketplace.enabled && (
+                                <>
+                                  <MarketplaceSetup market={marketplace} />
+                                  <MarketplaceReviewDialog market={marketplace} />
+                                </>
+                              )}
                               <AttachmentPreviewDialog
                                 attachment={previewItem}
                                 onClose={closeAttachmentPreview}
@@ -2437,5 +2479,10 @@ export function JaiApp() {
         </GitHubRepoContext.Provider>
       </PlannerEditing>
     </PlannerActionsContext.Provider>
+  );
+  return (
+    <InstalledCapabilitiesContext.Provider value={capabilities}>
+      {app}
+    </InstalledCapabilitiesContext.Provider>
   );
 }

@@ -67,6 +67,26 @@ test(
     const bordered = clicks.frameBox.find(([id]) => id === "bordered");
     assert.equal(bordered[3], 15, "the frame has a 15 px border and padding");
 
+    const wrongRoute = r.wrongRoute;
+    assert.equal(wrongRoute.first.isError, undefined, wrongRoute.first.outcome);
+    assert.equal(wrongRoute.redirected, true);
+    assert.equal(wrongRoute.refusal.isError, true);
+    assert.match(wrongRoute.refusal.outcome, /no press was sent/);
+    assert.deepEqual(wrongRoute.input, ["mouseMoved"]);
+    assert.ok(
+      wrongRoute.events.cross.some(
+        (event) => event.type === "pointermove" || event.type === "mousemove",
+      ),
+      JSON.stringify(wrongRoute.events),
+    );
+    assert.ok(
+      Object.values(wrongRoute.events)
+        .flat()
+        .every((event) => !/(down|up)$/.test(event.type)),
+    );
+    assert.equal(wrongRoute.firstState.log, "button clicked;");
+    assert.equal(wrongRoute.secondState.log, "");
+
     // A click on a link that navigates its own frame is a click: the frame's new document says it landed, the page's stays.
     const link = r.link;
     assert.equal(link.click.isError, undefined, link.click.outcome);

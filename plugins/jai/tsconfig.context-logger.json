@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "noEmit": true,
+    "paths": { "@jai/plugin-api/*": ["../../packages/plugin-api/src/*.ts"] }
+  },
+  "include": ["context/entry.ts", "logger/entry.ts"]
+}

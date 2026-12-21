@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../accounts"
+    },
+    {
+      "path": "../chat-state"
+    },
+    {
+      "path": "../engine"
+    },
+    {
+      "path": "../core-client"
+    }
+  ]
+}

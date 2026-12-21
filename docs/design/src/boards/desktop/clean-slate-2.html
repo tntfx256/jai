@@ -1,0 +1,232 @@
+<!-- board/sl-update -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Manual update · no widening</figcaption>
+{{#sl/sheet}}Update Web{{|}}
+{{sl/plugin-identity}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>1.0.0 → 1.1.0</strong>
+<p>Review the signed package before updating. The current version will be kept until successful use.</p>
+</div>
+</div>
+{{#sl/card}}Changes{{|}}
+{{#sl/row}}Declared access{{|}}Unchanged{{|}}
+{{/}}
+{{#sl/row}}Settings and data{{|}}Kept{{|}}
+{{/}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Update</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Widening review · approvals reset</figcaption>
+{{#sl/sheet}}Update Web{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Web is asking for more access</strong>
+<p>Approvals for changed access will be reset.</p>
+</div>
+</div>
+{{sl/access}}
+{{#sl/card}}New access in 1.1.0{{|}}
+{{#sl/row}}Operations{{|}}Added: Download files{{|}}
+{{/}}
+{{#sl/row}}Network{{|}}Added: Example downloads host{{|}}
+{{/}}
+{{#sl/row}}Programs{{|}}None{{|}}
+{{/}}
+{{/}}
+{{#sl/row}}Existing data{{|}}Kept · previous version available for Go Back until successful use{{|}}
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Update</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Go Back before successful use</figcaption>
+{{#sl/sheet}}Go back to Web 1.0.0?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>The previous version is available</strong>
+<p>JAI will recheck the package and trust. Your data remains.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Go Back</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">After successful use</figcaption>
+{{#sl/sheet}}Web 1.1.0{{|}}
+{{#sl/row}}Previous version{{|}}Removed after successful use{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" disabled data-disabled >Go Back</button>
+{{/}}
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Close</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-remove -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Turn Off</figcaption>
+{{#sl/sheet}}Turn off Web?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Web will stop running</strong>
+<p>Its files and data stay installed. Existing chats remain readable.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Turn Off</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Remove plugin · shared ownership</figcaption>
+{{#sl/sheet}}Remove Web?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Starter Pack also owns Web</strong>
+<p>Removing your separate installation keeps the pack’s copy. Nothing is deleted.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Remove My Copy</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Remove pack</figcaption>
+{{#sl/sheet}}Remove Pro Pack?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>5 plugins will be removed; 7 will stay</strong>
+<p>Starter Pack still owns seven members. Changed-by-you settings kept.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}">Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-19}}">Remove Pack</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Remove unshared · retain by default</figcaption>
+{{#sl/sheet}}Remove Browser?{{|}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Browser will be stopped and its installed files removed</strong>
+<p>Keep Browser’s private data for a future reinstall.</p>
+</div>
+</div>
+<label class="sl-check">
+<input type="checkbox"> Also delete Browser data</label>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-19}}">Remove</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Last required provider or Context</figcaption>
+{{#sl/sheet}}Remove JAI context?{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>Chats will pause</strong>
+<p>Context is required to send messages. Install another Context before chatting again. Your chats stay readable.</p>
+</div>
+</div>
+<label class="sl-check">
+<input type="checkbox"> Also delete plugin data</label>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-19}}">Remove</button>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Confirm deletion choice</figcaption>
+{{#sl/sheet}}Delete Browser’s private data?{{|}}
+<div class="sl-notice" data-tone="warning" role="status">
+<div>
+<strong>This cannot be undone</strong>
+<p>Browser’s kept settings and plugin data will be deleted.</p>
+</div>
+</div>
+{{|}}
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Cancel</button>
+<button type="button" data-slot="button" class="{{look/button-base-19}}">Delete Data</button>
+{{/}}
+</figure>
+</div>
+
+<!-- board/sl-chat-paused -->
+<div class="parts-sheet sl-parts">
+<figure class="part">
+<figcaption class="board-label">Fresh profile, required setup</figcaption>
+{{#sl/chat-empty}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Connect a provider and install Context</strong>
+<p>Open Marketplace to get started.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Open Marketplace</button>
+</div>
+{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">No model</span>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Pinned model removed</figcaption>
+{{#sl/chat-base}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>ChatGPT isn’t installed</strong>
+<p>Install the matching plugin and connect it, or choose another model.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Install ChatGPT</button>
+<button type="button" data-slot="button" class="{{look/button-base-5}}" >Choose Model</button>
+</div>
+{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">ChatGPT · unavailable</span>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">Context unavailable</figcaption>
+{{#sl/chat-base}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Context isn’t active</strong>
+<p>Select or install Context to send messages.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Choose Context</button>
+</div>
+{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">ChatGPT</span>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">No Router, several eligible models</figcaption>
+{{#sl/chat-base}}
+<div class="sl-notice" data-tone="normal" role="status">
+<div>
+<strong>Choose a model to continue</strong>
+<p>Your draft is kept. Automatic model choice isn’t installed.</p>
+</div>
+<button type="button" data-slot="button" class="{{look/button-base-11}} sl-primary" >Choose Model</button>
+</div>
+{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">Choose model</span>
+{{/}}
+</figure>
+<figure class="part">
+<figcaption class="board-label">No optional Planner, tools removed</figcaption>
+{{#sl/chat-ready}}{{|}}
+<span data-slot="badge" class="{{look/badge-outline-2}}">ChatGPT</span>
+{{/}}
+</figure>
+</div>

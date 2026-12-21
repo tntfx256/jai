@@ -15,9 +15,14 @@ const packages = [
   "engine",
   "providers",
   "plugin-api",
+  "plugin-host",
+  "native-shell",
+  "plugin-store",
   "accounts",
+  "account-auth",
   "chat-state",
   "core",
+  "core-host",
   "core-client",
   "theme",
   "memory-retrieval",
@@ -35,6 +40,7 @@ for (const name of packages) {
     (file) =>
       file.endsWith(".js") &&
       !/(?:^|\/)(?:fixture-)?cli\.js$/.test(file) &&
+      !/(?:^|\/)node-bootstrap\.js$/.test(file) &&
       existsSync(source(file)),
   )) {
     count++;

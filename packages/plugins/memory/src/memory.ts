@@ -35,13 +35,7 @@ import type {
   RecallCandidate,
   RecallScorer,
 } from "@jai/plugin-api/recall";
-import type {
-  Embedder,
-  MemoryHostServices,
-  MemorySlot,
-  MemoryStoredEntry,
-  MemoryWriteRequest,
-} from "@jai/plugin-api/memory";
+import type { Embedder, MemorySlot, MemoryWriteRequest } from "@jai/plugin-api/memory";
 export type { MemoryHostServices, MemorySlot, MemoryStoredEntry } from "@jai/plugin-api/memory";
 
 /**
@@ -210,9 +204,9 @@ export function createLearnedMemory(
         reach,
         ...(revisedAt ? { revisedAt } : {}),
       })),
-    remove: (_storeId, id) => {
+    remove: (storeId, id) => {
       const existing = store.get(id);
-      if (!existing) return false;
+      if (!existing || existing.retiredAt || existing.storeId !== storeId) return false;
       store.retire(id, "Removed via memory slot");
       return true;
     },

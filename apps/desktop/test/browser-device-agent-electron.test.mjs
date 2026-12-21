@@ -40,7 +40,10 @@ test(
       "inner 5 true",
       "a frame of another site: the click, the touch and the user agent",
     );
+    assert.equal(r.plainClick.isError, false, r.plainClick.outcome);
     assert.equal(r.plainClick.title, "far", r.plainClick.outcome);
+    assert.match(r.plainClick.outcome, /^clicked/);
+    assert.equal(r.plainClick.presses, 1);
 
     assert.deepEqual(r.reset.page, [420, 0, false]);
     assert.equal(r.reset.view.width, 420);

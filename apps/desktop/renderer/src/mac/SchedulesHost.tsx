@@ -1,3 +1,4 @@
+import { singleModel, useInstalledCapabilities } from "./InstalledCapabilities";
 import * as React from "react";
 import { Button } from "@jai/ui/components/ui/button";
 import {
@@ -244,11 +245,23 @@ export function modelText(route: string, routes: readonly ModelOption[]): string
 export function scheduleModelOptions(
   routes: readonly ModelOption[],
   current: string,
+  automaticAvailable = true,
 ): { value: string; label: string }[] {
   const seen = new Map<string, ModelOption>();
   for (const route of pickerModelRoutes(routes as Route[])) seen.set(modelKey(route), route);
   const options = [
-    { value: "automatic", label: "Automatic" },
+    ...(automaticAvailable
+      ? [{ value: "automatic", label: "Automatic" }]
+      : current === "automatic"
+        ? [
+            {
+              value: "automatic",
+              label: singleModel(routes)
+                ? `Use ${modelLabel(singleModel(routes)!)} (only connected model)`
+                : "Choose a model",
+            },
+          ]
+        : []),
     ...[...seen.entries()].map(([key, route]) => ({
       value: key,
       label: `${providerLabel(route.provider)} · ${modelLabel(route)}`,
@@ -753,6 +766,7 @@ function EditorSheet({
   onOpenAccounts?: () => void;
 }) {
   const [value, setValue] = React.useState(initial);
+  const capabilities = useInstalledCapabilities();
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState("");
   const [wake, setWake] = React.useState<WakeStatus | undefined>();
@@ -782,8 +796,8 @@ function EditorSheet({
     };
   }, [open]);
   const models = React.useMemo(
-    () => scheduleModelOptions(routes, value.model),
-    [routes, value.model],
+    () => scheduleModelOptions(routes, value.model, capabilities.router),
+    [routes, value.model, capabilities.router],
   );
   const efforts = React.useMemo(() => {
     const pool =
@@ -804,6 +818,13 @@ function EditorSheet({
     saved: Boolean(editingId) && initial.kind === "email" && !initial.sources?.[0]?.account,
   });
   const save = async () => {
+    if (
+      capabilities.installed &&
+      !capabilities.router &&
+      value.model === "automatic" &&
+      !singleModel(routes)
+    )
+      return setError("Choose a model for this schedule.");
     // The view's account, which is the first usable one when none was picked, so a new schedule names the mailbox it reads.
     const drawn = triggerFrom({ ...value, sources: shown.sources, account: shown.account });
     if (typeof drawn === "string") return setError(drawn);

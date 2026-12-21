@@ -1,0 +1,78 @@
+import { createPublicKey } from "node:crypto";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildCatalog } from "./catalog.ts";
+import { renderPages } from "./pages.ts";
+
+type SiteOptions = Parameters<typeof buildCatalog>[0];
+const webRoot = fileURLToPath(new URL("../", import.meta.url)); // identical in src and dist
+const repoRoot = resolve(webRoot, "../..");
+
+/** A site is a snapshot of the exact verified catalog and artifacts. Every path is a real static file. */
+export async function buildSite(options: SiteOptions) {
+  const listings = await buildCatalog(options);
+  const target = resolve(options.output);
+  try {
+    const pages = renderPages(listings, options.mode);
+    for (const [path, html] of pages) {
+      const file = join(target, path.slice(1), "index.html");
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, html, { flag: "wx" });
+    }
+    await cp(join(webRoot, "assets"), join(target, "assets"), {
+      recursive: true,
+      force: false,
+      errorOnExist: true,
+    });
+    // Use the app's existing theme tokens. A light fallback applies before JavaScript resolves the system preference.
+    const tokens = await readFile(join(repoRoot, "packages/ui/src/tokens.css"), "utf8");
+    await writeFile(
+      join(target, "assets/tokens.css"),
+      tokens.replace(':root[data-theme="light"]', ':root:not([data-theme="dark"])'),
+      { flag: "wx" },
+    );
+    return { listings, paths: [...pages.keys()] };
+  } catch (error) {
+    await rm(target, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+async function main() {
+  const [mode, input, output, publicKeyFile, apiVersion, ...admissions] = process.argv.slice(2);
+  if (
+    (mode !== "fixture" && mode !== "release") ||
+    !input ||
+    !output ||
+    !publicKeyFile ||
+    !apiVersion
+  ) {
+    throw new Error(
+      "Usage: build:site <fixture|release> <signed input directory> <new output directory> <root public key PEM> <API version> [explicit provider admission IDs]",
+    );
+  }
+  if (admissions.some((id) => id !== "jai/claude" && id !== "jai/antigravity"))
+    throw new Error("Unexpected provider admission ID");
+  if (mode !== "release" && admissions.length)
+    throw new Error("Provider admissions are release-only");
+  const publicKey = await readFile(publicKeyFile, "utf8");
+  if (!publicKey.startsWith("-----BEGIN PUBLIC KEY-----"))
+    throw new Error("Root verification requires a public key PEM");
+  const root = createPublicKey(publicKey);
+  const result = await buildSite({
+    input,
+    output,
+    root,
+    mode,
+    now: Date.now(),
+    admission: { apiVersion },
+    providerAdmissions: new Set(admissions),
+  });
+  console.log(
+    `Built ${result.paths.length} pages from ${result.listings.length} verified listings.`,
+  );
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await main();
+}

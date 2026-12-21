@@ -2,6 +2,12 @@
 
 JAI includes code adapted from the projects below. Each adapted file names its source, the commit it follows, and what JAI changed.
 
+## IBM Plex Sans Condensed
+
+- Copyright 2019 IBM Corp.
+- Unmodified OTF font files, version 3.001, distributed under the SIL Open Font License 1.1.
+- Full license and source attribution: `apps/web/assets/fonts/OFL.txt` and `apps/web/assets/fonts/README.txt`.
+
 ## OpenAI Codex
 
 - Source: https://github.com/openai/codex at commit 4a7cc49

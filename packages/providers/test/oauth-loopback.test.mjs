@@ -80,3 +80,37 @@ test("no answer in time fails with the caller's words, and no browser is its own
   await assert.rejects(signIn(null, { timeoutMs: 20 }).result, { message: "timed out" });
   await assert.rejects(signIn(null, { openExternal: undefined }).result, /browser is unavailable/);
 });
+
+test("cancellation bounds the wait for a browser opener that never returns", async () => {
+  let started;
+  const opened = new Promise((resolve) => (started = resolve));
+  const controller = new AbortController();
+  const run = signIn(null, {
+    signal: controller.signal,
+    openExternal: () => {
+      started();
+      return new Promise(() => {});
+    },
+  });
+  await opened;
+  controller.abort();
+  await assert.rejects(run.result, { name: "AbortError" });
+});
+
+test("the sign-in deadline aborts an exchange already in progress", async () => {
+  let exchanging, finish;
+  const exchanged = new Promise((resolve) => (exchanging = resolve));
+  const completed = new Promise((resolve) => (finish = resolve));
+  const run = signIn((state) => [{ state, code: "slow" }], {
+    timeoutMs: 60,
+    complete: async (_query, signal) => {
+      exchanging(signal);
+      await completed;
+      return "too late";
+    },
+  });
+  const signal = await exchanged;
+  await assert.rejects(run.result, /timed out/);
+  assert.equal(signal.aborted, true);
+  finish();
+});

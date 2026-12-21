@@ -5,12 +5,13 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../../plugin-api"
+    },
+    {
+      "path": "../../native-shell"
     }
   ]
 }

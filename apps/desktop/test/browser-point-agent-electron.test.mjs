@@ -28,6 +28,11 @@ test(
     // The agent's click reaches the page and is not taken as the person's pick.
     assert.equal(r.agentClick.isError, false, r.agentClick.outcome);
     assert.equal(r.agentClick.title, "taps 1");
+    assert.equal(
+      r.beforeAgentTitle,
+      "copied",
+      "a person's same-coordinate click before the agent presses nothing",
+    );
     assert.equal(r.agentClick.picked, 0);
     assert.equal(r.agentClick.pointing, true);
     assert.equal(
@@ -35,6 +40,7 @@ test(
       0,
       "the person's click while the agent has the mouse presses nothing",
     );
+    assert.equal(r.buysInRestore, 0, "a click before the inspector is restored presses nothing");
     // After it, the inspector has the mouse again.
     assert.equal(r.personPick, "$19 / month");
     assert.equal(r.attachedAfter, true, "the agent's session keeps the debugger after the pick");

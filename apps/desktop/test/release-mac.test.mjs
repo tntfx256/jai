@@ -1,47 +1,58 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import {
+  assertCleanSlateInventory,
+  releaseMac,
+  validateReleaseMarketplace,
+} from "../scripts/release-mac.mjs";
+import { nestedCode } from "../scripts/mac-signing.mjs";
+import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
-import { releaseMac, nestedCode } from "../scripts/release-mac.mjs";
+import { generateKeyPairSync, createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { digestFile, sealCleanPayload, writeBuildProof } from "../scripts/artifact-code.mjs";
 
-const app = "/tmp/JAI.app";
-const options = {
-  app,
-  nestedCode: [`${app}/Contents/MacOS/helper`],
-  identity: "Developer ID Application: Example (ABCDEFGHIJ)",
-  notaryProfile: "fixture",
-  archive: "/tmp/JAI.zip",
-};
+async function setup(t, options = {}) {
+  const { app, root } = await appFixture(t);
+  const { run, calls } = fakeSigner({ app, identity: DEVELOPER_ID, ...options });
+  return {
+    app,
+    identity: DEVELOPER_ID.name,
+    notaryProfile: "fixture",
+    archive: path.join(root, "JAI.zip"),
+    run,
+    calls,
+  };
+}
 
-test("release signing rejects invalid inputs before executing commands", async () => {
-  const calls = [];
-  await assert.rejects(
-    releaseMac({
-      ...options,
-      identity: "Apple Development: Example",
-      run: (...args) => calls.push(args),
-    }),
-  );
-  assert.equal(calls.length, 0);
+test("release signing rejects invalid inputs before executing commands", async (t) => {
+  const options = await setup(t);
+  await assert.rejects(releaseMac({ ...options, identity: "Apple Development: Example" }));
+  assert.equal(options.calls.length, 0);
 });
 
-test("release signing verifies nested code and staples before making the final ZIP", async () => {
-  const calls = [];
-  await releaseMac({
-    ...options,
-    run: async (file, args) => {
-      calls.push([file, ...args]);
-      return { stdout: JSON.stringify({ status: "Accepted" }) };
-    },
-  });
-  assert.deepEqual(calls[0].slice(1, 6), [
-    "--force",
-    "--options",
-    "runtime",
-    "--timestamp",
-    "--sign",
-  ]);
+test("release shares the development signing inventory with secure timestamps, then notarizes and staples before making the final ZIP", async (t) => {
+  const options = await setup(t);
+  await releaseMac(options);
+  const { calls, app } = options;
+  const signs = calls.filter((call) => call.includes("--sign"));
+  assert.deepEqual(
+    signs.map((call) => call.at(-1)),
+    [...(await nestedCode(app)), app],
+  );
+  for (const call of signs) {
+    assert.deepEqual(call.slice(1, 7), [
+      "--force",
+      "--options",
+      "runtime",
+      "--timestamp",
+      "--sign",
+      DEVELOPER_ID.sha1,
+    ]);
+    assert.ok(!call.includes("--deep"));
+  }
   const submit = calls.findIndex((call) => call.includes("submit"));
   const staple = calls.findIndex((call) => call.includes("staple"));
   const validate = calls.findIndex((call) => call.includes("validate"));
@@ -49,44 +60,156 @@ test("release signing verifies nested code and staples before making the final Z
   assert.equal(calls.at(-1)[0], "/usr/bin/ditto");
 });
 
-test("notary failure stops release before stapling", async () => {
-  const calls = [];
+test("notary failure stops release before stapling", async (t) => {
+  const options = await setup(t);
   await assert.rejects(
     releaseMac({
       ...options,
-      run: async (file, args) => {
-        calls.push([file, ...args]);
+      run: async (file, args, config) => {
         if (args.includes("submit")) throw Error("notary failed");
+        return options.run(file, args, config);
       },
     }),
     /notary failed/,
   );
-  assert.ok(!calls.some((call) => call.includes("staple")));
+  assert.ok(!options.calls.some((call) => call.includes("staple")));
 });
 
-test("a completed but rejected notary submission never staples", async () => {
-  const calls = [];
-  await assert.rejects(
-    releaseMac({
-      ...options,
-      run: async (file, args) => {
-        calls.push([file, ...args]);
-        return { stdout: JSON.stringify({ status: "Invalid" }) };
-      },
-    }),
-    /did not accept/,
+test("a completed but rejected notary submission never staples", async (t) => {
+  const options = await setup(t, { notaryStatus: "Invalid" });
+  await assert.rejects(releaseMac(options), /did not accept/);
+  assert.ok(!options.calls.some((call) => call.includes("staple")));
+});
+
+test("Clean Slate release inventory refuses compatibility and bundled plugin code", () => {
+  const required = [
+    "@jai/core-host",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+    "@jai/account-auth",
+  ].map((name) => ({
+    name,
+  }));
+  const production = {
+    packages: required,
+    code: { fixture: false, dependencies: [] },
+    content: [{}],
+  };
+  assert.doesNotThrow(() => assertCleanSlateInventory(production));
+  assert.throws(() => assertCleanSlateInventory({ packages: required }), /complete code inventory/);
+  assert.throws(
+    () => assertCleanSlateInventory({ ...production, code: { fixture: true } }),
+    /production payload/,
   );
-  assert.ok(!calls.some((call) => call.includes("staple")));
+  for (const name of ["@jai/providers", "@tntfx/jai-core", "@jai/memory-plugin"])
+    assert.throws(
+      () => assertCleanSlateInventory({ packages: [...required, { name }] }),
+      /bundles plugin/,
+    );
+  assert.throws(() => assertCleanSlateInventory({ packages: required.slice(0, 2) }), /missing/);
 });
 
-test("nested code enumeration finds Mach-O and signs bundles after their contents", async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "jai-code-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const app = path.join(root, "JAI.app");
-  const helper = path.join(app, "Contents", "Frameworks", "Helper.app");
-  await mkdir(path.join(helper, "Contents", "MacOS"), { recursive: true });
-  const executable = path.join(helper, "Contents", "MacOS", "helper");
-  await writeFile(executable, Buffer.from("cffaedfe00000000", "hex"));
-  await symlink("/tmp", path.join(helper, "Contents", "external"));
-  assert.deepEqual(await nestedCode(app), [executable, helper]);
+test("existing-app rehearsal CLI reports its inspected inventory without a release-only variable", async (t) => {
+  const { app } = await appFixture(t);
+  const resources = path.join(app, "Contents/Resources");
+  const payload = path.join(resources, "app");
+  const put = async (relative, content) => {
+    const file = path.join(resources, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, content);
+  };
+  await put("app/package.json", '{"type":"module"}');
+  for (const file of ["main.js", "preload.cjs", "plugin-utility-bootstrap.cjs"])
+    await put(`app/dist/${file}`, file.endsWith(".cjs") ? "module.exports = {};" : "export {};");
+  const renderer = [
+    "appearance.js",
+    "renderer.js",
+    "chunks/codemirror.js",
+    "chunks/pdf.js",
+    "chunks/xterm.js",
+    "dictation-worklet.js",
+  ];
+  for (const file of renderer) await put(`app/dist/${file}`, "export {};");
+  await writeBuildProof(
+    path.join(payload, "dist"),
+    "renderer-build.json",
+    ["renderer.ts"],
+    renderer,
+  );
+  await writeBuildProof(
+    path.join(payload, "dist"),
+    "preload-build.json",
+    ["preload.cts"],
+    ["preload.cjs"],
+  );
+  for (const name of [
+    "@jai/core-host",
+    "@jai/account-auth",
+    "@jai/plugin-store",
+    "@jai/plugin-host",
+    "@jai/native-shell",
+  ])
+    await put(
+      `app/node_modules/${name}/package.json`,
+      JSON.stringify({ name, version: "1.0.0", license: "Apache-2.0" }),
+    );
+  const pty = "app/node_modules/node-pty";
+  await put(`${pty}/package.json`, '{"name":"node-pty","version":"1.0.0","license":"MIT"}');
+  await put(`${pty}/LICENSE`, "fixture MIT");
+  const files = [];
+  for (const file of [
+    "package.json",
+    "LICENSE",
+    "prebuilds/darwin-arm64/pty.node",
+    "prebuilds/darwin-arm64/spawn-helper",
+  ])
+    files.push({ path: file, sha256: await digestFile(path.join(resources, pty, file)) });
+  for (const file of [
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE.jai",
+    "LICENSE.electron",
+    "LICENSES.chromium.html",
+    "electron-version",
+  ])
+    await put(file, "fixture notice");
+  await put("app/dist/renderer-licenses/fixture/LICENSE", "fixture MIT");
+  await put(
+    "app/dist/renderer-licenses/inventory.json",
+    JSON.stringify([
+      { name: "fixture", version: "1.0.0", license: "MIT", notices: ["fixture/LICENSE"] },
+    ]),
+  );
+  await sealCleanPayload(payload, {
+    dependencies: [{ name: "node-pty", version: "1.0.0", integrity: "sha512-Zml4dHVyZQ==", files }],
+  });
+  const result = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [fileURLToPath(new URL("../scripts/release-mac.mjs", import.meta.url)), "--rehearse", app],
+      { encoding: "utf8" },
+    ),
+  );
+  assert.equal(result.app, app);
+  assert.equal(result.inventory.code.dependencies[0].name, "node-pty");
+  assert.ok(result.nestedCode.length > 0);
+});
+
+test("production release refuses fixture origins and unapproved public trust configuration", async (t) => {
+  const { root } = await appFixture(t);
+  const filename = path.join(root, "marketplace.json");
+  const key = generateKeyPairSync("ed25519").publicKey.export({ format: "der", type: "spki" });
+  const pin = createHash("sha256").update(key).digest("hex");
+  const config = {
+    origin: "https://127.0.0.1:9",
+    rootPublicKey: key.toString("base64"),
+    officialPublisher: { id: "jai", lineage: "test", keyIds: [pin] },
+  };
+  await writeFile(filename, JSON.stringify(config));
+  const hash = await validateReleaseMarketplace(filename, true);
+  await assert.rejects(validateReleaseMarketplace(filename, false, hash), /approved/);
+  await writeFile(filename, JSON.stringify({ ...config, origin: "https://jai.tntfx.io" }));
+  await assert.rejects(validateReleaseMarketplace(filename, false, hash), /approved/);
+  const approved = await validateReleaseMarketplace(filename, true);
+  assert.equal(await validateReleaseMarketplace(filename, false, approved), approved);
 });

@@ -5,6 +5,7 @@ release/
 packages/*/dist/
 packages/plugins/*/dist/
 apps/desktop/dist/
+apps/web/dist/
 # Where the renderer build wrote before it moved to apps/desktop/dist; kept so older checkouts stay clean
 apps/desktop/src/renderer.html
 apps/desktop/src/renderer.css

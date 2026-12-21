@@ -91,7 +91,14 @@ app.whenReady().then(async () => {
     result.crossButton = await upload("Choose in the frame", photo);
     result.crossButton.frame = await child().executeJavaScript("window.log.splice(0)");
     result.under = await upload("Attach under", hello);
+    const beforeVictim = h.commands.length;
     result.victim = await upload("Victim", hello);
+    result.victim.presses = h.commands
+      .slice(beforeVictim)
+      .filter(
+        ({ method, params }) =>
+          method === "Input.dispatchMouseEvent" && params.type === "mousePressed",
+      ).length;
     // The person presses another button while an upload waits: what it asks for is not given the agent's file.
     const waiting = upload("Open menu", hello);
     await wait(900);

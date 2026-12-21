@@ -501,6 +501,153 @@ test("the app starts with one call for the list of every chat and one for the ch
   assert.ok(sidebarRow(page, "a") && sidebarRow(page, "b"));
 });
 
+test("the installed app opens required Marketplace setup without remounting its chats", async () => {
+  more = {
+    marketplace: {
+      readiness: async () => ({
+        modelsConnected: false,
+        contextReady: false,
+        requiredReady: false,
+      }),
+      list: async () => ({
+        revision: 1,
+        lineages: [],
+        packs: [],
+        updates: [],
+        activity: [],
+        retained: [],
+        rollbackAvailable: false,
+      }),
+      refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
+      intent: async () => null,
+    },
+  };
+  const page = await start();
+  const popups = () => [...dom.document.querySelectorAll('[data-slot="dialog-content"]')];
+  const setup = popups().find(
+    (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
+  );
+  assert.ok(Boolean(setup));
+  assert.match(setup.textContent, /Connect a provider/);
+  const buttons = [...setup.querySelectorAll("button")];
+  assert.equal(buttons.find((button) => button.textContent === "Start Chatting").disabled, true);
+  const composer = page.querySelector("textarea");
+  await dom.click(buttons.find((button) => button.textContent === "Open Chats"));
+  await dom.settle();
+  assert.equal(
+    popups().some(
+      (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
+    ),
+    false,
+  );
+  assert.equal(title(page), "Chat c");
+  assert.equal(page.querySelector("textarea"), composer);
+});
+
+test("installed Planner and Router choices disappear immediately on off/revocation and leave the chat mounted", async () => {
+  const installed = (kind) => ({
+    id: `fixture/${kind}`,
+    lineage: kind,
+    desired: "on",
+    status: "ready",
+    manifest: {
+      kinds: [kind],
+      choices: kind === "router" ? [{ kind: "router", tag: "fixture@1" }] : [],
+    },
+  });
+  let list = [];
+  let invalidate;
+  const routes = [
+    { id: "r1", provider: "codex", model: "gpt-6", supportsTools: true, contextWindow: 64000 },
+    { id: "r2", provider: "codex", model: "gpt-6-sol", supportsTools: true, contextWindow: 64000 },
+  ];
+  let opened = 0;
+  const planned = {
+    ...row("planner-chat", { title: "Planner", planner: true }),
+    messages: [],
+    draftAttachments: [],
+    queuedMessages: [],
+  };
+  more = {
+    marketplace: {
+      readiness: async () => ({ modelsConnected: true, contextReady: true, requiredReady: true }),
+      list: async () => ({
+        revision: 1,
+        lineages: list,
+        packs: [],
+        updates: [],
+        activity: [],
+        retained: [],
+        rollbackAvailable: false,
+      }),
+      refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
+      intent: async () => null,
+      onChange: (callback) => {
+        invalidate = callback;
+        return () => {};
+      },
+    },
+    getSettings: async () => ({ router: "fixture@1" }),
+    routes: async () => routes,
+    planner: {
+      open: async () => {
+        opened++;
+        return "planner-chat";
+      },
+      card: async () => ({
+        kind: "day",
+        from: "2026-12-11",
+        to: "2026-12-11",
+        zone: "UTC",
+        today: "2026-12-11",
+        none: false,
+        offline: false,
+        issues: [],
+        calendars: [],
+        events: [],
+        todos: [],
+      }),
+      onChange: () => () => {},
+    },
+    getChat: async (id) => structuredClone(id === "planner-chat" ? planned : fullChat(id)),
+  };
+  const page = await start(["c", "a", "b"]);
+  const entry = () =>
+    [...page.querySelectorAll(".sc-entry")].find((element) => element.textContent === "Planner");
+  assert.equal(Boolean(entry()), false);
+  assert.equal(opened, 0);
+  assert.match(page.textContent, /Choose a model to continue/);
+  const composer = page.querySelector("textarea");
+  await dom.run(() => {
+    list = [installed("organizer"), installed("router")];
+    invalidate();
+  });
+  await dom.settle(20);
+  assert.ok(Boolean(entry()));
+  assert.doesNotMatch(page.textContent, /Choose a model to continue/);
+  await dom.click(entry());
+  await dom.settle(40);
+  assert.ok(opened > 0);
+  assert.ok(Boolean(page.querySelector(".pl-chat-page")));
+  await dom.run(() => {
+    list = [
+      { ...installed("organizer"), desired: "off", status: "off" },
+      { ...installed("router"), status: "revoked" },
+    ];
+    invalidate();
+  });
+  await dom.settle(40);
+  assert.equal(Boolean(entry()), false);
+  assert.equal(Boolean(page.querySelector(".pl-chat-page")), false);
+  assert.equal(title(page), "Chat c");
+  assert.match(page.textContent, /Choose a model to continue/);
+  assert.equal(page.querySelector("textarea"), composer);
+  const prior = opened;
+  await dom.run(() => dom.win.dispatchEvent(new dom.win.Event("focus")));
+  await dom.settle(20);
+  assert.equal(opened, prior);
+});
+
 test("a second connection gap during the settings read queues another authoritative snapshot", async () => {
   let recoveries = 0;
   let recovery;

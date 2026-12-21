@@ -175,6 +175,182 @@ test("the agent's mouse is the page's while the person points: the inspector let
   assert.equal(dropped("mouseDown"), false, "and a press of the person's is a pick again");
 });
 
+test("a prepared mouse turn pauses once, sends synchronously, and refuses a changed inspector", async () => {
+  const { env, port } = agentEnv();
+  const { tabId, view } = await pageTab(env);
+  await env.manager.agent("chat", new AbortController().signal).read({ tab: tabId });
+  await port().ready({ page: true });
+  const session = port().debugger();
+  session.attach("1.3");
+  await env.manager.point("chat", tabId, true);
+  const log = view.webContents.debugger.commands;
+  const before = log.length;
+  const lease = session.beginInputTurn();
+  await lease.ready;
+  assert.equal(lease.current(), true);
+  const move = session.sendCommand("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+  assert.equal(log.at(-1)[1].type, "mouseMoved", "no extra inspector await at dispatch");
+  await move;
+  const press = session.sendCommand("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    x: 5,
+    y: 5,
+  });
+  const release = session.sendCommand("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    x: 5,
+    y: 5,
+  });
+  assert.deepEqual(
+    log.slice(before).map(([m, p]) => p?.type ?? m),
+    ["Overlay.disable", "mouseMoved", "mousePressed", "mouseReleased"],
+  );
+  await Promise.all([press, release]);
+  env.manager.pointKey("chat", tabId, "escape");
+  await flush();
+  assert.equal(lease.current(), false);
+  const count = log.length;
+  await assert.rejects(
+    session.sendCommand("Input.dispatchMouseEvent", { type: "mousePressed", x: 5, y: 5 }),
+    /input turn changed/,
+  );
+  assert.equal(log.length, count);
+  lease.release();
+  lease.release();
+  session.detach();
+});
+
+test(
+  "pointing drops a different person's press during dispatch and until inspector restoration is acknowledged",
+  { timeout: 5_000 },
+  async () => {
+    const { env, port } = agentEnv();
+    const { tabId, view } = await pageTab(env);
+    await env.manager.agent("chat", new AbortController().signal).read({ tab: tabId });
+    await port().ready({ page: true });
+    const session = port().debugger();
+    session.attach("1.3");
+    await env.manager.point("chat", tabId, true);
+    const debug = view.webContents.debugger;
+    const send = debug.sendCommand.bind(debug);
+    const press = Promise.withResolvers();
+    const enable = Promise.withResolvers();
+    const inspect = Promise.withResolvers();
+    const pressStarted = Promise.withResolvers();
+    const enableStarted = Promise.withResolvers();
+    const inspectStarted = Promise.withResolvers();
+    debug.sendCommand = async (method, params, ...rest) => {
+      const sent = await send(method, params, ...rest);
+      if (params?.type === "mousePressed") {
+        pressStarted.resolve();
+        await press.promise;
+      } else if (method === "Overlay.enable") {
+        enableStarted.resolve();
+        await enable.promise;
+      } else if (method === "Overlay.setInspectMode" && params.mode === "searchForNode") {
+        inspectStarted.resolve();
+        await inspect.promise;
+      }
+      return sent;
+    };
+    const dropped = (x, y) => {
+      let prevented = false;
+      view.webContents.emit(
+        "before-mouse-event",
+        { preventDefault: () => (prevented = true) },
+        { type: "mouseDown", x, y, button: "left" },
+      );
+      return prevented;
+    };
+    const clicking = session.sendCommand("Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      x: 5,
+      y: 5,
+      button: "left",
+    });
+    await pressStarted.promise;
+    assert.equal(dropped(50, 50), true, "a different coordinate must not inherit agent input");
+    assert.equal(dropped(5, 5), false, "the agent's exact press reaches the page");
+    assert.equal(dropped(5, 5), true, "the pending command admits a single matching press");
+    press.resolve();
+    await clicking;
+    await enableStarted.promise;
+    assert.equal(dropped(50, 50), true, "overlay enable is still pending");
+    enable.resolve();
+    await inspectStarted.promise;
+    assert.equal(dropped(50, 50), true, "inspect mode is still pending");
+    inspect.resolve();
+    await flush();
+    assert.equal(dropped(50, 50), false, "the inspector can pick again after acknowledgement");
+    env.manager.pointKey("chat", tabId, "escape");
+    session.detach();
+  },
+);
+
+test(
+  "a new agent pause fences stale inspector restoration, and failed restoration remains suppressed",
+  { timeout: 5_000 },
+  async () => {
+    const events = [];
+    const { env, port } = agentEnv(events);
+    const { tabId, view } = await pageTab(env);
+    await env.manager.agent("chat", new AbortController().signal).read({ tab: tabId });
+    await port().ready({ page: true });
+    const session = port().debugger();
+    session.attach("1.3");
+    await env.manager.point("chat", tabId, true);
+    const debug = view.webContents.debugger;
+    const send = debug.sendCommand.bind(debug);
+    const firstEnable = Promise.withResolvers();
+    const enableStarted = Promise.withResolvers();
+    const failed = Promise.withResolvers();
+    let enabling = 0;
+    debug.sendCommand = async (method, params, ...rest) => {
+      const sent = await send(method, params, ...rest);
+      if (method === "Overlay.enable") {
+        enabling++;
+        if (enabling === 1) {
+          enableStarted.resolve();
+          await firstEnable.promise;
+        } else {
+          failed.resolve();
+          throw new Error("fixture overlay unavailable");
+        }
+      }
+      return sent;
+    };
+    const gesture = () =>
+      session.sendCommand("Input.dispatchMouseEvent", {
+        type: "mouseReleased",
+        x: 5,
+        y: 5,
+        button: "left",
+      });
+    await gesture();
+    await enableStarted.promise;
+    const before = debug.commands.length;
+    await gesture();
+    firstEnable.resolve();
+    await flush();
+    assert.ok(
+      !debug.commands.slice(before).some(([method]) => method === "Overlay.setInspectMode"),
+    );
+    await failed.promise;
+    await flush();
+    let prevented = false;
+    view.webContents.emit(
+      "before-mouse-event",
+      { preventDefault: () => (prevented = true) },
+      { type: "mouseDown", x: 50, y: 50, button: "left" },
+    );
+    assert.equal(prevented, true, "failed restoration cannot let a click reach the page");
+    env.manager.pointKey("chat", tabId, "escape");
+    await flush();
+    assert.equal(events.filter((event) => event.type === "point").at(-1).on, false);
+    session.detach();
+  },
+);
+
 test("an agent letting go while the person points undoes what its session set on the page; the debugger stays", async () => {
   const { env, port } = agentEnv();
   const { tabId, view } = await pageTab(env);

@@ -176,8 +176,8 @@ function ownedTabs(rootOf = (chatId) => chatId) {
         resync();
         return port;
       },
-      agent(chatId, signal, sendGate) {
-        const api = real.agent(chatId, signal, sendGate);
+      agent(chatId, signal, sendGate, validateSendApproval) {
+        const api = real.agent(chatId, signal, sendGate, validateSendApproval);
         return Object.fromEntries(
           Object.entries(api).map(([name, run]) => [
             name,

@@ -105,10 +105,17 @@ export interface ShapeResultItem {
  * and persisted tool-call / attachment lookups.
  */
 export interface ContextPrepareHost {
-  modelCall?(request: {
-    messages: { role: "system" | "user" | "assistant"; content: string; instructions?: boolean }[];
-    purpose: "compaction";
-  }): Promise<string>;
+  modelCall?(
+    request: {
+      messages: {
+        role: "system" | "user" | "assistant";
+        content: string;
+        instructions?: boolean;
+      }[];
+      purpose: "compaction";
+    },
+    signal?: AbortSignal,
+  ): Promise<string>;
   retrieve?(request: {
     chatId: string;
     messages: unknown[];

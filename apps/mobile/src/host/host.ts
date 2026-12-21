@@ -191,7 +191,8 @@ async function createOwnedPhoneHost(parts: PhoneHostParts, release: () => void) 
   const changing = new Set<Promise<unknown>>();
   const listeners = new Set<(change: PhoneChange) => void>();
   const emit = (change: PhoneChange) => {
-    for (const listener of [...listeners]) listener(change);
+    // Snapshot the audience because a callback can subscribe or unsubscribe.
+    for (const listener of Array.from(listeners)) listener(change);
   };
   const accounts = createCoreAccounts(() => engine, {
     googleClient: parts.googleClient,
@@ -457,7 +458,7 @@ async function createOwnedPhoneHost(parts: PhoneHostParts, release: () => void) 
   const close = async (): Promise<void> => {
     // The accounts' first read of the settings ends before the database closes under it.
     await firstSettle;
-    await Promise.all([...changing]);
+    await Promise.all(changing);
     const closing = engine.close(); // refuses while a reply runs, before anything else is undone
     coalescer.dispose();
     persistFiles(undefined);

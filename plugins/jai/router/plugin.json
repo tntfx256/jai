@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "router",
+  "version": "1.0.0",
+  "extensions": {
+    "io.tntfx.jai": {
+      "id": "jai/router",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "label": "Router",
+      "line": "Automatic model choice",
+      "publisher": "JAI",
+      "kinds": [
+        "router"
+      ],
+      "choices": [
+        {
+          "kind": "router",
+          "tag": "cards@1"
+        },
+        {
+          "kind": "router",
+          "tag": "keywords@1"
+        }
+      ],
+      "routes": [],
+      "accountPrefix": null,
+      "things": [],
+      "hosts": [],
+      "programs": [],
+      "operations": [],
+      "settings": [],
+      "where": "mac",
+      "entry": "io.tntfx.jai/entry.mjs",
+      "assets": [],
+      "migrations": []
+    }
+  }
+}

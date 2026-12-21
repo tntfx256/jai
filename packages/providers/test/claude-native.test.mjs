@@ -119,7 +119,8 @@ test("Claude calls JAI's tools as its own: JAI runs them, and each result goes b
   assert.equal(more.length, 0, "one process for the reply");
   assert.deepEqual(
     start.tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
-    definitions.map(({ parallel: _, ...d }) => d),
+    // eslint-disable-next-line no-unused-vars -- Remove the host-only parallel flag before comparing.
+    definitions.map(({ parallel, ...d }) => d),
   );
   assert.match(start.system, /^Be brief\./);
   assert.match(start.system, /`look` is `mcp__jai__look`/);

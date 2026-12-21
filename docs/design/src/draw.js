@@ -26,6 +26,7 @@ function draw(name, stack = []) {
   if (frames.length) throw Error(`Unclosed drawing in ${name}`);
   return body;
 }
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 function boardHtml(mode) {
   const id = "board/" + mode;
   const dark = document.documentElement.dataset.theme === "dark";
@@ -35,6 +36,7 @@ function boardHtml(mode) {
 }
 // SVG fragment references are document-wide, even in separate inline drawings.
 let nextMask = 0;
+// eslint-disable-next-line no-unused-vars -- Called by viewer.js in the standalone design build.
 function prepareBoard(element) {
   for (const face of element.querySelectorAll("svg.jf[data-state=write]")) {
     const id = `face-mask-${++nextMask}`;

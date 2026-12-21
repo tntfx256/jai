@@ -335,67 +335,7 @@
 </figure>
 
 <!-- board/web-small-parts -->
-<div class="flex flex-col gap-3">
-  <p class="board-label m-0">The visitor’s system decides the form: macOS and iOS get the iPhone form; every other system (Android, Windows, Linux, unknown) gets the Android form.</p>
-  <div class="flex flex-wrap items-start gap-8">
-    <figure class="m-0 inline-flex flex-col gap-2">
-      <div data-testid="phone-site" class="{{look/phone-site-base}}">
-        <div class="flex min-h-0 flex-1 flex-col bg-background">
-          <header class="shrink-0 px-4 pb-1">
-            <div class="flex h-12 items-center gap-2">
-              <span class="flex min-w-fit flex-1 basis-0 justify-start"></span>
-              <h1 class="m-0 min-w-0 truncate text-center text-base font-semibold">What is JAI?</h1>
-              <span class="flex min-w-fit flex-1 basis-0 items-center justify-end gap-2"></span>
-            </div>
-          </header>
-          {{website/flex-group-what-is-jai-i-m-jai-your-ai-as}}
-          {{website/input-group-what-can-it-do-which-models-doe}}
-          <nav aria-label="Site" class="{{look/nav-base-2}}">
-            <span class="{{look/span-base-9}}">{{icon/messages-square}}Chat</span>
-            <span class="{{look/span-base-10}}">{{icon/store-2}}Marketplace</span>
-            <span class="{{look/span-base-10}}">{{icon/book-open-2}}Docs</span>
-            <span class="{{look/span-base-10}}">{{icon/download-2}}Download</span>
-          </nav>
-        </div>
-      </div>
-      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: macOS and iOS. Replies are scripted; the origin text is a draft.</figcaption>
-    </figure>
-    {{website/figure-what-is-jai-what-is-jai-i-m-jai}}
-    <figure class="m-0 inline-flex flex-col gap-2">
-      <div data-testid="phone-site" class="{{look/phone-site-base}}">
-        <div class="flex min-h-0 flex-1 flex-col bg-background">
-          {{website/header-modelschatgpt}}
-          {{common/flex-group-cuse-your-chatgpt-plan-in-jaija-2}}
-          {{website/nav-site}}
-        </div>
-      </div>
-      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: an iPhone visitor</figcaption>
-    </figure>
-    <figure class="m-0 inline-flex flex-col gap-2">
-      <div data-testid="phone-site" class="{{look/phone-site-base}}">
-        <div class="flex min-h-0 flex-1 flex-col bg-background">
-          {{website/header-modelschatgpt}}
-          <div class="{{look/flex-group-base-5}}">
-            {{common/flex-group-cuse-your-chatgpt-plan-in-jaija}}
-            <div class="px-4">
-              <div class="flex flex-col items-start gap-2">
-                <span class="flex gap-2"><button type="button" data-slot="button" class="{{look/button-base-56}}">Install in JAI</button></span>
-                {{common/span-opens-chatgpt-in-jai-on-your-ma}}
-              </div>
-            </div>
-            {{common/section-detailsversion1-2-0-published}}
-            {{common/section-what-it-usesconnects-toapi-open}}
-            {{common/section-checks-on-1-2-0passed5-checks}}
-            {{common/section-versionsreport-to-the-marketpla}}
-          </div>
-          {{website/nav-site}}
-        </div>
-      </div>
-      <figcaption class="board-label max-w-[390px]">390 × 844 · iPhone form: a narrowed window on a Mac keeps Install in JAI</figcaption>
-    </figure>
-    {{common/figure-chatgptcuse-your-chatgpt-plan-i}}
-  </div>
-</div>
+<div class="parts-sheet sl-parts"><figure class="part"><figcaption class="board-label">Phone visitor</figcaption>{{#sl/site-phone}}{{sl/site-plugin-phone}}{{/}}</figure><figure class="part"><figcaption class="board-label">Narrow Mac window · Install in JAI stays available</figcaption>{{#sl/site-phone}}{{sl/site-plugin}}{{/}}</figure></div>
 
 <!-- board/web-solid-parts -->
 <div class="parts-sheet">

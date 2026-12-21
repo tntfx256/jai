@@ -259,6 +259,9 @@ importers:
       '@jai/context-plugin':
         specifier: workspace:*
         version: link:../../packages/plugins/context
+      '@jai/core-host':
+        specifier: workspace:*
+        version: link:../../packages/core-host
       '@jai/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -277,9 +280,18 @@ importers:
       '@jai/memory-plugin':
         specifier: workspace:*
         version: link:../../packages/plugins/memory
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../../packages/native-shell
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../packages/plugin-api
+      '@jai/plugin-host':
+        specifier: workspace:*
+        version: link:../../packages/plugin-host
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../../packages/plugin-store
       '@jai/providers':
         specifier: workspace:*
         version: link:../../packages/providers
@@ -319,6 +331,9 @@ importers:
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+      memory-retrieval:
+        specifier: workspace:*
+        version: link:../../packages/memory-retrieval
       node-pty:
         specifier: 1.1.0
         version: 1.1.0
@@ -502,17 +517,32 @@ importers:
         specifier: 4.3.5
         version: 4.3.5
 
+  apps/web:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../../packages/plugin-api
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../../packages/plugin-store
+
+  packages/account-auth:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
   packages/accounts:
     dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../plugin-api
-      '@jai/providers':
-        specifier: workspace:*
-        version: link:../providers
 
   packages/chat-state:
     dependencies:
@@ -547,6 +577,9 @@ importers:
       '@jai/context-plugin':
         specifier: workspace:*
         version: link:../plugins/context
+      '@jai/core-host':
+        specifier: workspace:*
+        version: link:../core-host
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
@@ -585,6 +618,21 @@ importers:
         version: link:../core-client
 
   packages/core-client: {}
+
+  packages/core-host:
+    dependencies:
+      '@jai/accounts':
+        specifier: workspace:*
+        version: link:../accounts
+      '@jai/chat-state':
+        specifier: workspace:*
+        version: link:../chat-state
+      '@jai/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@tntfx/jai-core-client':
+        specifier: workspace:*
+        version: link:../core-client
 
   packages/engine:
     dependencies:
@@ -640,6 +688,12 @@ importers:
         specifier: 9.1.1
         version: 9.1.1
 
+  packages/native-shell:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
   packages/phone-ui:
     dependencies:
       '@jai/chat-state':
@@ -677,8 +731,64 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
+  packages/plugin-host:
+    dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
+      '@jai/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+      '@jai/plugin-store':
+        specifier: workspace:*
+        version: link:../plugin-store
+    devDependencies:
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../native-shell
+
+  packages/plugin-store:
+    dependencies:
+      '@jai/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+      acorn:
+        specifier: 8.19.2
+        version: 8.19.2
+      acorn-walk:
+        specifier: 8.3.5
+        version: 8.3.5
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
+      semver:
+        specifier: 7.8.6
+        version: 7.8.6
+      yauzl:
+        specifier: 3.4.0
+        version: 3.4.0
+      yazl:
+        specifier: 3.3.1
+        version: 3.3.1
+    devDependencies:
+      '@types/semver':
+        specifier: 7.8.0
+        version: 7.8.0
+      '@types/yauzl':
+        specifier: 3.4.0
+        version: 3.4.0
+      '@types/yazl':
+        specifier: 3.3.1
+        version: 3.3.1
+
   packages/plugins/bash:
     dependencies:
+      '@jai/native-shell':
+        specifier: workspace:*
+        version: link:../../native-shell
       '@jai/plugin-api':
         specifier: workspace:*
         version: link:../../plugin-api
@@ -758,6 +868,9 @@ importers:
 
   packages/providers:
     dependencies:
+      '@jai/account-auth':
+        specifier: workspace:*
+        version: link:../account-auth
       '@jai/engine':
         specifier: workspace:*
         version: link:../engine
@@ -2153,6 +2266,9 @@ packages:
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
+
   '@types/slice-ansi@4.0.0':
     resolution: {integrity: sha512-+OpjSaq85gvlZAYINyzKpLeiFkSC4EsC6IIiT6v6TLSU5k5U83fHGj9Lel8oKEXM0HqgrMVCjXPDPVICtxF7EQ==}
 
@@ -2170,6 +2286,12 @@ packages:
 
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
+  '@types/yauzl@3.4.0':
+    resolution: {integrity: sha512-NRPn5w6h8dhcnmx3YIRQcqMywY/+nND/uOkJessedcrowO3C0AssHp3tMJpxKAwOhFOo0OV1y9VtsC5hbKKBAw==}
+
+  '@types/yazl@3.3.1':
+    resolution: {integrity: sha512-DIWfCKpsTp6hE5BDBHV3+fIL/bLUF9Bv13iDrWnMlmhQpH67buNvI291ZauQ1xcccxK3FqQ9honnXpq4R8NMuQ==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -2312,6 +2434,15 @@ packages:
   '@xterm/xterm@6.0.0':
     resolution: {integrity: sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg==}
 
+  acorn-walk@8.3.5:
+    resolution: {integrity: sha512-HEHNfbars9v4pgpW6SO1KSPkfoS0xVOM/9UzkJltjlsHZmJasxg8aXkuZa7SMf8vKGIBhpUsPluQSqhJFCqebw==}
+    engines: {node: '>=0.4.0'}
+
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
   agent-cli-detector@0.1.8:
     resolution: {integrity: sha512-o9iM2eTePg7zrZQNoC80Dgljvz53u6MT0EPeBshRKipEl2K3825mthxQCGsYkHob7pFZ/VCwKXMJJ5qa8Z44EA==}
     engines: {node: '>=18.18'}
@@ -2407,6 +2538,10 @@ packages:
 
   buffer-crc32@0.2.13:
     resolution: {integrity: sha512-VO9Ht/+p3SN7SKWqcrgEzjGbRSJYTx+Q1pTQC0wrWqHx0vpJraQ6GtHx8tvcg1rlK1byhU5gccxgOgj7B0TDkQ==}
+
+  buffer-crc32@1.0.0:
+    resolution: {integrity: sha512-Db1SbgBS/fg/392AblrMJk97KggmvYhr4pB5ZIMTWtaivCPMWLkmb7m21cJvpvgK+J3nsU2CmmixNBZx4vFj/w==}
+    engines: {node: '>=8.0.0'}
 
   buffer-image-size@0.6.4:
     resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
@@ -2922,6 +3057,9 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  jsonc-parser@3.3.1:
+    resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
   jsonfile@6.2.1:
     resolution: {integrity: sha512-zwOTdL3rFQ/lRdBnntKVOX6k5cKJwEc1HdilT71BWEu7J41gXIB2MRp+vxduPSwZJPWBxEzv4yH1wYLJGUHX4Q==}
@@ -3899,6 +4037,13 @@ packages:
 
   yauzl@2.10.0:
     resolution: {integrity: sha512-p4a9I6X6nu6IhoGmBqAcbJy1mlC4j27vEPZX9F4L4/vZT3Lyq1VkFHw/V/PUcB9Buo+DG3iHkT0x3Qya58zc3g==}
+
+  yauzl@3.4.0:
+    resolution: {integrity: sha512-jIH9yLR9wqr0wOS0TpBvo/g/2UgZH5qePVbjgRliiF0BYvOZyaBknKsF+x9Iht0O6sqgnB93rCICdOZFecJuDw==}
+    engines: {node: '>=12'}
+
+  yazl@3.3.1:
+    resolution: {integrity: sha512-BbETDVWG+VcMUle37k5Fqp//7SDOK2/1+T7X8TD96M3D9G8jK5VLUdQVdVjGi8im7FGkazX7kk5hkU8X4L5Bng==}
 
   yocto-spinner@1.2.2:
     resolution: {integrity: sha512-DODGl1wJjA/s5pnJFKau9lIYHT81lnhob1i3e1TjxZRxEhWRKl74nTbWE6H5KlkViQQTo/Z29YFdxzTZAMY3ng==}
@@ -5173,6 +5318,8 @@ snapshots:
     dependencies:
       csstype: 3.2.4
 
+  '@types/semver@7.8.0': {}
+
   '@types/slice-ansi@4.0.0': {}
 
   '@types/unist@2.0.11': {}
@@ -5186,6 +5333,14 @@ snapshots:
   '@types/ws@8.18.2':
     dependencies:
       '@types/node': 26.6.11
+
+  '@types/yauzl@3.4.0':
+    dependencies:
+      '@types/node': 26.6.12
+
+  '@types/yazl@3.3.1':
+    dependencies:
+      '@types/node': 26.6.12
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
@@ -5260,6 +5415,12 @@ snapshots:
   '@xterm/addon-web-links@0.12.0': {}
 
   '@xterm/xterm@6.0.0': {}
+
+  acorn-walk@8.3.5:
+    dependencies:
+      acorn: 8.19.2
+
+  acorn@8.19.2: {}
 
   agent-cli-detector@0.1.8: {}
 
@@ -5341,6 +5502,8 @@ snapshots:
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
   buffer-crc32@0.2.13: {}
+
+  buffer-crc32@1.0.0: {}
 
   buffer-image-size@0.6.4:
     dependencies:
@@ -5813,6 +5976,8 @@ snapshots:
   json-schema-typed@7.0.3: {}
 
   json5@2.2.3: {}
+
+  jsonc-parser@3.3.1: {}
 
   jsonfile@6.2.1:
     dependencies:
@@ -7016,6 +7181,14 @@ snapshots:
     dependencies:
       buffer-crc32: 0.2.13
       fd-slicer: 1.1.0
+
+  yauzl@3.4.0:
+    dependencies:
+      pend: 1.2.0
+
+  yazl@3.3.1:
+    dependencies:
+      buffer-crc32: 1.0.0
 
   yocto-spinner@1.2.2:
     dependencies:

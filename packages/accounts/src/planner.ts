@@ -307,6 +307,11 @@ export function createPlanner({
   // not kept.
   const writeCount = new Map<string, number>();
   const written = (accountId: string) => writeCount.get(accountId) ?? 0;
+  const invalidateAccount = (accountId: string) => {
+    writeCount.set(accountId, written(accountId) + 1);
+    cache.stale(accountId);
+    changed?.();
+  };
   let todoRevision = 0;
   const todoDone = new Map<string, { revision: number; done: boolean }>();
   /** A later known change to this todo can explain a contradiction. An unrelated write cannot. */
@@ -921,11 +926,7 @@ export function createPlanner({
     send: sendOf,
     find: (key) => known.get(key) ?? cache.find(key),
     todoUndone: recordTodoDone,
-    wrote(accountId) {
-      writeCount.set(accountId, written(accountId) + 1);
-      cache.stale(accountId);
-      changed?.();
-    },
+    wrote: invalidateAccount,
     zone,
     now,
     sleep,
@@ -1015,6 +1016,10 @@ export function createPlanner({
         write,
         undo,
       };
+    },
+    /** A host-approved write ran outside this process. Reject reads that began before it. */
+    invalidateAccounts(ids: readonly string[]) {
+      ids.forEach(invalidateAccount);
     },
     /** Accounts were added or removed: what was read for one that is gone goes. */
     async accountsChanged() {

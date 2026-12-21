@@ -39,7 +39,7 @@ app.whenReady().then(async () => {
     };
     const allow = (request) => {
       asked.push(request);
-      return { allowed: true };
+      return { allowed: true, approvalId: "fixture" };
     };
     const gated = (gate) => tab.call(new AbortController().signal, gate);
     const sent = () => tab.port.contents().executeJavaScript("window.sent.slice()");

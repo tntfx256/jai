@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, stop as stopEsbuild } from "esbuild";
-import { bindCore } from "@tntfx/jai-core/host";
+import { bindCore } from "@jai/core-host";
 
 const desktop = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const main = readFileSync(join(desktop, "src", "main.ts"), "utf8");
@@ -72,7 +72,7 @@ const calls = [
 
 test("each folder call goes through its channel to the engine's method of that name", async () => {
   const { api, invoked } = await loadPreload();
-  assert.match(main, /const core = bindCore\(engine,/);
+  assert.match(main, /const core = bindNeutralCore\(engine,/);
   assert.match(main, /const \{ chat, chatHandler \} = core/);
   for (const [name, args, channel, method] of calls) {
     await api[name](...args);
@@ -119,6 +119,7 @@ test("every channel the window invokes is handled, and none is handled that it d
   const names = (text, pattern) => new Set([...text.matchAll(pattern)].map((found) => found[1]));
   const invoked = names(preload, /ipcRenderer\.invoke\(\s*"(jai:[\w-]+)"/g);
   const registered = [
+    "plugin-marketplace-ipc.ts",
     "browser-ipc.ts",
     "files-ipc.ts",
     "terminal-ipc.ts",
