@@ -4,7 +4,7 @@ A JAI theme is a local JSON file containing color overrides. You can share the f
 
 ## Create and install
 
-1. Copy [Forest](../../examples/themes/forest.jaitheme) or [Ocean](../../examples/themes/ocean.jaitheme). Save it with a `.jaitheme` extension.
+1. Copy [Forest](../../../examples/themes/forest.jaitheme) or [Ocean](../../../examples/themes/ocean.jaitheme). Save it with a `.jaitheme` extension.
 2. Choose your own `id`, with a lowercase publisher and theme name separated by `/`. Set `name`, `publisher`, `version`, `license` and the full `licenseText` for your theme. Keep `schemaVersion` at `1.0`.
 3. Edit the `colors.light` and `colors.dark` overrides. Colors are six-digit hexadecimal RGB values, for example `#166534`. You may omit either palette or any role to inherit the built-in color.
 4. Validate the file using the CLI below. Correct invalid fields and review any contrast warnings.
@@ -31,7 +31,7 @@ pnpm exec jai-theme validate ./forest.jaitheme
 
 For a quick check, set `colors.dark.accent` to `bad-color` and run the validator. It exits with an error. Change the value back to a six-digit hex color such as `#86efac` and validate again.
 
-The validator accepts structurally valid themes and prints any protected color substitutions and aesthetic contrast warnings. An invalid theme exits with a nonzero status and prints the field or issue to fix. You can associate the exported [`schema.json`](../../packages/theme/schema.json) with `.jaitheme` files in a JSON editor. The runtime additionally checks file size, duplicate keys, metadata and contrast. The schema is versioned independently of a theme's descriptive `version`.
+The validator accepts structurally valid themes and prints any protected color substitutions and aesthetic contrast warnings. An invalid theme exits with a nonzero status and prints the field or issue to fix. You can associate the exported [`schema.json`](../../../packages/theme/schema.json) with `.jaitheme` files in a JSON editor. The runtime additionally checks file size, duplicate keys, metadata and contrast. The schema is versioned independently of a theme's descriptive `version`.
 
 The maximum file size is 64 KiB. A theme contains only the defined metadata and color roles. URLs, stylesheets, scripts, image/font assets and dependencies are outside the format.
 

@@ -11,9 +11,9 @@ pnpm install --frozen-lockfile
 pnpm start
 ```
 
-The first Electron download needs network access. `pnpm start` opens the compatibility development host. To exercise the clean-profile installed-plugin host, follow the [Marketplace configuration](docs/public/development.md#plugin-packages) guide. In the installed app, connect a provider from Marketplace, install Context, and choose optional plugins or packs. Connect an eligible ChatGPT account or add your own OpenRouter or OrcaRouter API key. API-key requests can incur charges with the selected provider. On desktop, ChatGPT background work requires a separate session-specific grant in the Providers menu. External email runs cannot use ChatGPT, and automatic fallback to a billed API key is disabled for background work.
+The first Electron download needs network access. `pnpm start` opens the compatibility development host. To exercise the clean-profile installed-plugin host, follow the [Marketplace configuration](docs/public/developers/development.md#plugin-packages) guide. In the installed app, connect a provider from Marketplace, install Context, and choose optional plugins or packs. Connect an eligible ChatGPT account or add your own OpenRouter or OrcaRouter API key. API-key requests can incur charges with the selected provider. On desktop, ChatGPT background work requires a separate session-specific grant in the Providers menu. External email runs cannot use ChatGPT, and automatic fallback to a billed API key is disabled for background work.
 
-Google and Microsoft account integrations require an app registration and OAuth configuration you own. See [local account setup](docs/public/development.md#local-account-setup). Claude and Antigravity adapters have a local developer configuration path. Public distribution is pending provider-specific compliance review. See [provider availability](docs/public/providers.md) for details.
+Google and Microsoft account integrations require an app registration and OAuth configuration you own. See [local account setup](docs/public/developers/development.md#local-account-setup). Claude and Antigravity adapters have a local developer configuration path. Public distribution is pending provider-specific compliance review. See [provider availability](docs/public/users/providers.md) for details.
 
 Schedules run while the computer is awake. Automatic system wake is planned for a future release.
 
@@ -21,11 +21,12 @@ JAI stores chats locally. Agents can use tools with your operating-system permis
 
 ## Project
 
-- [Architecture](docs/public/architecture.md)
-- [Build a UI](docs/public/core-api.md)
-- [Make a theme](docs/public/themes.md)
-- [Plugin packages](docs/public/plugins.md)
-- [Development](docs/public/development.md)
+- [Documentation](docs/public/README.md): for users and for developers
+- [Architecture](docs/public/developers/architecture.md)
+- [Build a UI](docs/public/developers/core-api.md)
+- [Make a theme](docs/public/developers/themes.md)
+- [Plugin packages](docs/public/developers/plugins.md)
+- [Development](docs/public/developers/development.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [Support](SUPPORT.md)

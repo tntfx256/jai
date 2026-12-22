@@ -8,9 +8,9 @@ Tool capability discovery exposes versioned search and read contracts through th
 
 ## Compose an engine
 
-The engine imports the slot contracts from `@jai/plugin-api`. A host supplies model transport, Context, Router, Memory, Skills, Logger, Instructions and its tool registry. The preview's [engine defaults](../../packages/core/src/engine-defaults.ts) assemble those choices. Mac and phone tool composition live in `packages/core/src/mac-tools.ts` and `packages/core/src/phone-tools.ts`.
+The engine imports the slot contracts from `@jai/plugin-api`. A host supplies model transport, Context, Router, Memory, Skills, Logger, Instructions and its tool registry. The preview's [engine defaults](../../../packages/core/src/engine-defaults.ts) assemble those choices. Mac and phone tool composition live in `packages/core/src/mac-tools.ts` and `packages/core/src/phone-tools.ts`.
 
-A raw `ChatEngine` can open a database with empty slots. Sending requires an installed Models provider and a Context slot. Optional slots have empty implementations. With no Router, Automatic uses a single eligible model, and asks for a model choice when more than one is eligible. Existing background consent and billing restrictions apply. The [empty-engine tests](../../packages/engine/test/empty-engine.test.mjs) demonstrate this without a live provider.
+A raw `ChatEngine` can open a database with empty slots. Sending requires an installed Models provider and a Context slot. Optional slots have empty implementations. With no Router, Automatic uses a single eligible model, and asks for a model choice when more than one is eligible. Existing background consent and billing restrictions apply. The [empty-engine tests](../../../packages/engine/test/empty-engine.test.mjs) demonstrate this without a live provider.
 
 ## Trace a conversation
 
@@ -27,7 +27,7 @@ Every built-in tool family has a contract in `@jai/plugin-api` and a selected im
 node --test packages/engine/test/tool-discovery.test.mjs
 ```
 
-The [discovery consumer fixture](../../packages/engine/test/fixtures/discovery-consumer.ts) registers search and read providers, attaches versioned capability implementations, and establishes grants scoped to the consumer and selected resource. It demonstrates the development contract, including denied and revoked grants, without accessing any real service.
+The [discovery consumer fixture](../../../packages/engine/test/fixtures/discovery-consumer.ts) registers search and read providers, attaches versioned capability implementations, and establishes grants scoped to the consumer and selected resource. It demonstrates the development contract, including denied and revoked grants, without accessing any real service.
 
 ## Independent Core and presentation
 

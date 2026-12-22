@@ -1,0 +1,26 @@
+# Your data
+
+JAI keeps your chats on your Mac. It sends prompts, attachments and tool results to the provider you select. Read the [privacy notice](../../../PRIVACY.md).
+
+## Where it is
+
+Under `~/Library/Application Support`, in a JAI folder. A run from source uses its own folder, separate from an installed app.
+
+## Back up and restore
+
+1. Quit JAI.
+2. Copy the whole profile folder to a private place.
+
+Restore it with a compatible version. Keys and account tokens are protected by macOS, so on another Mac you may have to connect accounts again.
+
+## Logs
+
+The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. Choose **Settings → Plugins → Logger → None** to stop. **Show Logs in Finder** opens them.
+
+## Delete everything
+
+1. In Settings, sign out of accounts and remove keys.
+2. Quit JAI.
+3. Move the profile folder to the Trash.
+
+This does not remove access that you granted on the provider's side. Remove that in the provider's own settings.

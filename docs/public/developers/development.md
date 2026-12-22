@@ -18,7 +18,7 @@ Use temporary profiles and fake providers for tests. Do not use a real account o
 
 Register your own OAuth application with the relevant provider. Google and Microsoft account clients can be configured locally using `JAI_GOOGLE_CLIENT_ID`, `JAI_GOOGLE_CLIENT_SECRET`, and `JAI_MICROSOFT_CLIENT_ID`, or the corresponding `google-oauth.json` and `microsoft-oauth.json` files in the JAI profile. Set file permissions to `0600` (`chmod 600` on macOS) and keep these values private. Do not place them in a release artifact.
 
-See [provider availability](providers.md) for the currently enabled routes and restrictions.
+See [provider availability](../users/providers.md) for the currently enabled routes and restrictions.
 
 The initial public snapshot excludes evaluation suites whose redistribution is still being reviewed. Use `pnpm check:release` for its deterministic included tests.
 

@@ -11,7 +11,7 @@ Route discovery results are cached for 30 seconds and cleared on sign-in, key ch
 
 ## Disabled adapters in source
 
-Claude Code and Google Antigravity CLI adapters and their synthetic unit tests remain in this package for reference and review, but **both are omitted from runtime registration in the public developer preview** pending provider-specific compliance review. JAI does not bundle either vendor's CLI binary. See [provider availability](../../docs/public/providers.md) for details.
+Claude Code and Google Antigravity CLI adapters and their synthetic unit tests remain in this package for reference and review, but **both are omitted from runtime registration in the public developer preview** pending provider-specific compliance review. JAI does not bundle either vendor's CLI binary. See [provider availability](../../docs/public/users/providers.md) for details.
 
 ## Logging and web tools
 

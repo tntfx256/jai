@@ -55,4 +55,4 @@ Run the Rust navigation and framing checks after building the frontend:
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-The prototype doesn't offer desktop-only shell or browser controls, image/PDF attachments or all Core domain methods. Those capabilities must be advertised and tested by a host that supplies the relevant implementation. For full protocol and supported operations see the [Core API reference](../../docs/public/core-api.md).
+The prototype doesn't offer desktop-only shell or browser controls, image/PDF attachments or all Core domain methods. Those capabilities must be advertised and tested by a host that supplies the relevant implementation. For full protocol and supported operations see the [Core API reference](../../docs/public/developers/core-api.md).

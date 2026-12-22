@@ -12,7 +12,7 @@
 // signed by SHA-1 so two certificates with one name are never ambiguous, with hardened runtime and per-executable entitlements.
 // A signing failure (a key that may not be used, a locked keychain) fails the build: it never falls back to ad hoc.
 //
-// The steps to get the certificate, and the Keychain prompts to expect, are in docs/public/development.md.
+// The steps to get the certificate, and the Keychain prompts to expect, are in docs/public/developers/development.md.
 import { execFile } from "node:child_process";
 import { lstat, open, readdir, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
@@ -433,7 +433,7 @@ export async function signApp(
   const targets = await signingInventory(app);
   if (!identity)
     log.warn(
-      "No Apple Development identity: signing AD HOC for local development. The Safe Storage Keychain item may prompt again after a rebuild. See docs/public/development.md.",
+      "No Apple Development identity: signing AD HOC for local development. The Safe Storage Keychain item may prompt again after a rebuild. See docs/public/developers/development.md.",
     );
   else log.log(`Signing with ${identity.name} (${identity.sha1})`);
   let team;

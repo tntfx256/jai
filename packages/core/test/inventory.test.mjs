@@ -21,7 +21,7 @@ function names(text, marker) {
   return found;
 }
 test("each official bridge and public Core operation has a documented owner", () => {
-  const document = read("docs/public/core-api.md").split("## Interface inventory")[1];
+  const document = read("docs/public/developers/core-api.md").split("## Interface inventory")[1];
   const phone = read("apps/mobile/src/host/bridge.ts");
   const declared = names(phone, "export interface PhoneBridge");
   const tuple = /export const PHONE_BRIDGE_METHODS = \[([\s\S]*?)\] as const;/.exec(phone);
