@@ -47,7 +47,9 @@ app.whenReady().then(async () => {
     };
     const n = (name) => {
       const match = new RegExp(`(?<!\\\\)\\[(\\d+) [a-z]+ "${name}`).exec(body);
-      if (!match) throw new Error(`no ${name} in:\n${body}`);
+      // What the steps before answered says why something is not on the page.
+      if (!match)
+        throw new Error(`no ${name} in:\n${body}\nafter: ${JSON.stringify(result.menu ?? null)}`);
       return Number(match[1]);
     };
     const upload = async (name, ...files) => {
