@@ -9,6 +9,8 @@ Under `~/Library/Application Support`. This is the profile folder:
 - Official app: `jai-desktop-installed-v1`
 - A run from source: `jai-source-<code>`, or `jai-source-<code>-installed` for the installed-plugin mode
 
+Your chats are in `data`. JAI does not encrypt that database. FileVault and a strong login password protect it. What Memory has learned is in the Memory plugin's own folder under `plugins-data`.
+
 ## Back up and restore
 
 1. Quit JAI.
@@ -30,9 +32,19 @@ To restore one:
 3. In `data`, remove `jai.sqlite`, `jai.sqlite-wal` and `jai.sqlite-shm`.
 4. Copy the backup to `data/jai.sqlite`.
 
+## Update notice
+
+The official app asks GitHub once a day whether there is a newer JAI, first about a minute after it starts. GitHub sees your IP address. JAI does not download or install anything.
+
+- **Help → Update Available** opens the release's page on GitHub. JAI also shows one macOS notification for a new version, when its window is not in front.
+- To stop, clear **Help → Check for Updates Daily**. Nothing is asked while Ghost Mode is on.
+- A run from source and a fork do not check.
+- The check does not use the Mac's proxy settings, so behind a proxy it can find nothing.
+- The choice is kept in `update-check.json` in the profile folder. If that file is damaged, nothing is checked until you turn the check on again.
+
 ## Logs
 
-The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. **Show Logs in Finder** opens them.
+The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. The Starter Pack and the Pro Pack both include Logger and select it. In the official app the files are in the `logs` folder inside the Logger's folder under `plugins-data`.
 
 ## Delete everything
 
