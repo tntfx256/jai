@@ -25,7 +25,7 @@ The signed delegation says which key may sign the Marketplace index and revocati
 3. Build the site from the new catalog into a new directory:
 
    ```bash
-   pnpm --filter @jai/web build:site release /absolute/path/new-catalog /absolute/path/new-site apps/web/catalog/root-public.pem 1.0.0
+   pnpm --filter @jai/web build:site release /absolute/path/new-catalog /absolute/path/new-site /absolute/path/new-catalog/root-public.pem 1.0.0
    ```
 
    Then run your weekly renewal tool once with `--offline`, with the new key directory and the new catalog as input and a throwaway output. It must succeed, which shows that the next renewal will work. Discard its output, and take the master key offline again.
@@ -35,11 +35,21 @@ The signed delegation says which key may sign the Marketplace index and revocati
    - the printed `sourceSha256` in place of the old `delegation.json` hash in `scripts/secret-fixtures.json`, without which the secret scan fails;
    - the new dates in `apps/web/README.md`.
 
-5. Just before merging, check that the live delegation, index and revocations are still the ones you started from. If they changed, discard the new catalog and keys and start again, or a newer revocation is lost.
+5. Just before merging, check that the live delegation, index and revocations are still the ones you started from, which are the ones on `main`. Every line must say `same`. If not, discard the new catalog and keys and start again, or a newer revocation is lost.
+
+   ```bash
+   git fetch origin && for f in delegation index revocations; do for e in json sig; do cmp -s <(git show origin/main:apps/web/catalog/store/v1/$f.$e) <(curl -fsS https://jai.tntfx.io/store/v1/$f.$e) && echo "same $f.$e" || echo "DIFFERS $f.$e"; done; done
+   ```
 
 6. Merging deploys the site. Ask the owner first.
 
-7. Compare the six live files with the new catalog. Refresh the Marketplace in an existing profile and in a clean one. A running app can show an empty Marketplace, and refuse new installs, until its next refresh (up to 3 hours) or a manual one. Installed plugins keep working.
+7. Compare the six live files with the new catalog:
+
+   ```bash
+   for f in delegation index revocations; do for e in json sig; do cmp -s /absolute/path/new-catalog/store/v1/$f.$e <(curl -fsS https://jai.tntfx.io/store/v1/$f.$e) && echo "same $f.$e" || echo "DIFFERS $f.$e"; done; done
+   ```
+
+   Then refresh the Marketplace in an existing profile and in a clean one. A running app can show an empty Marketplace, and refuse new installs, until its next refresh (up to 3 hours) or a manual one. Installed plugins keep working.
 
 8. Use the new key directory for every later renewal. Delete the old `index.pem` only after step 7. The publisher key does not change.
 

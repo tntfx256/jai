@@ -14,7 +14,7 @@ import {
 } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { metadataPath } from "../../packages/plugin-api/src/marketplace-paths.ts";
@@ -57,7 +57,9 @@ async function fixture(t, { delegationAge = 1, delegationDays = 30, indexAge = 1
   const delegate = generateKeyPairSync("ed25519");
   const publisher = generateKeyPairSync("ed25519");
   const master = join(base, "master.pem");
-  await writeFile(master, root.privateKey.export({ format: "pem", type: "pkcs8" }), { mode: 0o600 });
+  await writeFile(master, root.privateKey.export({ format: "pem", type: "pkcs8" }), {
+    mode: 0o600,
+  });
   const now = Date.now();
   const dates = (age, days) => ({
     issuedAt: new Date(now - age * DAY).toISOString(),
@@ -183,7 +185,10 @@ test("new and existing installs accept the new set and keep what they knew", asy
   assert.equal((await stat(join(done.keys, "index.pem"))).mode & 0o777, 0o600);
   const stored = createPrivateKey(await readFile(join(done.keys, "index.pem")));
   assert.equal(keyId(stored), value(after.delegation).keyId);
-  assert.equal(keyId(createPublicKey(await readFile(join(done.keys, "master-public.pem")))), keyId(root));
+  assert.equal(
+    keyId(createPublicKey(await readFile(join(done.keys, "master-public.pem")))),
+    keyId(root),
+  );
 
   const changed = [];
   for (const path of await readdir(setup.catalog, { recursive: true })) {
@@ -327,6 +332,10 @@ test("unsafe inputs are refused and write nothing", async (t) => {
   await mkdir(join(base, "existing"));
   await refused([master, catalog, keys, join(base, "existing"), "--offline"], /Already exists/);
   await refused([master, catalog, join(base, "existing"), output, "--offline"], /Already exists/);
+  const leftover = join(base, "kept.partial");
+  await mkdir(leftover);
+  await refused([master, catalog, keys, join(base, "kept"), "--offline"], /Already exists/);
+  assert.ok((await stat(leftover)).isDirectory());
 
   const signature = file(catalog, "revocations", "sig");
   const good = await readFile(signature);

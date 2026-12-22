@@ -76,6 +76,7 @@ export async function rotate({ master, catalog, keyDir, output, days, origin }) 
   const input = await realpath(catalog);
   const keys = await newPath(keyDir);
   const out = await newPath(output);
+  const staging = await newPath(out + ".partial");
   for (const [a, b] of [
     [input, keys],
     [input, out],
@@ -183,7 +184,6 @@ export async function rotate({ master, catalog, keyDir, output, days, origin }) 
   }
 
   // The new key goes to disk first and the output is named last, so an output always has its key.
-  const staging = out + ".partial";
   await mkdir(keys, { mode: 0o700 });
   try {
     const keyFile = join(keys, "index.pem");
