@@ -51,7 +51,10 @@ app.whenReady().then(async () => {
       const before = Object.entries(result)
         .filter(([, step]) => step && step.outcome)
         .map(([key, step]) => `${key} ${step.ms} ms: ${String(step.outcome).split("\n")[0]}`);
-      if (!match) throw new Error(`no ${name} in:\n${body}\nafter:\n${before.join("\n")}`);
+      if (!match)
+        throw new Error(
+          `no ${name} in:\n${body}\nafter:\n${before.join("\n")}\nmoves:\n${(globalThis.__moves ?? []).join("\n")}`,
+        );
       return Number(match[1]);
     };
     const upload = async (name, ...files) => {

@@ -1180,8 +1180,12 @@ export function createBrowserDriver(options: DriverOptions) {
         while (true) {
           if (ended()) throw new Error("stopped");
           const receipt = await onNode(operation, c, target, MOVE_RECEIVED, [stamp, false]);
-          if (receipt === "gone" || receipt.ambiguous || !current() || !routing())
+          if (receipt === "gone" || receipt.ambiguous || !current() || !routing()) {
+            ((globalThis as { __moves?: string[] }).__moves ??= []).push(
+              `driver receipt=${JSON.stringify(receipt)} current=${current()} routing=${routing()} after ${clock.now() - started} ms stamp-now=${stamp - Date.now()}`,
+            );
             return refuse("routing");
+          }
           if (receipt.received) break;
           if (clock.now() - started >= POINTER_CONFIRM_MS) return refuse("routing");
           await sleep(operation, POLL_MS);

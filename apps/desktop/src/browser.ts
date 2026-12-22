@@ -1336,6 +1336,9 @@ function observeNativeInput(probe: NativeMoveObservation, input: PageInput): boo
     probe.observed = true;
     return true;
   }
+  ((globalThis as { __moves?: string[] }).__moves ??= []).push(
+    `native ${input.kind} ${event.type} at ${(event as { x?: number }).x},${(event as { y?: number }).y} started=${probe.started} observed=${probe.observed} already=${probe.ambiguous} want=${JSON.stringify(probe.point)}`,
+  );
   probe.ambiguous = true;
   return false;
 }
