@@ -1401,10 +1401,9 @@ for (const step of ["context preparation", "route discovery"])
       }
       await until(
         () => !engine.runs.has(agent.id) && row(engine, agent.id).workState !== "working",
-        300,
       );
       // The starter's own wake turn may still hold its count for a moment; the stuck agent's must be gone with it.
-      await until(() => engine.inFlight.size === 0, 300);
+      await until(() => engine.inFlight.size === 0);
       assert.equal(row(engine, agent.id).workState, "ready");
       if (ending === "deadline")
         assert.equal(engine.getChat(agent.id).messages.at(-1).error, "Timed out after 1 second.");
