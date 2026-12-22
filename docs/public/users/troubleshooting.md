@@ -12,7 +12,21 @@
 | A schedule did not run | The Mac must be awake and JAI running. Check the Activity view for a refused permission |
 | A ChatGPT schedule is refused | Allow ChatGPT Background Work in the Providers menu. Email runs cannot use ChatGPT |
 | An install was interrupted | Reopen JAI. It checks and recovers. Do not edit its folders |
+<<<<<<< HEAD
 | Your company network uses its own certificate and JAI cannot connect | Not supported yet: the released app does not read `NODE_EXTRA_CA_CERTS`. [Report it](#get-help) if you need it |
+=======
+| "Not enough space to back up your chats" | Free the space the box names and open JAI again |
+| "JAI could not back up your chats" | Nothing was changed. Press **Copy Details** and report it |
+| "Your chats are from a newer JAI" | Update JAI |
+| "JAI's data folder is already in use" | Quit the other copy of JAI, then open it again |
+| "This data folder belongs to another JAI build" | Open it with the JAI that set it up |
+| "JAI cannot use its data folder" | The folder must be a real folder, not a link, that only your account can open |
+| "JAI could not start" | Press **Copy Details** and report it |
+
+## Networks that inspect TLS
+
+The packaged app ignores the `NODE_EXTRA_CA_CERTS` and `NODE_OPTIONS` environment variables and removes them from its own environment, so programs it starts don't receive them from JAI either. If your network or proxy re-signs HTTPS with its own certificate, you can't add that certificate through these variables, and JAI's connections that need it may fail. JAI has no setting for an extra certificate.
+>>>>>>> origin/main
 
 ## Get help
 

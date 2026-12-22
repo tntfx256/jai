@@ -30,6 +30,7 @@ test("packaged Marketplace pins an explicit Ed25519 root and official publisher,
     keyId: keyId(publisher),
   };
   assert.equal(isOfficialPublisher(config, identity), true);
+  assert.equal(isOfficialPublisher(config, { ...identity, publisherId: "other" }), false);
   assert.equal(isOfficialPublisher(config, { ...identity, keyId: keyId(root) }), false);
   assert.equal(
     isOfficialPublisher(config, { ...identity, keyId: keyId(root) }, [keyId(publisher)]),

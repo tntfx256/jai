@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { FixtureChatEngine } from "../../../packages/engine/test/fixtures/engine.mjs";
 import { schemaVersion } from "@jai/engine/schema";
 import { ownProfile } from "../src/profile-ownership.ts";
@@ -37,4 +38,15 @@ test("a sanitized older profile retains chat, draft, attachment, queue, decision
     await engine.close();
     release();
   }
+  // One copy of the database as the older JAI left it, made at the first start only.
+  const backups = path.join(profile, "data", "backups");
+  assert.deepEqual(readdirSync(backups), ["jai-v12.sqlite"]);
+  const copy = new DatabaseSync(path.join(backups, "jai-v12.sqlite"), { readOnly: true });
+  assert.equal(copy.prepare("PRAGMA user_version").get().user_version, 12);
+  assert.equal(copy.prepare("SELECT title FROM chats WHERE id='chat'").get().title, "Fixture");
+  assert.equal(
+    copy.prepare("SELECT content FROM messages WHERE id='message'").get().content,
+    "hello",
+  );
+  copy.close();
 });
