@@ -31,7 +31,7 @@ import {
   Group,
   Manifest,
   Notice,
-  publisherLabel,
+  PublisherLabel,
   Row,
 } from "./marketplace-controls";
 export { MarketplaceReviewDialog } from "./MarketplaceReview";
@@ -567,7 +567,8 @@ export function MarketplacePanel({
       <Row
         key={`${entry.id}:${entry.version}:${entry.sha256}`}
         title={catalogLabel(entry)}
-        description={`${catalogDescription(entry)} · ${entry.publisher} · ${entry.version} · ${publisherLabel(entry.official)} · ${Math.ceil(entry.size / 1024)} KB`}
+        description={`${catalogDescription(entry)} · ${entry.publisher} · ${entry.version} · ${Math.ceil(entry.size / 1024)} KB`}
+        badge={<PublisherLabel official={entry.official} />}
       >
         <Action
           disabled={disabled}
@@ -590,7 +591,8 @@ export function MarketplacePanel({
       key={plugin.lineage}
       row={plugin.id}
       title={installedLabel(plugin)}
-      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.official ? " · By JAI" : ""}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
+      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
+      badge={<PublisherLabel official={plugin.official} source={plugin.source} />}
     >
       {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (
         <Action disabled={disabled} onClick={() => setConnect(plugin.lineage)}>
@@ -638,6 +640,7 @@ export function MarketplacePanel({
           key={key}
           row={pack.id}
           title={pack.label}
+          badge={<PublisherLabel official={official} source={pack.source} />}
           description={
             <>
               {pack.members.length} plugins ·{" "}
@@ -646,7 +649,6 @@ export function MarketplacePanel({
                 : status === "withdrawn"
                   ? "Withdrawn by the Marketplace"
                   : "Installed"}
-              {official ? " · By JAI" : ""}
               {update ? " · Update available" : ""}
               {provenance.map((item) => (
                 <span key={item.label} className="block">

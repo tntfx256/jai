@@ -132,3 +132,43 @@ test("after a verified key change the installed copy keeps the label, the catalo
   assert.deepEqual(labels(installed.lineages), [true]);
   assert.deepEqual(labels(installed.packs), [true]);
 });
+
+test("a revoked earlier key no longer carries the label to the key it handed over to", async (t) => {
+  const jai = signer();
+  const next = signer();
+  const catalog = publisherCatalog();
+  const first = await catalog.plugin(jai, "context");
+  const firstPack = catalog.pack(jai, "setup", [first]);
+  catalog.publish([first, firstPack]);
+  const host = await marketplaceHost(catalog, jai);
+  t.after(host.close);
+  await host.marketplace.refresh(true);
+  await host.approve(await host.prepare(firstPack));
+  const second = await catalog.plugin(next, "context", { version: "2.0.0", previous: jai });
+  const secondPack = catalog.pack(next, "setup", [second], { version: "2.0.0", previous: jai });
+  catalog.publish([second, secondPack]);
+  await host.marketplace.refresh(true);
+  await host.approve(await host.prepare(secondPack));
+  assert.deepEqual(labels(host.marketplace.listInstalled().lineages), [true]);
+  assert.deepEqual(labels(host.marketplace.listInstalled().packs), [true]);
+
+  catalog.publish(
+    [second, secondPack],
+    [{ target: { kind: "key", keyId: jai.identity.keyId }, action: "revoke", reason: "Fixture" }],
+  );
+  await host.marketplace.refresh(true);
+  const installed = host.marketplace.listInstalled();
+  // The package itself is not withdrawn: it is signed by the new key.
+  assert.notEqual(installed.lineages[0].status, "revoked");
+  assert.equal(installed.lineages[0].withdrawalReason, null);
+  assert.equal(installed.packs[0].withdrawalReason, null);
+  assert.deepEqual(labels(installed.lineages), [false]);
+  assert.deepEqual(labels(installed.packs), [false]);
+  const review = await host.marketplace.prepareLifecycle("renderer", {
+    kind: "remove-pack",
+    target: installed.packs[0].key,
+  });
+  assert.deepEqual(labels(review.plugins), [false]);
+  assert.deepEqual(labels(review.packs), [false]);
+  assert.deepEqual(labels(review.packs[0].members), [false]);
+});

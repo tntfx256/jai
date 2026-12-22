@@ -31,8 +31,10 @@ JAI shows **By JAI** on a package from the Marketplace that was signed with the 
 
 - Every other Marketplace package shows **Unverified publisher**.
 - A copy you import as **Local** shows **Local · Unverified**, even when its files match a package by JAI.
+- A personal list is shown as **Local · Unverified**, though each plugin in it keeps its own label.
 - A withdrawn package loses the label.
 - The label depends on the keys your version of JAI knows. After JAI changes its publisher key, an older app can show **Unverified publisher** in the Marketplace list, and keeps **By JAI** on an installed or reviewed package only when the old key signed the change to the new one.
+- A revoked key no longer counts. If the old key is revoked, a package that had **By JAI** only through that change loses the label.
 
 ## Packs
 

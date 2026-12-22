@@ -187,14 +187,21 @@ export class PluginMarketplace {
   #officialEntry(
     entry: CatalogEntry,
     trust: TrustState,
-    verifiedPredecessors?: readonly string[],
+    verifiedPredecessors: readonly string[] = [],
   ): boolean {
-    try {
-      assertNotRevoked(trust, entry);
-    } catch {
-      return false;
-    }
-    return this.#options.official?.(entry.identity, verifiedPredecessors) === true;
+    // A revoked key counts for nothing, whether it signs this package or signed an earlier one.
+    const stands = (keyId: string) => {
+      try {
+        assertNotRevoked(trust, { ...entry, identity: { ...entry.identity, keyId } });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    return (
+      stands(entry.identity.keyId) &&
+      this.#options.official?.(entry.identity, verifiedPredecessors.filter(stands)) === true
+    );
   }
   /** A local copy stays unverified, even when its bytes are those of an official archive. */
   #officialVersion(version: InstalledVersion | null | undefined, trust: TrustState): boolean {

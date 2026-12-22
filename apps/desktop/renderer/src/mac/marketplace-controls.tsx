@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Package } from "lucide-react";
+import { Badge } from "@jai/ui/components/ui/badge";
 import { Button } from "@jai/ui/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
@@ -9,18 +10,22 @@ export function Row({
   description,
   children,
   row,
+  badge,
 }: {
   title: string;
   description: ReactNode;
   children?: ReactNode;
   /** The package the row is about, where focus can return to it. */
   row?: string;
+  /** The trust label, on a line of its own so it is never read as part of the package's text. */
+  badge?: ReactNode;
 }) {
   return (
     <div className="flex min-h-[42px] items-center justify-between gap-3 py-1" data-row={row}>
       <div className="min-w-0">
         <div className="text-sm font-medium break-words">{title}</div>
         <div className="mt-0.5 text-[13px] break-words text-muted-foreground">{description}</div>
+        {badge && <div className="mt-1">{badge}</div>}
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">{children}</div>
     </div>
@@ -73,10 +78,23 @@ export function sourceLabel(source: string) {
       ? "Linked folder"
       : "Local copy";
 }
-/** The publisher line under a package. It follows the host's `official` flag alone. */
-export function publisherLabel(official: boolean, source?: string) {
+function publisherLabel(official: boolean, source?: string) {
   if (official) return "By JAI";
   return source && source !== "marketplace" ? "Local · Unverified" : "Unverified publisher";
+}
+/**
+ * The trust label. It follows the host's `official` flag alone and is drawn as a badge holding no package text: a publisher,
+ * name or description may say "By JAI", but none of them can draw one.
+ */
+export function PublisherLabel({ official, source }: { official: boolean; source?: string }) {
+  return (
+    <Badge
+      variant={official ? "secondary" : "outline"}
+      data-publisher-label={official ? "official" : "unverified"}
+    >
+      {publisherLabel(official, source)}
+    </Badge>
+  );
 }
 export function Notice({
   title,
@@ -115,7 +133,9 @@ export function Manifest({
             {manifest.publisher} · {manifest.id} · {manifest.version}
             {source ? ` · ${sourceLabel(source)}` : ""}
           </div>
-          <div className="text-xs text-muted-foreground">{publisherLabel(official, source)}</div>
+          <div className="mt-1">
+            <PublisherLabel official={official} source={source} />
+          </div>
         </div>
       </div>
       <p className="text-xs">{manifest.line}</p>

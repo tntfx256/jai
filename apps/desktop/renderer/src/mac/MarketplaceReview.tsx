@@ -18,7 +18,7 @@ import {
   Group,
   Manifest,
   Notice,
-  publisherLabel,
+  PublisherLabel,
   Row,
   sourceLabel,
 } from "./marketplace-controls";
@@ -318,7 +318,8 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                       <div key={key} className="space-y-1 py-2">
                         <Row
                           title={pack.label}
-                          description={`${previous && current && previous.version !== current.version ? `${previous.version} → ${current.version} · ` : ""}${pack.members.length} plugins · ${status === "changed" ? "Changed by you" : status}${publisher ? ` · ${publisher} · ${publisherLabel(official)}` : ""}`}
+                          description={`${previous && current && previous.version !== current.version ? `${previous.version} → ${current.version} · ` : ""}${pack.members.length} plugins · ${status === "changed" ? "Changed by you" : status}${publisher ? ` · ${publisher}` : ""}`}
+                          badge={<PublisherLabel official={official} source={pack.source} />}
                         />
                         {firstPublisher && publisher && !official && (
                           <Notice title={`First pack from ${publisher}`}>
@@ -335,7 +336,10 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                           <Row
                             key={member.id}
                             title={member.label}
-                            description={`${member.publisher} · ${publisherLabel(member.official, member.source)} · ${member.version} · ${sourceLabel(member.source)} · ${member.status}`}
+                            description={`${member.publisher} · ${member.version} · ${sourceLabel(member.source)} · ${member.status}`}
+                            badge={
+                              <PublisherLabel official={member.official} source={member.source} />
+                            }
                           />
                         ))}
                         <details className="text-xs">
