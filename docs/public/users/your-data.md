@@ -9,6 +9,8 @@ Under `~/Library/Application Support`. This is the profile folder:
 - Official app: `jai-desktop-installed-v1`
 - A run from source: `jai-source-<code>`, or `jai-source-<code>-installed` for the installed-plugin mode
 
+Your chats are in `data`. JAI does not encrypt that database. FileVault and a strong login password protect it. What Memory has learned is in the Memory plugin's own folder under `plugins-data`.
+
 ## Back up and restore
 
 1. Quit JAI.
@@ -42,7 +44,7 @@ The official app asks GitHub once a day whether there is a newer JAI, first abou
 
 ## Logs
 
-The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. **Show Logs in Finder** opens them.
+The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. The Starter Pack and the Pro Pack both include Logger and select it. In the official app the files are in the `logs` folder inside the Logger's folder under `plugins-data`.
 
 ## Delete everything
 
