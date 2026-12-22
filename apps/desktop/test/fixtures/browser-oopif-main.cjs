@@ -129,10 +129,33 @@ app.whenReady().then(async () => {
     /** What the pages told their own servers since `index`. */
     const logsSince = (index) => site.logs.slice(index).map((l) => [l.host.split(":")[0], l.text]);
 
+    // The browser can send the first move by where things were before a scroll. The driver then refuses, with no press sent, and says to
+    // read the page and try again (seen on the hosted runner). An agent does that once, and so does this test.
+    const again = async (act) => {
+      const first = await act();
+      if (!/did not confirm that its pointer reached/.test(first.outcome)) return first;
+      await wait(300);
+      return act();
+    };
+    /** A tab whose clicks and typing are tried again as an agent would. `wrongRoute` takes a plain one: the refusal is what it tests. */
+    const asAgent = () => {
+      const tab = h.fresh();
+      const call = tab.call;
+      tab.call = (...args) => {
+        const driver = call(...args);
+        return {
+          ...driver,
+          click: (request) => again(() => driver.click(request)),
+          type: (request) => again(() => driver.type(request)),
+        };
+      };
+      return tab;
+    };
+
     // 1. Clicks: an element in a frame from another site lands in that frame and is told to its own server; the content box of a frame
     // with a border and padding is where the point is measured from; nothing reaches the page around it. Then the page's own button.
     if (want("clicks")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = { body: page.body, status: page.status };
       const before = h.commands.length;
@@ -213,7 +236,7 @@ app.whenReady().then(async () => {
     // 1b. A click that navigates the frame itself: the element's world is gone when it is asked whether it heard the press, and the
     // frame's own new document is what says the click landed (the page's document stays).
     if (want("link")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = {};
       r.click = await tab.call().click({ n: ref(page.body, "link", "Child link", "Pay") });
@@ -227,7 +250,7 @@ app.whenReady().then(async () => {
     // 1c. A control inside a closed shadow root of a frame from another site: the press reaches it, and the click is said to have
     // landed (a listener outside the root sees only the host).
     if (want("closed")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = { body: page.body };
       const logs = site.logs.length;
@@ -241,7 +264,7 @@ app.whenReady().then(async () => {
     // 2. Typing: text lands in the field of the frame from another site, never in the field of the page around it, which has the focus
     // first and stays empty. The page's own field is typed into again, and the frame's text stays. A password is refused.
     if (want("typing")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = {};
       const parentField = ref(page.body, "textbox", "Parent field");
@@ -298,7 +321,7 @@ app.whenReady().then(async () => {
     // 3. Frames inside each other: a frame from another site holds one of its own origin (its process) and one of another.localhost
     // (a session of its own again), below the fold of the page and of the frame around it.
     if (want("nested")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-nested.html");
       const r = { body: page.body };
       const logs = site.logs.length;
@@ -328,7 +351,7 @@ app.whenReady().then(async () => {
 
     // 4. A frame below the fold of the page, and a tall frame with a low target: the page and the frame are scrolled by the browser.
     if (want("below")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-below.html");
       const r = { body: page.body };
       r.before = await parentState(tab);
@@ -344,7 +367,7 @@ app.whenReady().then(async () => {
       result.below = r;
     }
     if (want("tall")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-tall.html");
       const r = { body: page.body };
       r.before = { parent: await parentState(tab), tall: await inFrame(tab, "tall", "scrollY") };
@@ -362,7 +385,7 @@ app.whenReady().then(async () => {
 
     // 5. Covered: the page's banner is over the frame; a click on the frame's button is refused and sends no input.
     if (want("covered")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-covered.html");
       const before = h.commands.length;
       const r = { body: page.body };
@@ -375,7 +398,7 @@ app.whenReady().then(async () => {
 
     // 6. A frame that is scaled is refused; a plain one on the same page is clicked.
     if (want("transformed")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-transformed.html");
       const r = { body: page.body };
       const before = h.commands.length;
@@ -390,7 +413,7 @@ app.whenReady().then(async () => {
 
     // 7. The page laid out in a pane of half its size: a click and typing in a frame from another site, one below the fold, and one nested.
     if (want("scaled")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = {};
       await h.moveIntoPane(tab, { x: 600, y: 60, width: 640, height: 400 });
@@ -434,7 +457,7 @@ app.whenReady().then(async () => {
 
     // 8. A frame that navigates or is removed: the refs of its old document are gone, and the page around it is not.
     if (want("gone")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = {};
       const payButton = ref(page.body, "button", "Child button", "Pay");
@@ -464,7 +487,7 @@ app.whenReady().then(async () => {
 
     // 9. press with an element number in a frame from another site scrolls the box of the frame, with no input event, and not the page.
     if (want("press")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif.html");
       const r = {};
       const row = ref(page.body, "button", "Row 1", "Pay");
@@ -485,7 +508,7 @@ app.whenReady().then(async () => {
     // 10. Where a frame comes from: the marker names the host of a frame from another origin (the port counts), in punycode, and says
     // `sandboxed` for an opaque one; frames of the page's own origin, a srcdoc and a blob frame say nothing.
     if (want("markers")) {
-      const tab = h.fresh();
+      const tab = asAgent();
       const page = await open(tab, "oopif-markers.html");
       result.markers = { body: page.body, origin: site.origin, sibling: site.sibling };
       tab.release();
@@ -497,7 +520,7 @@ app.whenReady().then(async () => {
     if (want("attach")) {
       const r = {};
       for (const page of ["oopif.html", "oopif-two.html", "oopif-nested.html", "iframe.html"]) {
-        const tab = h.fresh();
+        const tab = asAgent();
         const before = h.commands.length;
         const started = Date.now();
         const opened = await open(tab, page);
@@ -541,7 +564,7 @@ app.whenReady().then(async () => {
       const problem = printNotReplaced(seen);
       if (problem) result.print = { skipped: problem };
       else {
-        const tab = h.fresh();
+        const tab = asAgent();
         const started = Date.now();
         const page = await open(tab, "print-cross.html");
         const r = { openMs: Date.now() - started, status: page.status, body: page.body };

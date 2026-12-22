@@ -12,9 +12,19 @@ import { signPublisherArtifact } from "@jai/plugin-store/publisher";
 import { artifactPath, metadataPath, publisherProofPath } from "@jai/plugin-api/marketplace-paths";
 import { buildCatalog } from "../src/catalog.ts";
 import { renderPages } from "../src/pages.ts";
-import { fixtureFiles, options, json } from "../../../packages/plugin-store/test/fixtures.mjs";
+import {
+  fixture as pluginFixture,
+  fixtureFiles,
+  namespace,
+  options,
+  json,
+} from "../../../packages/plugin-store/test/fixtures.mjs";
+import { isOfficialPublisher, parseOfficialPublisher } from "../src/official-publisher.ts";
 
-async function signedFixture(t) {
+async function signedFixture(
+  t,
+  { publisherId = "example", lineageId = "example", publisherName = "Example" } = {},
+) {
   const temp = await mkdtemp(join(tmpdir(), "jai-site-catalog-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const input = join(temp, "signed");
@@ -28,8 +38,8 @@ async function signedFixture(t) {
   const delegate = generateKeyPairSync("ed25519");
   const publisher = generateKeyPairSync("ed25519");
   const identity = {
-    publisherId: "example",
-    lineageId: "example",
+    publisherId,
+    lineageId,
     policy: "ed25519",
     keyId: keyId(publisher.publicKey),
     publicKey: publisher.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
@@ -54,7 +64,12 @@ async function signedFixture(t) {
     json({ format: 1, root: rootId, epoch: 1, sequence: 1, decisions: [], ...validity }),
     delegate.privateKey,
   );
-  const plugin = await buildPlugin(fixtureFiles(), options);
+  const manifest = pluginFixture();
+  Object.assign(manifest.extensions[namespace], {
+    id: `${publisherId}/context`,
+    publisher: publisherName,
+  });
+  const plugin = await buildPlugin(fixtureFiles(manifest), options);
   const details = await inspectPlugin(plugin, options);
   const write = async (path, body) => {
     const destination = join(input, path.slice(1));
@@ -69,7 +84,7 @@ async function signedFixture(t) {
       sha256: digest(bytes),
       size: bytes.length,
       manifestSha256,
-      publisher: "Example",
+      publisher: publisherName,
       identity,
       proof: { policy: "ed25519", sha256: "0".repeat(64) },
     };
@@ -83,7 +98,7 @@ async function signedFixture(t) {
   const pack = json({
     format: 1,
     source: "marketplace",
-    id: "example/setup",
+    id: `${publisherId}/setup`,
     version: "1.0.0",
     label: "Setup",
     line: "One plugin",
@@ -91,7 +106,7 @@ async function signedFixture(t) {
     choices: [{ kind: "context", member: entry.id, tag: "example@1" }],
     settings: [],
   });
-  const packEntry = await signedEntry("pack", "example/setup", pack, digest(pack));
+  const packEntry = await signedEntry("pack", `${publisherId}/setup`, pack, digest(pack));
   const index = signDocument(
     "index",
     json({
@@ -119,6 +134,7 @@ async function signedFixture(t) {
     entry,
     packEntry,
     plugin,
+    identity,
   };
 }
 
@@ -236,4 +252,127 @@ test("the built static header rules serve metadata, immutable packages and priva
     if (path === "/robots.txt") assert.match(Buffer.from(body).toString(), /Disallow: \//);
   }
   assert.equal((await fetch(origin + "/store/v1/")).status, 404);
+});
+
+// Every page that shows a publisher label: the result rows, both detail badges, the pack member and the publisher page.
+function labelledPages(listings, publisherId) {
+  const pages = renderPages(listings, "fixture");
+  return [
+    "/marketplace/",
+    `/marketplace/${publisherId}/context/`,
+    `/marketplace/packs/${publisherId}/setup/`,
+    `/marketplace/publishers/${publisherId}/`,
+  ].map((path) => pages.get(path));
+}
+const labels = (page) => page.match(/By JAI|Unverified publisher/g) ?? [];
+
+test("a listing is By JAI only when its verified identity matches the pinned ID, lineage and key", async (t) => {
+  const fixture = await signedFixture(t, {
+    publisherId: "jai",
+    lineageId: "release",
+    publisherName: "JAI",
+  });
+  const pin = { id: "jai", lineage: "release", keyIds: [fixture.identity.keyId] };
+  const cases = [
+    { name: "matching identity", officialPublisher: pin, official: true },
+    { name: "no pinned identity", officialPublisher: undefined, official: false },
+    { name: "another publisher ID", officialPublisher: { ...pin, id: "other" }, official: false },
+    {
+      name: "another key",
+      officialPublisher: { ...pin, keyIds: ["a".repeat(64)] },
+      official: false,
+    },
+    { name: "another lineage", officialPublisher: { ...pin, lineage: "other" }, official: false },
+  ];
+  for (const [i, { name, officialPublisher, official }] of cases.entries()) {
+    const listings = await buildCatalog({
+      ...fixture,
+      output: `${fixture.output}-${i}`,
+      officialPublisher,
+    });
+    assert.deepEqual(
+      listings.map((item) => item.official),
+      [official, official],
+      name,
+    );
+    const [market, plugin, pack, publisher] = labelledPages(listings, "jai");
+    for (const page of [market, plugin, pack, publisher]) {
+      assert.ok(labels(page).length, name);
+      assert.deepEqual(
+        [...new Set(labels(page))],
+        [official ? "By JAI" : "Unverified publisher"],
+        name,
+      );
+    }
+    for (const page of [plugin, pack, publisher])
+      assert.equal(page.includes("This does not mean the code was audited."), official, name);
+    assert.ok(plugin.includes("Runs with your access"), name);
+  }
+});
+
+test("a publisher name of JAI does not make another publisher's listing By JAI", async (t) => {
+  const fixture = await signedFixture(t, { publisherName: "JAI" });
+  const listings = await buildCatalog({
+    ...fixture,
+    officialPublisher: { id: "jai", lineage: "example", keyIds: [fixture.identity.keyId] },
+  });
+  for (const page of labelledPages(listings, "example"))
+    assert.deepEqual([...new Set(labels(page))], ["Unverified publisher"]);
+});
+
+test("a publisher page or a version group with one unmatched listing is not By JAI", async (t) => {
+  const fixture = await signedFixture(t, { publisherId: "jai", publisherName: "JAI" });
+  const [plugin, pack] = await buildCatalog({
+    ...fixture,
+    officialPublisher: { id: "jai", lineage: "example", keyIds: [fixture.identity.keyId] },
+  });
+  const older = structuredClone(plugin);
+  older.entry.version = "0.9.0";
+  older.official = false;
+  const [market, detail, packPage, publisher] = labelledPages([plugin, older, pack], "jai");
+  assert.ok(publisher.includes('<span class="badge">Unverified publisher</span>'));
+  assert.ok(publisher.includes("Publisher identity has not been verified"));
+  assert.ok(detail.includes('<span class="badge">Unverified publisher</span>'));
+  assert.ok(!detail.includes("This does not mean the code was audited."));
+  // The plugin's row covers both versions; the pack's row and its pinned member still match.
+  assert.ok(market.includes("JAI · Unverified publisher"));
+  assert.ok(market.includes("JAI · By JAI"));
+  assert.ok(packPage.includes("JAI · Chat context · By JAI"));
+});
+
+test("only an Ed25519 identity can match the pinned publisher", () => {
+  const pin = { id: "jai", lineage: "release", keyIds: ["a".repeat(64)] };
+  const identity = { publisherId: "jai", lineageId: "release", keyId: "a".repeat(64) };
+  assert.equal(isOfficialPublisher(pin, { ...identity, policy: "ed25519" }), true);
+  assert.equal(isOfficialPublisher(pin, { ...identity, policy: "other" }), false);
+});
+
+test("the pinned publisher file is read strictly", () => {
+  const good = { id: "jai", lineage: "release", keyIds: ["a".repeat(64)] };
+  assert.deepEqual(parseOfficialPublisher(json(good)), good);
+  for (const bad of [
+    null,
+    [],
+    { ...good, extra: true },
+    { ...good, id: "" },
+    { ...good, lineage: 1 },
+    { ...good, keyIds: [] },
+    { ...good, keyIds: "a".repeat(64) },
+    { ...good, keyIds: ["A".repeat(64)] },
+    { ...good, keyIds: Array(9).fill("a".repeat(64)) },
+  ])
+    assert.throws(() => parseOfficialPublisher(json(bad)), /official publisher/);
+  assert.throws(() => parseOfficialPublisher(Buffer.from('{"id":"a","id":"jai"}')), /Duplicate/);
+});
+
+test("the pinned publisher covers every JAI entry in the committed catalog", async () => {
+  const pin = parseOfficialPublisher(
+    await readFile(new URL("../official-publisher.json", import.meta.url)),
+  );
+  const index = JSON.parse(
+    await readFile(new URL("../catalog/store/v1/index.json", import.meta.url), "utf8"),
+  );
+  const own = index.entries.filter((entry) => entry.identity.publisherId === "jai");
+  assert.ok(own.length > 0);
+  for (const entry of own) assert.equal(isOfficialPublisher(pin, entry.identity), true, entry.id);
 });
