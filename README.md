@@ -4,7 +4,7 @@ JAI is a local-first AI workspace built around a portable Core (`@tntfx/jai-core
 
 ## Build from source
 
-Install Node.js 26.15.1, pnpm 12.8.1 and Xcode command-line tools on macOS. From the repository root run:
+Install Node.js 26.15.1, pnpm 12.10.1 and Xcode command-line tools on macOS. From the repository root run:
 
 ```sh
 pnpm install --frozen-lockfile

@@ -14,7 +14,7 @@ The publisher name is self-declared. Local import does not establish publisher i
 
 ## Validate with `jai-theme`
 
-For contributors building from source, pack the theme package locally with Node.js 26.15.1 and pnpm 12.8.1:
+For contributors building from source, pack the theme package locally with Node.js 26.15.1 and pnpm 12.10.1:
 
 ```sh
 mkdir -p /absolute/path/to/artifacts
