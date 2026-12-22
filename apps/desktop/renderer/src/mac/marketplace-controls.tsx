@@ -8,13 +8,16 @@ export function Row({
   title,
   description,
   children,
+  row,
 }: {
   title: string;
   description: ReactNode;
   children?: ReactNode;
+  /** The package the row is about, where focus can return to it. */
+  row?: string;
 }) {
   return (
-    <div className="flex min-h-[42px] items-center justify-between gap-3 py-1">
+    <div className="flex min-h-[42px] items-center justify-between gap-3 py-1" data-row={row}>
       <div className="min-w-0">
         <div className="text-sm font-medium break-words">{title}</div>
         <div className="mt-0.5 text-[13px] break-words text-muted-foreground">{description}</div>

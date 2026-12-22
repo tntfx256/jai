@@ -95,3 +95,30 @@ test("trusted marketplace IPC binds native selections and cold intents to the re
   dispose();
   assert.equal(handlers.size, 0);
 });
+
+test("a provider connection that fails answers with a fixed code, never the provider's words", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  const handlers = new Map();
+  let thrown;
+  registerMarketplaceIpc({
+    ipc: { handle: (channel, fn) => handlers.set(channel, fn), removeHandler() {} },
+    marketplace: {},
+    intents: new InstallIntents(),
+    sessionFor: () => "renderer",
+    pickLocal: async () => null,
+    modelSetting: async () => {
+      throw thrown;
+    },
+  });
+  const save = () =>
+    handlers.get("jai:marketplace-model-setting")(
+      {},
+      { lineage: randomUUID(), setting: { kind: "saveKey", key: "synthetic-key" } },
+    );
+  thrown = Object.assign(new Error("synthetic-key was refused"), { code: "KEY_REJECTED" });
+  assert.deepEqual(await save(), { failed: "KEY_REJECTED" });
+  thrown = Object.assign(new Error("down"), { transient: true });
+  assert.deepEqual(await save(), { failed: "TEMPORARY" });
+  thrown = Object.assign(new Error("something else"), { code: "UNKNOWN" });
+  await assert.rejects(save(), /something else/);
+});

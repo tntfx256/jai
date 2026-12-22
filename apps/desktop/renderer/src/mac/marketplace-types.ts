@@ -201,21 +201,19 @@ const known: Record<string, [string, string, "provider" | "context" | "pack" | "
   "jai/claude": ["Claude", "Use the installed CLI", "provider"],
   "jai/antigravity": ["Antigravity", "Use the installed CLI", "provider"],
   "jai/context": ["Context", "Chooses what JAI sends each turn", "context"],
-  "jai/starter": ["Starter Pack", "Everyday chat · includes Context", "pack"],
-  "jai/pro": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
   "jai/starter-pack": ["Starter Pack", "Everyday chat · includes Context", "pack"],
   "jai/pro-pack": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
   "jai/memory": ["Memory", "Remembers what JAI learns", "plugin"],
-  "jai/web": ["Web", "Search and read web pages", "plugin"],
+  "jai/web": ["Tavily", "Search and read web pages", "plugin"],
   "jai/files": ["Files", "Read, edit and search files", "plugin"],
   "jai/images": ["Images", "Read images", "plugin"],
   "jai/browser": ["Browser", "Use pages in the Browser pane", "plugin"],
-  "jai/bash": ["Shell", "Run commands on your Mac", "plugin"],
-  "jai/planner": ["Mail and Calendar", "Mail, calendar and to-dos", "plugin"],
+  "jai/bash": ["Bash", "Run commands on your Mac", "plugin"],
+  "jai/planner": ["Planner", "Mail, calendar and to-dos", "plugin"],
   "jai/instructions": ["Instructions", "Read workspace rules", "plugin"],
-  "jai/logger": ["File log", "Write reply logs", "plugin"],
-  "jai/skills": ["Workspace skills", "Read skill files", "plugin"],
-  "jai/router": ["Automatic", "Select a model", "plugin"],
+  "jai/logger": ["Logger", "Write reply logs", "plugin"],
+  "jai/skills": ["Skills", "Read skill files", "plugin"],
+  "jai/router": ["Router", "Select a model", "plugin"],
 };
 export function catalogLabel(entry: CatalogEntry) {
   return known[entry.id]?.[0] ?? entry.id;
@@ -229,3 +227,4 @@ export function catalogGroup(entry: CatalogEntry) {
 export const pluginReady = (plugin: InstalledPlugin) =>
   plugin.desired === "on" && plugin.status === "ready";
 export const installedLabel = (plugin: InstalledPlugin) => plugin.manifest.label || plugin.id;
+export const installedDescription = (plugin: InstalledPlugin) => plugin.manifest.line || plugin.id;

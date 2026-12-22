@@ -125,3 +125,23 @@ test("a reply with a definition is one parse while it streams, and stays one whe
 });
 
 test.after(() => dom.close());
+
+test("each block takes its direction from its own words, and code stays left to right", async (t) => {
+  const content = "سلام `npm`\n\n- یک\n- دو\n\n```js\nconst a = 1;\n```\n\nEnglish.";
+  const view = await dom.mount(React.createElement(ChatMarkdown, { content }));
+  t.after(() => view.unmount());
+  const dirs = [...view.container.querySelector(".ws-markdown").children].map((block) => [
+    block.tagName,
+    block.getAttribute("dir"),
+  ]);
+  assert.deepEqual(dirs, [
+    ["P", "auto"],
+    ["UL", "auto"],
+    ["PRE", "ltr"],
+    ["P", "auto"],
+  ]);
+  for (const code of view.container.querySelectorAll("code"))
+    assert.equal(code.getAttribute("dir"), "ltr");
+  // A child with a direction of its own would be left out when the list's is decided.
+  assert.equal(view.container.querySelector("li[dir]"), null);
+});

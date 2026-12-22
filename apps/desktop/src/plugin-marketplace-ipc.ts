@@ -25,6 +25,33 @@ function replacements(value: unknown): string[] {
   return value;
 }
 
+/** Why a connection change failed, as far as the renderer may know: a fixed code, never the provider's text or the key. */
+const connectionFailures = new Set([
+  "KEY_REJECTED",
+  "KEY_CREDITS",
+  "ACCESS_DENIED",
+  "QUOTA_EXHAUSTED",
+  "RATE_LIMITED",
+  "PERMISSION_DENIED",
+]);
+/** An error's `code` does not cross `ipcRenderer.invoke`, so a known one is returned as data. */
+async function connectionChange(change: Promise<unknown>) {
+  try {
+    return await change;
+  } catch (error) {
+    const { code, transient } = error as { code?: unknown; transient?: unknown };
+    const failed =
+      typeof code === "string" && connectionFailures.has(code)
+        ? code
+        : transient === true
+          ? "TEMPORARY"
+          : null;
+    if (!failed) throw error;
+    console.warn("Provider connection failed:", failed);
+    return { failed };
+  }
+}
+
 /** The renderer sees verified catalog IDs and opaque review tokens. File selection and session identity belong to main. */
 export function registerMarketplaceIpc(options: {
   ipc: Pick<ReturnType<typeof protectIpc>, "handle" | "removeHandler">;
@@ -70,16 +97,21 @@ export function registerMarketplaceIpc(options: {
       kind === "connection" ||
       kind === "status" ||
       kind === "listAccounts" ||
-      kind === "removeKey" ||
       kind === "cancelSignIn"
     )
       return options.modelSetting(input.lineage, { kind });
+    if (kind === "removeKey")
+      return connectionChange(options.modelSetting(input.lineage, { kind }));
     if (kind === "saveKey" && text(setting.key, 1024) && /^[!-~]+$/.test(setting.key))
-      return options.modelSetting(input.lineage, { kind, key: setting.key });
+      return connectionChange(options.modelSetting(input.lineage, { kind, key: setting.key }));
     if ((kind === "useAccount" || kind === "signOut") && text(setting.accountId, 512))
-      return options.modelSetting(input.lineage, { kind, accountId: setting.accountId });
+      return connectionChange(
+        options.modelSetting(input.lineage, { kind, accountId: setting.accountId }),
+      );
     if (kind === "signIn" && (setting.accountId === undefined || text(setting.accountId, 512)))
-      return options.modelSetting(input.lineage, { kind, accountId: setting.accountId });
+      return connectionChange(
+        options.modelSetting(input.lineage, { kind, accountId: setting.accountId }),
+      );
     throw new Error("Invalid provider setting");
   });
   bind("jai:marketplace-choice", (_session, input) => {

@@ -307,7 +307,9 @@ export function MacFrame({
                   )}
                   <div className="ws-titles">
                     {titleLead}
-                    <h1 className="ws-title">{title}</h1>
+                    <h1 className="ws-title" dir="auto" title={title}>
+                      {title}
+                    </h1>
                     {titleDetail}
                   </div>
                   {inspector && inspectorActions?.({ open, show, toggle })}

@@ -279,7 +279,11 @@ const MessageRow = React.memo(function MessageRow({
           ) : message.content && !note ? (
             <ChatMarkdown content={message.content} streaming={message.status === "streaming"} />
           ) : null}
-          {message.error && <p role="alert">{message.error}</p>}
+          {message.error && (
+            <p role="alert" dir="auto">
+              {message.error}
+            </p>
+          )}
           {message.error && message.metrics?.accountEnd && chatRole !== "agent" && isLast && (
             <OtherAccount
               chatId={chatId}

@@ -503,6 +503,22 @@ const urlTransform: NonNullable<Options["urlTransform"]> = (url) =>
 const plain = [remarkGfm];
 const sentPlugins = [remarkGfm, remarkBreaks];
 
+type TreeNode = { type: string; tagName?: string; properties?: object; children?: TreeNode[] };
+const setDirection = (node: TreeNode, dir: "auto" | "ltr") =>
+  (node.properties = { ...node.properties, dir });
+const codeLeftToRight = (node: TreeNode) => {
+  if (node.tagName === "pre" || node.tagName === "code") setDirection(node, "ltr");
+  node.children?.forEach(codeLeftToRight);
+};
+/** Each block reads in the direction of its own first letters, so Persian or Arabic starts from the right. Only the top-level blocks
+ * say so: a child with its own `dir` is left out when its parent's direction is decided. Code is always left to right. */
+const textDirection = () => (tree: TreeNode) => {
+  for (const block of tree.children ?? [])
+    if (block.type === "element") setDirection(block, "auto");
+  codeLeftToRight(tree);
+};
+const directed = [textDirection];
+
 /** Sent text is formatted for reading only. HTML is shown as text, and links
  * don't look up GitHub data just because the user pasted an address. */
 export const SentMarkdown = memo(function SentMarkdown({ content }: { content: string }) {
@@ -511,6 +527,7 @@ export const SentMarkdown = memo(function SentMarkdown({ content }: { content: s
       <SentMessage.Provider value={true}>
         <ReactMarkdown
           remarkPlugins={sentPlugins}
+          rehypePlugins={directed}
           components={components}
           urlTransform={urlTransform}
         >
@@ -544,6 +561,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
     <ReactMarkdown
       skipHtml
       remarkPlugins={plugins}
+      rehypePlugins={directed}
       components={components}
       urlTransform={urlTransform}
     >
@@ -591,6 +609,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
           <ReactMarkdown
             skipHtml
             remarkPlugins={plugins}
+            rehypePlugins={directed}
             components={components}
             urlTransform={urlTransform}
           >
