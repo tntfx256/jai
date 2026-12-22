@@ -16,6 +16,20 @@ Under `~/Library/Application Support`. This is the profile folder:
 
 Restore it with a compatible version. Keys and account tokens are protected by macOS, so on another Mac you may have to connect accounts again.
 
+## Backups before an update
+
+When a new version of JAI changes how chats are stored, it first copies the chat database to `data/backups/jai-v<number>.sqlite` in the profile folder. If it cannot, it does not start and does not change your chats.
+
+- A backup holds the chats of that day, including ones you delete later. Attachments are not in it.
+- JAI never deletes a backup. Remove the files yourself when you no longer need them.
+
+To restore one:
+
+1. Quit JAI.
+2. Copy the whole profile folder to a private place.
+3. In `data`, remove `jai.sqlite`, `jai.sqlite-wal` and `jai.sqlite-shm`.
+4. **Move** the backup to `data/jai.sqlite`. Move it, do not copy it: a copy left in `backups` stops JAI from making a new one at the next update.
+
 ## Logs
 
 The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. **Show Logs in Finder** opens them.
