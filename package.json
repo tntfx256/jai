@@ -7,7 +7,7 @@
   "engines": {
     "node": "26"
   },
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.10.1",
   "scripts": {
     "build": "pnpm --filter @jai/desktop build",
     "start": "pnpm --filter @jai/desktop start",

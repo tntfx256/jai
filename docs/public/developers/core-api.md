@@ -4,7 +4,7 @@ JAI Core is the local conversation engine and provider/tool composition. The off
 
 ## Start here
 
-Install Node 26.15.1 and pnpm 12.8.1 on a supported Mac. The developer examples use local packed artifacts and a scripted model. From a clean JAI checkout:
+Install Node 26.15.1 and pnpm 12.10.1 on a supported Mac. The developer examples use local packed artifacts and a scripted model. From a clean JAI checkout:
 
 ```sh
 pnpm install --frozen-lockfile

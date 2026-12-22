@@ -18,6 +18,7 @@ import {
   Group,
   Manifest,
   Notice,
+  PublisherLabel,
   Row,
   sourceLabel,
 } from "./marketplace-controls";
@@ -232,7 +233,7 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                           ? "Change"
                           : "Install"}
                   </p>
-                  {plugin.firstPublisher && plugin.current && (
+                  {plugin.firstPublisher && plugin.current && !plugin.official && (
                     <Notice title={`First plugin from ${plugin.current.publisher}`}>
                       This publisher’s identity hasn’t been verified.
                     </Notice>
@@ -282,6 +283,7 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                     manifest={plugin.current ?? plugin.previous!}
                     source={plugin.source}
                     hash={plugin.hash}
+                    official={plugin.official}
                   />
                   <ArtifactDetails
                     before={plugin.previousArtifact}
@@ -305,6 +307,7 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                       previous,
                       current,
                       publisher,
+                      official,
                       firstPublisher,
                       members,
                       previousArtifact,
@@ -315,9 +318,10 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                       <div key={key} className="space-y-1 py-2">
                         <Row
                           title={pack.label}
-                          description={`${previous && current && previous.version !== current.version ? `${previous.version} → ${current.version} · ` : ""}${pack.members.length} plugins · ${status === "changed" ? "Changed by you" : status}${publisher ? ` · ${publisher} · Unverified publisher` : ""}`}
+                          description={`${previous && current && previous.version !== current.version ? `${previous.version} → ${current.version} · ` : ""}${pack.members.length} plugins · ${status === "changed" ? "Changed by you" : status}${publisher ? ` · ${publisher}` : ""}`}
+                          badge={<PublisherLabel official={official} source={pack.source} />}
                         />
-                        {firstPublisher && publisher && (
+                        {firstPublisher && publisher && !official && (
                           <Notice title={`First pack from ${publisher}`}>
                             This publisher’s identity hasn’t been verified.
                           </Notice>
@@ -333,6 +337,9 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
                             key={member.id}
                             title={member.label}
                             description={`${member.publisher} · ${member.version} · ${sourceLabel(member.source)} · ${member.status}`}
+                            badge={
+                              <PublisherLabel official={member.official} source={member.source} />
+                            }
                           />
                         ))}
                         <details className="text-xs">
