@@ -9,7 +9,18 @@ import type {
   SignedDocument,
   Validity,
 } from "@jai/plugin-api/marketplace";
-import { digest, fields, integer, list, oneOf, parseJson, sha256, string, unique } from "./json.ts";
+import {
+  digest,
+  fields,
+  integer,
+  list,
+  object,
+  oneOf,
+  parseJson,
+  sha256,
+  string,
+  unique,
+} from "./json.ts";
 import { identifier, pluginId, version } from "./manifest.ts";
 import { publisherIdentity } from "./pack.ts";
 
@@ -87,8 +98,18 @@ function validity(raw: Record<string, unknown>, now: number, maxAge: number): Va
   return { issuedAt, expiresAt };
 }
 
+/**
+ * A signed document with one optional `extensions` object, for data a later app can read.
+ * It is checked and then dropped, so it never reaches a returned value or the trust state.
+ */
+function documentFields(raw: unknown, required: readonly string[]) {
+  const data = fields(raw, required, ["extensions"]);
+  if (Object.hasOwn(data, "extensions")) object(data.extensions);
+  return data;
+}
+
 function parseDelegation(raw: unknown, now: number): Delegation {
-  const data = fields(raw, [
+  const data = documentFields(raw, [
     "format",
     "root",
     "epoch",
@@ -156,7 +177,7 @@ export function catalogEntry(raw: unknown): CatalogEntry {
 }
 
 function parseIndex(raw: unknown, now: number): MarketplaceIndex {
-  const data = fields(raw, [
+  const data = documentFields(raw, [
     "format",
     "root",
     "epoch",
@@ -208,7 +229,7 @@ function versionKey(entry: { id: string; version: string }): string {
   return entry.id + "@" + entry.version;
 }
 function parseRevocations(raw: unknown, now: number): Revocations {
-  const data = fields(raw, [
+  const data = documentFields(raw, [
     "format",
     "root",
     "epoch",
