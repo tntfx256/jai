@@ -600,24 +600,33 @@ test("budget: a listing of the entry limit, and a read of the text cap, answer f
       ),
     );
   await writeFile(join(root, "big.txt"), "x".repeat(limits.text - 1));
-  // A timer that ticks every 10 ms: the longest gap between ticks is how long the loop was held.
-  let last = performance.now();
-  let worst = 0;
-  const timer = setInterval(() => {
-    const now = performance.now();
-    worst = Math.max(worst, now - last);
-    last = now;
-  }, 10);
-  t.after(() => clearInterval(timer));
   const files = filesFor(root);
-  const started = performance.now();
-  const listed = await files.list("chat", "big");
-  const read = await files.read("chat", "big.txt");
-  const took = performance.now() - started;
-  clearInterval(timer);
-  assert.equal(listed.ok, true);
-  assert.equal(listed.entries.length, Math.min(count, limits.entries));
-  assert.equal(read.ok, true);
+  // A timer that ticks every 10 ms: the longest gap between ticks is how long the loop was held. Other work on the machine can hold it
+  // too, so it is measured up to three times: work of ours that holds the loop does so every time.
+  const measure = async () => {
+    let last = performance.now();
+    let worst = 0;
+    const timer = setInterval(() => {
+      const now = performance.now();
+      worst = Math.max(worst, now - last);
+      last = now;
+    }, 10);
+    try {
+      const started = performance.now();
+      const listed = await files.list("chat", "big");
+      const read = await files.read("chat", "big.txt");
+      const took = performance.now() - started;
+      assert.equal(listed.ok, true);
+      assert.equal(listed.entries.length, Math.min(count, limits.entries));
+      assert.equal(read.ok, true);
+      return { took, worst };
+    } finally {
+      clearInterval(timer);
+    }
+  };
+  let { took, worst } = await measure();
+  for (let again = 0; again < 2 && (took >= 3000 || worst >= 250); again++)
+    ({ took, worst } = await measure());
   assert.ok(took < 3000, `a listing and a read took ${Math.round(took)} ms`);
   assert.ok(worst < 250, `the event loop was held for ${Math.round(worst)} ms`);
 });

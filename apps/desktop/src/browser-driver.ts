@@ -99,6 +99,10 @@ export type { ViewportSize } from "./browser-cdp.ts";
 export const LOAD_CAP_MS = 10_000;
 /** The longest to wait for a loaded page to go quiet. */
 export const SETTLE_CAP_MS = 4_000;
+/** The longest to wait for a frame to say that the pointer reached the element. Without that no press is sent. A busy Mac takes more
+ * than a quarter of a second to answer. The page's probe for the move (ARM_MOVE in browser-page.ts) lives for a second, so the checks
+ * after the answer have what is left of it, and a later answer is still refused. */
+const POINTER_CONFIRM_MS = 1_000;
 /** No request of ours started or finished for this long: the page is quiet. */
 export const QUIET_MS = 500;
 /** A request in flight for longer than this is a long poll or a hung request, not a page still loading. */
@@ -1179,7 +1183,7 @@ export function createBrowserDriver(options: DriverOptions) {
           if (receipt === "gone" || receipt.ambiguous || !current() || !routing())
             return refuse("routing");
           if (receipt.received) break;
-          if (clock.now() - started >= 250) return refuse("routing");
+          if (clock.now() - started >= POINTER_CONFIRM_MS) return refuse("routing");
           await sleep(operation, POLL_MS);
         }
         if (ended()) throw new Error("stopped");
