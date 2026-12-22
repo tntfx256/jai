@@ -28,7 +28,7 @@ To restore one:
 1. Quit JAI.
 2. Copy the whole profile folder to a private place.
 3. In `data`, remove `jai.sqlite`, `jai.sqlite-wal` and `jai.sqlite-shm`.
-4. **Move** the backup to `data/jai.sqlite`. Move it, do not copy it: a copy left in `backups` stops JAI from making a new one at the next update.
+4. Copy the backup to `data/jai.sqlite`.
 
 ## Logs
 
