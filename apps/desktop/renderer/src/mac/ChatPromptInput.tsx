@@ -307,6 +307,7 @@ export function ChatPromptInput({
         placeholder={dictation?.placeholder ?? screen?.placeholder ?? placeholder}
         readOnly={dictation?.finishing || undefined}
         data-pending={pending ? "" : undefined}
+        dir="auto"
         rows={2}
         value={draft}
         aria-controls={assist?.listId}
@@ -499,7 +500,7 @@ function DraftOverlay({
   const start = Math.min(pending.start, value.length);
   const end = Math.min(pending.end, value.length);
   return (
-    <div ref={overlay} className="ws-draft-overlay" aria-hidden="true">
+    <div ref={overlay} className="ws-draft-overlay" aria-hidden="true" dir="auto">
       {value.slice(0, start)}
       <span className="ws-draft-pending">{value.slice(start, end)}</span>
       {value.slice(end)}

@@ -689,6 +689,38 @@ test("a second connection gap during the settings read queues another authoritat
   assert.equal(title(page), "Chat c");
 });
 
+test("the sidebar asks for the layout again when a recovery ends, and the header reads in the direction of its title", async () => {
+  let recovery;
+  let layoutReads = 0;
+  more = {
+    recoverCore: async (_ids, apply) => {
+      apply({
+        summaries: summaries(),
+        chats: [fullChat("c")],
+        layout: noFolders,
+        previews: [],
+        pendingDeleteIds: [],
+      });
+    },
+    onCoreRecovery: (callback) => {
+      recovery = callback;
+      return () => {};
+    },
+    layout: async () => {
+      layoutReads++;
+      return structuredClone(noFolders);
+    },
+  };
+  const page = await start(["c"]);
+  const heading = page.querySelector(".ws-title");
+  assert.equal(heading.getAttribute("dir"), "auto");
+  assert.equal(heading.getAttribute("title"), "Chat c");
+  const before = layoutReads;
+  await dom.run(async () => recovery());
+  await dom.settle(60);
+  assert.ok(layoutReads > before, `${layoutReads} layout reads`);
+});
+
 test("a click on a chat that was not read keeps the shell and the composer in place until its transcript arrives", async () => {
   const page = await start();
   engine.hold("a");

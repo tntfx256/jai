@@ -540,9 +540,11 @@ const ChatRow = React.memo(function ChatRow(props: ChatRowProps) {
           data-chat={id}
           isActive={selected}
           onClick={() => actions.select(id)}
-          title={status ? `${title}: ${attentionWord[status]}` : undefined}
+          title={status ? `${title}: ${attentionWord[status]}` : title}
         >
-          <span className="cl-title">{title}</span>
+          <span className="cl-title" dir="auto">
+            {title}
+          </span>
           {status && <StatusDot kind={status} />}
         </SidebarMenuButton>
         <DropdownMenu
@@ -619,6 +621,10 @@ export function ChatSidebar({
   const [renaming, setRenaming] = React.useState<string | null>(null);
   const [name, setName] = React.useState("");
   const [error, setError] = React.useState("");
+  // Kept apart from the errors of an action: a later load that works clears it.
+  const [loadError, setLoadError] = React.useState("");
+  // The boot recovery refuses a call made while it runs, and the app asks for the layout again when it ends: one such refusal is not said.
+  const refused = React.useRef(false);
   const [savedExpansion] = React.useState(() => (persistExpansion ? readExpansion() : null));
   const [expanded, setExpanded] = React.useState<Set<string>>(
     () => new Set(savedExpansion ?? defaultExpanded ?? []),
@@ -641,6 +647,8 @@ export function ChatSidebar({
       .load()
       .then((next) => {
         if (live) {
+          refused.current = false;
+          setLoadError("");
           setLayout(next);
           setLayoutReady(true);
           const held = previewRename && next.folders.find((f) => f.id === previewRename);
@@ -652,7 +660,11 @@ export function ChatSidebar({
         }
       })
       .catch((e) => {
-        if (live) setError(cleanIpcErrorMessage(e));
+        if (!live) return;
+        const message = cleanIpcErrorMessage(e);
+        if (message === "Connection interrupted. Refreshing chat." && !refused.current)
+          refused.current = true;
+        else setLoadError(message);
       });
     return () => {
       live = false;
@@ -1107,6 +1119,7 @@ export function ChatSidebar({
                 className="focus-visible:border-ring/80 focus-visible:ring-ring/12"
                 ref={renameRef}
                 aria-label="Chat name"
+                dir="auto"
                 value={chatName}
                 onChange={(e) => setChatName(e.target.value)}
                 required
@@ -1129,9 +1142,9 @@ export function ChatSidebar({
           </form>
         </DialogContent>
       </Dialog>
-      {!renaming && error && (
+      {!renaming && (error || loadError) && (
         <span className="cl-error cl-list-error" role="status">
-          {error}
+          {error || loadError}
         </span>
       )}
       <div className="cl-list" role="tree" aria-label="Chats" onKeyDown={treeKeyDown}>
@@ -1225,7 +1238,9 @@ export function ChatSidebar({
                   data-open={expanded.has(folder.id) ? "" : undefined}
                   aria-hidden="true"
                 />
-                <span className="cl-title">{folder.name}</span>
+                <span className="cl-title" dir="auto" title={folder.name}>
+                  {folder.name}
+                </span>
                 {!expanded.has(folder.id) && holdsNeedsYou(folder.id) && (
                   <StatusDot kind="question" />
                 )}
@@ -1318,6 +1333,7 @@ export function ChatSidebar({
                   <Input
                     ref={inputRef}
                     aria-label="Folder name"
+                    dir="auto"
                     data-preview={previewRename ? "focus" : undefined}
                     value={name}
                     required

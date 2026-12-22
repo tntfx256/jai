@@ -32,7 +32,8 @@ const entry = (id, kind = "plugin") => ({
   publisher: "JAI",
   version: "1.0.0",
   sha256: (
-    { "jai/openrouter": "a", "jai/context": "b", "jai/web": "c", "jai/starter": "d" }[id] ?? "e"
+    { "jai/openrouter": "a", "jai/context": "b", "jai/web": "c", "jai/starter-pack": "d" }[id] ??
+    "e"
   ).repeat(64),
   size: 4000,
 });
@@ -122,7 +123,7 @@ function fixture({
       entry("jai/openrouter"),
       entry("jai/context"),
       entry("jai/web"),
-      entry("jai/starter", "pack"),
+      entry("jai/starter-pack", "pack"),
     ].map((entry) => updates.find((item) => item.entry.id === entry.id)?.entry ?? entry);
   const api = {
     readiness: async () => ({
@@ -329,8 +330,39 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
   await press("Install");
   await press("Install", popup("Install Context"));
   assert.equal(button("Start Chatting").disabled, false);
+  await dom.settle(200);
+  // The Install button that opened the review is gone: focus is not left on the page's body.
+  assert.notEqual(doc.activeElement, doc.body);
   await press("Start Chatting");
   assert.equal(Boolean(popup("Marketplace")), false);
+});
+
+test("a key is saved with Return, and a refused one says why without showing it", async (t) => {
+  const f = fixture(),
+    modelSetting = f.api.modelSetting;
+  let saves = 0;
+  f.api.modelSetting = async (input) => {
+    if (input.setting.kind !== "saveKey") return modelSetting(input);
+    saves++;
+    return { failed: "KEY_REJECTED" };
+  };
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Install");
+  await press("Install", popup("Install OpenRouter"));
+  await press("Connect");
+  const field = doc.querySelector('input[aria-label="OpenRouter API key"]');
+  assert.equal(doc.activeElement, field);
+  await dom.key(field, "Enter");
+  assert.equal(saves, 0);
+  await dom.type(field, "synthetic-key");
+  await dom.key(field, "Enter");
+  await dom.settle();
+  assert.equal(saves, 1);
+  const open = popup("Connect OpenRouter");
+  assert.match(open.textContent, /OpenRouter rejected this key/);
+  assert.doesNotMatch(open.textContent, /synthetic-key/);
 });
 
 test("deep link asks for review before preparing and acknowledges a cancelled sheet", async (t) => {
@@ -348,8 +380,8 @@ test("deep link asks for review before preparing and acknowledges a cancelled sh
     false,
   );
   await press("Review");
-  assert.ok(popup("Install Web").textContent.includes("Opened from Marketplace"));
-  await press("Cancel", popup("Install Web"));
+  assert.ok(popup("Install Tavily").textContent.includes("Opened from Marketplace"));
+  await press("Cancel", popup("Install Tavily"));
   assert.ok(f.calls.some((call) => call[0] === "intentClosed" && call[1] === "intent-fixture"));
   assert.equal(
     f.calls.some((call) => call[0] === "approve"),
@@ -394,6 +426,9 @@ test("removal keeps private data until the person separately confirms deletion",
   await dom.click(checkbox);
   await press("Remove", sheet);
   assert.ok(popup("Delete private plugin data?").textContent.includes("This cannot be undone"));
+  await dom.settle(200);
+  // The page behind the second confirmation must not take focus.
+  assert.ok(popup("Delete private plugin data?").contains(doc.activeElement));
   assert.deepEqual(
     f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
     ["token-1"],
@@ -524,7 +559,7 @@ test("update sheet shows the host-approved before/after access and reset before 
   await dom.settle();
   await press("Manage");
   await press("Review Update", popup("Web"));
-  const sheet = popup("Update Web");
+  const sheet = popup("Update Tavily");
   for (const text of [
     "This plugin is asking for more access",
     "Previous approvals",

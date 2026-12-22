@@ -121,6 +121,9 @@ export function MarketplaceReviewDialog({ market }: { market: MarketplaceControl
       onOpenChange={(open) => {
         if (!open && phase !== "applying") void market.cancel();
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) market.restoreFocus();
+      }}
     >
       <DialogContent
         className="flex max-h-[85vh] max-w-xl flex-col gap-3 overflow-hidden"

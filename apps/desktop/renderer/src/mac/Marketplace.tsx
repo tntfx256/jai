@@ -16,6 +16,7 @@ import {
   catalogDescription,
   catalogGroup,
   catalogLabel,
+  installedDescription,
   installedLabel,
   pluginReady,
   type InstalledPlugin,
@@ -44,6 +45,20 @@ const appeal = (
     Report or appeal
   </a>
 );
+const connectionFailed = "Couldn’t complete the connection. Try again.";
+/** The sentence for a code from `connectionChange` in plugin-marketplace-ipc.ts. */
+function connectionFailureText(code: string, provider: string) {
+  if (code === "KEY_REJECTED") return `${provider} rejected this key. Check it and paste it again.`;
+  if (code === "ACCESS_DENIED")
+    return `${provider} denied access. Check the permissions of the key or account.`;
+  if (code === "KEY_CREDITS") return `${provider} reports no credit left or a spending limit.`;
+  if (code === "QUOTA_EXHAUSTED" || code === "RATE_LIMITED")
+    return `${provider} has reached a usage limit. Try again later.`;
+  if (code === "PERMISSION_DENIED") return "Permission was not given, so nothing changed.";
+  if (code === "TEMPORARY")
+    return `Couldn’t reach ${provider}. Check your connection and try again.`;
+  return connectionFailed;
+}
 function ProviderConnection({
   plugin,
   market,
@@ -60,8 +75,9 @@ function ProviderConnection({
     [accounts, setAccounts] = React.useState<ProviderAccountSummary[]>([]);
   const [key, setKey] = React.useState(""),
     [busy, setBusy] = React.useState<string | null>(null),
-    [error, setError] = React.useState(false);
+    [error, setError] = React.useState("");
   const lineage = plugin.lineage;
+  const keyField = React.useRef<HTMLInputElement>(null);
   const invoke = React.useCallback(
     (setting: ModelSetting) => market.api!.modelSetting({ lineage, setting }),
     [market.api, lineage],
@@ -82,10 +98,10 @@ function ProviderConnection({
         modeResult.value.mode === "external")
     )
       setConnectionMode(modeResult.value.mode);
-    else setError(true);
+    else setError(connectionFailed);
     if (statusResult.status === "fulfilled" && Array.isArray(statusResult.value))
       setStatuses(statusResult.value as ProviderStatusSummary[]);
-    else setError(true);
+    else setError(connectionFailed);
     if (accountResult.status === "fulfilled" && Array.isArray(accountResult.value))
       setAccounts(accountResult.value as ProviderAccountSummary[]);
   }, [invoke]);
@@ -94,16 +110,18 @@ function ProviderConnection({
   }, [load]);
   const act = async (kind: ModelSetting["kind"], accountId?: string) => {
     if (busy && kind !== "cancelSignIn") return;
-    setError(false);
+    setError("");
     setBusy(kind);
     const secret = kind === "saveKey" ? key.trim() : undefined;
     if (kind === "saveKey") setKey("");
     try {
-      await invoke({ kind, accountId, ...(secret ? { key: secret } : {}) });
+      const result = await invoke({ kind, accountId, ...(secret ? { key: secret } : {}) });
       await load();
       await market.refreshInstalled();
+      if (result && typeof result === "object" && "failed" in result)
+        setError(connectionFailureText(String(result.failed), installedLabel(plugin)));
     } catch {
-      setError(true);
+      setError(connectionFailed);
     } finally {
       setBusy(null);
     }
@@ -111,6 +129,11 @@ function ProviderConnection({
   const keyProvider = connectionMode === "key";
   const signInProvider = connectionMode === "sign-in";
   const connected = statuses.some((item) => item.status === "connected");
+  // The field appears once the provider says it takes a key, after the dialog has placed its first focus.
+  // And again after a change, which disabled the field and dropped its focus: a refused key is pasted again at once.
+  React.useEffect(() => {
+    if (keyProvider && !busy) keyField.current?.focus();
+  }, [keyProvider, busy]);
   return (
     <Dialog
       open
@@ -127,7 +150,7 @@ function ProviderConnection({
         </DialogHeader>
         {error && (
           <p role="alert" className="text-sm text-destructive">
-            Couldn’t complete the connection. Try again.
+            {error}
           </p>
         )}
         {keyProvider ? (
@@ -135,12 +158,17 @@ function ProviderConnection({
             <label className="space-y-1 text-sm">
               <span>API key</span>
               <Input
+                ref={keyField}
                 type="password"
                 autoComplete="off"
                 aria-label={`${installedLabel(plugin)} API key`}
                 placeholder="Paste your API key"
                 value={key}
                 onChange={(event) => setKey(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.repeat && !busy && key.trim())
+                    void act("saveKey");
+                }}
                 disabled={Boolean(busy)}
               />
             </label>
@@ -547,8 +575,9 @@ export function MarketplacePanel({
   const installedRow = (plugin: InstalledPlugin) => (
     <Row
       key={plugin.lineage}
+      row={plugin.id}
       title={installedLabel(plugin)}
-      description={`${status(plugin)} · ${identity(plugin)}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
+      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
     >
       {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (
         <Action disabled={disabled} onClick={() => setConnect(plugin.lineage)}>
@@ -594,6 +623,7 @@ export function MarketplacePanel({
       return (
         <Row
           key={key}
+          row={pack.id}
           title={pack.label}
           description={
             <>
@@ -642,7 +672,11 @@ export function MarketplacePanel({
       {setup ? (
         <>
           <header>
-            <h2 className="text-[22px] leading-tight font-semibold">
+            <h2
+              className="text-[22px] leading-tight font-semibold"
+              tabIndex={-1}
+              data-market-heading
+            >
               {!connected ? "Connect a provider" : !context ? "Install Context" : "Ready to chat"}
             </h2>
             <p className="text-[13px] text-muted-foreground">
@@ -657,7 +691,11 @@ export function MarketplacePanel({
       ) : (
         <>
           <header>
-            <h2 className="text-[22px] leading-tight font-semibold">
+            <h2
+              className="text-[22px] leading-tight font-semibold"
+              tabIndex={-1}
+              data-market-heading
+            >
               {providersOnly ? "Providers" : "Plugins"}
             </h2>
             <p className="text-xs text-muted-foreground">

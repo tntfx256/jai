@@ -184,6 +184,9 @@ test("a click starts, words land after the draft with the not-final ones marked,
   await api.emit({ sessionId: "s1", type: "text", final: "", partial: "When does" });
   assert.equal(field().value, "Also: When does");
   assert.equal(doc.querySelector(".ws-draft-pending")?.textContent, "When does");
+  // The field and the words drawn over it choose their direction the same way.
+  assert.equal(field().getAttribute("dir"), "auto");
+  assert.equal(doc.querySelector(".ws-draft-overlay").getAttribute("dir"), "auto");
   await api.emit({ sessionId: "s1", type: "text", final: "When does it open", partial: "" });
   assert.equal(field().value, "Also: When does it open");
   assert.equal(doc.querySelector(".ws-draft-pending"), null);
