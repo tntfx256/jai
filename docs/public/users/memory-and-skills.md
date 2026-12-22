@@ -1,10 +1,15 @@
 # Memory, skills and instructions
 
-Change these in **Settings → Plugins**. A change applies from each chat's next message.
+Where you change these depends on your version:
+
+- **Empty-slate app:** **Settings → Plugins**, then **Manage** on the plugin. Choose **Use** to select it. **Search and read sources**, below, is here.
+- **Development version** (`pnpm start`): **Settings → Plugins** has the style, scope and lesson settings below.
+
+A change applies from each chat's next message.
 
 ## Instructions
 
-JAI reads instruction files and adds them to chats. You choose the style (JAI, Claude Code, Codex or Gemini CLI) and the scope:
+JAI reads instruction files and adds them to chats. You choose the style (JAI, Claude Code, Codex or Gemini CLI). The development version also has a scope:
 
 - **Global**: your home files and the chat folder's files.
 - **Local**: only the chat folder and its subfolders.
@@ -15,7 +20,7 @@ With the JAI style, `~/.agents/AGENTS.md` comes first, then each folder's `AGENT
 
 ## Memory
 
-Memory stores what JAI learned. **Learn from work** and **Use lessons** are off by default: in JAI's own test, lessons did not raise scores and added cost.
+Memory stores what JAI learned. In the development version, **Learn from work** and **Use lessons** are off by default: in JAI's own test, lessons did not raise scores and added cost.
 
 **Search and read sources** lets you pick which tools Memory can use. Each needs your approval. An enabled search tool receives the search query.
 

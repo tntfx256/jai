@@ -131,7 +131,9 @@ JAI_MARKETPLACE_CONFIG=/absolute/path/test-marketplace.json pnpm --filter @jai/d
 pnpm --filter @jai/desktop exec electron . --jai-marketplace-config=/absolute/path/test-marketplace.json --user-data-dir=/absolute/path/new-profile
 ```
 
-In Marketplace, choose **Advanced**, then **Import Local Plugin…** and pick the `.jaiplugin` file. While you are still editing, **Link Development Folder…** points at your source folder instead. Review and approve the install. Two plugins can't serve the same choice, so turn off another Skills plugin first.
+In Marketplace, choose **Advanced**, then **Import Local Plugin…** and pick the `.jaiplugin` file. While you are still editing, **Link Development Folder…** points at your source folder instead. Review and approve the install. Two plugins can't serve the same choice, so turn off another Skills plugin first. Then choose **Manage**, then **Use**, or JAI never calls it.
+
+This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
 
 ## 4. Share it
 

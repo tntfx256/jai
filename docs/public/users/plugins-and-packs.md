@@ -23,6 +23,8 @@ In the empty-slate version of JAI, abilities come from plugins that you install.
 
 Claude and Antigravity adapters are not in the public catalog. See [providers](providers.md).
 
+A pack selects its plugins for you. After installing a single plugin, choose **Manage**, then **Use**. Until then JAI does not use it.
+
 ## Packs
 
 A pack is a list of exact plugin versions plus some settings. It holds no code and no secrets. Removing a pack keeps plugins that you or another pack also use.
@@ -36,7 +38,7 @@ Each install and update shows the package, its publisher, its signing key and th
 - Newer signed versions appear as updates after a twelve-hour waiting period. Nothing updates without your review.
 - You can go back to the previous version while its record is valid.
 - Turning a plugin off keeps its data.
-- Removing a plugin keeps its private data by default, so a reinstall can use it. **Delete plugin data** removes it, with the protected keys.
+- Removing a plugin keeps its private data by default, so a reinstall can use it. To remove that data and its protected keys, press **Delete Data…** under **Retained plugin data** on the Installed tab.
 
 ## Offline and local plugins
 
