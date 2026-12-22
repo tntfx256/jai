@@ -56,7 +56,9 @@ export async function startInstalledDesktop(options: Options) {
   mkdirSync(options.profile, { recursive: true, mode: 0o700 });
   const info = lstatSync(options.profile);
   if (!info.isDirectory() || info.isSymbolicLink() || info.mode & 0o077)
-    throw new Error("Unsafe installed profile");
+    throw new Error(
+      "Unsafe installed profile: the folder must not exist yet, or be a folder of your own with mode 0700",
+    );
   options = { ...options, profile: realpathSync(options.profile) };
   const secrets = pluginSecretStore(options.profile, options.safeStorage);
   let host: Awaited<ReturnType<typeof startReviewedInstalledCore>>;

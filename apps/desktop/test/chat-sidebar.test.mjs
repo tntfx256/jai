@@ -76,6 +76,27 @@ const dragEvent = (type, y = 0) => {
   return event;
 };
 
+test("a layout refused during recovery is asked again quietly, said if it is refused again, and cleared once it loads", async () => {
+  const good = memorySidebarStore({ folders: [], items: { "": ["c0"] } });
+  let fail = true;
+  const store = {
+    ...good,
+    load: () =>
+      fail ? Promise.reject(new Error("Connection interrupted. Refreshing chat.")) : good.load(),
+  };
+  const { props: p, mounted, page } = await start({ store, revision: 0 });
+  const said = () => page.querySelector(".cl-list-error")?.textContent ?? "";
+  assert.equal(said(), "");
+  await mounted.rerender(tree({ ...p, revision: 1 }));
+  await dom.settle(30);
+  assert.match(said(), /Connection interrupted/);
+  fail = false;
+  await mounted.rerender(tree({ ...p, revision: 2 }));
+  await dom.settle(30);
+  assert.equal(said(), "");
+  await mounted.unmount();
+});
+
 test("choosing another chat draws the two rows whose selection changed, not the whole list", async () => {
   const { props: p, mounted, page } = await start();
   assert.equal(page.querySelectorAll("[data-chat]").length, CHATS, "every chat has a row");

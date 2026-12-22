@@ -48,6 +48,17 @@ function reviewFailure(error: unknown): string | null {
     return "Marketplace metadata has changed or expired. Refresh and review again.";
   return null;
 }
+/** The button that opened a review is often gone once it is applied. If focus was left on the page's body, it goes to the changed
+ * package's row, else to the Marketplace heading. */
+function keepFocus(ids: string[]) {
+  if (typeof document === "undefined") return;
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const rows = ids.map((id) => `[data-row="${CSS.escape(id)}"] button:not(:disabled)`);
+  for (const selector of [...rows, "[data-market-heading]"]) {
+    const target = document.querySelector<HTMLElement>(selector);
+    if (target) return target.focus();
+  }
+}
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
   const [enabled, setEnabled] = React.useState(cleanRenderer);
   const [readiness, setReadiness] = React.useState<MarketplaceReadiness | null>(null);
@@ -242,6 +253,8 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         busy.current = false;
         await closeIntent(request.intent ?? null);
         await refreshInstalled();
+        const changed = [request.catalogKey?.id, ...review.plugins.map((plugin) => plugin.id)];
+        setTimeout(() => keepFocus(changed.filter((id): id is string => Boolean(id))), 0);
       } catch (error) {
         if (generation === action.current) {
           setReview(null);

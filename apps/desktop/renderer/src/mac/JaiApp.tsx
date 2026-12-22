@@ -723,6 +723,8 @@ export function JaiApp() {
           setError("Connection interrupted. Reopen the window to refresh.");
       } finally {
         recovering = false;
+        // The sidebar may have asked for the layout while the recovery ran, and been refused: it asks again, however the recovery ended.
+        if (live) setRevision((value) => value + 1);
       }
     };
     const offRecovery =

@@ -76,7 +76,7 @@ An unsigned fork build embeds the same public configuration and excludes the com
 JAI_MARKETPLACE_CONFIG=/absolute/path/public-marketplace.json JAI_UNSIGNED_PACKAGE=1 pnpm package:mac
 ```
 
-A packaged app uses its embedded root configuration. The source entry accepts explicitly configured local loopback fixtures. Never point a test launch at an existing JAI profile.
+A packaged app uses its embedded root configuration. The source entry accepts explicitly configured local loopback fixtures. The `--user-data-dir` folder must not exist yet, or be your own folder with mode `0700`; JAI refuses any other. Never point a test launch at an existing JAI profile.
 
 ### Developer-reviewed providers
 
