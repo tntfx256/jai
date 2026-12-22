@@ -141,7 +141,23 @@ test("all fifteen launch packages and both official packs build a fully signed f
     );
     assert.ok(page.includes(publisherProofPath(entry)));
     assert.ok(page.includes("Unverified publisher"));
+    assert.ok(!page.includes("By JAI"));
     assert.ok(page.includes('href="/marketplace/publishers/jai/"'));
+  }
+  const pinned = await buildSite({
+    input,
+    output: join(directory, "pinned-site"),
+    root: root.publicKey,
+    now,
+    admission,
+    mode: "fixture",
+    officialPublisher: { id: "jai", lineage: identity.lineageId, keyIds: [identity.keyId] },
+  });
+  assert.ok(pinned.listings.every(({ official }) => official));
+  for (const path of pinned.paths.filter((path) => path.startsWith("/marketplace/"))) {
+    const page = await readFile(join(directory, "pinned-site", path, "index.html"), "utf8");
+    assert.ok(page.includes("By JAI"), path);
+    assert.ok(!page.includes("Unverified publisher"), path);
   }
   assert.equal(paths.length, 24);
   assert.ok(paths.includes("/marketplace/publishers/jai/"));

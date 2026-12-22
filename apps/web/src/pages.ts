@@ -67,7 +67,13 @@ const urlFor = (entry: CatalogEntry) =>
   `${MARKET}${entry.kind === "pack" ? "packs/" : ""}${entry.id}/`;
 const publisherUrl = (entry: CatalogEntry) =>
   `${MARKET}publishers/${encodeURIComponent(entry.identity.publisherId)}/`;
-const badge = '<span class="badge">Unverified publisher</span>';
+// A group or a publisher page is "By JAI" only when every listing in it is.
+const byJai = (items: readonly Listing[]) =>
+  items.length > 0 && items.every((item) => item.official);
+const publisherLabel = (items: readonly Listing[]) =>
+  byJai(items) ? "By JAI" : "Unverified publisher";
+const badge = (items: readonly Listing[]) => `<span class="badge">${publisherLabel(items)}</span>`;
+const BY_JAI_MEANS = "Made and signed by the JAI project. This does not mean the code was audited.";
 const whatMeans = '<a href="/docs/plugins/#publisher-identity">What this means</a>';
 const link = (href: string, title: string, className = "") =>
   `<a${className ? ` class="${e(className)}"` : ""} href="${e(href)}">${e(title)}</a>`;
@@ -127,7 +133,7 @@ function resultRow(group: readonly Listing[]): string {
   const sections = [...new Set(group.flatMap(groupsFor))].join(" ");
   return row(
     label(item),
-    `${item.kind === "pack" ? `${item.pack.members.length} plugins · ` : ""}${line(item)} · ${entry.publisher} · Unverified publisher`,
+    `${item.kind === "pack" ? `${item.pack.members.length} plugins · ` : ""}${line(item)} · ${entry.publisher} · ${publisherLabel(group)}`,
     link(urlFor(entry), item.kind === "pack" ? "View Pack" : "View"),
     `data-result data-groups="${e(sections)}" data-search="${e(search)}"`,
   );
@@ -263,7 +269,7 @@ function packContents(
         .map((member) =>
           row(
             label(member),
-            `${member.entry.id} · ${member.entry.version} · ${member.entry.publisher} · ${line(member)} · Unverified publisher · SHA-256 ${member.entry.sha256}`,
+            `${member.entry.id} · ${member.entry.version} · ${member.entry.publisher} · ${line(member)} · ${publisherLabel([member])} · SHA-256 ${member.entry.sha256}`,
             `<span class="actions evidence">${fileLink(artifactPath(member.entry), "Download exact version")}${fileLink(publisherProofPath(member.entry), "Publisher signature")}${continuityProofPath(member.entry) ? fileLink(continuityProofPath(member.entry)!, "Continuity proof") : ""}</span>`,
           ),
         )
@@ -274,7 +280,7 @@ function packContents(
 function detail(group: readonly Listing[], listings: readonly Listing[]): string {
   const first = group[0]!;
   const groupLink = GROUPS.find((g) => groupsFor(first).includes(g.id));
-  const top = `<div><a href="${MARKET}">Marketplace</a>${groupLink ? ` › ${link(`${MARKET}?group=${groupLink.id}`, groupLink.label)}` : ""}</div>${heading(label(first), `${first.entry.publisher} · ${first.entry.id}${first.kind === "pack" ? ` · ${first.pack.members.length} plugins` : ""}`)}<div class="actions">${badge} ${whatMeans}</div><p class="description">${e(line(first))}</p>`;
+  const top = `<div><a href="${MARKET}">Marketplace</a>${groupLink ? ` › ${link(`${MARKET}?group=${groupLink.id}`, groupLink.label)}` : ""}</div>${heading(label(first), `${first.entry.publisher} · ${first.entry.id}${first.kind === "pack" ? ` · ${first.pack.members.length} plugins` : ""}`)}<div class="actions">${badge(group)} ${whatMeans}</div>${byJai(group) ? `<p>${e(BY_JAI_MEANS)}</p>` : ""}<p class="description">${e(line(first))}</p>`;
   return (
     top +
     (group.length > 1
@@ -291,12 +297,12 @@ function detail(group: readonly Listing[], listings: readonly Listing[]): string
 }
 function publisher(entries: readonly Listing[]): string {
   const first = entries[0]!;
-  return `<a href="${MARKET}">Marketplace</a>${heading(first.entry.publisher, `Publisher · ${first.entry.identity.publisherId}`)}<div>${badge}</div>${notice("Publisher identity has not been verified", "Signed packages verify file integrity and registered signing key ownership.")}${card("Plugins and packs", groupById(entries).map(resultRow).join(""))}${link(CONTACT, "Contact the Marketplace")}`;
+  return `<a href="${MARKET}">Marketplace</a>${heading(first.entry.publisher, `Publisher · ${first.entry.identity.publisherId}`)}<div>${badge(entries)}</div>${byJai(entries) ? notice("By JAI", BY_JAI_MEANS) : notice("Publisher identity has not been verified", "Signed packages verify file integrity and registered signing key ownership.")}${card("Plugins and packs", groupById(entries).map(resultRow).join(""))}${link(CONTACT, "Contact the Marketplace")}`;
 }
 const home = `${heading("What is JAI?")}<section class="home-transcript" aria-label="About JAI"><p class="question">What is JAI?</p><div class="reply"><p>JAI is an open-source, fully customizable AI harness. Mix and match model providers, context, memory, instructions, tools and other plugins to build your own setup.</p><p>Use JAI’s interface, customize it with themes, or build your own on JAI Core. Your chats stay on your device.</p><div class="actions">${link(MARKET, "Explore Marketplace", "button primary")}${link("/download/", "Get JAI", "button")}</div></div></section>${card("Learn about JAI", [row("Which models can I use?", "", link(`${MARKET}?group=models`, "Models")), row("How do plugins work?", "", link("/docs/plugins/", "Plugin guide")), row("Is my data private?", "", link("/privacy/", "Privacy"))].join(""))}`;
 const terms = `${heading("Terms", "Draft for review before publication.")}${card("Marketplace packages", "<p>Plugins run on your device. Review the publisher, version, declared access and package information before installation.</p>")}${card("Support and reporting", `<p>Report concerns or ask about a withdrawn package through the Marketplace contact.</p>${link(CONTACT, "Contact the Marketplace")}`)}${card("Licenses", "<p>Each package lists its license and source details where available. Its own license applies.</p>")}`;
 const privacy = `${heading("Privacy", "Draft for review before publication.")}${card("Marketplace requests", "<p>This static site runs its search in your browser and has no account, analytics or tracking features. The hosting service receives ordinary web requests, including IP addresses and download requests.</p>")}${card("On your device", "<p>JAI keeps chats, settings and plugin state in your local profile. The services you connect receive data required by your requests and have their own privacy policies.</p>")}${card("Contact", link(CONTACT, "Privacy questions"))}`;
-const docs = `${heading("Plugin guide")}${card("Installing plugins", `<p>Browse ${link(MARKET, "Marketplace")}, review a package, and open its confirmation sheet in JAI. You can also download the exact archive, matching publisher signatures, signed catalog, delegation and revocation files. Select them together with Import Plugin in JAI while the metadata is current.</p>`)}<section class="card" id="publisher-identity"><h2>Publisher identity</h2><p>A verified package signature establishes integrity and the catalogued signing identity. The publisher's real-world identity and the behavior of its code have not been verified. Review the access declarations and code before installing.</p></section>${card("Local access", "<p>Plugins run in separate processes with your operating-system permissions. User approval controls JAI-mediated actions. Local plugins have the access of your account.</p>")}${card("Package verification", "<p>Each package page exposes its version, SHA-256 digest and signed metadata. JAI checks the signed catalog, artifact digest, publisher proof and revocations before installation.</p>")}`;
+const docs = `${heading("Plugin guide")}${card("Installing plugins", `<p>Browse ${link(MARKET, "Marketplace")}, review a package, and open its confirmation sheet in JAI. You can also download the exact archive, matching publisher signatures, signed catalog, delegation and revocation files. Select them together with Import Plugin in JAI while the metadata is current.</p>`)}<section class="card" id="publisher-identity"><h2>Publisher identity</h2><p><strong>By JAI</strong>: made and signed by the JAI project. The package is signed with the publisher key this website pins for JAI. This does not mean the code was audited.</p><p><strong>Unverified publisher</strong>: the package signature establishes integrity and the catalogued signing identity, but the publisher's real-world identity has not been verified.</p><p>Review the access declarations and code before installing any plugin.</p></section>${card("Local access", "<p>Plugins run in separate processes with your operating-system permissions. User approval controls JAI-mediated actions. Local plugins have the access of your account.</p>")}${card("Package verification", "<p>Each package page exposes its version, SHA-256 digest and signed metadata. JAI checks the signed catalog, artifact digest, publisher proof and revocations before installation.</p>")}`;
 function downloadPage(release?: ReleaseDownload): string {
   const content = release
     ? `<p>Developer preview ${e(release.version)} · Apple silicon macOS · ${Math.ceil(release.size / (1024 * 1024))} MB</p><div class="actions">${link(release.url, "Download JAI for Mac", "button primary")}${link(release.checksumUrl, "SHA-256 checksum")}</div><label class="hash-field">SHA-256<input class="hash" readonly value="${e(release.sha256)}"></label><button type="button" class="button copy-hash">Copy SHA-256</button><p>Open the downloaded ZIP and move JAI to Applications. The phone app is in development.</p>`
