@@ -50,6 +50,7 @@ const include = (name) =>
   name === ".github/pull_request_template.md" ||
   name === ".githooks/pre-commit" ||
   name.startsWith("docs/public/") ||
+  name.startsWith(".agents/skills/") ||
   /^docs\/design\/(src|test)\//.test(name) ||
   ["docs/design/build.mjs", "docs/design/index.dc.html", "docs/phone-node-surface.json"].includes(
     name,
