@@ -1295,14 +1295,12 @@ type NativeMoveObservation = {
 };
 
 function mouseAtPoint(event: PageInput["event"], point: NativeMovePoint): boolean {
-  const { x, y, localX, localY, sessionX, sessionY, between, viewX, viewY } = point;
+  const { x, y, localX, localY, sessionX, sessionY, viewX, viewY } = point;
   const near = (a: unknown, b: number) => typeof a === "number" && Math.abs(a - b) <= 1;
   return (
     (near(event.x, x) && near(event.y, y)) ||
     (near(event.x, localX) && near(event.y, localY)) ||
     (near(event.x, sessionX) && near(event.y, sessionY)) ||
-    // Seen on the hosted runner: a move into a frame in a frame, reported in the coordinates of the frame between them.
-    (between?.some((at) => near(event.x, at.x) && near(event.y, at.y)) ?? false) ||
     (near(event.x, viewX) && near(event.y, viewY))
   );
 }

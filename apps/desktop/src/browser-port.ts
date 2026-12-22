@@ -18,8 +18,6 @@ export type MovePoint = {
   localY: number;
   sessionX: number;
   sessionY: number;
-  /** The point in the viewport of each frame of another process between the target's and the page: a frame in a frame. */
-  between?: { x: number; y: number }[];
 };
 
 /** The layout viewport projected into the view on screen, including Chromium's mobile page zoom. */

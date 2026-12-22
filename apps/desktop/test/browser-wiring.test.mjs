@@ -2019,8 +2019,6 @@ test("a routing proof accepts at most one native move at the mapped point", asyn
     localY: 54,
     sessionX: 205,
     sessionY: 70,
-    // A frame between the target's frame and the page.
-    between: [{ x: 207, y: 90 }],
     viewX: 86,
     viewY: 45,
   };
@@ -2029,8 +2027,6 @@ test("a routing proof accepts at most one native move at the mapped point", asyn
     [{ type: "mouseMove", x: 210, y: 110 }],
     [{ type: "mouseMove", x: 205, y: 70 }],
     [{ type: "mouseMove", x: 86, y: 45 }],
-    [{ type: "mouseMove", x: 207, y: 90 }],
-    [{ type: "mouseMove", x: 207, y: 70 }],
     [{ type: "mouseMove", x: 86, y: 70 }],
     [{ type: "mouseMove", x: 205, y: 54 }], // Mixing coordinate spaces cannot establish routing.
     [{ type: "mouseMove", x: 9, y: 9 }],
@@ -2059,7 +2055,6 @@ test("a routing proof accepts at most one native move at the mapped point", asyn
         [200, 54],
         [205, 70],
         [86, 45],
-        [207, 90],
       ].some(([x, y]) => x === events[0].x && y === events[0].y);
     assert.equal(proof.current(), expected);
     assert.equal(

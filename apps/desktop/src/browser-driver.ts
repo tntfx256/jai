@@ -1047,7 +1047,6 @@ export function createBrowserDriver(options: DriverOptions) {
     localY: number;
     sessionX: number;
     sessionY: number;
-    between?: { x: number; y: number }[];
   };
   type ClickRefusal = { ok: false; reason: string; [more: string]: unknown };
   type PreparedClick =
