@@ -30,6 +30,7 @@ const entry = (id, kind = "plugin") => ({
   id,
   kind,
   publisher: "JAI",
+  official: false,
   version: "1.0.0",
   sha256: (
     { "jai/openrouter": "a", "jai/context": "b", "jai/web": "c", "jai/starter-pack": "d" }[id] ??
@@ -59,12 +60,14 @@ const manifest = (id) => ({
   migrations: [],
 });
 const installedDetails = {
+  official: false,
   ownerLabels: [],
   reapprovalRequired: false,
   linkedChanged: false,
   withdrawalReason: null,
 };
 const reviewDetails = {
+  official: false,
   previousOwners: [],
   ownerLabels: [],
   previousHash: null,
@@ -577,3 +580,83 @@ test("update sheet shows the host-approved before/after access and reset before 
   );
   await press("Cancel", sheet);
 });
+
+// The label follows the host's flag. Every name here says "JAI", and no ID or name may stand in for that flag.
+for (const official of [false, true])
+  test(`rows and review sheet for a publisher named JAI, official: ${official}`, async (t) => {
+    const f = fixture();
+    const prepare = f.api.prepare;
+    const refresh = f.api.refresh;
+    f.api.refresh = async () => {
+      const result = await refresh();
+      return { ...result, catalog: result.catalog.map((row) => ({ ...row, official })) };
+    };
+    const change = {
+      label: "Operations",
+      before: "None",
+      after: "native.test",
+      widened: true,
+    };
+    f.api.prepare = async (selected) => {
+      const review = await prepare(selected);
+      const plugin = {
+        ...review.plugins[0],
+        official,
+        firstPublisher: true,
+        rotated: true,
+        approvalReset: true,
+        declarationChanges: [change],
+      };
+      const pack = {
+        key: "pack-1",
+        pack: { id: "jai/starter-pack", label: "Starter Pack", members: [] },
+        status: "installed",
+        official,
+        previous: null,
+        current: null,
+        publisher: "JAI",
+        firstPublisher: true,
+        previousArtifact: null,
+        currentArtifact: null,
+        rotated: true,
+        pins: [],
+        members: [
+          {
+            id: "jai/context",
+            label: "Context",
+            version: "1.0.0",
+            publisher: "JAI",
+            source: "marketplace",
+            official,
+            status: "Included",
+          },
+        ],
+      };
+      return { ...review, plugins: [plugin], packs: [pack] };
+    };
+    const view = await dom.mount(h(Harness, { api: f.api }));
+    t.after(() => view.unmount());
+    await dom.settle();
+    const [label, other] = official
+      ? ["By JAI", "Unverified publisher"]
+      : ["Unverified publisher", "By JAI"];
+    assert.ok(doc.body.textContent.includes(`JAI · 1.0.0 · ${label}`));
+    assert.ok(!doc.body.textContent.includes(other));
+    await press("Install");
+    const sheet = popup("Install OpenRouter");
+    assert.ok(sheet.textContent.includes(`JAI · ${label}`), "pack row");
+    assert.ok(sheet.textContent.includes(`JAI · ${label} · 1.0.0`), "pack member");
+    assert.ok(!sheet.textContent.includes(other));
+    assert.equal(sheet.textContent.includes("identity hasn’t been verified"), !official);
+    assert.equal(sheet.textContent.includes("First plugin from JAI"), !official);
+    assert.equal(sheet.textContent.includes("First pack from JAI"), !official);
+    for (const kept of [
+      "Runs with your access",
+      "JAI does not sandbox plugins",
+      "Publisher signing key changed",
+      "Pack signing key changed",
+      "This plugin is asking for more access",
+    ])
+      assert.ok(sheet.textContent.includes(kept), kept);
+    await press("Cancel", sheet);
+  });

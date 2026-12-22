@@ -73,6 +73,11 @@ export function sourceLabel(source: string) {
       ? "Linked folder"
       : "Local copy";
 }
+/** The publisher line under a package. It follows the host's `official` flag alone. */
+export function publisherLabel(official: boolean, source?: string) {
+  if (official) return "By JAI";
+  return source && source !== "marketplace" ? "Local · Unverified" : "Unverified publisher";
+}
 export function Notice({
   title,
   children,
@@ -93,10 +98,12 @@ export function Manifest({
   manifest,
   hash,
   source,
+  official,
 }: {
   manifest: JaiPluginManifest;
   hash?: string;
   source?: string;
+  official: boolean;
 }) {
   return (
     <div className="space-y-2">
@@ -108,9 +115,7 @@ export function Manifest({
             {manifest.publisher} · {manifest.id} · {manifest.version}
             {source ? ` · ${sourceLabel(source)}` : ""}
           </div>
-          <div className="text-xs text-muted-foreground">
-            {source && source !== "marketplace" ? "Local · Unverified" : "Unverified publisher"}
-          </div>
+          <div className="text-xs text-muted-foreground">{publisherLabel(official, source)}</div>
         </div>
       </div>
       <p className="text-xs">{manifest.line}</p>

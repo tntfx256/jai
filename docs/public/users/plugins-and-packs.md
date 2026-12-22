@@ -25,6 +25,15 @@ Claude and Antigravity adapters are not in the public catalog. See [providers](p
 
 A pack selects its plugins for you. After installing a single plugin, choose **Manage**, then **Use**. Until then JAI does not use it.
 
+## By JAI and Unverified publisher
+
+JAI shows **By JAI** on a package from the Marketplace that was signed with the JAI project's own publisher key. The app decides this from the publisher ID, lineage and key that it has pinned, never from the publisher's name. **By JAI** says who made and signed the package. It does not mean the code was audited or is safe, and the plugin still runs with your access.
+
+- Every other Marketplace package shows **Unverified publisher**.
+- A copy you import as **Local** shows **Local · Unverified**, even when its files match a package by JAI.
+- A withdrawn package loses the label.
+- The label depends on the keys your version of JAI knows. After JAI changes its publisher key, an older app can show **Unverified publisher** in the Marketplace list, and keeps **By JAI** on an installed or reviewed package only when the old key signed the change to the new one.
+
 ## Packs
 
 A pack is a list of exact plugin versions plus some settings. It holds no code and no secrets. Removing a pack keeps plugins that you or another pack also use.

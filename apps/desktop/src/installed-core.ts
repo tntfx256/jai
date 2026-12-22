@@ -24,7 +24,7 @@ import { InstallSettings } from "@jai/plugin-host/install-settings";
 import type { Authority, InstalledBinding, PluginSupervisor } from "@jai/plugin-host/supervisor";
 import { prepareDataPaths } from "./data-paths.ts";
 import { ownProfile } from "./profile-ownership.ts";
-import { PluginMarketplace } from "./plugin-marketplace.ts";
+import { PluginMarketplace, type PluginMarketplaceOptions } from "./plugin-marketplace.ts";
 import { InstallIntents } from "./plugin-install-intents.ts";
 import type { Value } from "@jai/plugin-host/wire";
 import type { ClaimBinding } from "@jai/plugin-host/claims";
@@ -87,6 +87,8 @@ export interface InstalledCoreOptions extends Pick<
     transport: Transport,
   ): InstalledRuntimeOptions["policy"];
   onChanged?(): void;
+  /** Which signed identities the Marketplace labels as official. Without it, none. */
+  official?: PluginMarketplaceOptions["official"];
   beforeClose?(engine: ChatEngine): void | Promise<void>;
   withdraw(engine: ChatEngine, bindings: readonly InstalledBinding[]): void | Promise<void>;
 }
@@ -445,6 +447,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       admission: options.admission,
       fetch: options.fetch,
       now: options.now,
+      official: options.official,
       permissionActivity: () => permissions!.activity(),
       connectedProviders: async () => {
         const providers = new Set(

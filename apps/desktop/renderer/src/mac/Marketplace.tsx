@@ -10,7 +10,6 @@ import {
   DialogTitle,
 } from "@jai/ui/components/ui/dialog";
 import { Input } from "@jai/ui/components/ui/input";
-import type { CatalogEntry } from "@jai/plugin-api/marketplace";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 import {
   catalogDescription,
@@ -20,12 +19,21 @@ import {
   installedLabel,
   pluginReady,
   type InstalledPlugin,
+  type ListedEntry,
   type MarketplaceActivity,
   type ModelSetting,
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
 import { MemorySources } from "./MemorySources";
-import { AccessNotice, Action, Group, Manifest, Notice, Row } from "./marketplace-controls";
+import {
+  AccessNotice,
+  Action,
+  Group,
+  Manifest,
+  Notice,
+  publisherLabel,
+  Row,
+} from "./marketplace-controls";
 export { MarketplaceReviewDialog } from "./MarketplaceReview";
 
 function status(plugin: InstalledPlugin) {
@@ -338,7 +346,12 @@ function PluginDetails({
         </DialogHeader>
         <div className="min-h-0 space-y-3 overflow-auto">
           <AccessNotice />
-          <Manifest manifest={plugin.manifest} hash={plugin.hash} source={plugin.source} />
+          <Manifest
+            manifest={plugin.manifest}
+            hash={plugin.hash}
+            source={plugin.source}
+            official={plugin.official}
+          />
           <Row
             title="Owners"
             description={plugin.ownerLabels.map((owner) => owner.label).join(", ") || "None"}
@@ -519,7 +532,7 @@ export function MarketplacePanel({
   const connected = market.readiness?.modelsConnected ?? false,
     context = market.readiness?.contextReady ?? false;
   const disabled = market.phase !== null || Boolean(market.intent);
-  const catalogRow = (entry: CatalogEntry) => {
+  const catalogRow = (entry: ListedEntry) => {
     const already =
       entry.kind === "plugin"
         ? market.installed.lineages.find(
@@ -554,7 +567,7 @@ export function MarketplacePanel({
       <Row
         key={`${entry.id}:${entry.version}:${entry.sha256}`}
         title={catalogLabel(entry)}
-        description={`${catalogDescription(entry)} · ${entry.publisher} · ${entry.version} · Unverified publisher · ${Math.ceil(entry.size / 1024)} KB`}
+        description={`${catalogDescription(entry)} · ${entry.publisher} · ${entry.version} · ${publisherLabel(entry.official)} · ${Math.ceil(entry.size / 1024)} KB`}
       >
         <Action
           disabled={disabled}
@@ -577,7 +590,7 @@ export function MarketplacePanel({
       key={plugin.lineage}
       row={plugin.id}
       title={installedLabel(plugin)}
-      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
+      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.official ? " · By JAI" : ""}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
     >
       {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (
         <Action disabled={disabled} onClick={() => setConnect(plugin.lineage)}>
@@ -616,7 +629,7 @@ export function MarketplacePanel({
     </Row>
   );
   const packs = market.installed.packs.map(
-    ({ key, pack, status, withdrawalReason, manual, provenance }) => {
+    ({ key, pack, status, official, withdrawalReason, manual, provenance }) => {
       const update = market.installed.updates.find(
         (item) => item.kind === "pack" && item.lineage === key && item.badge,
       );
@@ -633,6 +646,7 @@ export function MarketplacePanel({
                 : status === "withdrawn"
                   ? "Withdrawn by the Marketplace"
                   : "Installed"}
+              {official ? " · By JAI" : ""}
               {update ? " · Update available" : ""}
               {provenance.map((item) => (
                 <span key={item.label} className="block">

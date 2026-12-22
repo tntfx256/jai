@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { CatalogEntry } from "@jai/plugin-api/marketplace";
+import type { ListedEntry } from "./marketplace-types";
 import type { Route } from "@jai/plugin-api/contracts";
 import { modelKey } from "@jai/plugin-api/models";
 import { availableEfforts, resolveEffort } from "@jai/plugin-api/effort";
@@ -91,4 +91,4 @@ export function installedEffortDisplay(routes: Route[], requested: string | unde
     effort: resolveEffort(effortLevels, requested as Parameters<typeof resolveEffort>[1]),
   };
 }
-export type MarketplaceChange = { catalog?: CatalogEntry[] };
+export type MarketplaceChange = { catalog?: ListedEntry[] };

@@ -14,7 +14,10 @@ export interface MarketplaceReadiness {
   requiredReady: boolean;
   settingsRevision?: string;
 }
+/** A catalogue row as the host returns it. `official` is the host's decision, never read from a name or an ID here. */
+export type ListedEntry = CatalogEntry & { official: boolean };
 export interface InstalledPlugin {
+  official: boolean;
   lineage: string;
   id: string;
   desired: "on" | "off";
@@ -31,6 +34,7 @@ export interface InstalledPlugin {
   withdrawalReason: string | null;
 }
 export interface InstalledPack {
+  official: boolean;
   key: string;
   pack: PluginPack;
   status: string;
@@ -41,7 +45,7 @@ export interface InstalledPack {
 export interface MarketplaceUpdate {
   kind: "plugin" | "pack";
   lineage: string;
-  entry: CatalogEntry;
+  entry: ListedEntry;
   firstObserved: number;
   badge: boolean;
   identityChanged: boolean;
@@ -104,6 +108,7 @@ export interface MarketplaceReview {
     hash: string;
     desired: "on" | "off";
     source: string;
+    official: boolean;
     owners: string[];
     previousOwners: string[];
     ownerLabels: { id: string; label: string }[];
@@ -120,6 +125,7 @@ export interface MarketplaceReview {
     key: string;
     pack: PluginPack;
     status: string;
+    official: boolean;
     previous: PluginPack | null;
     current: PluginPack | null;
     publisher: string | null;
@@ -134,6 +140,7 @@ export interface MarketplaceReview {
       version: string;
       publisher: string;
       source: string;
+      official: boolean;
       status: string;
     }[];
   }[];
@@ -159,11 +166,11 @@ export interface MarketplaceIntent {
 }
 export interface MarketplaceAPI {
   readiness(): Promise<MarketplaceReadiness>;
-  onChange?(callback: (update?: { catalog?: CatalogEntry[] }) => void): () => void;
+  onChange?(callback: (update?: { catalog?: ListedEntry[] }) => void): () => void;
   list(): Promise<InstalledMarketplace>;
   refresh(
     manual?: boolean,
-  ): Promise<{ catalog: CatalogEntry[]; indexError: string | null; updates: MarketplaceUpdate[] }>;
+  ): Promise<{ catalog: ListedEntry[]; indexError: string | null; updates: MarketplaceUpdate[] }>;
   prepare(
     entry: Pick<CatalogEntry, "kind" | "id" | "version" | "sha256"> & { replacements?: string[] },
   ): Promise<MarketplaceReview>;
