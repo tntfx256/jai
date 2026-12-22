@@ -287,7 +287,7 @@ test("code naming an existing file is a link that keeps its text, and nothing el
   assert.equal((html.match(/<a /g) ?? []).length, 1);
   assert.match(
     html,
-    /<a href="file:\/\/\/Users\/n\/Library\/x\.json" class="ws-file-link" title="\/Users\/n\/Library\/x\.json"><code>~\/Library\/x\.json<\/code><\/a>/,
+    /<a href="file:\/\/\/Users\/n\/Library\/x\.json" class="ws-file-link" title="\/Users\/n\/Library\/x\.json"><code dir="ltr">~\/Library\/x\.json<\/code><\/a>/,
   );
 });
 
@@ -298,7 +298,7 @@ test("a web address in code is a link that keeps its text; a placeholder, a comm
   assert.equal((html.match(/<a /g) ?? []).length, 1);
   assert.match(
     html,
-    /<a href="http:\/\/127\.0\.0\.1:8765\/"[^>]*><code class="ws-url">http:\/\/127\.0\.0\.1:8765<\/code><\/a>/,
+    /<a href="http:\/\/127\.0\.0\.1:8765\/"[^>]*><code dir="ltr" class="ws-url">http:\/\/127\.0\.0\.1:8765<\/code><\/a>/,
   );
 });
 
@@ -334,7 +334,7 @@ test("a path in the text of a link stays plain code, so a link never holds a lin
   assert.equal((html.match(/<a /g) ?? []).length, 2, "the web link, and the path outside it");
   assert.match(
     html,
-    /<a href="https:\/\/example\.com\/readme" title="https:\/\/example\.com\/readme"><code>README\.md<\/code><\/a>/,
+    /<a href="https:\/\/example\.com\/readme" title="https:\/\/example\.com\/readme"><code dir="ltr">README\.md<\/code><\/a>/,
   );
 });
 
