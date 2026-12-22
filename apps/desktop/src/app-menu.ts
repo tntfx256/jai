@@ -62,6 +62,33 @@ type Item = {
   submenu?: Item[];
 };
 
+function updateItems(updates: {
+  enabled: boolean;
+  available: string | null;
+  open: () => void;
+  toggle: () => void;
+}): Item[] {
+  return [
+    { type: "separator" },
+    ...(updates.available
+      ? [
+          {
+            id: "update-available",
+            label: `Update Available: ${updates.available}…`,
+            click: updates.open,
+          },
+        ]
+      : []),
+    {
+      id: "update-check-daily",
+      label: "Check for Updates Daily",
+      type: "checkbox",
+      checked: updates.enabled,
+      click: updates.toggle,
+    },
+  ];
+}
+
 export function buildMenuTemplate({
   send,
   state,
@@ -76,7 +103,12 @@ export function buildMenuTemplate({
   ghost?: { on: boolean; toggle: () => void };
   revokeBash?: () => void;
   chatGPTBackground?: { allowed: boolean; toggle: () => void };
-  help?: { show: () => void; copyDiagnostics: () => void };
+  help?: {
+    show: () => void;
+    copyDiagnostics: () => void;
+    /** The update notice (update-check.ts): the official app only. */
+    updates?: { enabled: boolean; available: string | null; open: () => void; toggle: () => void };
+  };
 }): Item[] {
   const item = (
     id: BrowserCommand,
@@ -184,6 +216,7 @@ export function buildMenuTemplate({
             submenu: [
               { label: "JAI Help", click: help.show },
               { label: "Copy Troubleshooting Information", click: help.copyDiagnostics },
+              ...(help.updates ? updateItems(help.updates) : []),
             ],
           },
         ]
