@@ -127,12 +127,14 @@ if (args.includes("auth")) {
         delta: { stop_reason: "end_turn" },
         usage: { output_tokens: 3 },
       });
-      stream({ type: "message_stop" });
+      // Record the pending retry and install the stop handler before the parent
+      // can act on message_stop.
       process.on("SIGTERM", () => {
         log({ type: "stopped" });
         process.exit(143);
       });
       log({ type: "enforce" });
+      stream({ type: "message_stop" });
       stream({ type: "message_start", message: { usage: { input_tokens: 9 } } });
       await new Promise((resolve) => setTimeout(resolve, 3000));
       stream({ type: "content_block_start", content_block: { name: "StructuredOutput" } });
