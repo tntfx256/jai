@@ -1,6 +1,6 @@
 # @jai/mobile
 
-The phone app runs JAI Core in a Worker inside a Capacitor WebView. `src/node` supplies the phone's Node aliases and `packages/mobile-native` supplies the native adapters. See the [architecture guide](../../docs/public/architecture.md) and [development guide](../../docs/public/development.md).
+The phone app runs JAI Core in a Worker inside a Capacitor WebView. `src/node` supplies the phone's Node aliases and `packages/mobile-native` supplies the native adapters. See the [architecture guide](../../docs/public/developers/architecture.md) and [development guide](../../docs/public/developers/development.md).
 
 ```sh
 pnpm --filter @jai/mobile build            # the page, the Worker and SQLite's wasm into dist/www

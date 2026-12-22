@@ -4,11 +4,11 @@ JAI's installed-plugin desktop starts with a fresh profile and supports a locall
 
 ## Build a package
 
-Use Node.js and pnpm versions from the [development guide](development.md). A plugin directory contains `plugin.json`, a standalone ESM entry, and any declared assets. The `io.tntfx.jai` extension of the [Agent Plugins manifest](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) describes the JAI interface. For examples, read [`plugins/jai/context/plugin.json`](../../plugins/jai/context/plugin.json) and [`plugins/jai/web/entry.ts`](../../plugins/jai/web/entry.ts).
+Use Node.js and pnpm versions from the [development guide](development.md). A plugin directory contains `plugin.json`, a standalone ESM entry, and any declared assets. The `io.tntfx.jai` extension of the [Agent Plugins manifest](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) describes the JAI interface. For examples, read [`plugins/jai/context/plugin.json`](../../../plugins/jai/context/plugin.json) and [`plugins/jai/web/entry.ts`](../../../plugins/jai/web/entry.ts).
 
 The manifest identifies the plugin as `publisher/name`, declares the package version, compatible API range, kinds, versioned choices, provider account and route claims, things, host names, executable programs, operations, settings, supported platforms, entry, assets and reversible migration requirements. Use the declarations for what your package actually needs. A choice such as `workspace@2` is a versioned interface selection. An operation describes an effect, its default decision and supported overrides. A protected secret setting is never pack-settable. The display publisher is bound by signed catalog verification.
 
-The ESM entry exports a named `activate` function. Use [`definePlugin`](../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional bounded deadlines and the host methods required by the package. The host validates each message independently. Runtime values are bounded JSON; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
+The ESM entry exports a named `activate` function. Use [`definePlugin`](../../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional bounded deadlines and the host methods required by the package. The host validates each message independently. Runtime values are bounded JSON; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
 
 ### Operation permissions
 
@@ -31,7 +31,7 @@ node scripts/plugin-pack.mjs official public /absolute/path/public-packages 1.0.
 node scripts/plugin-pack.mjs official local-models /absolute/path/local-model-packages 1.0.0
 ```
 
-The public build produces 15 archives. The separate local-model build produces Claude and Antigravity adapters, whose public availability is conditional on provider admission and verification. See [native model adapters](../../plugins/jai/NATIVE-MODELS.md). Both commands produce an inventory and never publish files.
+The public build produces 15 archives. The separate local-model build produces Claude and Antigravity adapters, whose public availability is conditional on provider admission and verification. See [native model adapters](../../../plugins/jai/NATIVE-MODELS.md). Both commands produce an inventory and never publish files.
 
 ## Packs and Marketplace verification
 
@@ -53,4 +53,4 @@ Choosing a plugin manually establishes your own installation ownership. Removing
 
 After an interrupted install, JAI checks the committed ledger, settings receipt, verified bytes and known revocation state before activating plugins. Previously committed metadata may have expired during the interruption. Recovery can complete its verified local cleanup, while new installation or update authorization requires current metadata. The Activity view records lifecycle decisions and mediated permission outcomes.
 
-Keep the entire separately owned profile when making a backup. Close all writers first. Do not edit the installed ledger or package directory by hand. If install recovery reports an error, preserve the profile and report the affected package, version and error using synthetic or redacted evidence. See [security reporting](../../SECURITY.md).
+Keep the entire separately owned profile when making a backup. Close all writers first. Do not edit the installed ledger or package directory by hand. If install recovery reports an error, preserve the profile and report the affected package, version and error using synthetic or redacted evidence. See [security reporting](../../../SECURITY.md).
