@@ -10,4 +10,4 @@ A change to behavior, a UI label, a command or a plugin contract updates the mat
 
 Run `pnpm check`, `pnpm lint` and `pnpm format:check`. Run `pnpm build` for desktop UI changes. Run `pnpm build:design` and `pnpm test:design` for design changes. Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a change.
 
-A merge to `main` that changes the website (`apps/web`, `packages/plugin-api`, `packages/plugin-store` or `packages/ui/src/tokens.css`) deploys https://jai.tntfx.io through Cloudflare Pages. Ask the owner before merging it.
+A merge to `main` that changes the website (`apps/web`, `packages/plugin-api`, `packages/plugin-store`, `packages/ui/src/tokens.css`, `.nvmrc` or `pnpm-lock.yaml`) deploys https://jai.tntfx.io through Cloudflare Pages. Ask the owner before merging it.

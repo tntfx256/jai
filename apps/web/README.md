@@ -25,6 +25,6 @@ The tests generate temporary Ed25519 keys, sign the launch packages and both pac
 
 ## Hosting
 
-Cloudflare Pages builds `jai.tntfx.io` from this repository. A merge to `main` that changes the website paths deploys it. The build runs `pnpm --filter @jai/web build:production`, which renders the committed signed catalog in `catalog/` into `release/`. `catalog/` holds public files only; signing keys stay outside the repository.
+Cloudflare Pages builds `jai.tntfx.io` from this repository. A merge to `main` that changes the website paths (the Cloudflare build watch paths) deploys it. The build runs `pnpm --filter @jai/web build:production`, which renders the committed signed catalog in `catalog/` into `release/`. `catalog/` holds public files only; signing keys stay outside the repository.
 
-The signed catalog expires, and the build fails once it has. To renew it, sign a new index and revocation list outside the repository, copy `index` and `revocations` (`.json` and `.sig`) into `catalog/store/v1/`, and merge. Never go back to an older catalog sequence: installed apps reject it.
+The signed catalog expires, and the build fails once it has. To renew it, sign a new index and revocation list outside the repository, copy `index` and `revocations` (`.json` and `.sig`) into `catalog/store/v1/`, and merge. Never go back to an older catalog sequence: installed apps reject it. The delegation in `delegation.json` expires too (the current one on 2027-01-20; index and revocations on 2026-12-28). Renewing it needs a new index key and a higher epoch, and a new hash in `scripts/secret-fixtures.json`.
