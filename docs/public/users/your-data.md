@@ -4,7 +4,10 @@ JAI keeps your chats on your Mac. It sends prompts, attachments and tool results
 
 ## Where it is
 
-Under `~/Library/Application Support`, in a JAI folder. A run from source uses its own folder, separate from an installed app.
+Under `~/Library/Application Support`. This is the profile folder:
+
+- Official app: `jai-desktop-installed-v1`
+- A run from source: `jai-source-<code>`, or `jai-source-<code>-installed` for the installed-plugin mode
 
 ## Back up and restore
 

@@ -2,7 +2,7 @@
 
 ## Planner
 
-The Planner shows your events and todos, and you can ask JAI to change them. It can use Google or Microsoft accounts and Apple Reminders. JAI does not change events that you did not organise.
+The Planner shows your events and todos, and you can ask JAI to change them. It can use Google or Microsoft accounts and Apple Reminders. Apple Reminders are read-only: add or change them in the Reminders app. JAI does not change events that you did not organise.
 
 Google and Microsoft need an app registration that you create. See [providers and accounts](providers.md#connected-accounts).
 

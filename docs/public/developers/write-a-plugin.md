@@ -12,9 +12,10 @@ A plugin supplies its own implementation of an interface JAI already has. It can
 | Instructions | `jai@1`, `codex@1`, `claude-code@1`, `gemini-cli@1` |
 | Router | `cards@1`, `keywords@1` |
 | Context | `jai@1`, `claude-code@1`, `codex@1` |
-| Logger | `file@1` |
+| Memory | `learned@1` to `learned@4` |
+| Logger (`logs` in the manifest) | `file@1` |
 
-A tool plugin implements JAI's built-in tool names (`web_search`, `web_fetch`, `read_file`, `edit_file`, `search_files`, `view_image`, `browser`, `browser_screenshot`, `bash`); it can't add a new one. A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts) and [`tool-wire.ts`](../../../packages/plugin-api/src/tool-wire.ts).
+A tool plugin implements JAI's built-in tool names (`web_search`, `web_fetch`, `read_file`, `edit_file`, `search_files`, `view_image`, `browser`, `browser_screenshot`, `bash`); it can't add a new one. A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts), [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts) and [`tool-wire.ts`](../../../packages/plugin-api/src/tool-wire.ts).
 
 ## 1. Create the files
 
