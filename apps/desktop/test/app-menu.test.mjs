@@ -120,3 +120,28 @@ test("Bash revocation and ChatGPT background consent are distinct menu actions",
   provider.click();
   assert.deepEqual([revoked, toggles], [1, 1]);
 });
+
+test("Help has the update items only when the app checks: the newer version, and a daily-check box", () => {
+  const help = (updates) =>
+    buildMenuTemplate({
+      send: () => assert.fail("updates are the app's, not a pane command"),
+      state: { paneVisible: false, canGoBack: false, canGoForward: false, loading: false },
+      help: { show() {}, copyDiagnostics() {}, updates },
+    }).find((menu) => menu.role === "help").submenu;
+  const labels = (updates) => help(updates).map((item) => item.label ?? item.type);
+  const always = ["JAI Help", "Copy Troubleshooting Information"];
+  assert.deepEqual(labels(undefined), always);
+  let toggled = 0;
+  const off = { enabled: false, available: null, open() {}, toggle: () => toggled++ };
+  assert.deepEqual(labels(off), [...always, "separator", "Check for Updates Daily"]);
+  const box = help(off).at(-1);
+  assert.deepEqual([box.type, box.checked], ["checkbox", false]);
+  box.click();
+  assert.equal(toggled, 1);
+  assert.deepEqual(labels({ ...off, enabled: true, available: "0.2.0" }), [
+    ...always,
+    "separator",
+    "Update Available: 0.2.0…",
+    "Check for Updates Daily",
+  ]);
+});

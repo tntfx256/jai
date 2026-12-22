@@ -32,6 +32,7 @@ import {
   windowSurfaceFor,
 } from "./window-surface.ts";
 import { createSystemNotifications } from "./system-notifications.ts";
+import { checksForUpdates, createUpdateCheck } from "./update-check.ts";
 import { protectIpc, trustedRenderer } from "./trusted-ipc.ts";
 import { createThemeStore } from "./theme-store.ts";
 import {
@@ -311,6 +312,7 @@ function showWindow() {
 let schedulesHost: ReturnType<typeof createSchedulesHost> | undefined;
 let planner: ReturnType<typeof createPlanner> | undefined;
 let quitGuard: ReturnType<typeof createQuitGuard> | undefined;
+let updateCheck: ReturnType<typeof createUpdateCheck> | undefined;
 /** The sleep blocker a working schedule run holds. */
 let runBlocker: number | undefined;
 async function start() {
@@ -1388,12 +1390,38 @@ async function start() {
   };
   let lastMenu = "";
   let askingBackgroundConsent = false;
+  // The update notice (update-check.ts): the official app asks GitHub once a day and only says that there is a newer version.
+  const version = app.getVersion();
+  if (
+    checksForUpdates({
+      cleanSlatePackage,
+      installed,
+      name: app.getName(),
+      hiddenFixture: hiddenInstalledFixture,
+      version,
+    })
+  )
+    updateCheck = createUpdateCheck({
+      file: path.join(userDataPath, "update-check.json"),
+      version,
+      ghost: ghostOn,
+      // A click on it only brings the window forward: the page knows no notice by this key.
+      announce: (found) =>
+        notifications.post({
+          key: "update-available",
+          title: "Update available",
+          body: `JAI ${found} is available. See the Help menu.`,
+        }),
+      changed: () => refreshMenu(),
+    });
   const refreshMenu = () => {
     const state = menuState(browserManager);
     const ghost = ghostOn();
+    const updates = updateCheck?.menu((address) => void openExternal(address).catch(() => {}));
     const key = JSON.stringify({
       ...state,
       ghost,
+      updates,
       backgroundConsent: engine.chatGPTBackgroundConsent,
     });
     if (key === lastMenu) return;
@@ -1419,6 +1447,7 @@ async function start() {
           state,
           revokeBash: bashPermissions.revoke,
           help: {
+            updates,
             show: () => {
               if (!window || window.isDestroyed()) return;
               void dialog
@@ -1797,6 +1826,8 @@ async function start() {
     applyOnTop();
     // Banners already up when the mode turns on are closed (one moved to Notification Center may stay).
     if (settings.ghostMode === true && !lastGhost) notifications.closeAll();
+    // The check that Ghost mode held off.
+    if (settings.ghostMode !== true && lastGhost) void updateCheck?.check();
     lastGhost = settings.ghostMode === true;
     menuBarIcon.refresh();
     refreshMenu();
@@ -2236,6 +2267,7 @@ async function start() {
   // Deliver events a restart left undelivered after the window and listeners are ready.
   engine.recover();
   schedulesHost.start();
+  updateCheck?.start();
 }
 
 // Only the process owning this data directory may perform interrupted-run recovery.
@@ -2300,6 +2332,7 @@ if (!app.requestSingleInstanceLock()) {
     quitting = true;
     appQuitting = true;
     clearInterval(marketplacePoll);
+    updateCheck?.stop();
     schedulesHost?.stop();
     changes?.dispose();
     dictation?.cancel();

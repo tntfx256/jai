@@ -30,6 +30,16 @@ To restore one:
 3. In `data`, remove `jai.sqlite`, `jai.sqlite-wal` and `jai.sqlite-shm`.
 4. Copy the backup to `data/jai.sqlite`.
 
+## Update notice
+
+The official app asks GitHub once a day whether there is a newer JAI, first about a minute after it starts. GitHub sees your IP address. JAI does not download or install anything.
+
+- **Help → Update Available** opens the release's page on GitHub. JAI also shows one macOS notification for a new version, when its window is not in front.
+- To stop, clear **Help → Check for Updates Daily**. Nothing is asked while Ghost Mode is on.
+- A run from source and a fork do not check.
+- The check does not use the Mac's proxy settings, so behind a proxy it can find nothing.
+- The choice is kept in `update-check.json` in the profile folder. If that file is damaged, nothing is checked until you turn the check on again.
+
 ## Logs
 
 The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. **Show Logs in Finder** opens them.
