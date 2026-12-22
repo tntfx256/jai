@@ -20,16 +20,17 @@ import { readArchive } from "@jai/plugin-store/archive";
 import { validatePackMembers } from "@jai/plugin-store/pack";
 import { initializeTrust } from "@jai/plugin-store/trust";
 import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
+import { isOfficialPublisher, type OfficialPublisher } from "./official-publisher.ts";
 import { siteHeaders, siteRobots } from "./site-headers.ts";
 
-export type Listing =
-  | {
-      kind: "plugin";
-      entry: CatalogEntry;
-      manifest: JaiPluginManifest;
-      standard: AgentPluginManifest;
-    }
-  | { kind: "pack"; entry: CatalogEntry; pack: PluginPack };
+export type Listing = {
+  entry: CatalogEntry;
+  /** The verified publisher identity is the pinned JAI identity. */
+  official: boolean;
+} & (
+  | { kind: "plugin"; manifest: JaiPluginManifest; standard: AgentPluginManifest }
+  | { kind: "pack"; pack: PluginPack }
+);
 const METADATA_LIMIT = 4 * 1024 * 1024;
 const ARTIFACT_LIMIT = 25 * 1024 * 1024;
 const PROOF_LIMIT = 1024 * 1024;
@@ -44,6 +45,8 @@ export async function buildCatalog(options: {
   admission: AdmissionOptions;
   mode: "fixture" | "release";
   providerAdmissions?: ReadonlySet<string>;
+  /** Without it, no listing is labelled "By JAI". */
+  officialPublisher?: OfficialPublisher;
 }): Promise<Listing[]> {
   const root = resolve(options.input);
   const target = resolve(options.output);
@@ -106,10 +109,12 @@ export async function buildCatalog(options: {
       options.now,
       options.admission,
     );
+    // Only after verification: the publisher proof ties this identity to these bytes.
+    const official = isOfficialPublisher(options.officialPublisher, entry.identity);
     if (verified.kind === "plugin") {
       const standard = parseAgentPlugin((await readArchive(payload)).get("plugin.json")!).manifest;
-      listings.push({ kind: "plugin", entry, manifest: verified.manifest, standard });
-    } else listings.push({ kind: "pack", entry, pack: verified.pack });
+      listings.push({ kind: "plugin", entry, official, manifest: verified.manifest, standard });
+    } else listings.push({ kind: "pack", entry, official, pack: verified.pack });
   }
   for (const listing of listings) {
     if (listing.kind !== "pack") continue;
