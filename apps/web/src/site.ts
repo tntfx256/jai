@@ -38,6 +38,11 @@ export async function buildSite(options: SiteOptions) {
       force: false,
       errorOnExist: true,
     });
+    // Without a 404 page, Cloudflare Pages answers a missing URL with the home page and status 200.
+    await cp(join(webRoot, "404.html"), join(target, "404.html"), {
+      force: false,
+      errorOnExist: true,
+    });
     // Use the app's existing theme tokens. A light fallback applies before JavaScript resolves the system preference.
     const tokens = await readFile(join(repoRoot, "packages/ui/src/tokens.css"), "utf8");
     await writeFile(

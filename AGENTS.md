@@ -9,3 +9,5 @@ Use the shared `@jai/ui` controls and follow the existing UI and accessibility c
 A change to behavior, a UI label, a command or a plugin contract updates the matching page in [docs/public](docs/public/README.md) in the same pull request: `users/` for how JAI is used, `developers/` for how it works and is extended.
 
 Run `pnpm check`, `pnpm lint` and `pnpm format:check`. Run `pnpm build` for desktop UI changes. Run `pnpm build:design` and `pnpm test:design` for design changes. Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a change.
+
+A merge to `main` that changes the website (`apps/web`, `packages/plugin-api`, `packages/plugin-store`, `packages/ui/src/tokens.css`, `.nvmrc` or `pnpm-lock.yaml`) deploys https://jai.tntfx.io through Cloudflare Pages. Ask the owner before merging it.
