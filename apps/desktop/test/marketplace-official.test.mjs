@@ -172,3 +172,36 @@ test("a revoked earlier key no longer carries the label to the key it handed ove
   assert.deepEqual(labels(review.packs), [false]);
   assert.deepEqual(labels(review.packs[0].members), [false]);
 });
+
+test("a revoked key in the middle of a chain breaks it: the pinned key before it vouches for nothing after it", async (t) => {
+  const jai = signer();
+  const middle = signer();
+  const last = signer();
+  const catalog = publisherCatalog();
+  const host = await marketplaceHost(catalog, jai);
+  t.after(host.close);
+  const publish = async (by, version, previous) => {
+    const plugin = await catalog.plugin(by, "context", { version, previous });
+    const pack = catalog.pack(by, "setup", [plugin], { version, previous });
+    catalog.publish([plugin, pack]);
+    await host.marketplace.refresh(true);
+    await host.approve(await host.prepare(pack));
+    for (const kind of ["off", "on"]) {
+      const target = host.marketplace.listInstalled().lineages[0].lineage;
+      await host.approve(await host.marketplace.prepareLifecycle("renderer", { kind, target }));
+    }
+    return [plugin, pack];
+  };
+  await publish(jai, "1.0.0");
+  await publish(middle, "2.0.0", jai);
+  const current = await publish(last, "3.0.0", middle);
+  assert.deepEqual(labels(host.marketplace.listInstalled().lineages), [true]);
+
+  catalog.publish(current, [
+    { target: { kind: "key", keyId: middle.identity.keyId }, action: "revoke", reason: "Fixture" },
+  ]);
+  await host.marketplace.refresh(true);
+  const installed = host.marketplace.listInstalled();
+  assert.deepEqual(labels(installed.lineages), [false]);
+  assert.deepEqual(labels(installed.packs), [false]);
+});

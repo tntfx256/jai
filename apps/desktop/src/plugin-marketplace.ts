@@ -189,7 +189,8 @@ export class PluginMarketplace {
     trust: TrustState,
     verifiedPredecessors: readonly string[] = [],
   ): boolean {
-    // A revoked key counts for nothing, whether it signs this package or signed an earlier one.
+    // A revoked key counts for nothing, whether it signs this package or signed an earlier one. It also breaks the chain: whoever
+    // holds it could have handed the package on, so only the keys after the last revoked one vouch for a successor.
     const stands = (keyId: string) => {
       try {
         assertNotRevoked(trust, { ...entry, identity: { ...entry.identity, keyId } });
@@ -200,7 +201,12 @@ export class PluginMarketplace {
     };
     return (
       stands(entry.identity.keyId) &&
-      this.#options.official?.(entry.identity, verifiedPredecessors.filter(stands)) === true
+      this.#options.official?.(
+        entry.identity,
+        verifiedPredecessors.slice(
+          verifiedPredecessors.findLastIndex((keyId) => !stands(keyId)) + 1,
+        ),
+      ) === true
     );
   }
   /** A local copy stays unverified, even when its bytes are those of an official archive. */
