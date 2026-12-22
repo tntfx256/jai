@@ -3,6 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildCatalog } from "./catalog.ts";
+import { parseOfficialPublisher } from "./official-publisher.ts";
 import { renderPages } from "./pages.ts";
 import { readReleaseDownload } from "./release-download.ts";
 
@@ -59,6 +60,8 @@ export async function buildSite(options: SiteOptions) {
 
 async function main() {
   const [mode, input, output, publicKeyFile, apiVersion, ...rest] = process.argv.slice(2);
+  const publisherAt = rest.indexOf("--official-publisher");
+  const publisherFile = publisherAt === -1 ? undefined : rest.splice(publisherAt, 2)[1];
   const downloadAt = rest.indexOf("--download");
   const admissions = downloadAt === -1 ? rest : rest.slice(0, downloadAt);
   const archive = rest[downloadAt + 1];
@@ -73,10 +76,11 @@ async function main() {
     !input ||
     !output ||
     !publicKeyFile ||
-    !apiVersion
+    !apiVersion ||
+    (publisherAt !== -1 && !publisherFile)
   ) {
     throw new Error(
-      "Usage: build:site <fixture|release> <signed input directory> <new output directory> <root public key PEM> <API version> [explicit provider admission IDs] [--download <final ZIP> <Marketplace config>]",
+      "Usage: build:site <fixture|release> <signed input directory> <new output directory> <root public key PEM> <API version> [explicit provider admission IDs] [--official-publisher <JSON>] [--download <final ZIP> <Marketplace config>]",
     );
   }
   if (admissions.some((id) => id !== "jai/claude" && id !== "jai/antigravity"))
@@ -87,6 +91,9 @@ async function main() {
   if (!publicKey.startsWith("-----BEGIN PUBLIC KEY-----"))
     throw new Error("Root verification requires a public key PEM");
   const root = createPublicKey(publicKey);
+  const officialPublisher = publisherFile
+    ? parseOfficialPublisher(await readFile(publisherFile))
+    : undefined;
   const result = await buildSite({
     input,
     output,
@@ -95,6 +102,7 @@ async function main() {
     now: Date.now(),
     admission: { apiVersion },
     providerAdmissions: new Set(admissions),
+    ...(officialPublisher ? { officialPublisher } : {}),
     ...(downloadAt !== -1 ? { download: { archive: archive!, config: config! } } : {}),
   });
   console.log(
