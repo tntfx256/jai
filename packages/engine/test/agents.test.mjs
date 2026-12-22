@@ -1401,10 +1401,9 @@ for (const step of ["context preparation", "route discovery"])
       }
       await until(
         () => !engine.runs.has(agent.id) && row(engine, agent.id).workState !== "working",
-        300,
       );
       // The starter's own wake turn may still hold its count for a moment; the stuck agent's must be gone with it.
-      await until(() => engine.inFlight.size === 0, 300);
+      await until(() => engine.inFlight.size === 0);
       assert.equal(row(engine, agent.id).workState, "ready");
       if (ending === "deadline")
         assert.equal(engine.getChat(agent.id).messages.at(-1).error, "Timed out after 1 second.");
@@ -1433,10 +1432,7 @@ test("a router that never returns ends with its agent turn and does not block an
   const chat = engine.createChat();
   await engine.send(chat.id, "go");
   const [agent] = agentsOf(engine, chat.id);
-  await until(
-    () => !engine.runs.has(agent.id) && row(engine, agent.id).workState !== "working",
-    300,
-  );
+  await until(() => !engine.runs.has(agent.id) && row(engine, agent.id).workState !== "working");
   stuck = false;
   const other = engine.createChat();
   assert.equal((await engine.send(other.id, "hello")).messages.at(-1).content, "ok");
@@ -1463,7 +1459,7 @@ test("a post-reply indexing step that never returns does not hold a stopped agen
   const [agent] = agentsOf(engine, chat.id);
   await until(() => engine.runs.has(agent.id));
   await engine.stopAgent(agent.id);
-  await until(() => !engine.runs.has(agent.id), 300);
+  await until(() => !engine.runs.has(agent.id));
   assert.equal(row(engine, agent.id).workState, "ready");
 });
 
