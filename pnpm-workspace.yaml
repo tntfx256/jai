@@ -10,3 +10,12 @@ allowBuilds:
   node-pty: false
 
 saveExact: true
+
+# Capacitor's development CLI and its transitive tools still request plist 3.
+# Remove after they resolve a patched version (GHSA-rwwr-mcmf-whxp).
+overrides:
+  plist: 5.0.1
+
+# Remove when native-run accepts plist 5 Uint8Array pairing records.
+patchedDependencies:
+  native-run@2.1.0: scripts/dependency-patches/native-run@2.1.0.patch
