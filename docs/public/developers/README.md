@@ -7,6 +7,7 @@ Start with [Development](development.md) to build JAI from source.
 | [Architecture](architecture.md) | see how the parts fit together |
 | [Write a plugin](write-a-plugin.md) | build, install, sign and share a first plugin |
 | [Plugin packages](plugins.md) | look up the manifest, permissions, packs, signing and recovery |
+| [Rotate the Marketplace key](rotate-catalog-key.md) | replace the catalog signing key before it expires (operator) |
 | [Benchmarking](benchmarking.md) | measure what JAI sends to a model |
 | [Build a UI](core-api.md) | drive the Core from your own app |
 | [Make a theme](themes.md) | restyle JAI |
