@@ -1,6 +1,6 @@
 # Development
 
-Install Node.js 26.15.1, pnpm 12.8.1 and Xcode command-line tools with the macOS 26 SDK or newer for native SpeechAnalyzer dictation. Run `pnpm install --frozen-lockfile` and `pnpm start` from the root. The first Electron download needs network access.
+Install Node.js 26.15.1, pnpm 12.10.1 and Xcode command-line tools with the macOS 26 SDK or newer for native SpeechAnalyzer dictation. Run `pnpm install --frozen-lockfile` and `pnpm start` from the root. The first Electron download needs network access.
 
 Run `pnpm check`, `pnpm lint` and `pnpm format:check`. `pnpm build` builds the desktop app. `pnpm test:design` checks the design board. Evaluation suites are separate and may need additional data or services. Never run live paid evaluations as part of ordinary contribution checks.
 
