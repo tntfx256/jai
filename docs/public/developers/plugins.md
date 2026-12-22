@@ -45,7 +45,7 @@ The trust root, index delegation and publisher signing keys have separate respon
 
 ### Extensions in signed metadata
 
-The delegation, index and revocations may each carry one optional `extensions` object at the top level. JAI checks that it is an object and then ignores it: it is neither returned nor stored. The signature and the JSON limits cover everything inside it. Every other unknown field is refused, including `extensions` anywhere below the top level. A build without this support refuses the whole document, so do not publish the field while such a build is in use.
+The delegation, index and revocations may each carry one optional `extensions` object at the top level. JAI checks that it is an object and then ignores it: it is in no returned value and not in the stored trust state. The signature and the JSON limits cover everything inside it. Every other unknown field is refused, including `extensions` anywhere below the top level. A build without this support refuses the whole document, so do not publish the field while such a build is in use.
 
 - Never put anything in it that an app must obey for safety, because apps may ignore it. Such a change needs a new format.
 - Put per-package data in the index's `extensions`, keyed by package ID and version. The publisher's signature does not cover it; only the index signature does.
