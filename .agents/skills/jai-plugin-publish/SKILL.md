@@ -1,6 +1,6 @@
 ---
 name: jai-plugin-publish
-description: Prepare a JAI plugin to share: pack, check and sign it. Use when asked to publish, release, sign or distribute a JAI plugin.
+description: "Prepare a JAI plugin to share: pack, check and sign it. Use when asked to publish, release, sign or distribute a JAI plugin."
 metadata:
   version: "1.0.0"
 ---

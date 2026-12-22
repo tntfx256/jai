@@ -15,4 +15,4 @@ Read [CONTRIBUTING.md](../../../CONTRIBUTING.md) and [AGENTS.md](../../../AGENTS
 4. Run `pnpm check`, `pnpm lint` and `pnpm format:check`.
 5. Describe the problem, the change, the commands run and any material AI help in the pull request.
 
-Show the text of an issue, comment or report to the person before posting it under their name. Report a security problem as [SECURITY.md](../../../SECURITY.md) says, not in a public issue.
+Show the text of an issue, pull request, comment or report to the person before posting it under their name. Report a security problem as [SECURITY.md](../../../SECURITY.md) says, not in a public issue.
