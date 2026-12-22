@@ -1,17 +1,16 @@
 name: Check
 
+# Temporary, on a diagnostic branch only: repeats the two click tests that are refused on this runner. Not to be merged.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  repeat:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -21,30 +20,20 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - name: Scan checked-out source for secrets
-        shell: bash
-        run: |
-          case "$(uname -m)" in
-            arm64) platform=arm64; checksum=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
-            x86_64) platform=x64; checksum=dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709 ;;
-            *) exit 1 ;;
-          esac
-          archive="$RUNNER_TEMP/gitleaks.tar.gz"
-          curl --fail --location --silent --show-error "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_${platform}.tar.gz" --output "$archive"
-          printf '%s  %s\n' "$checksum" "$archive" | shasum -a 256 --check
-          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
-          result=0
-          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner --exit-code 42 --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" . || result=$?
-          if [[ "$result" != 0 && "$result" != 42 ]]; then exit "$result"; fi
-          node scripts/check-secret-report.mjs "$RUNNER_TEMP/gitleaks.json"
       - run: pnpm install --frozen-lockfile
-      - name: Audit production dependencies
-        run: pnpm audit --prod
-      - run: node scripts/source-inventory.mjs > "$RUNNER_TEMP/jai-source-sbom.json"
-      - name: Use macOS overlay scrollbars on headless runner
-        run: defaults write NSGlobalDomain AppleShowScrollBars -string WhenScrolling
-      - name: Run release checks
-        env:
-          pnpm_config_workspace_concurrency: "1"
-          JAI_TEST_CONCURRENCY: "2"
-        run: pnpm check:release
+      - run: defaults write NSGlobalDomain AppleShowScrollBars -string WhenScrolling
+      - name: Repeat the click tests
+        run: |
+          node scripts/ensure-electron.mjs
+          cd apps/desktop
+          failed=0
+          for i in $(seq 1 15); do
+            if node --test test/browser-oopif-electron.test.mjs test/browser-upload-electron.test.mjs > run.log 2>&1; then
+              echo "run $i passed"
+            else
+              failed=$((failed+1))
+              echo "run $i FAILED"
+              grep -o '{{.*' run.log | cut -c1-1500 | sort -u | head -12
+            fi
+          done
+          echo "failed runs: $failed of 15"
