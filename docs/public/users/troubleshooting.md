@@ -11,6 +11,10 @@
 | A ChatGPT schedule is refused | Allow ChatGPT Background Work in the Providers menu. Email runs cannot use ChatGPT |
 | An install was interrupted | Reopen JAI. It checks and recovers. Do not edit its folders |
 
+## Networks that inspect TLS
+
+The packaged app ignores the `NODE_EXTRA_CA_CERTS` and `NODE_OPTIONS` environment variables and removes them from its own environment, so programs it starts don't receive them from JAI either. If your network or proxy re-signs HTTPS with its own certificate, you can't add that certificate through these variables, and JAI's connections that need it may fail. JAI has no setting for an extra certificate.
+
 ## Get help
 
 - **Help → JAI Help** and **Copy Troubleshooting Information** (versions only, no chats or keys).

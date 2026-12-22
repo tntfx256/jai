@@ -2,10 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assertCleanSlateInventory,
+  assertReleaseApp,
   releaseMac,
   validateReleaseMarketplace,
 } from "../scripts/release-mac.mjs";
 import { nestedCode } from "../scripts/mac-signing.mjs";
+import {
+  archiveVersion,
+  packageVersion,
+  parseVersion,
+  setBundleVersion,
+} from "../scripts/release-version.mjs";
+import { FuseState } from "@electron/fuses";
 import { appFixture, fakeSigner, DEVELOPER_ID } from "./fixtures/mac-signing.mjs";
 import path from "node:path";
 import { generateKeyPairSync, createHash } from "node:crypto";
@@ -212,4 +220,84 @@ test("production release refuses fixture origins and unapproved public trust con
   await assert.rejects(validateReleaseMarketplace(filename, false, hash), /approved/);
   const approved = await validateReleaseMarketplace(filename, true);
   assert.equal(await validateReleaseMarketplace(filename, false, approved), approved);
+});
+
+test("a release version comes from the ZIP name, with the preview number in CFBundleVersion", () => {
+  assert.deepEqual(archiveVersion("/out/JAI-v0.1.0-preview.1-mac-arm64.zip"), {
+    version: "0.1.0-preview.1",
+    short: "0.1.0",
+    build: "0.1.0.1",
+  });
+  assert.equal(archiveVersion("JAI-v1.2.3-preview.12-mac-arm64.zip").build, "1.2.3.12");
+  assert.deepEqual(parseVersion("1.2.3"), { version: "1.2.3", short: "1.2.3", build: "1.2.3" });
+  for (const name of ["JAI.zip", "JAI-mac-arm64.zip", "JAI-v0.1.0-mac-x64.zip"])
+    assert.throws(() => archiveVersion(name), /JAI-v<version>-mac-arm64\.zip/, name);
+  for (const version of ["", "0.1", "v0.1.0", "01.1.0", "0.1.0-preview", "0.1.0-rc.1", "0.1.0+1"])
+    assert.throws(() => parseVersion(version), /A release version is/, version);
+});
+
+test("only the official package requires a version, and a given one is never ignored", () => {
+  assert.throws(() => packageVersion(undefined, { official: true }), /JAI_RELEASE_VERSION/);
+  assert.throws(() => packageVersion("", { official: true }), /JAI_RELEASE_VERSION/);
+  assert.equal(packageVersion(undefined, { official: false }).version, "0.1.0");
+  for (const official of [true, false]) {
+    assert.equal(packageVersion("0.1.0-preview.2", { official }).build, "0.1.0.2");
+    assert.throws(() => packageVersion("next", { official }), /A release version is/);
+  }
+});
+
+test("both bundle versions are written to Info.plist and read back", () => {
+  const written = {};
+  const run = (_file, [action, key, , value]) => {
+    if (action === "-replace") written[key] = value;
+    return `${written[key]}\n`;
+  };
+  setBundleVersion("Info.plist", parseVersion("0.1.0-preview.1"), run);
+  assert.deepEqual(written, { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.1.0.1" });
+  assert.throws(
+    () => setBundleVersion("Info.plist", parseVersion("0.1.0"), () => "45.7.0"),
+    /CFBundleShortVersionString is not in Info\.plist as set/,
+  );
+});
+
+test("a release app is refused with a missing or different version, or with the wrong fuses", async (t) => {
+  const { app } = await appFixture(t);
+  const release = parseVersion("0.1.0-preview.1");
+  const manifest = path.join(app, "Contents/Resources/app/package.json");
+  await mkdir(path.dirname(manifest), { recursive: true });
+  const [off, on] = [FuseState.DISABLE, FuseState.ENABLE];
+  // RunAsNode, cookie encryption, NODE_OPTIONS, --inspect.
+  const fuses = async () => [off, on, off, off];
+  const plist = { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.1.0.1" };
+  const check = async (version, keys = {}, read = fuses) => {
+    await writeFile(manifest, JSON.stringify(version ? { version } : {}));
+    const values = { ...plist, ...keys };
+    return assertReleaseApp(app, release, { read, run: (_file, args) => values[args[1]] });
+  };
+  await check("0.1.0-preview.1");
+  await assert.rejects(check(undefined), /version undefined, not 0\.1\.0-preview\.1/);
+  await assert.rejects(check("0.1.0"), /version 0\.1\.0, not 0\.1\.0-preview\.1/);
+  await assert.rejects(check("0.1.0-preview.2"), /version 0\.1\.0-preview\.2/);
+  await assert.rejects(
+    check("0.1.0-preview.1", { CFBundleShortVersionString: "45.7.0" }),
+    /CFBundleShortVersionString is 45\.7\.0, not 0\.1\.0/,
+  );
+  await assert.rejects(
+    check("0.1.0-preview.1", { CFBundleVersion: "0.1.0" }),
+    /CFBundleVersion is 0\.1\.0, not 0\.1\.0\.1/,
+  );
+  await assert.rejects(
+    check("0.1.0-preview.1", {}, async () => [on, on, off, off]),
+    /RunAsNode must be off/,
+  );
+});
+
+test("the release CLI refuses a ZIP whose name has no version before it does anything", () => {
+  const script = fileURLToPath(new URL("../scripts/release-mac.mjs", import.meta.url));
+  for (const mode of ["--release", "--rehearse"])
+    assert.throws(
+      () => execFileSync(process.execPath, [script, mode, "/nowhere/JAI.zip"], { stdio: "pipe" }),
+      (error) => /named JAI-v<version>-mac-arm64\.zip/.test(String(error.stderr)),
+      mode,
+    );
 });
