@@ -12,6 +12,7 @@
 | A schedule did not run | The Mac must be awake and JAI running. Check the Activity view for a refused permission |
 | A ChatGPT schedule is refused | Allow ChatGPT Background Work in the Providers menu. Email runs cannot use ChatGPT |
 | An install was interrupted | Reopen JAI. It checks and recovers. Do not edit its folders |
+| Your company network uses its own certificate and JAI cannot connect | Not supported yet: the released app does not read `NODE_EXTRA_CA_CERTS`. [Report it](#get-help) if you need it |
 
 ## Get help
 

@@ -6,6 +6,7 @@ JAI is a local-first AI workspace for the Mac. You connect your own AI provider 
 
 | Page | What it covers |
 | --- | --- |
+| [Install, update and remove](install.md) | Requirements, download, checksum, updating, removing |
 | [Start from an empty slate](getting-started.md) | Getting JAI, first setup, your first message |
 | [Chats](chats.md) | Chats, folders, files, screen pictures, shortcuts |
 | [Providers and accounts](providers.md) | AI providers, Google and Microsoft accounts |
