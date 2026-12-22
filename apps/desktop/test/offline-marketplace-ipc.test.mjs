@@ -26,6 +26,7 @@ import {
 import { PluginMarketplace } from "../src/plugin-marketplace.ts";
 import { registerMarketplaceIpc } from "../src/plugin-marketplace-ipc.ts";
 import { protectIpc } from "../src/trusted-ipc.ts";
+import { isOfficialPublisher } from "../src/marketplace-config.ts";
 import { InstallIntents } from "../src/plugin-install-intents.ts";
 
 const bootstrap = fileURLToPath(
@@ -197,6 +198,14 @@ test("native-selected complete signed downloads reach review and approval throug
     admission: options,
     now: () => now,
     fetch: async () => assert.fail("offline import cannot use the network"),
+    official: (identity, predecessors) => {
+      const { publisherId: id, lineageId: lineage, keyId } = fixture.plugins[0].entry.identity;
+      return isOfficialPublisher(
+        { officialPublisher: { id, lineage, keyIds: [keyId] } },
+        identity,
+        predecessors,
+      );
+    },
   });
   t.after(async () => {
     marketplace.close();
@@ -289,6 +298,7 @@ test("native-selected complete signed downloads reach review and approval throug
     plugin.entry.identity.lineageId,
   );
   assert.equal(review.plugins[0].currentArtifact.publisherProofSha256, plugin.entry.proof.sha256);
+  assert.equal(review.plugins[0].official, true);
   assert.deepEqual(marketplace.listInstalled().lineages, []);
   session = "renderer-other";
   await assert.rejects(invoke("approve", review.token), /expired/);
@@ -297,6 +307,8 @@ test("native-selected complete signed downloads reach review and approval throug
   assert.equal(installed.lineages[0].status, "ready");
   assert.equal(installed.lineages[0].source, "marketplace");
   assert.equal(installed.lineages[0].hash, plugin.entry.sha256);
+  assert.equal(installed.lineages[0].official, true);
+  assert.equal((await invoke("list")).lineages[0].official, true);
   await assert.rejects(invoke("approve", review.token), /expired/);
   // Selecting the same signed archive as a plain local import proposes a distinct lineage.
   // The signed current installation is unchanged until a replacement sheet is approved.
@@ -304,6 +316,10 @@ test("native-selected complete signed downloads reach review and approval throug
   assert.equal(replacement.plugins.length, 2);
   assert(replacement.warnings.some((warning) => warning.includes("replacement")));
   assert.equal(marketplace.listInstalled().lineages[0].source, "marketplace");
+  // The same official bytes as a local copy are not labelled.
+  const local = replacement.plugins.find((item) => item.current);
+  assert.equal(local.source, "local-copy");
+  assert.equal(local.official, false);
   await invoke("cancel", replacement.token);
 
   selection = packFiles;
@@ -337,6 +353,8 @@ test("native-selected complete signed downloads reach review and approval throug
   const personalReview = await importSigned();
   assert.equal(personalReview.personalList, true);
   assert.equal(personalReview.packs[0].pack.source, "personal");
+  assert.equal(personalReview.packs[0].official, false);
+  assert.ok(personalReview.packs[0].members.every((member) => member.official));
   assert.equal(personalReview.packs[0].currentArtifact.keyId, null);
   assert.match(personalReview.packs[0].currentArtifact.sha256, /^[a-f0-9]{64}$/);
   assert(personalReview.plugins.every((item) => item.source === "marketplace"));
