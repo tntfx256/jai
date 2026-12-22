@@ -11,4 +11,6 @@ Start with [Development](development.md) to build JAI from source.
 | [Build a UI](core-api.md) | drive the Core from your own app |
 | [Make a theme](themes.md) | restyle JAI |
 
+Coding agents, JAI included, get these steps as skills in [`.agents/skills`](../../../.agents/skills): develop, benchmark and publish a plugin, and contribute.
+
 To change JAI itself, read [CONTRIBUTING.md](../../../CONTRIBUTING.md).
