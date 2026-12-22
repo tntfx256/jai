@@ -26,6 +26,8 @@ Then [set up the empty app](getting-started.md#2-set-up-the-empty-app).
 
 ## Update
 
+The official app checks once a day and shows **Update Available** in the Help menu. It downloads nothing. **Check for Updates Daily**, in the same menu, turns the check off.
+
 1. Quit JAI.
 2. Download the new version and check it as above.
 3. Move the new **JAI** to **Applications** and replace the old one.
