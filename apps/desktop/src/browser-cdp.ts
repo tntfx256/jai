@@ -260,6 +260,8 @@ export type FramePoint =
       /** Where the point is in the root viewport of the target session. Electron reports this for same-process nested frames. */
       sessionX: number;
       sessionY: number;
+      /** Where the point is in each frame of another process between the target's and the page. Electron can report a move there. */
+      between?: MovePoint["between"];
       /** A frame of another process is around the element: its frames scroll after the command is answered, so the point can still move. */
       cross: boolean;
       /** Measures the same element again, without scrolling it: where its point is now. */
@@ -1266,6 +1268,8 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       let offsetY = 0;
       let sessionOffsetX = 0;
       let sessionOffsetY = 0;
+      // The sum so far at each crossing from one process's frame into the one around it; the last is the page.
+      const crossed: { x: number; y: number }[] = [];
       // Within one session the quads share its root viewport. A non-root target document uses
       // its immediate frame's content origin; crossing sessions adds each outer origin.
       let immediateFrame = true;
@@ -1284,6 +1288,7 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
         if (cross) {
           sessionOffsetX += inside.left;
           sessionOffsetY += inside.top;
+          crossed.push({ x: sessionOffsetX, y: sessionOffsetY });
           area = {
             left: area.left + inside.left,
             right: area.right + inside.left,
@@ -1320,6 +1325,12 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
         localY: y - offsetY,
         sessionX: x - sessionOffsetX,
         sessionY: y - sessionOffsetY,
+        ...(crossed.length > 1 && {
+          between: crossed.slice(0, -1).map((at) => ({
+            x: x - sessionOffsetX + at.x,
+            y: y - sessionOffsetY + at.y,
+          })),
+        }),
       };
     };
     /** What an error of the browser means for the point: the element or its frame is not there, or it has no box. */
@@ -1605,6 +1616,9 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
           ...point,
           x: point.x * inputScale,
           y: point.y * inputScale,
+          ...(point.between && {
+            between: point.between.map((at) => ({ x: at.x * inputScale, y: at.y * inputScale })),
+          }),
           // Electron's native event can be in view pixels after the browser's additional mobile
           // page zoom (for example a desktop-width page on a phone without a viewport meta tag).
           viewX: (point.x - viewport.offsetX) * inputScale * viewport.scale,
