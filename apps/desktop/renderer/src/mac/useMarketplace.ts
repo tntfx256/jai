@@ -75,6 +75,9 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
   const [phase, setPhase] = React.useState<"preparing" | "review" | "applying" | "error" | null>(
     null,
   );
+  // Read by the focus return, which runs after the render that opened or closed a review.
+  const reviewing = React.useRef(phase !== null);
+  reviewing.current = phase !== null;
   const [intent, setIntent] = React.useState<MarketplaceIntent | null>(null);
   const action = React.useRef(0),
     busy = React.useRef(false),
@@ -231,7 +234,10 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
   /** Called when the review has finished closing and when the installed list has changed, whichever is last. The dialog returns focus
    * itself in a task of its own, so this waits for one. */
   const restoreFocus = React.useCallback(() => {
-    setTimeout(() => keepFocus(focusOn.current), 0);
+    setTimeout(() => {
+      // A second review (delete the data too) may have opened meanwhile: its focus is its own.
+      if (!reviewing.current) keepFocus(focusOn.current);
+    }, 0);
   }, []);
   const cancel = React.useCallback(async () => {
     if (!api || phase === "applying" || applying.current) return;
@@ -268,7 +274,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         busy.current = false;
         await closeIntent(request.intent ?? null);
         await refreshInstalled();
-        restoreFocus();
+        if (!followup) restoreFocus();
       } catch (error) {
         if (generation === action.current) {
           setReview(null);

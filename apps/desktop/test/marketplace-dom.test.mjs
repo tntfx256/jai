@@ -426,6 +426,9 @@ test("removal keeps private data until the person separately confirms deletion",
   await dom.click(checkbox);
   await press("Remove", sheet);
   assert.ok(popup("Delete private plugin data?").textContent.includes("This cannot be undone"));
+  await dom.settle(200);
+  // The page behind the second confirmation must not take focus.
+  assert.ok(popup("Delete private plugin data?").contains(doc.activeElement));
   assert.deepEqual(
     f.calls.filter((call) => call[0] === "approve").map((call) => call[1]),
     ["token-1"],
