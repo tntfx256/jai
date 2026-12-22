@@ -5,6 +5,7 @@ import type {
   JaiPluginManifest,
   OfflineMarketplaceProof,
   PluginPack,
+  PublisherIdentity,
 } from "@jai/plugin-api/marketplace";
 import type {
   InstalledLedger,
@@ -30,7 +31,12 @@ import {
 import { MarketplaceRefresh } from "@jai/plugin-store/refresh";
 import { downloadCatalogEntry } from "@jai/plugin-store/catalog-download";
 import { acceptMarketplaceMetadata, verifyMarketplaceArtifact } from "@jai/plugin-store/verify";
-import { assertNotRevoked, assertLocalArtifact, trustRevision } from "@jai/plugin-store/trust";
+import {
+  assertNotRevoked,
+  assertLocalArtifact,
+  trustRevision,
+  type TrustState,
+} from "@jai/plugin-store/trust";
 import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
 import {
@@ -57,7 +63,7 @@ interface ProviderReadinessReview {
   survivors: ReadonlySet<string>;
   connected: string[] | null;
 }
-interface Options {
+export interface PluginMarketplaceOptions {
   ledger: InstalledLedger;
   runtime: InstalledRuntime;
   root: KeyObject;
@@ -68,6 +74,8 @@ interface Options {
   permissionActivity?: () => PermissionActivity[];
   /** Usable connections resolved by the trusted host to exact installed bindings. */
   connectedProviders?: () => Promise<readonly ConnectedProvider[]>;
+  /** Whether a signed identity is the pinned official publisher. It only labels what the renderer shows. */
+  official?: (identity: PublisherIdentity, verifiedPredecessors?: readonly string[]) => boolean;
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
@@ -76,7 +84,7 @@ const PREPARE_MS = 60_000;
 
 /** Trusted main-process controller. Renderer requests identify catalog entries, never download URLs or executable paths. */
 export class PluginMarketplace {
-  readonly #options: Options;
+  readonly #options: PluginMarketplaceOptions;
   readonly #refresh: MarketplaceRefresh;
   readonly #now: () => number;
   #catalog: CatalogEntry[] = [];
@@ -94,7 +102,7 @@ export class PluginMarketplace {
     expiresAt: number;
     providerReadiness?: ProviderReadinessReview;
   };
-  constructor(options: Options) {
+  constructor(options: PluginMarketplaceOptions) {
     this.#options = options;
     this.#now = options.now ?? Date.now;
     this.#refresh = new MarketplaceRefresh(options.ledger, {
@@ -135,8 +143,13 @@ export class PluginMarketplace {
     }
     const plan = prepareRevocationReconciliation(await this.#context());
     if (plan) await this.#options.runtime.apply(plan, approvalDigest(plan));
+    const current = this.#options.ledger.trust();
     return {
-      catalog: structuredClone(this.#catalog),
+      // The label goes on the returned copy. The signed catalogue itself is what installs are prepared from.
+      catalog: this.#catalog.map((entry) => ({
+        ...structuredClone(entry),
+        official: this.#officialEntry(entry, current),
+      })),
       updates: this.#updates(),
       indexError: result.indexError ?? null,
     };
@@ -161,9 +174,56 @@ export class PluginMarketplace {
       incompatible?.apiVersion === this.#options.admission.apiVersion
         ? new Set(incompatible.hashes)
         : new Set<string>();
+    const trust = this.#options.ledger.trust();
     return this.#refresh
       .updatesFor(this.#catalog)
-      .filter((update) => !known.has(update.entry.sha256));
+      .filter((update) => !known.has(update.entry.sha256))
+      .map((update) => ({
+        ...update,
+        entry: { ...update.entry, official: this.#officialEntry(update.entry, trust) },
+      }));
+  }
+  /** A catalogue row is judged on its current key. Verified predecessor keys count only for installed copies. */
+  #officialEntry(
+    entry: CatalogEntry,
+    trust: TrustState,
+    verifiedPredecessors: readonly string[] = [],
+  ): boolean {
+    // A revoked key counts for nothing, whether it signs this package or signed an earlier one. It also breaks the chain: whoever
+    // holds it could have handed the package on, so only the keys after the last revoked one vouch for a successor.
+    const stands = (keyId: string) => {
+      try {
+        assertNotRevoked(trust, { ...entry, identity: { ...entry.identity, keyId } });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    return (
+      stands(entry.identity.keyId) &&
+      this.#options.official?.(
+        entry.identity,
+        verifiedPredecessors.slice(
+          verifiedPredecessors.findLastIndex((keyId) => !stands(keyId)) + 1,
+        ),
+      ) === true
+    );
+  }
+  /** A local copy stays unverified, even when its bytes are those of an official archive. */
+  #officialVersion(version: InstalledVersion | null | undefined, trust: TrustState): boolean {
+    return version?.source === "marketplace" && version.entry
+      ? this.#officialEntry(version.entry, trust, version.publisherAnchors)
+      : false;
+  }
+  #officialPack(pack: InstalledPack, trust: TrustState): boolean {
+    if (pack.pack.source !== "marketplace" || !pack.entry || pack.status === "withdrawn")
+      return false;
+    try {
+      for (const member of pack.pack.members) assertNotRevoked(trust, member);
+    } catch {
+      return false;
+    }
+    return this.#officialEntry(pack.entry, trust, pack.publisherAnchors);
   }
   #markIncompatible(sha256: string) {
     const poll = this.#options.ledger.pollState();
@@ -227,6 +287,7 @@ export class PluginMarketplace {
         .map((item) => ({
           lineage: item.lineage,
           id: item.id,
+          official: item.status !== "revoked" && this.#officialVersion(item.current, trust),
           desired: item.desired,
           status:
             item.status === "revoked" || withdrawalReason(item)
@@ -246,7 +307,8 @@ export class PluginMarketplace {
           metadataStale: item.current!.source === "marketplace" && stale,
           hash: item.current!.sha256,
         })),
-      packs: state.packs.map(({ key, pack, status, entry, manual, baseline }) => {
+      packs: state.packs.map((installed) => {
+        const { key, pack, status, entry, manual, baseline } = installed;
         let withdrawalReason: string | null = null;
         try {
           if (entry) assertNotRevoked(trust, entry);
@@ -273,6 +335,7 @@ export class PluginMarketplace {
           key,
           pack,
           status: withdrawalReason ? "withdrawn" : status,
+          official: !withdrawalReason && this.#officialPack(installed, trust),
           withdrawalReason,
           manual: manual ?? [],
           provenance,
@@ -830,6 +893,7 @@ export class PluginMarketplace {
       expiresAt: this.#now() + APPROVAL_MS,
       providerReadiness,
     };
+    const trust = this.#options.ledger.trust();
     const details = plan.next.lineages.flatMap((lineage) => {
       const prior = before.lineages.find((item) => item.lineage === lineage.lineage);
       if (!lineage.current && !prior?.current) return [];
@@ -850,6 +914,10 @@ export class PluginMarketplace {
           hash: lineage.current?.sha256 ?? prior?.current?.sha256,
           desired: lineage.desired,
           source: lineage.current?.source ?? prior?.current?.source,
+          // Judged on the same version the sheet shows.
+          official:
+            (lineage.current ? lineage : prior)?.status !== "revoked" &&
+            this.#officialVersion(lineage.current ?? prior?.current, trust),
           owners: [...lineage.owners],
           previousOwners: [...(prior?.owners ?? [])],
           ownerLabels: [...new Set([...(prior?.owners ?? []), ...lineage.owners])].map((id) => ({
@@ -910,6 +978,7 @@ export class PluginMarketplace {
           version: version?.version ?? pin.version,
           publisher: version?.manifest.publisher ?? pin.identity.publisherId,
           source: version?.source ?? "marketplace",
+          official: member?.status !== "revoked" && this.#officialVersion(version, trust),
           status: !next
             ? plan.next.lineages.some((lineage) => lineage.id === pin.id && lineage.current)
               ? "Kept by other owners"
@@ -933,6 +1002,7 @@ export class PluginMarketplace {
           key,
           pack: item.pack,
           status: next?.status ?? "removed",
+          official: this.#officialPack(item, trust),
           previous: prior?.pack ?? null,
           current: next?.pack ?? null,
           publisher,
