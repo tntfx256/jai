@@ -1021,7 +1021,7 @@ export function createBrowserDriver(options: DriverOptions) {
       transformed: `${label} is in a frame that is scaled, rotated or flipped, and a click cannot be placed inside one; use another element, or open the frame's own address`,
       moving: `${label} kept moving while it was scrolled into view (the frames around it were still scrolling); click again`,
       moved: `${label} moved just before the click was to be sent; read the page and try again`,
-      routing: `the browser did not confirm that its pointer reached ${label}; no press was sent; read the page and try again`,
+      routing: `the browser did not confirm that its pointer reached ${label}; no press was sent; read the page and try again {{${((globalThis as { __moves?: string[] }).__moves ?? []).slice(-3).join(" || ")}}}`,
       changed: `${label} or its page changed after the pointer moved; no press was sent; read the page and try again`,
       consent: `the send approval or control changed; no press was sent; read the page and try again`,
     };
