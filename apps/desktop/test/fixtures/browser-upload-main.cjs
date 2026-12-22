@@ -47,9 +47,11 @@ app.whenReady().then(async () => {
     };
     const n = (name) => {
       const match = new RegExp(`(?<!\\\\)\\[(\\d+) [a-z]+ "${name}`).exec(body);
-      // What the steps before answered says why something is not on the page.
-      if (!match)
-        throw new Error(`no ${name} in:\n${body}\nafter: ${JSON.stringify(result.menu ?? null)}`);
+      // What the steps before answered, and how long each took, says why something is not on the page.
+      const before = Object.entries(result)
+        .filter(([, step]) => step && step.outcome)
+        .map(([key, step]) => `${key} ${step.ms} ms: ${String(step.outcome).split("\n")[0]}`);
+      if (!match) throw new Error(`no ${name} in:\n${body}\nafter:\n${before.join("\n")}`);
       return Number(match[1]);
     };
     const upload = async (name, ...files) => {
