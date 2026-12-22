@@ -68,6 +68,10 @@ export function startFailureDetails(error: unknown, version: string): string {
 interface StartFailureHost {
   /** A hidden test run has nobody to answer a box. */
   suppressed: boolean;
+  /** A quit has begun: the window closes under a start that is still loading it, which rejects the start. That is no failure. */
+  quitting: boolean;
+  /** Brings JAI to the front, so the box is not left behind another app. */
+  focus(): void;
   version: string;
   dataFolder: string;
   showMessageBox(options: {
@@ -85,7 +89,7 @@ interface StartFailureHost {
 
 /** Says why JAI cannot start, until the person chooses Quit. The caller quits. */
 export async function showStartFailure(error: unknown, host: StartFailureHost): Promise<void> {
-  if (host.suppressed) return;
+  if (host.suppressed || host.quitting) return;
   const options = {
     type: "error" as const,
     ...describeStartFailure(error),
@@ -94,6 +98,7 @@ export async function showStartFailure(error: unknown, host: StartFailureHost): 
     cancelId: 0,
     noLink: true,
   };
+  host.focus();
   for (;;) {
     const { response } = await host.showMessageBox(options);
     if (response === 1) await host.openPath(host.dataFolder);

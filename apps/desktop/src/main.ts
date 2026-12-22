@@ -2261,9 +2261,12 @@ if (!app.requestSingleInstanceLock()) {
       // The start failed, so quitting asks nothing more.
       quitConfirmed = true;
       try {
-        if (!hiddenInstalledFixture && process.platform === "darwin") app.focus({ steal: true });
         await showStartFailure(error, {
           suppressed: hiddenInstalledFixture,
+          quitting: appQuitting,
+          focus: () => {
+            if (process.platform === "darwin") app.focus({ steal: true });
+          },
           version: app.getVersion(),
           dataFolder: app.getPath("userData"),
           showMessageBox: (options) => dialog.showMessageBox(options),

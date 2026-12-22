@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -91,10 +91,12 @@ test("the start error is read out of the errors it is wrapped with", () => {
 });
 
 function host(answers, extra = {}) {
-  const seen = { boxes: [], opened: [], copied: [] };
+  const seen = { focused: 0, boxes: [], opened: [], copied: [] };
   return {
     seen,
     suppressed: false,
+    quitting: false,
+    focus: () => seen.focused++,
     version: "1.2.3",
     dataFolder: "/fixture/profile",
     showMessageBox: async (options) => {
@@ -112,6 +114,8 @@ test("the box stays until Quit, and the copied details add no path, key or stack
   const error = new AggregateError([new TypeError("broken"), new Error("cleanup")]);
   await showStartFailure(error, fixture);
   assert.equal(fixture.seen.boxes.length, 3);
+  // Once: a second time would take the front from the Finder window that Show Data Folder opened.
+  assert.equal(fixture.seen.focused, 1);
   assert.deepEqual(fixture.seen.boxes[0].buttons, ["Quit", "Show Data Folder", "Copy Details"]);
   assert.equal(fixture.seen.boxes[0].defaultId, 0);
   assert.equal(fixture.seen.boxes[0].cancelId, 0);
@@ -122,5 +126,15 @@ test("the box stays until Quit, and the copied details add no path, key or stack
 test("a hidden test run shows no box", async () => {
   const fixture = host([], { suppressed: true });
   await showStartFailure(new Error("broken"), fixture);
-  assert.deepEqual(fixture.seen, { boxes: [], opened: [], copied: [] });
+  assert.deepEqual(fixture.seen, { focused: 0, boxes: [], opened: [], copied: [] });
+});
+
+test("a quit while JAI is loading shows no box and takes no focus", async () => {
+  const fixture = host([], { quitting: true });
+  // What loadFile rejects with when the quit closes the window under it.
+  await showStartFailure(new Error("ERR_FAILED (-2) loading 'file:///renderer.html'"), fixture);
+  assert.deepEqual(fixture.seen, { focused: 0, boxes: [], opened: [], copied: [] });
+  const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+  assert.match(main, /quitting: appQuitting,/);
+  assert.equal(main.match(/appQuitting = true;/g)?.length, 1);
 });
