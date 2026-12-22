@@ -1,3 +1,4 @@
+import { buildSite } from "../src/site.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPairSync } from "node:crypto";
@@ -146,6 +147,15 @@ test("the site build verifies each signed artifact and pack member, and serves t
     for (const extension of ["json", "sig"])
       assert.ok(page.includes(`href="${metadataPath(kind, extension)}" download`));
   assert.ok(page.includes("Import Plugin"));
+});
+
+test("the built site carries the 404 page", async (t) => {
+  const fixture = await signedFixture(t);
+  await buildSite(fixture);
+  assert.deepEqual(
+    await readFile(join(fixture.output, "404.html")),
+    await readFile(new URL("../404.html", import.meta.url)),
+  );
 });
 
 test("tampered package or publisher proof fails before the site output is created", async (t) => {

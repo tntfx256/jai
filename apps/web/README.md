@@ -22,3 +22,9 @@ pnpm --filter @jai/web test
 ```
 
 The tests generate temporary Ed25519 keys, sign the launch packages and both packs, build a fixture site and fetch its real static routes over loopback HTTP. No production keys or network services are required. The production host must apply the generated `_headers` file, or equivalent header rules, and serve directory `index.html` files at their trailing-slash URLs.
+
+## Hosting
+
+Cloudflare Pages builds `jai.tntfx.io` from this repository. A merge to `main` that changes the website paths deploys it. The build runs `pnpm --filter @jai/web build:production`, which renders the committed signed catalog in `catalog/` into `release/`. `catalog/` holds public files only; signing keys stay outside the repository.
+
+The signed catalog expires, and the build fails once it has. To renew it, sign a new index and revocation list outside the repository, copy `index` and `revocations` (`.json` and `.sig`) into `catalog/store/v1/`, and merge. Never go back to an older catalog sequence: installed apps reject it.
