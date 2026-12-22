@@ -1,6 +1,6 @@
 # Hello JAI Core
 
-This independent Node client uses the compiled SDK and real private stdio, with a scripted model fixture. No model account or API key is required. Node 26.15.1 and pnpm 12.8.1 are the tested development prerequisites. Use a fresh profile, not an official app profile.
+This independent Node client uses the compiled SDK and real private stdio, with a scripted model fixture. No model account or API key is required. Node 26.15.1 and pnpm 12.10.1 are the tested development prerequisites. Use a fresh profile, not an official app profile.
 
 From the repository root, build the local Core tarballs and the separate Theme tarball (the latter is used by the Tauri example):
 
