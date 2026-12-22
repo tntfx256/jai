@@ -59,7 +59,14 @@ app.whenReady().then(async () => {
     };
     const upload = async (name, ...files) => {
       const started = Date.now();
-      const answer = await tab.call().upload({ n: n(name), files });
+      const send = () => tab.call().upload({ n: n(name), files });
+      let answer = await send();
+      // The browser can send the first move by where things were before a scroll. The driver then refuses, with no press sent, and says to
+      // read the page and try again (seen on the hosted runner). An agent does that once, and so does this test.
+      if (/did not confirm that its pointer reached/.test(answer.outcome)) {
+        await wait(300);
+        answer = await send();
+      }
       return {
         outcome: answer.outcome,
         isError: answer.isError ?? false,
