@@ -33,6 +33,8 @@ test("exports a reviewed commit with modes and rejects private material and syml
   mkdirSync(join(repo, "apps/web"), { recursive: true });
   mkdirSync(join(repo, "plugins/jai/context"), { recursive: true });
   writeFileSync(join(repo, "apps/web/index.html"), "site source");
+  mkdirSync(join(repo, ".agents/skills/demo"), { recursive: true });
+  writeFileSync(join(repo, ".agents/skills/demo/SKILL.md"), "skill source");
   writeFileSync(join(repo, "plugins/jai/context/plugin.json"), "plugin source");
   git("add", ".");
   git("commit", "-qm", "fixture");
@@ -47,6 +49,7 @@ test("exports a reviewed commit with modes and rejects private material and syml
     readFileSync(join(target, "plugins/jai/context/plugin.json"), "utf8"),
     "plugin source",
   );
+  assert.equal(readFileSync(join(target, ".agents/skills/demo/SKILL.md"), "utf8"), "skill source");
   assert.notEqual(run(target).status, 0);
   writeFileSync(join(repo, "scripts/private.txt"), "/Users/example/secret\n");
   git("add", ".");
