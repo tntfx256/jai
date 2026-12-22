@@ -38,14 +38,36 @@ async function render(url) {
     height: 8,
     frame: false,
     transparent: true,
-    webPreferences: { offscreen: true, sandbox: true, javascript: false },
+    webPreferences: {
+      offscreen: true,
+      sandbox: true,
+      javascript: false,
+      backgroundThrottling: false,
+    },
   });
-  let image = null;
-  window.webContents.on("paint", (_event, _dirty, painted) => (image = painted));
-  await window.loadURL(url);
-  await wait(500);
-  window.destroy();
-  if (!image || image.isEmpty()) return null;
+  let image;
+  try {
+    await window.loadURL(url);
+    const contents = window.webContents;
+    // Wait for a real offscreen frame after navigation, even on a slower CI runner.
+    image = await new Promise((resolve, reject) => {
+      const finish = (error, painted) => {
+        clearTimeout(timeout);
+        contents.off("paint", onPaint);
+        if (error) reject(error);
+        else resolve(painted);
+      };
+      const onPaint = (_event, _dirty, painted) => {
+        if (!painted.isEmpty()) finish(null, painted);
+      };
+      const timeout = setTimeout(() => finish(new Error("Offscreen corner did not paint")), 10_000);
+      contents.on("paint", onPaint);
+      if (!contents.isPainting()) contents.startPainting();
+      contents.invalidate();
+    });
+  } finally {
+    window.destroy();
+  }
   const { width, height } = image.getSize();
   const bitmap = image.toBitmap();
   const k = width / 8;

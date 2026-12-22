@@ -29,6 +29,15 @@ app.whenReady().then(async () => {
     });
     const pseudo = (states) =>
       web.debugger.sendCommand("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: states });
+    // Palette and pseudo-state changes can animate on Chromium. Flush style, then sample
+    // the actual settled control colors rather than an intermediate transition frame.
+    const dangerColors = () =>
+      evaluate(`(async () => {
+        const control = document.getElementById("danger");
+        colors("danger");
+        await Promise.allSettled(control.getAnimations().map(animation => animation.finished));
+        return colors("danger");
+      })()`);
     for (const [mode, custom] of [
       ["light", false],
       ["dark", false],
@@ -36,11 +45,11 @@ app.whenReady().then(async () => {
     ]) {
       await evaluate(`applyPalette(${JSON.stringify(mode)},${custom},false)`);
       await pseudo([]);
-      const normal = await evaluate('colors("danger")');
+      const normal = await dangerColors();
       await pseudo(["hover"]);
-      const hover = await evaluate('colors("danger")');
+      const hover = await dangerColors();
       await pseudo(["focus-visible"]);
-      const focus = await evaluate('colors("danger")');
+      const focus = await dangerColors();
       result.cases.push({
         mode,
         custom,
