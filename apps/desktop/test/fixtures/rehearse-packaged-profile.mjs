@@ -105,6 +105,8 @@ app.whenReady().then(() => console.error('PROFILE_FIXTURE app ready'));
     "if (!openedAtLogin) { /* hidden test window */ }",
   );
   main = replaceOnce(main, "    startGhost();", "    /* test copy: no tray or global shortcut */");
+  // A failed start must end the run, not wait at its error box.
+  main = replaceOnce(main, "suppressed: hiddenInstalledFixture", "suppressed: true");
   const probe = `
     const fixtureChat = engine.getChat("chat");
     const fixtureData = {
