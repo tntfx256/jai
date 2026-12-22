@@ -340,6 +340,10 @@ export const ARM_MOVE = String.raw`function (stamp, x, y) {
     var path = event.composedPath();
     if (root !== el.ownerDocument && event.currentTarget === win && root.host &&
         path.indexOf(root.host) >= 0 && path.indexOf(el) < 0) return;
+    state.why = state.why || [];
+    state.why.push([event.type, "now", Math.round(win.performance.timeOrigin + win.performance.now() - stamp),
+      "evt", +(win.performance.timeOrigin + event.timeStamp - stamp).toFixed(2), "wall", Date.now() - stamp,
+      "dx", event.clientX - x, "dy", event.clientY - y, "b", event.buttons].join(" "));
     if (win.performance.timeOrigin + win.performance.now() >= stamp - 10 ||
         Math.abs(win.performance.timeOrigin + event.timeStamp - stamp) > 2 ||
         Math.abs(event.clientX - x) > 1 || Math.abs(event.clientY - y) > 1 ||
@@ -367,7 +371,7 @@ export const MOVE_RECEIVED = String.raw`function (stamp, consume) {
   var probes = globalThis[Symbol.for("jai.moveProbe")];
   var state = probes && probes.get(this);
   if (!state || state.stamp !== stamp) return { received: false, ambiguous: true };
-  var result = { received: state.received, ambiguous: state.ambiguous };
+  var result = { received: state.received, ambiguous: state.ambiguous, why: (state.why || []).slice(0, 3) };
   if (consume) state.stop();
   return result;
 }`;
