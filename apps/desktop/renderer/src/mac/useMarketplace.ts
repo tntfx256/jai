@@ -4,6 +4,7 @@ import { catalogLabel } from "./marketplace-types";
 import { cleanRenderer } from "./InstalledCapabilities";
 import type {
   InstalledMarketplace,
+  ListedEntry,
   MarketplaceAPI,
   MarketplaceIntent,
   MarketplaceLifecycle,
@@ -65,7 +66,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
   const [readiness, setReadiness] = React.useState<MarketplaceReadiness | null>(null);
   const [setupOpen, setSetupOpen] = React.useState(false);
   const [installed, setInstalled] = React.useState(empty);
-  const [catalog, setCatalog] = React.useState<CatalogEntry[]>([]);
+  const [catalog, setCatalog] = React.useState<ListedEntry[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [catalogError, setCatalogError] = React.useState(false);
   const [installedError, setInstalledError] = React.useState(false);

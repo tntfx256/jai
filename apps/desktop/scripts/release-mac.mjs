@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { execRunner, findReleaseIdentity, nestedCode, signApp } from "./mac-signing.mjs";
 import { packageIdentity } from "./app-identity.mjs";
+import { assertReleaseFuses } from "./cookie-fuse.mjs";
+import { archiveVersion, assertAppVersion } from "./release-version.mjs";
 import { artifactInventory } from "./artifact-inventory.mjs";
 import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
@@ -113,14 +115,22 @@ export function assertCleanSlateInventory(inventory) {
     throw Error("Clean Slate release requires a production payload and complete code inventory");
 }
 
+/** What the app in a release must be, besides its contents: the release's version, and the fuses that keep it from running other code. */
+export async function assertReleaseApp(app, release, { read, run } = {}) {
+  await assertReleaseFuses(app, read);
+  assertAppVersion(app, release, run);
+}
+
 /** Round trip the distribution with the same macOS archive tool used to create it. */
-export async function verifyReleaseArchive(archive, app, inventory, scratch) {
+export async function verifyReleaseArchive(archive, app, inventory, scratch, release) {
   const extracted = path.join(scratch, "archive-check");
   await execRunner("/usr/bin/ditto", ["-x", "-k", archive, extracted]);
   const entries = await readdir(extracted);
   if (entries.length !== 1 || entries[0] !== path.basename(app))
     throw Error("Release ZIP contains unexpected entries outside the app bundle");
-  const archived = await artifactInventory(path.join(extracted, path.basename(app)), {
+  const unpacked = path.join(extracted, path.basename(app));
+  await assertReleaseApp(unpacked, release);
+  const archived = await artifactInventory(unpacked, {
     requireRenderer: true,
     cleanSlate: true,
   });
@@ -149,6 +159,9 @@ async function main() {
     return;
   }
   const rehearsal = mode === "--rehearse";
+  // The ZIP's name is where the version comes from: refused before anything is cloned or built.
+  const archive = path.resolve(arg);
+  const release = archiveVersion(archive);
   const identity = process.env.JAI_RELEASE_SIGN_IDENTITY;
   const notaryProfile = process.env.JAI_NOTARY_PROFILE;
   const source = process.env.JAI_SOURCE_SHA;
@@ -169,8 +182,6 @@ async function main() {
     rehearsal,
     process.env.JAI_MARKETPLACE_CONFIG_SHA256,
   );
-  const archive = path.resolve(arg);
-  if (!archive.endsWith(".zip")) throw Error("Expected a ZIP destination.");
   for (const output of [archive, `${archive}.sha256`, `${archive}.json`]) {
     if (
       await access(output).then(
@@ -221,6 +232,7 @@ async function main() {
       JAI_UNSIGNED_PACKAGE: "1",
       JAI_VERIFY_ARTIFACT_LICENSES: "1",
       JAI_OFFICIAL_PACKAGE: "1",
+      JAI_RELEASE_VERSION: release.version,
     });
     const app = path.join(checkout, "release", "JAI.app");
     const stagedArchive = path.join(scratch, "JAI.zip");
@@ -229,12 +241,15 @@ async function main() {
       cleanSlate: true,
     });
     assertCleanSlateInventory(unsignedInventory);
+    // Before the app is sent for notarization: a wrong fuse or version stops here.
+    await assertReleaseApp(app, release);
     if (rehearsal) {
       await nestedCode(app);
       await execRunner("/usr/bin/ditto", ["-c", "-k", "--keepParent", app, stagedArchive]);
     } else {
       await releaseMac({ app, identity, notaryProfile, archive: stagedArchive });
     }
+    await assertReleaseApp(app, release);
     const inventory = await artifactInventory(app, { requireRenderer: true, cleanSlate: true });
     assertCleanSlateInventory(inventory);
     if (
@@ -242,7 +257,7 @@ async function main() {
       JSON.stringify(inventory.code.dependencies)
     )
       throw Error("Dependency source provenance changed after packaging");
-    await verifyReleaseArchive(stagedArchive, app, inventory, scratch);
+    await verifyReleaseArchive(stagedArchive, app, inventory, scratch, release);
     const checksum = await sha256(stagedArchive);
     await copyFile(stagedArchive, archive, constants.COPYFILE_EXCL);
     created.push(archive);

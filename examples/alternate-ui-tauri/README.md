@@ -4,7 +4,7 @@ This example uses Tauri 2.13, its Rust host and a small HTML/CSS/JavaScript fron
 
 ## Build and run
 
-Prerequisites are Node 26.15.1, pnpm 12.8.1, Rust 1.100.1 via [rustup](https://rustup.rs/), macOS Xcode or command-line tools. See [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). A native run has been exercised on Apple silicon macOS 27.3; additional platforms are unverified.
+Prerequisites are Node 26.15.1, pnpm 12.10.1, Rust 1.100.1 via [rustup](https://rustup.rs/), macOS Xcode or command-line tools. See [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). A native run has been exercised on Apple silicon macOS 27.3; additional platforms are unverified.
 
 Prepare an independent Core artifact installation with the [Hello Core example](../hello-core/README.md). It also shows how to build the separate Theme tarball. Set `JAI_SOURCE` to the absolute repository path and `PACKS` to that tarball directory. From a fresh directory outside the workspace, copy this example, install the Theme tarball and build:
 

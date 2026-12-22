@@ -90,6 +90,8 @@ export async function startInstalledDesktop(options: Options) {
     authorizeJournal() {},
     onUnavailable: options.onUnavailable,
     onChanged: options.onChanged,
+    official: (identity, verifiedPredecessors) =>
+      isOfficialPublisher(options.config, identity, verifiedPredecessors),
     askOperationPermission: options.askOperationPermission,
     async deleteLineageHostData(target) {
       const binding = { id: target.id, principal: target.lineage };

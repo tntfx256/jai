@@ -5,20 +5,34 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { FuseState, FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import {
+  assertReleaseFuses,
   checkCookieFuse,
   cookieEncryptionIsOn,
   enableCookieEncryption,
+  setPackageFuses,
 } from "../scripts/cookie-fuse.mjs";
 
-// The cookie-encryption fuse step of the build, over a file made to look like the Electron Framework binary (the fuse is a
+// The fuse step of the build, over a file made to look like the Electron Framework binary (the fuse is a
 // sentinel, a version byte, a length byte and one byte per fuse): the real @electron/fuses reads and writes it. Nothing here runs
 // Electron or a signing tool. cookie-encryption-electron.test.mjs flips the fuse on a real copy of Electron and runs it.
 const SENTINEL = "dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX";
 const [OFF, ON] = [FuseState.DISABLE, FuseState.ENABLE];
-// Electron 45.5's wire as shipped: RunAsNode, EnableCookieEncryption, NodeOptions, NodeCliInspect, AsarIntegrity, OnlyLoadAppFromAsar,
+// Electron 45.7's wire as shipped: RunAsNode, EnableCookieEncryption, NodeOptions, NodeCliInspect, AsarIntegrity, OnlyLoadAppFromAsar,
 // BrowserProcessSpecificV8Snapshot, GrantFileProtocolExtraPrivileges, WasmTrapHandlers.
 const STOCK = [ON, OFF, ON, ON, OFF, OFF, OFF, ON, ON];
 const COOKIES = FuseV1Options.EnableCookieEncryption;
+const {
+  RunAsNode: NODE_MODE,
+  EnableNodeOptionsEnvironmentVariable: NODE_OPTIONS,
+  EnableNodeCliInspectArguments: INSPECT,
+} = FuseV1Options;
+const withStates = (changes) => STOCK.map((s, i) => changes[i] ?? s);
+const RELEASE = withStates({
+  [NODE_MODE]: OFF,
+  [COOKIES]: ON,
+  [NODE_OPTIONS]: OFF,
+  [INSPECT]: OFF,
+});
 
 function fakeElectron(dir, wire = STOCK) {
   const app = join(dir, "Fake.app");
@@ -146,12 +160,74 @@ test("it asks only for cookie encryption, and re-signs ad hoc only when asked (t
   ]);
 });
 
+test("a package gets cookie encryption on and Node mode, NODE_OPTIONS and --inspect off, and nothing else changes", async (t) => {
+  const { app, file } = fakeElectron(temp(t));
+  const bytesBefore = readFileSync(file);
+  await setPackageFuses(app);
+  assert.deepEqual(await getCurrentFuseWire(app), wireOf(RELEASE));
+  const bytesAfter = readFileSync(file);
+  assert.equal([...bytesAfter].filter((byte, i) => byte !== bytesBefore[i]).length, 4);
+  await assertReleaseFuses(app);
+});
+
+test("only a signed fixture build keeps NODE_OPTIONS on, and it is refused as a release", async (t) => {
+  const { app } = fakeElectron(temp(t));
+  await setPackageFuses(app, { signedFixture: true });
+  assert.deepEqual(
+    await getCurrentFuseWire(app),
+    wireOf(withStates({ [NODE_MODE]: OFF, [COOKIES]: ON, [INSPECT]: OFF })),
+  );
+  await assert.rejects(
+    assertReleaseFuses(app),
+    /EnableNodeOptionsEnvironmentVariable must be off \(ENABLE\)\.$/,
+  );
+});
+
+test("a release is refused unless all four fuses are right, naming the wrong ones", async () => {
+  const read = async () => wireOf(RELEASE);
+  await assertReleaseFuses("x.app", read);
+  for (const [index, to, name] of [
+    [NODE_MODE, ON, "RunAsNode must be off"],
+    [COOKIES, OFF, "EnableCookieEncryption must be on"],
+    [NODE_OPTIONS, ON, "EnableNodeOptionsEnvironmentVariable must be off"],
+    [INSPECT, ON, "EnableNodeCliInspectArguments must be off"],
+  ])
+    await assert.rejects(
+      assertReleaseFuses("x.app", async () =>
+        wireOf(RELEASE.map((s, i) => (i === index ? to : s))),
+      ),
+      new RegExp(name),
+      name,
+    );
+  await assert.rejects(
+    assertReleaseFuses("x.app", async () => wireOf(STOCK)),
+    /RunAsNode.*EnableCookieEncryption.*EnableNodeOptions.*EnableNodeCliInspect/,
+  );
+});
+
+test("a package fails when a fuse does not take its state, when another changes, or when two wires were written", async () => {
+  const run = (after, count = 1) => {
+    const wires = [wireOf(STOCK), after];
+    return setPackageFuses("x.app", { read: async () => wires.shift(), flip: async () => count });
+  };
+  await assert.rejects(
+    run(wireOf(RELEASE.map((s, i) => (i === NODE_MODE ? ON : s)))),
+    /RunAsNode is not off after flipping it \(it is ENABLE\)/,
+  );
+  await assert.rejects(
+    run(wireOf(RELEASE.map((s, i) => (i === FuseV1Options.OnlyLoadAppFromAsar ? ON : s)))),
+    /OnlyLoadAppFromAsar changed from DISABLE to ENABLE: only RunAsNode, /,
+  );
+  await assert.rejects(run(wireOf(RELEASE), 2), /changed 2 copies of the fuse wire, not 1/);
+  await run(wireOf(RELEASE));
+});
+
 /* ---------- The packaging script runs it in the right place ---------- */
 
 const desktop = join(import.meta.dirname, "..");
 const read = (file) => readFileSync(join(desktop, file), "utf8");
 
-test("package-mac.mjs flips the fuse after the copy and before it signs, and picks the identity before deleting anything", () => {
+test("package-mac.mjs flips the fuses after the copy and before it signs, and picks the identity before deleting anything", () => {
   const source = read("scripts/package-mac.mjs").replace(/\/\/.*$/gm, "");
   const at = (text) => {
     const index = source.indexOf(text);
@@ -159,11 +235,9 @@ test("package-mac.mjs flips the fuse after the copy and before it signs, and pic
     return index;
   };
   assert.ok(at("findIdentity()") < at("rmSync(destination"), "the identity is chosen first");
-  assert.ok(at("/usr/bin/ditto") < at("enableCookieEncryption(destination)"), "after the copy");
-  assert.ok(
-    at("enableCookieEncryption(destination)") < at("signApp(destination, identity,"),
-    "before the signature",
-  );
+  const flip = "setPackageFuses(destination, { signedFixture })";
+  assert.ok(at("/usr/bin/ditto") < at(flip), "after the copy");
+  assert.ok(at(flip) < at("signApp(destination, identity,"), "before the signature");
   assert.equal(
     source.includes("resetAdHocDarwinSignature"),
     false,

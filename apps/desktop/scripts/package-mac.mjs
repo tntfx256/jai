@@ -22,7 +22,8 @@ import {
 } from "./artifact-code.mjs";
 import { parseAllDocuments } from "yaml";
 import { readPnpmPackageIndex } from "./pnpm-store-index.mjs";
-import { enableCookieEncryption } from "./cookie-fuse.mjs";
+import { setPackageFuses } from "./cookie-fuse.mjs";
+import { packageVersion, setBundleVersion } from "./release-version.mjs";
 import { findIdentity, helperSuffixes, signApp } from "./mac-signing.mjs";
 import { readMarketplaceConfig } from "../src/marketplace-config.ts";
 
@@ -249,6 +250,7 @@ export function setUsageDescriptions(plist, run = execFileSync) {
 
 async function packageMac() {
   const appIdentity = packageIdentity();
+  const release = packageVersion(process.env.JAI_RELEASE_VERSION, appIdentity);
   const cleanConfig = process.env.JAI_MARKETPLACE_CONFIG
     ? path.resolve(process.env.JAI_MARKETPLACE_CONFIG)
     : undefined;
@@ -309,8 +311,8 @@ async function packageMac() {
     path.join(path.dirname(electronApp), "version"),
     path.join(destination, "Contents/Resources/electron-version"),
   );
-  // Cookies the Browser stores are encrypted at rest. Flipping the fuse breaks the signature, which is made last.
-  await enableCookieEncryption(destination);
+  // Cookies are encrypted at rest; Node mode, NODE_OPTIONS and --inspect are off. Flipping breaks the signature, which is made last.
+  await setPackageFuses(destination, { signedFixture });
   const target = path.join(destination, "Contents/Resources/app");
   const copiedDependencies = new Map();
   const recorder = cleanConfig ? dependencyRecorder() : undefined;
@@ -392,7 +394,7 @@ async function packageMac() {
     path.join(target, "package.json"),
     JSON.stringify({
       name: appIdentity.name,
-      version: "0.1.0",
+      version: release.version,
       type: "module",
       main: "dist/main.js",
     }),
@@ -452,6 +454,7 @@ async function packageMac() {
     }
   }
   // Before the signature: the signature covers Info.plist.
+  setBundleVersion(plist, release);
   setUsageDescriptions(plist);
   if (cleanConfig)
     await sealCleanPayload(target, { allowFixture: signedFixture, dependencies: recorder.entries });

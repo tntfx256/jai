@@ -20,6 +20,10 @@
 | "JAI cannot use its data folder" | The folder must be a real folder, not a link, that only your account can open |
 | "JAI could not start" | Press **Copy Details** and report it |
 
+## Networks that inspect TLS
+
+The packaged app ignores the `NODE_EXTRA_CA_CERTS` and `NODE_OPTIONS` environment variables and removes them from its own environment, so programs it starts don't receive them from JAI either. If your network or proxy re-signs HTTPS with its own certificate, you can't add that certificate through these variables, and JAI's connections that need it may fail. JAI has no setting for an extra certificate.
+
 ## Get help
 
 - **Help → JAI Help** and **Copy Troubleshooting Information** (versions only, no chats or keys).

@@ -30,6 +30,7 @@ const entry = (id, kind = "plugin") => ({
   id,
   kind,
   publisher: "JAI",
+  official: false,
   version: "1.0.0",
   sha256: (
     { "jai/openrouter": "a", "jai/context": "b", "jai/web": "c", "jai/starter-pack": "d" }[id] ??
@@ -59,12 +60,14 @@ const manifest = (id) => ({
   migrations: [],
 });
 const installedDetails = {
+  official: false,
   ownerLabels: [],
   reapprovalRequired: false,
   linkedChanged: false,
   withdrawalReason: null,
 };
 const reviewDetails = {
+  official: false,
   previousOwners: [],
   ownerLabels: [],
   previousHash: null,
@@ -577,3 +580,112 @@ test("update sheet shows the host-approved before/after access and reset before 
   );
   await press("Cancel", sheet);
 });
+
+// The label follows the host's flag. Every string a package supplies says "By JAI" here, and none of them may stand in for it.
+const trustLabels = (within) =>
+  [...within.querySelectorAll("[data-publisher-label]")].map((item) => [
+    item.getAttribute("data-publisher-label"),
+    item.textContent,
+  ]);
+for (const official of [false, true])
+  test(`package text saying "By JAI" never makes a trust label, official: ${official}`, async (t) => {
+    const spoof = "By JAI";
+    const f = fixture({ initial: ["jai/context"], connected: true });
+    const { list, prepare, refresh } = f.api;
+    const members = [
+      {
+        id: "jai/context",
+        label: spoof,
+        version: "1.0.0",
+        publisher: spoof,
+        source: "marketplace",
+        official,
+        status: "Included",
+      },
+    ];
+    const pack = {
+      key: "pack-1",
+      pack: { id: "example/pack", label: spoof, source: "marketplace", members: [] },
+      status: "installed",
+      official,
+    };
+    f.api.list = async () => {
+      const installed = await list();
+      return {
+        ...installed,
+        lineages: installed.lineages.map((plugin) => ({
+          ...plugin,
+          official,
+          manifest: { ...plugin.manifest, label: spoof, line: spoof, publisher: spoof },
+        })),
+        packs: [{ ...pack, withdrawalReason: null, manual: [], provenance: [] }],
+      };
+    };
+    f.api.refresh = async () => {
+      const result = await refresh();
+      return {
+        ...result,
+        catalog: result.catalog.map((row) => ({ ...row, publisher: spoof, official })),
+      };
+    };
+    const change = { label: "Operations", before: "None", after: "native.test", widened: true };
+    f.api.prepare = async (selected) => {
+      const review = await prepare(selected);
+      const plugin = {
+        ...review.plugins[0],
+        current: { ...review.plugins[0].current, line: spoof, publisher: spoof },
+        official,
+        firstPublisher: true,
+        rotated: true,
+        approvalReset: true,
+        declarationChanges: [change],
+      };
+      return {
+        ...review,
+        plugins: [plugin],
+        packs: [
+          {
+            ...pack,
+            previous: null,
+            current: null,
+            publisher: spoof,
+            firstPublisher: true,
+            previousArtifact: null,
+            currentArtifact: null,
+            rotated: true,
+            pins: [],
+            members,
+          },
+        ],
+      };
+    };
+    const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+    t.after(() => view.unmount());
+    await dom.settle();
+    const expected = (count) =>
+      Array(count).fill(official ? ["official", "By JAI"] : ["unverified", "Unverified publisher"]);
+    // One installed plugin and one installed pack.
+    assert.deepEqual(trustLabels(popup("Settings")), expected(2));
+    await press("Manage");
+    assert.deepEqual(trustLabels(popup(spoof)), expected(1));
+    await press("Close", popup(spoof));
+    // The three catalogue rows that are not installed yet.
+    await press("Marketplace");
+    assert.deepEqual(trustLabels(popup("Settings")), expected(3));
+    await press("Install");
+    const sheet = popup("Install OpenRouter");
+    // The plugin, the pack and the pack's member.
+    assert.deepEqual(trustLabels(sheet), expected(3));
+    assert.equal(sheet.textContent.includes("identity hasn’t been verified"), !official);
+    assert.equal(sheet.textContent.includes("First plugin from"), !official);
+    assert.equal(sheet.textContent.includes("First pack from"), !official);
+    for (const kept of [
+      "Runs with your access",
+      "JAI does not sandbox plugins",
+      "Publisher signing key changed",
+      "Pack signing key changed",
+      "This plugin is asking for more access",
+    ])
+      assert.ok(sheet.textContent.includes(kept), kept);
+    await press("Cancel", sheet);
+  });

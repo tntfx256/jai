@@ -2,7 +2,7 @@
 
 ## 1. Get JAI
 
-The signed download is **not released yet**. Until it is, run JAI from source. You need an Apple silicon Mac, Node.js 26.15.1, pnpm 12.8.1 and the Xcode command-line tools.
+The signed download is **not released yet**. Until it is, run JAI from source. You need an Apple silicon Mac, Node.js 26.15.1, pnpm 12.10.1 and the Xcode command-line tools.
 
 ```sh
 git clone https://github.com/tntfx256/jai.git
