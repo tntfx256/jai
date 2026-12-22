@@ -145,6 +145,7 @@ import type { ProviderAccountSummary } from "@jai/plugin-api/contracts";
 import { toolPluginsView } from "@jai/engine/tool-plugins-view";
 import { prepareDataPaths } from "./data-paths.ts";
 import { ownProfile } from "./profile-ownership.ts";
+import { showStartFailure } from "./start-failure.ts";
 import { createPathPermissions } from "./path-permissions.ts";
 import { instructionsStatusFor } from "./instructions-status.ts";
 import { installToolPlugins } from "./tool-plugins.ts";
@@ -2255,9 +2256,28 @@ if (!app.requestSingleInstanceLock()) {
   app
     .whenReady()
     .then(start)
-    .catch((error) => {
+    .catch(async (error) => {
       console.error(error);
-      app.quit();
+      // The start failed, so quitting asks nothing more.
+      quitConfirmed = true;
+      try {
+        await showStartFailure(error, {
+          suppressed: hiddenInstalledFixture,
+          quitting: appQuitting,
+          focus: () => {
+            if (process.platform === "darwin") app.focus({ steal: true });
+          },
+          version: app.getVersion(),
+          dataFolder: app.getPath("userData"),
+          showMessageBox: (options) => dialog.showMessageBox(options),
+          openPath: (folder) => shell.openPath(folder),
+          writeClipboard: (text) => clipboard.writeText(text),
+        });
+      } catch (failure) {
+        console.error(failure);
+      } finally {
+        app.quit();
+      }
     });
   let quitting = false;
   let cleanupComplete = false;
