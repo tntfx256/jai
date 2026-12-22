@@ -12,6 +12,7 @@ import {
   type NativeModelPermission,
 } from "@jai/plugin-host/native-model-services";
 import { providerReviews } from "./provider-reviews.ts";
+import { preparePrivateProfile } from "./installed-profile.ts";
 import type { PathRequest } from "@jai/plugin-host/native-tool-services";
 import type { AsyncSafeStorage } from "./router-key-store.ts";
 import { pluginSecretStore } from "./plugin-secret-store.ts";
@@ -53,12 +54,7 @@ const keyFor = (binding: Pick<InstalledBinding, "id" | "principal">, key: string
 
 /** Electron host composition used by the installed-plugin desktop entry. */
 export async function startInstalledDesktop(options: Options) {
-  mkdirSync(options.profile, { recursive: true, mode: 0o700 });
-  const info = lstatSync(options.profile);
-  if (!info.isDirectory() || info.isSymbolicLink() || info.mode & 0o077)
-    throw new Error(
-      "Unsafe installed profile: the folder must not exist yet, or be a folder of your own with mode 0700",
-    );
+  preparePrivateProfile(options.profile);
   options = { ...options, profile: realpathSync(options.profile) };
   const secrets = pluginSecretStore(options.profile, options.safeStorage);
   let host: Awaited<ReturnType<typeof startReviewedInstalledCore>>;

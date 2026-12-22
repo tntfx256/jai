@@ -97,6 +97,14 @@ test("a layout refused during recovery is asked again quietly, said if it is ref
   await mounted.unmount();
 });
 
+test("a row gives its full title on hover, and reads in the direction of its own words", async () => {
+  const { mounted, page } = await start({ chats: [{ id: "c0", title: "گفتگوی تازه" }] });
+  const shown = row(page, "c0");
+  assert.equal(shown.getAttribute("title"), "گفتگوی تازه");
+  assert.equal(shown.querySelector(".cl-title").getAttribute("dir"), "auto");
+  await mounted.unmount();
+});
+
 test("choosing another chat draws the two rows whose selection changed, not the whole list", async () => {
   const { props: p, mounted, page } = await start();
   assert.equal(page.querySelectorAll("[data-chat]").length, CHATS, "every chat has a row");

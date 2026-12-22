@@ -330,6 +330,9 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
   await press("Install");
   await press("Install", popup("Install Context"));
   assert.equal(button("Start Chatting").disabled, false);
+  await dom.settle(200);
+  // The Install button that opened the review is gone: focus is not left on the page's body.
+  assert.notEqual(doc.activeElement, doc.body);
   await press("Start Chatting");
   assert.equal(Boolean(popup("Marketplace")), false);
 });

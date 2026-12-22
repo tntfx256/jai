@@ -49,7 +49,8 @@ const connectionFailed = "Couldn’t complete the connection. Try again.";
 /** The sentence for a code from `connectionChange` in plugin-marketplace-ipc.ts. */
 function connectionFailureText(code: string, provider: string) {
   if (code === "KEY_REJECTED") return `${provider} rejected this key. Check it and paste it again.`;
-  if (code === "ACCESS_DENIED") return `${provider} denied access. Check the key’s permissions.`;
+  if (code === "ACCESS_DENIED")
+    return `${provider} denied access. Check the permissions of the key or account.`;
   if (code === "KEY_CREDITS") return `${provider} reports no credit left or a spending limit.`;
   if (code === "QUOTA_EXHAUSTED" || code === "RATE_LIMITED")
     return `${provider} has reached a usage limit. Try again later.`;
@@ -129,9 +130,10 @@ function ProviderConnection({
   const signInProvider = connectionMode === "sign-in";
   const connected = statuses.some((item) => item.status === "connected");
   // The field appears once the provider says it takes a key, after the dialog has placed its first focus.
+  // And again after a change, which disabled the field and dropped its focus: a refused key is pasted again at once.
   React.useEffect(() => {
-    if (keyProvider) keyField.current?.focus();
-  }, [keyProvider]);
+    if (keyProvider && !busy) keyField.current?.focus();
+  }, [keyProvider, busy]);
   return (
     <Dialog
       open

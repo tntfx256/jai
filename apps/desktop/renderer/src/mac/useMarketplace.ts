@@ -48,11 +48,12 @@ function reviewFailure(error: unknown): string | null {
     return "Marketplace metadata has changed or expired. Refresh and review again.";
   return null;
 }
-/** The button that opened a review is often gone once it is applied. If focus was left on the page's body, it goes to the changed
- * package's row, else to the Marketplace heading. */
+/** The button that opened a review is often gone once it is applied. If focus was left on the page's body, or on a dialog's own box,
+ * it goes to the changed package's row, else to the Marketplace heading. Focus on anything else stays where it is. */
 function keepFocus(ids: string[]) {
   if (typeof document === "undefined") return;
-  if (document.activeElement && document.activeElement !== document.body) return;
+  const held = document.activeElement;
+  if (held && held !== document.body && held.getAttribute("data-slot") !== "dialog-content") return;
   const rows = ids.map((id) => `[data-row="${CSS.escape(id)}"] button:not(:disabled)`);
   for (const selector of [...rows, "[data-market-heading]"]) {
     const target = document.querySelector<HTMLElement>(selector);
@@ -222,8 +223,19 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     },
     [api, closeIntent],
   );
+  // The packages of the review that is closing: where focus goes if the dialog cannot give it back.
+  const focusOn = React.useRef<string[]>([]);
+  const noteFocus = (ids: (string | undefined)[]) => {
+    focusOn.current = ids.filter((id): id is string => Boolean(id));
+  };
+  /** Called when the review has finished closing and when the installed list has changed, whichever is last. The dialog returns focus
+   * itself in a task of its own, so this waits for one. */
+  const restoreFocus = React.useCallback(() => {
+    setTimeout(() => keepFocus(focusOn.current), 0);
+  }, []);
   const cancel = React.useCallback(async () => {
     if (!api || phase === "applying" || applying.current) return;
+    noteFocus([request?.catalogKey?.id, ...(review?.plugins.map((plugin) => plugin.id) ?? [])]);
     action.current++;
     setPhase(null);
     setReview(null);
@@ -231,11 +243,14 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     await api.cancel(review?.token).catch(() => {});
     await closeIntent(request?.intent ?? null);
     busy.current = false;
-  }, [api, phase, review, request, closeIntent]);
+    // A review opened by a link had its button on a row that is gone now.
+    restoreFocus();
+  }, [api, phase, review, request, closeIntent, restoreFocus]);
   const approve = React.useCallback(
     async (deleteAfter?: string) => {
       if (!api || !review || !request || phase !== "review" || applying.current) return;
       applying.current = true;
+      noteFocus([request.catalogKey?.id, ...review.plugins.map((plugin) => plugin.id)]);
       const generation = ++action.current;
       let followup: string | undefined;
       setPhase("applying");
@@ -253,8 +268,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         busy.current = false;
         await closeIntent(request.intent ?? null);
         await refreshInstalled();
-        const changed = [request.catalogKey?.id, ...review.plugins.map((plugin) => plugin.id)];
-        setTimeout(() => keepFocus(changed.filter((id): id is string => Boolean(id))), 0);
+        restoreFocus();
       } catch (error) {
         if (generation === action.current) {
           setReview(null);
@@ -277,7 +291,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         }
       }
     },
-    [api, review, request, phase, closeIntent, refreshInstalled, prepare],
+    [api, review, request, phase, closeIntent, refreshInstalled, prepare, restoreFocus],
   );
   const retry = () => {
     if (!request || !api || applying.current) return;
@@ -357,6 +371,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     });
   };
   return {
+    restoreFocus,
     api,
     enabled,
     readiness,

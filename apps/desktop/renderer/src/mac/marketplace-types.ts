@@ -227,4 +227,4 @@ export function catalogGroup(entry: CatalogEntry) {
 export const pluginReady = (plugin: InstalledPlugin) =>
   plugin.desired === "on" && plugin.status === "ready";
 export const installedLabel = (plugin: InstalledPlugin) => plugin.manifest.label || plugin.id;
-export const installedDescription = (plugin: InstalledPlugin) => known[plugin.id]?.[1] ?? plugin.id;
+export const installedDescription = (plugin: InstalledPlugin) => plugin.manifest.line || plugin.id;

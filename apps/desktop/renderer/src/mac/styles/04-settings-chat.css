@@ -325,6 +325,8 @@
   color: transparent;
 }
 .ws-draft-overlay {
+  /* As the field with dir="auto" does: each line takes its own direction, so the words stay under the caret. */
+  unicode-bidi: plaintext;
   flex: none;
   position: relative;
   align-self: flex-start;

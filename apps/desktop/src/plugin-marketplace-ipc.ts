@@ -97,10 +97,11 @@ export function registerMarketplaceIpc(options: {
       kind === "connection" ||
       kind === "status" ||
       kind === "listAccounts" ||
-      kind === "removeKey" ||
       kind === "cancelSignIn"
     )
       return options.modelSetting(input.lineage, { kind });
+    if (kind === "removeKey")
+      return connectionChange(options.modelSetting(input.lineage, { kind }));
     if (kind === "saveKey" && text(setting.key, 1024) && /^[!-~]+$/.test(setting.key))
       return connectionChange(options.modelSetting(input.lineage, { kind, key: setting.key }));
     if ((kind === "useAccount" || kind === "signOut") && text(setting.accountId, 512))
