@@ -222,18 +222,32 @@ test("production release refuses fixture origins and unapproved public trust con
   assert.equal(await validateReleaseMarketplace(filename, false, approved), approved);
 });
 
-test("a release version comes from the ZIP name, with the preview number in CFBundleVersion", () => {
+test("a release version comes from the ZIP name, with a three-number CFBundleVersion", () => {
   assert.deepEqual(archiveVersion("/out/JAI-v0.1.0-preview.1-mac-arm64.zip"), {
     version: "0.1.0-preview.1",
     short: "0.1.0",
-    build: "0.1.0.1",
+    build: "0.100.1",
   });
-  assert.equal(archiveVersion("JAI-v1.2.3-preview.12-mac-arm64.zip").build, "1.2.3.12");
-  assert.deepEqual(parseVersion("1.2.3"), { version: "1.2.3", short: "1.2.3", build: "1.2.3" });
+  assert.equal(archiveVersion("JAI-v1.2.3-preview.12-mac-arm64.zip").build, "1.203.12");
+  assert.deepEqual(parseVersion("0.1.0"), { version: "0.1.0", short: "0.1.0", build: "0.100.999" });
+  assert.equal(parseVersion("0.1.1-preview.2").build, "0.101.2");
+  assert.equal(parseVersion("0.1.99-preview.998").build, "0.199.998");
   for (const name of ["JAI.zip", "JAI-mac-arm64.zip", "JAI-v0.1.0-mac-x64.zip"])
     assert.throws(() => archiveVersion(name), /JAI-v<version>-mac-arm64\.zip/, name);
   for (const version of ["", "0.1", "v0.1.0", "01.1.0", "0.1.0-preview", "0.1.0-rc.1", "0.1.0+1"])
     assert.throws(() => parseVersion(version), /A release version is/, version);
+  assert.throws(() => parseVersion("0.1.0-preview.999"), /preview number up to 998/);
+  assert.throws(() => parseVersion("0.1.100"), /patch number up to 99/);
+});
+
+test("CFBundleVersion rises from each release to the next, the final one above its previews", () => {
+  const releases = ["0.1.0-preview.1", "0.1.0-preview.998", "0.1.0", "0.1.1-preview.1", "0.1.99"];
+  releases.push("0.2.0-preview.1", "0.10.0", "1.0.0-preview.1", "1.0.0");
+  const builds = releases.map((version) => parseVersion(version).build);
+  assert.ok(builds.every((build) => /^\d+\.\d+\.\d+$/.test(build)));
+  const ordered = [...builds].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  assert.deepEqual(builds, ordered);
+  assert.equal(new Set(builds).size, builds.length);
 });
 
 test("only the official package requires a version, and a given one is never ignored", () => {
@@ -241,7 +255,7 @@ test("only the official package requires a version, and a given one is never ign
   assert.throws(() => packageVersion("", { official: true }), /JAI_RELEASE_VERSION/);
   assert.equal(packageVersion(undefined, { official: false }).version, "0.1.0");
   for (const official of [true, false]) {
-    assert.equal(packageVersion("0.1.0-preview.2", { official }).build, "0.1.0.2");
+    assert.equal(packageVersion("0.1.0-preview.2", { official }).build, "0.100.2");
     assert.throws(() => packageVersion("next", { official }), /A release version is/);
   }
 });
@@ -253,7 +267,7 @@ test("both bundle versions are written to Info.plist and read back", () => {
     return `${written[key]}\n`;
   };
   setBundleVersion("Info.plist", parseVersion("0.1.0-preview.1"), run);
-  assert.deepEqual(written, { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.1.0.1" });
+  assert.deepEqual(written, { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.100.1" });
   assert.throws(
     () => setBundleVersion("Info.plist", parseVersion("0.1.0"), () => "45.7.0"),
     /CFBundleShortVersionString is not in Info\.plist as set/,
@@ -268,7 +282,7 @@ test("a release app is refused with a missing or different version, or with the 
   const [off, on] = [FuseState.DISABLE, FuseState.ENABLE];
   // RunAsNode, cookie encryption, NODE_OPTIONS, --inspect.
   const fuses = async () => [off, on, off, off];
-  const plist = { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.1.0.1" };
+  const plist = { CFBundleShortVersionString: "0.1.0", CFBundleVersion: "0.100.1" };
   const check = async (version, keys = {}, read = fuses) => {
     await writeFile(manifest, JSON.stringify(version ? { version } : {}));
     const values = { ...plist, ...keys };
@@ -283,8 +297,8 @@ test("a release app is refused with a missing or different version, or with the 
     /CFBundleShortVersionString is 45\.7\.0, not 0\.1\.0/,
   );
   await assert.rejects(
-    check("0.1.0-preview.1", { CFBundleVersion: "0.1.0" }),
-    /CFBundleVersion is 0\.1\.0, not 0\.1\.0\.1/,
+    check("0.1.0-preview.1", { CFBundleVersion: "0.100.999" }),
+    /CFBundleVersion is 0\.100\.999, not 0\.100\.1/,
   );
   await assert.rejects(
     check("0.1.0-preview.1", {}, async () => [on, on, off, off]),

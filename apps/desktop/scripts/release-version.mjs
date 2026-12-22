@@ -5,11 +5,17 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-// X.Y.Z or X.Y.Z-preview.N. Another kind of pre-release has no number to put in CFBundleVersion, so it is refused.
+// X.Y.Z or X.Y.Z-preview.N. Another kind of pre-release has no place in CFBundleVersion's order, so it is refused.
 const VERSION = /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))(?:-preview\.([1-9]\d*))?$/;
 const PLUTIL = "/usr/bin/plutil";
 
-/** `short` is CFBundleShortVersionString and `build` is CFBundleVersion: both numbers and dots only, `build` with the preview number. */
+// CFBundleVersion's last number for a final release, so that it sorts above every preview of the same X.Y.Z.
+const FINAL = 999;
+
+/**
+ * `short` is CFBundleShortVersionString (X.Y.Z) and `build` is CFBundleVersion, which macOS allows at most three numbers:
+ * <major>.<minor * 100 + patch>.<preview number, or 999 for a final release>.
+ */
 export function parseVersion(version) {
   const match = VERSION.exec(version ?? "");
   if (!match)
@@ -17,7 +23,12 @@ export function parseVersion(version) {
       `A release version is X.Y.Z or X.Y.Z-preview.N, not ${version ? JSON.stringify(version) : "empty"}.`,
     );
   const [, short, preview] = match;
-  return { version, short, build: preview ? `${short}.${preview}` : short };
+  const [major, minor, patch] = short.split(".").map(Number);
+  // A larger patch would run into the next minor version, and a larger preview number would reach the final release's.
+  if (patch > 99) throw new Error(`A release version has a patch number up to 99, not ${version}.`);
+  if (Number(preview) >= FINAL)
+    throw new Error(`A release version has a preview number up to ${FINAL - 1}, not ${version}.`);
+  return { version, short, build: `${major}.${minor * 100 + patch}.${preview ?? FINAL}` };
 }
 
 /** The version of a package: JAI_RELEASE_VERSION when set, which the official app requires. Other packages are otherwise 0.1.0. */
