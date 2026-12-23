@@ -10,7 +10,7 @@ import { PluginSupervisor } from "@jai/plugin-host/supervisor";
 const bootstrap = fileURLToPath(
   new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
 );
-const SECRET = "sk-synthetic-secret-123";
+const SECRET = "private words from the plugin";
 const text = (value) => typeof value === "string";
 const authority = { chatId: "c", ownerChatId: "c", turnId: "t", permissions: new Set() };
 
