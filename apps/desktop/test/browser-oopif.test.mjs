@@ -1687,3 +1687,26 @@ test("press PageDown with an element in a frame from another site scrolls the bo
   const none = await s.timed(s.call().press({ key: "PageDown", n: button }));
   assert.match(none.outcome, /not inside a box of its frame that scrolls up and down/);
 });
+
+test("a field whose setting was cut short by a navigation is not called gone: an option may have been chosen", async () => {
+  for (const verb of ["type", "fill"]) {
+    const s = setup();
+    geometry(s);
+    const opened = await s.open();
+    const field = ref(opened.body, "textbox", "Frame input", '(iframe "Cross origin frame"');
+    const send = s.dbg.sendCommand.bind(s.dbg);
+    s.dbg.sendCommand = (method, params, sessionId) =>
+      params?.functionDeclaration?.includes("jai:prepareType")
+        ? Promise.reject(new Error("Inspected target navigated or closed"))
+        : send(method, params, ...(sessionId === undefined ? [] : [sessionId]));
+    const call = s.call();
+    const result = await s.timed(
+      verb === "type"
+        ? call.type({ n: field, text: "Ada" })
+        : call.fill({ fields: [{ n: field, text: "Ada" }] }),
+    );
+    assert.equal(result.isError, true, verb);
+    assert.match(result.outcome, /may have been chosen/, verb);
+    assert.doesNotMatch(result.outcome, /is gone/, verb);
+  }
+});

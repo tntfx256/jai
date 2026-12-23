@@ -387,7 +387,7 @@
       button.focus();
       out.beforeClick = state();
       // The design's rule: the control takes aria-busy only if opening 60 messages takes longer than 150 ms, which a spinner would need.
-      // Each click on it opens 60, so each is timed: a stall of the machine is in one of them, a slow opening is in all.
+      // Each click on it opens 60, so each is timed: a stall of the machine is in one of them, a slow design in all. A slowness of the first, cold opening only is printed, not failed.
       out.openMs = [];
       const timedClick = async (target) => {
         const clicked = performance.now();
