@@ -73,8 +73,10 @@ test(
       assert.equal((await waited).content, "\n[exit 0]");
     }
     const { dir, bash, call, said, ended } = world(t, { foregroundMs: 2_000 });
+    // The command's folder is not the test's to assume: the file it waits for is named in full.
+    const go = join(dir, "go");
     const slow = await call({
-      command: "echo first; while [ ! -e go ]; do sleep 0.05; done; echo second; exit 3",
+      command: `echo first; while [ ! -e '${go}' ]; do sleep 0.05; done; echo second; exit 3`,
     });
     assert.equal(slow.isError, undefined);
     assert.match(
@@ -83,7 +85,7 @@ test(
     );
     const jobId = jobOf(slow);
     assert.equal(bash.listJobs("a")[0].id, jobId);
-    writeFileSync(join(dir, "go"), "");
+    writeFileSync(go, "");
     const done = await said({ action: "wait", jobId });
     assert.deepEqual([done.status, done.exitCode, done.output], ["exited", 3, "first\nsecond\n"]);
     assert.deepEqual(ended, [], "the call that waited was told, so nobody is woken");

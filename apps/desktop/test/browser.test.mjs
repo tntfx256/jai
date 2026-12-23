@@ -4314,7 +4314,10 @@ test("a tab whose page is not asked for yet, while its device is told, says it i
     // The blank page is done, and the device is being told: nothing is loading, and the page is not there either.
     assert.deepEqual(view.webContents.loads, ["about:blank"]);
     assert.equal(manager.state("c", tabId).page, "loading");
-    if (stopped) manager.stop("c", tabId);
+    if (stopped) {
+      manager.stop("c", tabId);
+      assert.notEqual(manager.state("c", tabId).page, "loading");
+    }
     await flush();
     await flush();
     assert.deepEqual(
