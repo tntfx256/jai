@@ -35,7 +35,9 @@ fi
 scan=$(mktemp -d)
 trap 'rm -rf "$scan"' EXIT
 mkdir "$scan/source"
-git archive HEAD | tar -x -C "$scan/source"
+# To a file first: a pipe would hide a failure of git, and an empty folder would pass the scan.
+git archive -o "$scan/source.tar" HEAD
+tar -x -C "$scan/source" -f "$scan/source.tar"
 status=0
 gitleaks dir --redact --no-banner --exit-code 42 --report-format json --report-path "$scan/report.json" "$scan/source" || status=$?
 [ "$status" = 0 ] || [ "$status" = 42 ] || exit "$status"
