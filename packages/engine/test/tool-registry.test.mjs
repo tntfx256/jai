@@ -1131,9 +1131,6 @@ test("a tool provider reads its secret at each call, and getTavilyKey still name
     const [search] = createMacTools({ workspaceRoot: "/tmp", ...options })
       .snapshot()
       .filter((b) => b.definition.name === "web_search");
-    await assert.rejects(
-      search.execute({ query: "a" }, {}),
-      /Configure a Tavily key in Settings → Plugins\./,
-    );
+    await assert.rejects(search.execute({ query: "a" }, {}), /Configure a Tavily key in Plugins\./);
   }
 });

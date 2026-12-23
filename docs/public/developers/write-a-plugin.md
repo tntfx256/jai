@@ -6,14 +6,14 @@ This tutorial builds `example/tidy-skills`, a plugin that lists your readable sk
 
 A plugin supplies its own implementation of an interface JAI already has. It can't add a new kind of interface.
 
-| Kind | Choice tags JAI accepts |
-|---|---|
-| Skills | `workspace@1`, `workspace@2` |
-| Instructions | `jai@1`, `codex@1`, `claude-code@1`, `gemini-cli@1` |
-| Router | `cards@1`, `keywords@1` |
-| Context | `jai@1`, `claude-code@1`, `codex@1`, or a tag of your own |
-| Memory | `learned@1` to `learned@4` |
-| Logger (`logs` in the manifest) | `file@1` |
+| Kind                            | Choice tags JAI accepts                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| Skills                          | `workspace@1`, `workspace@2`                              |
+| Instructions                    | `jai@1`, `codex@1`, `claude-code@1`, `gemini-cli@1`       |
+| Router                          | `cards@1`, `keywords@1`                                   |
+| Context                         | `jai@1`, `claude-code@1`, `codex@1`, or a tag of your own |
+| Memory                          | `learned@1` to `learned@4`                                |
+| Logger (`logs` in the manifest) | `file@1`                                                  |
 
 Another author can replace five of these: **Context, Memory, Router, Skills and Logger**. Instructions is partly open: your plugin can claim `jai@1` only, because reading the other tools' instruction files is reserved for JAI's own plugin. The Planner interface is fixed: a plugin for it (`organizer` in the manifest) must declare exactly the `planner.read` and `planner.change` operations and works through JAI's Planner services. No other author's Planner plugin has been tried.
 
@@ -142,7 +142,7 @@ JAI_MARKETPLACE_CONFIG=/absolute/path/test-marketplace.json pnpm --filter @jai/d
 pnpm --filter @jai/desktop exec electron . --jai-marketplace-config=/absolute/path/test-marketplace.json --user-data-dir=/absolute/path/new-profile
 ```
 
-In Marketplace, choose **Advanced**, then **Import Local Plugin…** and pick the `.jaiplugin` file. While you are still editing, **Link Development Folder…** points at your source folder instead. Review and approve the install. Two plugins can't serve the same choice, so turn off another Skills plugin first. Then choose **Manage**, then **Use**, or JAI never calls it.
+In **Plugins…** (the **JAI** menu), choose **Advanced**, then **Import Local Plugin…** and pick the `.jaiplugin` file. While you are still editing, **Link Development Folder…** points at your source folder instead. Review and approve the install. Two plugins can't serve the same choice, so turn off another Skills plugin first. Then choose **Manage**, then **Use**, or JAI never calls it.
 
 This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
 

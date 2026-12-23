@@ -5,6 +5,7 @@ import type { Ref } from "@jai/plugin-api/refs";
 import type { OfficialChatSnapshot } from "@jai/chat-state/ordered-session";
 import { addRef, newRefId, setAttachHandler, setOpenChat } from "./refStore";
 import { screenChat, setScreenChat } from "./screenChat";
+import { ListChecks } from "lucide-react";
 import { Button } from "@jai/ui/components/ui/button";
 import {
   Dialog,
@@ -133,8 +134,10 @@ import {
 import { agentCards, type ListedAgent } from "./agentCards";
 import { Spotlight } from "./Spotlight";
 import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
+import { PluginsDialog, type PluginsView } from "./PluginsDialog";
+import { SetupPage, SourceSetupPage } from "./SetupPage";
 import { SettingsDialog, type AppSettings, type ProviderSettingsAPI } from "./SettingsDialog";
-import { MarketplaceSetup, MarketplaceReviewDialog } from "./Marketplace";
+import { MarketplaceReviewDialog } from "./Marketplace";
 import { useMarketplace } from "./useMarketplace";
 import { InstalledCapabilitiesContext, useMarketplaceCapabilities } from "./InstalledCapabilities";
 import type { MarketplaceAPI } from "./marketplace-types";
@@ -414,7 +417,8 @@ export function JaiApp() {
   const [stoppingReply, setStoppingReply] = React.useState<string | null>(null);
   const [resumingQueue, setResumingQueue] = React.useState<string | null>(null);
   const [dialog, setDialog] = React.useState<
-    | { kind: "settings"; section?: "providers" | "permissions" | "accounts" }
+    | { kind: "settings"; section?: "permissions" | "accounts" }
+    | { kind: "plugins"; view?: PluginsView; tab?: "installed" | "catalog" }
     | { kind: "route"; chatId: string; messageId: string }
     | null
   >(null);
@@ -520,6 +524,8 @@ export function JaiApp() {
   // the page opens a new chat, takes the picture into it (or says why there is none) and puts the cursor in the message. The chat that was
   // open, and its draft, stay where they were. Not before the chats are read: the first chat would be put on show over it.
   const booted = React.useRef(false);
+  // True once the chats have been read: before that an empty list means nothing, and after it there may be no chat at all.
+  const [chatsRead, setChatsRead] = React.useState(false);
   const screenAsk = React.useRef<() => void>(() => {});
   // A question card is disabled from the click until the engine reports the question closed.
   const [answering, setAnswering] = React.useState<string | null>(null);
@@ -540,8 +546,7 @@ export function JaiApp() {
   // Chats whose latest send the engine has taken ('started' or 'queued'): a later rejection is the turn's, not the send's.
   const acked = React.useRef<Set<string>>(new Set());
   const navigation = useWorkspaceNavigation({
-    blocked:
-      Boolean(dialog) || Boolean(workingFolder) || Boolean(previewItem) || summaries.length === 0,
+    blocked: Boolean(dialog) || Boolean(workingFolder) || Boolean(previewItem) || !chatsRead,
     onSettings: (trigger) => {
       returnFocus.current = trigger;
       setDialog({ kind: "settings" });
@@ -561,7 +566,26 @@ export function JaiApp() {
     }
   }, []);
   const marketplace = useMarketplace(window.jai?.marketplace, refreshRoutes);
-  const capabilities = useMarketplaceCapabilities(marketplace, settings?.router);
+  const openPlugins = React.useCallback(
+    (trigger: HTMLElement | null = null, tab?: "installed" | "catalog") => {
+      returnFocus.current = trigger ?? (document.activeElement as HTMLElement | null);
+      setDialog({ kind: "plugins", tab });
+    },
+    [returnFocus],
+  );
+  const openPluginsHere = React.useCallback(() => openPlugins(), [openPlugins]);
+  const capabilities = useMarketplaceCapabilities(marketplace, settings?.router, openPluginsHere);
+  // A link from the Marketplace website opens the dialog that reviews it; closing that dialog with the link unread drops it.
+  const pluginsOpen = dialog?.kind === "plugins";
+  const pluginsWereOpen = React.useRef(false);
+  React.useEffect(() => {
+    if (marketplace.intent) setDialog({ kind: "plugins" });
+  }, [marketplace.intent]);
+  React.useEffect(() => {
+    if (pluginsWereOpen.current && !pluginsOpen && marketplace.intent)
+      void marketplace.closeIntent(marketplace.intent);
+    pluginsWereOpen.current = pluginsOpen;
+  }, [pluginsOpen, marketplace]);
   React.useEffect(() => {
     if (!capabilities.planner) {
       setPlannerOpen(false);
@@ -632,14 +656,6 @@ export function JaiApp() {
         if (pickedRef.current === chatId) {
           pickedRef.current = next ?? "";
           if (activeRef.current === chatId) activeRef.current = next ?? "";
-          if (!next)
-            window.jai
-              .createChat()
-              .then((created) => {
-                chatStore.addChat(created);
-                setActive((current) => current || created.id);
-              })
-              .catch((e) => setError(String(e.message || e)));
         }
         setRevision((value) => value + 1);
         return;
@@ -667,9 +683,9 @@ export function JaiApp() {
           setFolders(snapshot.layout.folders);
         });
         if (!live) return;
-        // The Mac has a first chat even on an empty profile.
-        if (!first) first = await chatStore.boot();
-        else void chatStore.loadChat(first).catch(() => {});
+        // An empty profile has no chat: the setup page is shown until the person starts one.
+        first = chatStore.fallbackChat();
+        if (first) void chatStore.loadChat(first).catch(() => {});
       } else {
         // Renderer fixtures can supply the original in-memory bridge.
         void window.jai
@@ -678,7 +694,9 @@ export function JaiApp() {
             if (live) setFolders(layout.folders);
           })
           .catch(() => {});
-        first = await chatStore.boot();
+        const opened = await chatStore.boot({ createIfEmpty: false });
+        first = chatStore.fallbackChat();
+        if (first && first !== opened) void chatStore.loadChat(first).catch(() => {});
       }
       if (!live) return;
       notifications.rules.seed(chatStore.getSummaries());
@@ -687,6 +705,7 @@ export function JaiApp() {
         wasBooted && current && chatStore.getSummary(current) ? current : (first ?? ""),
       );
       booted.current = true;
+      setChatsRead(true);
       screenAsk.current();
       const settings = await window.jai.getSettings();
       if (!live || recoveryQueued) return;
@@ -1036,6 +1055,8 @@ export function JaiApp() {
     setRevision((value) => value + 1);
     return next.id;
   };
+  const startChat = () =>
+    void newChat("").catch((e) => setError(String((e as Error).message || e)));
   /** A chat from Schedules: a run's (not in the list, so it is read first), or the chat whose agent made a schedule. */
   // A schedule's own chat in the inspector beside its page (docs/design/schedule-chat.md): open by default, the choice kept.
   const [scheduleChatOpen, setScheduleChatOpenState] = React.useState(() => {
@@ -1251,6 +1272,13 @@ export function JaiApp() {
       if (screenChat() === chatId) setError(cleanIpcErrorMessage(e));
     }
   }, []);
+  // No chat of the person's own: the setup page is what the main area has.
+  const noChat = chatsRead && !summaries.some((row) => !row.scheduleId && !row.planner);
+  const onSetup = noChat && !picked && !schedulesView && !plannerOpen && marketplace.settled;
+  // A chat that came from elsewhere while nothing was on show is opened: the setup page is only for no chat.
+  React.useEffect(() => {
+    if (chatsRead && !noChat && !picked) setActive(chatStore.fallbackChat() ?? "");
+  }, [chatsRead, noChat, picked]);
   const recentChats = React.useMemo(
     () =>
       navigation.spotlight
@@ -1274,6 +1302,8 @@ export function JaiApp() {
             const restored = await window.jai.undoChatDelete(id);
             chatStore.clearPendingDelete(id);
             chatStore.addChat(restored);
+            // It was the only chat: nothing else is on show, so it is opened again.
+            setActive((current) => current || restored.id);
             window.jai
               .listAgents(restored.id)
               .then((list) => agentStore.set(restored.id, list))
@@ -1581,6 +1611,7 @@ export function JaiApp() {
   }, [paneAsked, plannerOpen, panesReady, frame]);
   const plannerPane = activePane === "calendar" || activePane === "todos";
   const showBrowser = () => {
+    if (onSetup) return;
     setPane("browser");
     frame.current?.showInspector();
   };
@@ -1675,7 +1706,7 @@ export function JaiApp() {
   };
   // What a notification's action does. A chat that is gone is not opened, and a question answered a moment ago in the chat is no error.
   deeds.current = (deed) => {
-    if (deed.do === "providers") setDialog({ kind: "settings", section: "providers" });
+    if (deed.do === "providers") setDialog({ kind: "plugins", view: "providers" });
     else if (deed.do === "reveal") void window.jai.revealPath(null, deed.path);
     else if (deed.do === "answer")
       void window.jai.answerDecision(deed.decisionId, deed.option).catch(() => {});
@@ -2035,7 +2066,9 @@ export function JaiApp() {
                                     ? "Planner"
                                     : activeSummary
                                       ? activeSummary.title
-                                      : "JAI"
+                                      : onSetup
+                                        ? ""
+                                        : "JAI"
                               }
                               titleLead={
                                 !schedulesView && !plannerOpen && runOfActive ? (
@@ -2126,154 +2159,159 @@ export function JaiApp() {
                                 )
                               }
                               inspector={
-                                // Every pane shown for the last few chats stays mounted (KeptPanes).
-                                <KeptPanes
-                                  group={
-                                    scheduleChat
-                                      ? `schedule:${scheduleChat}`
-                                      : plannerOpen
-                                        ? "planner"
-                                        : active
-                                  }
-                                  id={scheduleChat ? schedulePane : (activePane ?? "agents")}
-                                  exists={(group) =>
-                                    group === "planner"
-                                      ? capabilities.planner
-                                      : paneGroupExists(group)
-                                  }
-                                  fallback={
-                                    <InspectorPane id="files" label="Files" flush>
-                                      {null}
-                                    </InspectorPane>
-                                  }
-                                >
-                                  {scheduleChat ? (
-                                    schedulePane === "runs" ? (
-                                      <InspectorPane id="runs" label="Runs">
-                                        <ScheduleRunsHost
-                                          key={scheduleChat}
-                                          scheduleId={scheduleChat}
-                                          onOpenChat={openChatFromSchedules}
-                                          onAskRun={(schedule, run) => {
-                                            setSchedulePane("chat");
-                                            setScheduleChatOpen(true);
-                                            navigation.frameRef.current?.showInspector();
-                                            void askAboutRun(schedule.id, schedule.name, run).catch(
-                                              (e) => setError(String(e?.message || e)),
-                                            );
-                                          }}
+                                // The setup page has no right sidebar. Otherwise every pane shown for the last few chats stays
+                                // mounted (KeptPanes).
+                                onSetup ? undefined : (
+                                  <KeptPanes
+                                    group={
+                                      scheduleChat
+                                        ? `schedule:${scheduleChat}`
+                                        : plannerOpen
+                                          ? "planner"
+                                          : active
+                                    }
+                                    id={scheduleChat ? schedulePane : (activePane ?? "agents")}
+                                    exists={(group) =>
+                                      group === "planner"
+                                        ? capabilities.planner
+                                        : paneGroupExists(group)
+                                    }
+                                    fallback={
+                                      <InspectorPane id="files" label="Files" flush>
+                                        {null}
+                                      </InspectorPane>
+                                    }
+                                  >
+                                    {scheduleChat ? (
+                                      schedulePane === "runs" ? (
+                                        <InspectorPane id="runs" label="Runs">
+                                          <ScheduleRunsHost
+                                            key={scheduleChat}
+                                            scheduleId={scheduleChat}
+                                            onOpenChat={openChatFromSchedules}
+                                            onAskRun={(schedule, run) => {
+                                              setSchedulePane("chat");
+                                              setScheduleChatOpen(true);
+                                              navigation.frameRef.current?.showInspector();
+                                              void askAboutRun(
+                                                schedule.id,
+                                                schedule.name,
+                                                run,
+                                              ).catch((e) => setError(String(e?.message || e)));
+                                            }}
+                                          />
+                                        </InspectorPane>
+                                      ) : (
+                                        <InspectorPane id="chat" label="Chat">
+                                          <ScheduleChatHost
+                                            key={scheduleChat}
+                                            scheduleId={scheduleChat}
+                                          />
+                                        </InspectorPane>
+                                      )
+                                    ) : activePane === "calendar" ? (
+                                      <InspectorPane id="calendar" label="Calendar" flush>
+                                        <CalendarPaneHost at={plannerAt} onShow={setPlannerAt} />
+                                      </InspectorPane>
+                                    ) : activePane === "todos" ? (
+                                      <InspectorPane id="todos" label="Todos" flush>
+                                        <TodosPaneHost />
+                                      </InspectorPane>
+                                    ) : activePane === "files" && activeSummary ? (
+                                      // Nothing new until the chat's folder is read: what was kept stays meanwhile.
+                                      worksIn?.id !== activeSummary.id ? undefined : (
+                                        <InspectorPane id="files" label="Files" flush>
+                                          <FilesHost
+                                            key={`${activeSummary.id}|${worksIn.at.folder ?? ""}|${worksIn.at.missing}`}
+                                            chatId={activeSummary.id}
+                                            folder={worksIn.at.folder}
+                                            missing={worksIn.at.missing}
+                                            onChooseFolder={() =>
+                                              void openChatFolder(activeSummary.id, null)
+                                            }
+                                            onWide={setFilesWide}
+                                            onOpened={onFileOpened}
+                                            request={fileRequest}
+                                            onRequestDone={() => setFileRequest(null)}
+                                          />
+                                        </InspectorPane>
+                                      )
+                                    ) : activePane === "terminal" && activeSummary ? (
+                                      <InspectorPane id="terminal" label="Terminal" flush>
+                                        <TerminalHost
+                                          key={activeSummary.id}
+                                          chatId={activeSummary.id}
+                                          registry={terminals()}
+                                          takesFocus={panePicked}
+                                        />
+                                      </InspectorPane>
+                                    ) : activePane === "browser" && activeSummary ? (
+                                      <InspectorPane id="browser" label="Browser" flush>
+                                        <BrowserHost
+                                          key={activeSummary.id}
+                                          chatId={activeSummary.id}
+                                          tabs={browserTabs}
+                                          stopAgent={(id) => window.jai.stopTurn(id)}
+                                          agentName={(id) =>
+                                            activeAgents.find((agent) => agent.id === id)?.title ||
+                                            chatStore.getSummary(id)?.title
+                                          }
+                                          locationRequest={locationRequest}
+                                          newTabRequest={newTabRequest}
                                         />
                                       </InspectorPane>
                                     ) : (
-                                      <InspectorPane id="chat" label="Chat">
-                                        <ScheduleChatHost
-                                          key={scheduleChat}
-                                          scheduleId={scheduleChat}
-                                        />
+                                      <InspectorPane id="agents" label="Agents">
+                                        {jobShown && openJobId ? (
+                                          <JobHost
+                                            key={openJobId}
+                                            store={jobs}
+                                            chatId={active}
+                                            jobId={openJobId}
+                                            agentName={agentName}
+                                            error={jobErrors[openJobId]}
+                                            focus={jobFocus}
+                                            onBack={closeJob}
+                                            onStop={stopChatJob}
+                                            onArchive={archiveChatJob}
+                                          />
+                                        ) : openAgent ? (
+                                          <AgentPaneHost
+                                            agent={openAgent}
+                                            received={received}
+                                            chatId={active}
+                                            focus={agentFocus}
+                                            backRef={agentBack}
+                                            onStop={stopChatAgent}
+                                            onArchive={archiveChatAgent}
+                                            stopError={agentErrors[openAgent.id]}
+                                            onBack={closeAgent}
+                                          />
+                                        ) : (
+                                          <AgentsListHost
+                                            key={active}
+                                            store={jobs}
+                                            chatId={active}
+                                            agentName={agentName}
+                                            agents={chatAgents}
+                                            onOpen={openAgentWork}
+                                            onStop={stopChatAgent}
+                                            onArchive={archiveChatAgent}
+                                            stopErrors={agentErrors}
+                                            focus={agentFocus}
+                                            archiveFocus={archiveFocus}
+                                            view={workListView}
+                                            jobFocus={jobFocus}
+                                            jobErrors={jobErrors}
+                                            onOpenJob={openJobView}
+                                            onStopJob={stopChatJob}
+                                            onArchiveJob={archiveChatJob}
+                                          />
+                                        )}
                                       </InspectorPane>
-                                    )
-                                  ) : activePane === "calendar" ? (
-                                    <InspectorPane id="calendar" label="Calendar" flush>
-                                      <CalendarPaneHost at={plannerAt} onShow={setPlannerAt} />
-                                    </InspectorPane>
-                                  ) : activePane === "todos" ? (
-                                    <InspectorPane id="todos" label="Todos" flush>
-                                      <TodosPaneHost />
-                                    </InspectorPane>
-                                  ) : activePane === "files" && activeSummary ? (
-                                    // Nothing new until the chat's folder is read: what was kept stays meanwhile.
-                                    worksIn?.id !== activeSummary.id ? undefined : (
-                                      <InspectorPane id="files" label="Files" flush>
-                                        <FilesHost
-                                          key={`${activeSummary.id}|${worksIn.at.folder ?? ""}|${worksIn.at.missing}`}
-                                          chatId={activeSummary.id}
-                                          folder={worksIn.at.folder}
-                                          missing={worksIn.at.missing}
-                                          onChooseFolder={() =>
-                                            void openChatFolder(activeSummary.id, null)
-                                          }
-                                          onWide={setFilesWide}
-                                          onOpened={onFileOpened}
-                                          request={fileRequest}
-                                          onRequestDone={() => setFileRequest(null)}
-                                        />
-                                      </InspectorPane>
-                                    )
-                                  ) : activePane === "terminal" && activeSummary ? (
-                                    <InspectorPane id="terminal" label="Terminal" flush>
-                                      <TerminalHost
-                                        key={activeSummary.id}
-                                        chatId={activeSummary.id}
-                                        registry={terminals()}
-                                        takesFocus={panePicked}
-                                      />
-                                    </InspectorPane>
-                                  ) : activePane === "browser" && activeSummary ? (
-                                    <InspectorPane id="browser" label="Browser" flush>
-                                      <BrowserHost
-                                        key={activeSummary.id}
-                                        chatId={activeSummary.id}
-                                        tabs={browserTabs}
-                                        stopAgent={(id) => window.jai.stopTurn(id)}
-                                        agentName={(id) =>
-                                          activeAgents.find((agent) => agent.id === id)?.title ||
-                                          chatStore.getSummary(id)?.title
-                                        }
-                                        locationRequest={locationRequest}
-                                        newTabRequest={newTabRequest}
-                                      />
-                                    </InspectorPane>
-                                  ) : (
-                                    <InspectorPane id="agents" label="Agents">
-                                      {jobShown && openJobId ? (
-                                        <JobHost
-                                          key={openJobId}
-                                          store={jobs}
-                                          chatId={active}
-                                          jobId={openJobId}
-                                          agentName={agentName}
-                                          error={jobErrors[openJobId]}
-                                          focus={jobFocus}
-                                          onBack={closeJob}
-                                          onStop={stopChatJob}
-                                          onArchive={archiveChatJob}
-                                        />
-                                      ) : openAgent ? (
-                                        <AgentPaneHost
-                                          agent={openAgent}
-                                          received={received}
-                                          chatId={active}
-                                          focus={agentFocus}
-                                          backRef={agentBack}
-                                          onStop={stopChatAgent}
-                                          onArchive={archiveChatAgent}
-                                          stopError={agentErrors[openAgent.id]}
-                                          onBack={closeAgent}
-                                        />
-                                      ) : (
-                                        <AgentsListHost
-                                          key={active}
-                                          store={jobs}
-                                          chatId={active}
-                                          agentName={agentName}
-                                          agents={chatAgents}
-                                          onOpen={openAgentWork}
-                                          onStop={stopChatAgent}
-                                          onArchive={archiveChatAgent}
-                                          stopErrors={agentErrors}
-                                          focus={agentFocus}
-                                          archiveFocus={archiveFocus}
-                                          view={workListView}
-                                          jobFocus={jobFocus}
-                                          jobErrors={jobErrors}
-                                          onOpenJob={openJobView}
-                                          onStopJob={stopChatJob}
-                                          onArchiveJob={archiveChatJob}
-                                        />
-                                      )}
-                                    </InspectorPane>
-                                  )}
-                                </KeptPanes>
+                                    )}
+                                  </KeptPanes>
+                                )
                               }
                               frameRef={navigation.frameRef}
                               // At the top right of the window; beside the Browser's page rather than over it, which would freeze the page.
@@ -2290,6 +2328,7 @@ export function JaiApp() {
                               collapsedToolbar={
                                 <JaiMenu
                                   onCreate={navigation.changeCreation}
+                                  onPlugins={openPlugins}
                                   onSettings={openSettings}
                                 />
                               }
@@ -2311,6 +2350,24 @@ export function JaiApp() {
                                   active={schedulesView || plannerOpen ? "" : active}
                                   top={
                                     <div className="sc-entry-block">
+                                      {noChat && (
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          className="pl-plain sc-entry"
+                                          data-active={
+                                            (!picked && !schedulesView && !plannerOpen) || undefined
+                                          }
+                                          onClick={() => {
+                                            setSchedulesView(null);
+                                            setPlannerOpen(false);
+                                            setActive("");
+                                          }}
+                                        >
+                                          <ListChecks size={16} aria-hidden="true" />
+                                          <span>Set Up JAI</span>
+                                        </Button>
+                                      )}
                                       {capabilities.planner && (
                                         <PlannerEntry
                                           active={plannerOpen}
@@ -2341,6 +2398,7 @@ export function JaiApp() {
                                   creation={navigation.creation}
                                   onCreationChange={navigation.changeCreation}
                                   creationFinalFocus={navigation.creationFocus}
+                                  onPlugins={openPlugins}
                                   onSettings={openSettings}
                                   statusFor={attention}
                                 />
@@ -2381,6 +2439,25 @@ export function JaiApp() {
                                       <ChatSessionView chatId={active} />
                                     </GitHubRepoContext.Provider>
                                   </ChatIdContext.Provider>
+                                ) : onSetup ? (
+                                  marketplace.enabled ? (
+                                    <SetupPage
+                                      market={marketplace}
+                                      error={error}
+                                      onBrowse={(trigger) => openPlugins(trigger, "catalog")}
+                                      onNewChat={startChat}
+                                    />
+                                  ) : (
+                                    <SourceSetupPage
+                                      connected={routes.length + cooldowns.length > 0}
+                                      error={error}
+                                      onOpenProviders={(trigger) => {
+                                        returnFocus.current = trigger;
+                                        setDialog({ kind: "plugins", view: "providers" });
+                                      }}
+                                      onNewChat={startChat}
+                                    />
+                                  )
                                 ) : undefined}
                               </KeptPanes>
                               <WorkingFolderDialog
@@ -2415,17 +2492,31 @@ export function JaiApp() {
                                   dialog?.kind === "settings" ? dialog.section : undefined
                                 }
                                 api={window.jai}
-                                marketplace={marketplace.enabled ? marketplace : undefined}
-                                onProvidersChanged={refreshRoutes}
                                 onAutomaticChanged={setSettings}
                                 finalFocus={returnFocus}
                                 working={() =>
                                   countWork(chatStore.getSummaries(), agentStore.all())
                                 }
                               />
+                              <PluginsDialog
+                                open={pluginsOpen}
+                                onClose={() => setDialog(null)}
+                                api={window.jai}
+                                marketplace={marketplace.enabled ? marketplace : undefined}
+                                onProvidersChanged={refreshRoutes}
+                                initialView={dialog?.kind === "plugins" ? dialog.view : undefined}
+                                initialTab={
+                                  dialog?.kind === "plugins" && dialog.tab
+                                    ? dialog.tab
+                                    : marketplace.installedRead &&
+                                        !marketplace.installed.lineages.length
+                                      ? "catalog"
+                                      : "installed"
+                                }
+                                finalFocus={returnFocus}
+                              />
                               {marketplace.enabled && (
                                 <>
-                                  <MarketplaceSetup market={marketplace} />
                                   <MarketplaceReviewDialog market={marketplace} />
                                 </>
                               )}

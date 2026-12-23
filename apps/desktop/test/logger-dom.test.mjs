@@ -14,7 +14,7 @@ import {
   loggers,
 } from "../../../packages/plugins/logger/src/logging.ts";
 
-const { SettingsDialog } = await load("SettingsDialog");
+const { PluginsDialog } = await load("PluginsDialog");
 const { loggerChoices, fileOptions, fileDefaults } = await load("Logger");
 await stopEsbuild();
 after(() => dom.close());
@@ -86,7 +86,7 @@ function fakeApi(status, { failSave = false, over = { files: 0, bytes: 0, days: 
 const row = () => doc.querySelector('[data-plugin="logger"]');
 const open = async (api) => {
   const view = await dom.mount(
-    h(SettingsDialog, { open: true, onClose() {}, api, preview: true, initialSection: "plugins" }),
+    h(PluginsDialog, { open: true, onClose() {}, api, preview: true, initialView: "plugins" }),
   );
   const name = row().querySelector(".plugin-trigger");
   if (name.getAttribute("aria-expanded") === "false") await run(() => name.click());

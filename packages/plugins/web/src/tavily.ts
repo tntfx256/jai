@@ -52,7 +52,7 @@ async function readKey(
     if (combined.aborted) throw abortError();
     throw Error("Unable to read the Tavily key from Settings.");
   }
-  if (!key || typeof key !== "string") throw Error("Configure a Tavily key in Settings → Plugins.");
+  if (!key || typeof key !== "string") throw Error("Configure a Tavily key in Plugins.");
   return key;
 }
 

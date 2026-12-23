@@ -5,10 +5,11 @@ import React from "react";
 import dom from "./fixtures/dom.mjs";
 import { load } from "./fixtures/renderer-load.mjs";
 import { declarationChanges } from "../src/plugin-marketplace.ts";
-const { MarketplaceSetup, MarketplaceReviewDialog, useMarketplace, SettingsDialog } = await load(
+const { SetupPage, MarketplaceReviewDialog, useMarketplace, PluginsDialog } = await load(
+  "SetupPage",
   "Marketplace",
   "useMarketplace",
-  "SettingsDialog",
+  "PluginsDialog",
 );
 await stopEsbuild();
 after(() => dom.close());
@@ -276,23 +277,26 @@ function fixture({
   };
   return { api, calls };
 }
-function Harness({ api, settings = false, section = "plugins" }) {
+function Harness({ api, settings = false, chats }) {
   const market = useMarketplace(api);
-  const legacy = { providerStatus: async () => [], permissions: {} };
+  const legacy = { providerStatus: async () => [] };
   return market.enabled
     ? h(
         React.Fragment,
         null,
         settings
-          ? h(SettingsDialog, {
+          ? h(PluginsDialog, {
               open: true,
               onClose() {},
               api: legacy,
               marketplace: market,
-              initialSection: section,
               preview: true,
             })
-          : h(MarketplaceSetup, { market }),
+          : h(SetupPage, {
+              market,
+              onBrowse() {},
+              onNewChat: () => chats?.push("new"),
+            }),
         h(MarketplaceReviewDialog, { market }),
       )
     : h("span", null, "Preview");
@@ -300,11 +304,13 @@ function Harness({ api, settings = false, section = "plugins" }) {
 
 test("first launch reviews exact catalogue pin, cancels safely, connects provider and installs required Context", async (t) => {
   const f = fixture(),
-    view = await dom.mount(h(Harness, { api: f.api }));
+    chats = [],
+    view = await dom.mount(h(Harness, { api: f.api, chats }));
   t.after(() => view.unmount());
   await dom.settle();
-  assert.ok(doc.body.textContent.includes("Connect a provider"));
-  assert.equal(button("Start Chatting").disabled, true);
+  assert.ok(doc.body.textContent.includes("Get ready to chat"));
+  assert.ok(doc.body.textContent.includes("Install a provider first."));
+  assert.equal(button("New Chat").disabled, true);
   await press("Install");
   assert.equal(f.calls.filter((call) => call[0] === "approve").length, 0);
   assert.ok(popup("Install OpenRouter").textContent.includes("Runs with your access"));
@@ -329,16 +335,19 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
     ),
   );
   await press("Close", popup("Manage OpenRouter"));
-  assert.ok(doc.body.textContent.includes("Install Context"));
-  assert.equal(button("Start Chatting").disabled, true);
+  assert.ok(doc.body.textContent.includes("A provider is connected."));
+  assert.equal(button("New Chat").disabled, true);
   await press("Install");
   await press("Install", popup("Install Context"));
-  assert.equal(button("Start Chatting").disabled, false);
+  assert.ok(doc.body.textContent.includes("Ready to chat"));
+  assert.ok(doc.body.textContent.includes("Context is on."));
+  assert.equal(button("New Chat").disabled, false);
   await dom.settle(200);
   // The Install button that opened the review is gone: focus is not left on the page's body.
   assert.notEqual(doc.activeElement, doc.body);
-  await press("Start Chatting");
-  assert.equal(Boolean(popup("Marketplace")), false);
+  assert.deepEqual(chats, []);
+  await press("New Chat");
+  assert.deepEqual(chats, ["new"]);
 });
 
 test("a key is saved with Return, and a refused one says why without showing it", async (t) => {
@@ -375,7 +384,7 @@ test("deep link asks for review before preparing and acknowledges a cancelled sh
       connected: true,
       deepLink: { requestId: "intent-fixture", kind: "plugin", id: "jai/web" },
     }),
-    view = await dom.mount(h(Harness, { api: f.api }));
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
   t.after(() => view.unmount());
   await dom.settle();
   assert.ok(doc.body.textContent.includes("Opened from Marketplace"));
@@ -393,7 +402,7 @@ test("deep link asks for review before preparing and acknowledges a cancelled sh
   );
 });
 
-test("installed Settings exposes protected tool secret and explicit lifecycle review", async (t) => {
+test("the Plugins dialog exposes protected tool secret and explicit lifecycle review", async (t) => {
   const f = fixture({ initial: ["jai/web", "jai/openrouter", "jai/context"], connected: true }),
     view = await dom.mount(h(Harness, { api: f.api, settings: true }));
   t.after(() => view.unmount());
@@ -666,13 +675,13 @@ for (const official of [false, true])
     const expected = (count) =>
       Array(count).fill(official ? ["official", "By JAI"] : ["unverified", "Unverified publisher"]);
     // One installed plugin and one installed pack.
-    assert.deepEqual(trustLabels(popup("Settings")), expected(2));
+    assert.deepEqual(trustLabels(popup("Plugins")), expected(2));
     await press("Manage");
     assert.deepEqual(trustLabels(popup(spoof)), expected(1));
     await press("Close", popup(spoof));
     // The three catalogue rows that are not installed yet.
     await press("Marketplace");
-    assert.deepEqual(trustLabels(popup("Settings")), expected(3));
+    assert.deepEqual(trustLabels(popup("Plugins")), expected(3));
     await press("Install");
     const sheet = popup("Install OpenRouter");
     // The plugin, the pack and the pack's member.
@@ -716,22 +725,7 @@ test("Manage says why a plugin is not working, in JAI's words", async (t) => {
 
 const settingsPane = () => doc.querySelector(".settings-pane");
 
-test("Settings lists only installed providers, and Browse opens the Marketplace", async (t) => {
-  const f = fixture(),
-    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
-  t.after(() => view.unmount());
-  await dom.settle();
-  assert.ok(settingsPane().textContent.includes("No providers installed."));
-  assert.equal(settingsPane().textContent.includes("OpenRouter"), false);
-  assert.equal(Boolean(button("Install")), false);
-  await press("Browse");
-  assert.equal(button("Marketplace").getAttribute("aria-current"), "page");
-  assert.equal(doc.activeElement.textContent, "Plugins");
-  assert.ok(settingsPane().textContent.includes("OpenRouter"));
-  assert.ok(Boolean(button("Install")));
-});
-
-test("an installed provider keeps its update in Settings without a catalogue row", async (t) => {
+test("the dialog lists providers with every other plugin, and keeps a provider's update without a catalogue row", async (t) => {
   const update = {
     kind: "plugin",
     lineage: "lineage-jai/openrouter",
@@ -745,21 +739,32 @@ test("an installed provider keeps its update in Settings without a catalogue row
       connected: true,
       updates: [update],
     }),
-    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
+    view = await dom.mount(h(Harness, { api: f.api, settings: true }));
   t.after(() => view.unmount());
   await dom.settle();
+  assert.ok(settingsPane().textContent.includes("OpenRouter"));
   assert.ok(settingsPane().textContent.includes("Update available"));
-  assert.equal(Boolean(button("Review Update")), false);
   await press("Manage");
   await press("Review Update", popup("OpenRouter"));
   assert.equal(f.calls.find((call) => call[0] === "prepare")[1].sha256, "f".repeat(64));
 });
 
-test("searching Settings providers says when nothing matches", async (t) => {
-  const f = fixture({ initial: ["jai/openrouter"] }),
-    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
+test("the Plugins dialog makes an installed Context the one in use", async (t) => {
+  const f = fixture({ initial: ["jai/openrouter", "jai/context"], connected: true });
+  const readiness = f.api.readiness;
+  let chosen = false;
+  f.api.readiness = async () => ({
+    ...(await readiness()),
+    contextReady: chosen,
+    requiredReady: chosen,
+  });
+  f.api.choice = async () => {
+    chosen = true;
+  };
+  const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
   t.after(() => view.unmount());
   await dom.settle();
-  await dom.type(doc.querySelector('input[aria-label="Search providers"]'), "nothing-like-this");
-  assert.ok(settingsPane().textContent.includes("No matching providers."));
+  await press("Use Context");
+  assert.equal(chosen, true);
+  assert.equal(Boolean(button("Use Context")), false);
 });

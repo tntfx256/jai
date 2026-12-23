@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, "localStorage", {
   configurable: true,
   value: { getItem: () => null, setItem: () => {} },
 });
-const { SettingsDialog } = await load("SettingsDialog");
+const { PluginsDialog } = await load("PluginsDialog");
 await stopEsbuild();
 after(() => dom.close());
 afterEach(() => dom.document.body.replaceChildren());
@@ -103,12 +103,12 @@ function fakeApi(over = {}) {
 }
 
 const dialog = (api, props = {}) =>
-  h(SettingsDialog, {
+  h(PluginsDialog, {
     open: true,
     onClose() {},
     api,
     preview: true,
-    initialSection: "plugins",
+    initialView: "plugins",
     ...props,
   });
 const show = async (api, props) => {
@@ -345,15 +345,17 @@ test("open state isn't saved: nothing is written, and the next time only rows th
   await view.unmount();
 });
 
-test("rows the person opened stay open on other sections while Settings is open, and fold when it closes", async () => {
+test("rows the person opened stay open on the other view while the dialog is open, and fold when it closes", async () => {
   const { api } = fakeApi();
   const view = await dom.mount(dialog(api));
   await settle(30);
   await click(trigger("logger"));
   const section = (name) =>
-    [...doc.querySelectorAll(".settings-nav button")].find((b) => b.textContent === name);
+    [...doc.querySelectorAll('nav[aria-label="Plugins view"] button')].find(
+      (b) => b.textContent === name,
+    );
   await click(section("Providers"));
-  await click(section("Plugins"));
+  await click(section("Other plugins"));
   await settle(30);
   assert.equal(isOpen("logger"), true);
   await view.rerender(dialog(api, { open: false }));
@@ -364,7 +366,7 @@ test("rows the person opened stay open on other sections while Settings is open,
   await view.unmount();
 });
 
-test("the header has the search only while Plugins is shown, and opening Settings doesn't focus it", async () => {
+test("the header has the search only while the other plugins are shown, and opening the dialog doesn't focus it", async () => {
   const { api } = fakeApi();
   const view = await dom.mount(dialog(api, { preview: false }));
   await settle(30);
@@ -376,12 +378,12 @@ test("the header has the search only while Plugins is shown, and opening Setting
   assert.ok(header.contains(field()));
   assert.equal(header.querySelector('button[aria-label="Clear search"]'), null);
   const section = (name) =>
-    [...doc.querySelectorAll(".settings-nav button")].find((b) => b.textContent === name);
-  for (const name of ["Appearance", "Providers"]) {
-    await click(section(name));
-    assert.equal(field(), null, `${name} has no search`);
-  }
-  await click(section("Plugins"));
+    [...doc.querySelectorAll('nav[aria-label="Plugins view"] button')].find(
+      (b) => b.textContent === name,
+    );
+  await click(section("Providers"));
+  assert.equal(field(), null, "Providers has no search");
+  await click(section("Other plugins"));
   assert.ok(field());
   await view.unmount();
 });
@@ -482,7 +484,7 @@ test("clearing restores each row's earlier open or closed state, and keeps what 
   await view.unmount();
 });
 
-test("Escape clears the search first; a second Escape closes Settings", async () => {
+test("Escape clears the search first; a second Escape closes the dialog", async () => {
   const { api } = fakeApi();
   let closed = 0;
   const view = await dom.mount(dialog(api, { preview: false, onClose: () => closed++ }));
@@ -496,11 +498,11 @@ test("Escape clears the search first; a second Escape closes Settings", async ()
   assert.equal(present().length, 11);
   await pressEscape(field());
   await settle(10);
-  assert.equal(closed, 1, "the second Escape closes Settings");
+  assert.equal(closed, 1, "the second Escape closes the dialog");
   await view.unmount();
 });
 
-test("Escape with nothing typed closes Settings as it does today", async () => {
+test("Escape with nothing typed closes the dialog", async () => {
   const { api } = fakeApi();
   let closed = 0;
   const view = await dom.mount(dialog(api, { preview: false, onClose: () => closed++ }));
@@ -512,7 +514,7 @@ test("Escape with nothing typed closes Settings as it does today", async () => {
   await view.unmount();
 });
 
-test("⌘F focuses the search while Plugins is shown, and only then", async () => {
+test("⌘F focuses the search while the other plugins are shown, and only then", async () => {
   const { api } = fakeApi();
   const view = await dom.mount(dialog(api, { preview: false }));
   await settle(30);
@@ -527,13 +529,13 @@ test("⌘F focuses the search while Plugins is shown, and only then", async () =
         }),
       ),
     );
-  const nav = [...doc.querySelectorAll(".settings-nav button")];
-  await run(() => nav.find((b) => b.textContent === "Plugins").focus());
+  const nav = [...doc.querySelectorAll('nav[aria-label="Plugins view"] button')];
+  await run(() => nav.find((b) => b.textContent === "Other plugins").focus());
   await find(doc.activeElement);
   assert.equal(doc.activeElement === field(), true);
   // Another section has no search to find.
-  await click(nav.find((b) => b.textContent === "Appearance"));
-  await run(() => nav.find((b) => b.textContent === "Appearance").focus());
+  await click(nav.find((b) => b.textContent === "Providers"));
+  await run(() => nav.find((b) => b.textContent === "Providers").focus());
   await find(doc.activeElement);
   assert.equal(field(), null);
   assert.notEqual(doc.activeElement?.getAttribute?.("aria-label"), "Search plugins");

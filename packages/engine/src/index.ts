@@ -7095,7 +7095,7 @@ export class ChatEngine extends EventEmitter {
       return Object.assign(
         new Error(
           row.reason === "sign-in rejected"
-            ? `ChatGPT rejected the sign-in for ${name}. Sign back in from Settings, Providers.`
+            ? `ChatGPT rejected the sign-in for ${name}. Sign back in from Plugins.`
             : `${name} reached its ChatGPT usage limit.`,
         ),
         error,
@@ -8909,11 +8909,11 @@ export class ChatEngine extends EventEmitter {
                     ? "Antigravity is available in ordinary chats. Choose a different model for this agent."
                     : !userLed
                       ? "Antigravity requires a user message."
-                      : `Choose an available Antigravity model again. Check Google in Settings → Providers if none are listed.${whyNone()}`
+                      : `Choose an available Antigravity model again. Check Google in Plugins if none are listed.${whyNone()}`
                   : preferred.startsWith("claude:")
                     ? agentRole
-                      ? "This agent's Claude model is not available now. Check Anthropic in Settings → Providers, or start the agent on another model."
-                      : `Choose an available Claude model again. Check Anthropic in Settings → Providers if none are listed.${whyNone()}`
+                      ? "This agent's Claude model is not available now. Check Anthropic in Plugins, or start the agent on another model."
+                      : `Choose an available Claude model again. Check Anthropic in Plugins if none are listed.${whyNone()}`
                     : `Selected model is unavailable.${whyNone()}`,
             ),
             true,

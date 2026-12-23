@@ -17,7 +17,7 @@ export interface InstalledCapabilities {
   requiredReady: boolean;
   modelsConnected: boolean;
   contextReady: boolean;
-  openMarketplace?: () => void;
+  openPlugins?: () => void;
 }
 const preview: InstalledCapabilities = {
   installed: false,
@@ -32,6 +32,7 @@ export const useInstalledCapabilities = () => React.useContext(InstalledCapabili
 export function useMarketplaceCapabilities(
   market: MarketplaceController,
   routerTag?: string | null,
+  openPlugins?: () => void,
 ): InstalledCapabilities {
   const active = market.installed.lineages.filter(pluginReady);
   const planner =
@@ -59,10 +60,10 @@ export function useMarketplaceCapabilities(
             requiredReady,
             modelsConnected,
             contextReady,
-            openMarketplace: () => market.setSetupOpen(true),
+            openPlugins,
           }
         : preview,
-    [installed, planner, router, requiredReady, modelsConnected, contextReady, market.setSetupOpen],
+    [installed, planner, router, requiredReady, modelsConnected, contextReady, openPlugins],
   );
 }
 /** A model label and its possible efforts are display facts. The installed Router, if any, makes the actual routing decision. */

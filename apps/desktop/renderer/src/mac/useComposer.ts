@@ -193,16 +193,16 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
           : !capabilities.contextReady
             ? "Install and activate Context before sending."
             : "Plugin setup is unavailable.",
-        actionLabel: "Marketplace",
-        onAction: capabilities.openMarketplace,
+        actionLabel: "Open Plugins",
+        onAction: capabilities.openPlugins,
         blocksSend: true,
       };
     if (needsPick) return { message: "Choose a model to continue.", blocksSend: true };
     if (installed && preferred !== "automatic" && !pinned && !coolingPin)
       return {
         message: "The saved model is unavailable. Connect its provider or choose another model.",
-        actionLabel: "Marketplace",
-        onAction: capabilities.openMarketplace,
+        actionLabel: "Open Plugins",
+        onAction: capabilities.openPlugins,
         blocksSend: true,
       };
     if (preferred !== "automatic") {

@@ -44,11 +44,11 @@ The official app asks GitHub once a day whether there is a newer JAI, first abou
 
 ## Logs
 
-The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Settings → Plugins**, **Manage** on Logger, then **Turn Off**. In the development version, choose **Settings → Plugins → Logger → None**. The Starter Pack and the Pro Pack both include Logger and select it. In the official app the files are in the `logs` folder inside the Logger's folder under `plugins-data`.
+The optional Logger saves prompts, tool results and provider traffic. Secrets are redacted, but private text can remain. Defaults: 14 days, 64 MB per file, 1 GB in total. To stop: in the empty-slate app, choose **Plugins…** from the **JAI** menu, **Manage** on Logger, then **Turn Off**. In the development version, choose **Plugins… → Other plugins → Logger → None**. The Starter Pack and the Pro Pack both include Logger and select it. In the official app the files are in the `logs` folder inside the Logger's folder under `plugins-data`.
 
 ## Delete everything
 
-1. In Settings, sign out of accounts and remove keys.
+1. Sign out of accounts in **Settings**, and remove provider keys in **Plugins…**.
 2. Quit JAI.
 3. Move the profile folder to the Trash.
 

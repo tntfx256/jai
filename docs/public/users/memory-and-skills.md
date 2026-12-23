@@ -2,8 +2,8 @@
 
 Where you change these depends on your version:
 
-- **Empty-slate app:** **Settings → Plugins**, then **Manage** on the plugin. Choose **Use** to select it. **Search and read sources**, below, is here.
-- **Development version** (`pnpm start`): **Settings → Plugins** has the style, scope and lesson settings below.
+- **Empty-slate app:** **JAI** menu, **Plugins…**, then **Manage** on the plugin. Choose **Use** to select it. **Search and read sources**, below, is here.
+- **Development version** (`pnpm start`): **JAI** menu, **Plugins…**, **Other plugins** has the style, scope and lesson settings below.
 
 A change applies from each chat's next message.
 

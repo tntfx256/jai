@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import { Button } from "@jai/ui/components/ui/button";
 import {
   Dialog,
@@ -13,7 +13,6 @@ import { Input } from "@jai/ui/components/ui/input";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 import {
   catalogDescription,
-  catalogGroup,
   catalogLabel,
   installedDescription,
   installedLabel,
@@ -46,6 +45,60 @@ const FAILURES: Record<NonNullable<InstalledPlugin["failure"]>, string> = {
   "provider-review": "JAI has no developer review for this provider, so it does not load it.",
   "not-accepted": "JAI could not load it.",
 };
+/** Making an installed Context the one in use. */
+export function useContextChoice(market: MarketplaceController) {
+  const [busy, setBusy] = React.useState(false),
+    [error, setError] = React.useState(false);
+  const use = (plugin: InstalledPlugin) => {
+    const choice = plugin.manifest.choices.find((choice) => choice.kind === "context")!;
+    setBusy(true);
+    setError(false);
+    void market
+      .api!.choice({
+        lineage: plugin.lineage,
+        kind: choice.kind,
+        tag: choice.tag,
+        revision: market.readiness?.settingsRevision,
+      })
+      .then(market.refreshInstalled)
+      .catch(() => setError(true))
+      .finally(() => setBusy(false));
+  };
+  return { busy, error, use };
+}
+/** What can be wrong with the lists: the Marketplace not answering, or what is installed not being readable. */
+export function CatalogNotices({ market }: { market: MarketplaceController }) {
+  return (
+    <>
+      {market.loading && (
+        <p role="status" className="flex items-center gap-2 text-sm">
+          <RefreshCw className="size-4 animate-spin" />
+          Checking the Marketplace…
+        </p>
+      )}
+      {market.catalogError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 rounded-md bg-muted p-3 text-sm"
+        >
+          <div>
+            <strong>Can’t reach the Marketplace</strong>
+            <p className="text-xs text-muted-foreground">
+              Retry when connected, or import a downloaded plugin archive.
+            </p>
+          </div>
+          <Action onClick={() => void market.refreshCatalog(true)}>Retry</Action>
+        </div>
+      )}
+      {market.installedError && (
+        <div role="alert" className="flex items-center justify-between gap-2 text-sm">
+          Couldn’t read installed plugins.
+          <Action onClick={() => void market.refreshInstalled()}>Retry</Action>
+        </div>
+      )}
+    </>
+  );
+}
 /** The withdrawn and changed-folder notices already explain those two. */
 function showsFailure(plugin: InstalledPlugin) {
   if (plugin.status === "revoked" || plugin.withdrawalReason || plugin.reapprovalRequired)
@@ -53,7 +106,7 @@ function showsFailure(plugin: InstalledPlugin) {
   // A linked plugin is also marked changed when it is unavailable for another, recorded reason.
   return !(plugin.linkedChanged && plugin.failure === "start-failed");
 }
-function status(plugin: InstalledPlugin) {
+export function pluginStatus(plugin: InstalledPlugin) {
   if (plugin.status === "revoked") return "Withdrawn by the Marketplace";
   if (plugin.linkedChanged) return "Linked plugin unavailable";
   if (plugin.reapprovalRequired) return "Approval required";
@@ -84,7 +137,7 @@ function connectionFailureText(code: string, provider: string) {
     return `Couldn’t reach ${provider}. Check your connection and try again.`;
   return connectionFailed;
 }
-function ProviderConnection({
+export function ProviderConnection({
   plugin,
   market,
   onClose,
@@ -330,7 +383,7 @@ function ToolSecret({
   );
 }
 
-function PluginDetails({
+export function PluginDetails({
   plugin,
   market,
   onClose,
@@ -358,7 +411,7 @@ function PluginDetails({
         <DialogHeader>
           <DialogTitle>{installedLabel(plugin)}</DialogTitle>
           <DialogDescription>
-            {status(plugin)} · {identity(plugin)}
+            {pluginStatus(plugin)} · {identity(plugin)}
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 space-y-3 overflow-auto">
@@ -520,25 +573,17 @@ function PluginDetails({
 
 export function MarketplacePanel({
   market,
-  setup = false,
-  providersOnly = false,
-  onBrowse,
+  initialTab = "installed",
 }: {
   market: MarketplaceController;
-  setup?: boolean;
-  providersOnly?: boolean;
-  /** Settings > Providers lists installed providers only; this shows the section that holds the Marketplace. */
-  onBrowse?: () => void;
+  initialTab?: "installed" | "catalog";
 }) {
-  const heading = React.useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = React.useState(""),
-    [tab, setTab] = React.useState<"installed" | "catalog" | "activity">("installed");
+    [tab, setTab] = React.useState<"installed" | "catalog" | "activity">(initialTab);
   const [manage, setManage] = React.useState<string | null>(null),
     [connect, setConnect] = React.useState<string | null>(null);
-  const [selectingContext, setSelectingContext] = React.useState(false),
-    [contextError, setContextError] = React.useState(false);
-  const [advanced, setAdvanced] = React.useState(false),
-    [browse, setBrowse] = React.useState(false);
+  const context = useContextChoice(market);
+  const [advanced, setAdvanced] = React.useState(false);
   const [activityDetail, setActivityDetail] = React.useState<MarketplaceActivity | null>(null);
   const catalog = market.catalog.filter((entry) =>
     [catalogLabel(entry), entry.id, catalogDescription(entry), entry.publisher]
@@ -552,12 +597,7 @@ export function MarketplacePanel({
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
-  const installedProviders = installed.filter((plugin) =>
-    plugin.manifest.kinds.includes("provider"),
-  );
-  const installedContext = installed.filter((plugin) => plugin.manifest.kinds.includes("context"));
-  const connected = market.readiness?.modelsConnected ?? false,
-    context = market.readiness?.contextReady ?? false;
+  const contextReady = market.readiness?.contextReady ?? false;
   const disabled = market.phase !== null || Boolean(market.intent);
   const catalogRow = (entry: ListedEntry) => {
     const already =
@@ -599,7 +639,6 @@ export function MarketplacePanel({
       >
         <Action
           disabled={disabled}
-          primary={setup && catalogGroup(entry) === "context" && connected && !context}
           onClick={() => market.reviewCatalog(entry, undefined, Boolean(update))}
         >
           {localReplacement
@@ -618,7 +657,7 @@ export function MarketplacePanel({
       key={plugin.lineage}
       row={plugin.id}
       title={installedLabel(plugin)}
-      description={`${status(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
+      description={`${pluginStatus(plugin)} · ${installedDescription(plugin)} · ${plugin.manifest.publisher}${plugin.metadataStale ? " · Metadata out of date" : ""}${market.installed.updates.some((item) => item.kind === "plugin" && item.lineage === plugin.lineage && item.badge) ? " · Update available" : ""}`}
       badge={<PublisherLabel official={plugin.official} source={plugin.source} />}
     >
       {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (
@@ -626,29 +665,10 @@ export function MarketplacePanel({
           Connect
         </Action>
       )}
-      {setup &&
-        !context &&
+      {!contextReady &&
         pluginReady(plugin) &&
         plugin.manifest.choices.some((choice) => choice.kind === "context") && (
-          <Action
-            primary
-            disabled={disabled || selectingContext}
-            onClick={() => {
-              const choice = plugin.manifest.choices.find((choice) => choice.kind === "context")!;
-              setSelectingContext(true);
-              setContextError(false);
-              void market
-                .api!.choice({
-                  lineage: plugin.lineage,
-                  kind: choice.kind,
-                  tag: choice.tag,
-                  revision: market.readiness?.settingsRevision,
-                })
-                .then(market.refreshInstalled)
-                .catch(() => setContextError(true))
-                .finally(() => setSelectingContext(false));
-            }}
-          >
+          <Action primary disabled={disabled || context.busy} onClick={() => context.use(plugin)}>
             Use Context
           </Action>
         )}
@@ -712,83 +732,32 @@ export function MarketplacePanel({
     connection = market.installed.lineages.find((plugin) => plugin.lineage === connect);
   return (
     <div className="space-y-3">
-      {setup ? (
-        <>
-          <header>
-            <h2
-              className="text-[22px] leading-tight font-semibold"
-              tabIndex={-1}
-              data-market-heading
-            >
-              {!connected ? "Connect a provider" : !context ? "Install Context" : "Ready to chat"}
-            </h2>
-            <p className="text-[13px] text-muted-foreground">
-              {!connected
-                ? "Install a provider from Marketplace, then sign in or add a key to access its models."
-                : !context
-                  ? "Context is required for chat. Install it on its own, or choose a pack that includes it."
-                  : "Choose any optional plugins or packs, then start chatting."}
-            </p>
-          </header>
-        </>
-      ) : (
-        <>
-          <header>
-            <h2
-              ref={heading}
-              className="text-[22px] leading-tight font-semibold"
-              tabIndex={-1}
-              data-market-heading
-            >
-              {providersOnly ? "Providers" : "Plugins"}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {providersOnly ? "Connect the providers you use." : "Manage what JAI can do."}
-            </p>
-          </header>
-          {!providersOnly && (
-            <nav aria-label="Plugins view" className="flex gap-1">
-              {(["installed", "catalog", "activity"] as const).map((item) => (
-                <Button
-                  key={item}
-                  type="button"
-                  size="sm"
-                  variant={item === tab ? "secondary" : "ghost"}
-                  aria-current={item === tab ? "page" : undefined}
-                  onClick={() => {
-                    setTab(item);
-                    if (item === "activity") void market.refreshInstalled();
-                  }}
-                >
-                  {item === "catalog"
-                    ? "Marketplace"
-                    : item === "installed"
-                      ? "Installed"
-                      : "Activity"}
-                </Button>
-              ))}
-            </nav>
-          )}
-        </>
-      )}
-      {(setup || providersOnly || tab !== "activity") && (
+      <p className="text-xs text-muted-foreground">
+        Providers, tools and everything else JAI can do.
+      </p>
+      <nav aria-label="Plugins view" className="flex gap-1">
+        {(["installed", "catalog", "activity"] as const).map((item) => (
+          <Button
+            key={item}
+            type="button"
+            size="sm"
+            variant={item === tab ? "secondary" : "ghost"}
+            aria-current={item === tab ? "page" : undefined}
+            onClick={() => {
+              setTab(item);
+              if (item === "activity") void market.refreshInstalled();
+            }}
+          >
+            {item === "catalog" ? "Marketplace" : item === "installed" ? "Installed" : "Activity"}
+          </Button>
+        ))}
+      </nav>
+      {tab !== "activity" && (
         <div className="flex items-center gap-2">
           <Search size={16} className="shrink-0 text-muted-foreground" />
           <Input
-            aria-label={
-              providersOnly
-                ? "Search providers"
-                : tab === "activity"
-                  ? "Search plugin activity"
-                  : "Search Marketplace"
-            }
-            placeholder={
-              providersOnly
-                ? "Search providers"
-                : tab === "activity"
-                  ? "Search plugin activity"
-                  : "Search plugins and packs"
-            }
+            aria-label="Search Marketplace"
+            placeholder="Search plugins and packs"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -800,32 +769,7 @@ export function MarketplacePanel({
           </Action>
         </div>
       )}
-      {market.loading && (
-        <p role="status" className="flex items-center gap-2 text-sm">
-          <RefreshCw className="size-4 animate-spin" />
-          Checking the Marketplace…
-        </p>
-      )}
-      {market.catalogError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-2 rounded-md bg-muted p-3 text-sm"
-        >
-          <div>
-            <strong>Can’t reach the Marketplace</strong>
-            <p className="text-xs text-muted-foreground">
-              Retry when connected, or import a downloaded plugin archive.
-            </p>
-          </div>
-          <Action onClick={() => void market.refreshCatalog(true)}>Retry</Action>
-        </div>
-      )}
-      {market.installedError && (
-        <div role="alert" className="flex items-center justify-between gap-2 text-sm">
-          Couldn’t read installed plugins.
-          <Action onClick={() => void market.refreshInstalled()}>Retry</Action>
-        </div>
-      )}
+      <CatalogNotices market={market} />
       {market.intent && (
         <Group title="Opened from Marketplace">
           <Row title={market.intent.id} description="Review the exact package before installation.">
@@ -855,86 +799,7 @@ export function MarketplacePanel({
           </Row>
         </Group>
       )}
-      {setup || providersOnly ? (
-        <>
-          <Group title="Models · providers">
-            {installedProviders.map(installedRow)}
-            {providersOnly ? (
-              <>
-                {!installedProviders.length && market.installedRead && !market.installedError && (
-                  <p className="py-2 text-xs text-muted-foreground">
-                    {query.trim() ? "No matching providers." : "No providers installed."}
-                  </p>
-                )}
-                <Row
-                  title="More providers"
-                  description="Find and install providers in the Marketplace."
-                >
-                  <Action
-                    onClick={() => {
-                      setQuery("");
-                      setTab("catalog");
-                      onBrowse?.();
-                      // The pressed button goes away with this view.
-                      heading.current?.focus();
-                    }}
-                  >
-                    Browse
-                  </Action>
-                </Row>
-              </>
-            ) : (
-              <>
-                {catalog.filter((entry) => catalogGroup(entry) === "provider").map(catalogRow)}
-                {!installedProviders.length &&
-                  !catalog.some((entry) => catalogGroup(entry) === "provider") && (
-                    <p className="py-2 text-xs text-muted-foreground">No providers available.</p>
-                  )}
-              </>
-            )}
-          </Group>
-          {!providersOnly && (
-            <>
-              <Group title="Required to chat">
-                {contextError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    Couldn’t select Context. Refresh and try again.
-                  </p>
-                )}
-                {installedContext.map(installedRow)}
-                {catalog.filter((entry) => catalogGroup(entry) === "context").map(catalogRow)}
-                {!installedContext.length &&
-                  !catalog.some((entry) => catalogGroup(entry) === "context") && (
-                    <p className="py-2 text-xs text-muted-foreground">
-                      Context is unavailable in the current catalogue.
-                    </p>
-                  )}
-              </Group>
-              <Group title="Optional packs">
-                {packs}
-                {catalog.filter((entry) => catalogGroup(entry) === "pack").map(catalogRow)}
-                <Row title="More plugins" description="Explore individual Marketplace plugins">
-                  <Action onClick={() => setBrowse((value) => !value)}>
-                    {browse ? "Hide" : "Browse"}
-                  </Action>
-                </Row>
-              </Group>
-              {browse || connected ? (
-                <Group title="Individual plugins">
-                  {catalog.filter((entry) => catalogGroup(entry) === "plugin").map(catalogRow)}
-                  {installed
-                    .filter(
-                      (plugin) =>
-                        !plugin.manifest.kinds.includes("provider") &&
-                        !plugin.manifest.kinds.includes("context"),
-                    )
-                    .map(installedRow)}
-                </Group>
-              ) : null}
-            </>
-          )}
-        </>
-      ) : tab === "installed" ? (
+      {tab === "installed" ? (
         <>
           <Group title="Installed plugins">
             {installed.map(installedRow)}
@@ -1026,11 +891,9 @@ export function MarketplacePanel({
         </Group>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {!setup && (
-          <Action disabled={disabled} onClick={() => market.reviewLocal("offline")}>
-            Import Plugin…
-          </Action>
-        )}
+        <Action disabled={disabled} onClick={() => market.reviewLocal("offline")}>
+          Import Plugin…
+        </Action>
         <Button
           size="sm"
           variant="ghost"
@@ -1086,72 +949,5 @@ export function MarketplacePanel({
         </Dialog>
       )}
     </div>
-  );
-}
-
-export function MarketplaceSetup({ market }: { market: MarketplaceController }) {
-  return (
-    <Dialog
-      open={market.setupOpen}
-      onOpenChange={(open) => {
-        if (!open && !market.intent) market.setSetupOpen(false);
-      }}
-    >
-      <DialogContent
-        className="settings-window flex flex-col gap-0 overflow-hidden p-0"
-        style={{
-          width: "min(740px, calc(100% - 2rem))",
-          height: "min(780px, calc(100% - 2rem))",
-          maxWidth: "none",
-        }}
-        showCloseButton={false}
-      >
-        <DialogHeader className="settings-toolbar items-center">
-          <DialogTitle className="text-[15px]">Marketplace</DialogTitle>
-        </DialogHeader>
-        <ul
-          aria-label="Requirements to start chatting"
-          className="mx-3 mb-3 flex flex-wrap gap-3 text-[13px] text-muted-foreground"
-        >
-          <li className="flex items-center gap-1">
-            {market.readiness?.modelsConnected && <Check size={14} />}Provider ·{" "}
-            {market.readiness?.modelsConnected ? "Connected" : "Not connected"}
-          </li>
-          <li className="flex items-center gap-1">
-            {market.readiness?.contextReady && <Check size={14} />}Context ·{" "}
-            {market.readiness?.contextReady ? "Active" : "Not installed"}
-          </li>
-        </ul>
-        <main className="settings-surface mx-3 min-h-0 flex-1">
-          <div className="settings-pane">
-            <MarketplacePanel setup market={market} />
-          </div>
-        </main>
-        <DialogFooter className="m-3 flex flex-row flex-wrap justify-end gap-2">
-          <Action
-            disabled={market.phase !== null || Boolean(market.intent)}
-            onClick={() => market.reviewLocal("offline")}
-          >
-            Import Plugin…
-          </Action>
-          <div className="flex-1" />
-          <Action
-            disabled={market.phase !== null || Boolean(market.intent)}
-            onClick={() => market.setSetupOpen(false)}
-          >
-            Open Chats
-          </Action>
-          <Action
-            primary
-            disabled={
-              !market.readiness?.requiredReady || market.phase !== null || Boolean(market.intent)
-            }
-            onClick={() => market.setSetupOpen(false)}
-          >
-            Start Chatting
-          </Action>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

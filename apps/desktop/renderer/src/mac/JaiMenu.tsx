@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, FolderPlus, Plus, Settings } from "lucide-react";
+import { ChevronDown, FolderPlus, Plus, Puzzle, Settings } from "lucide-react";
 import { Button } from "@jai/ui/components/ui/button";
 import {
   DropdownMenu,
@@ -32,9 +32,11 @@ function useGhostMode() {
 
 export function JaiMenu({
   onCreate,
+  onPlugins,
   onSettings,
 }: {
   onCreate: (kind: CreationKind, trigger?: HTMLElement) => void;
+  onPlugins?: (trigger: HTMLElement | null) => void;
   onSettings: (trigger: HTMLElement | null) => void;
 }) {
   const trigger = React.useRef<HTMLButtonElement>(null);
@@ -77,6 +79,16 @@ export function JaiMenu({
           <DropdownMenuShortcut>⇧⌘N</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
+        {onPlugins && (
+          <DropdownMenuItem
+            onClick={() => {
+              handoff.current = true;
+              onPlugins(trigger.current);
+            }}
+          >
+            <Puzzle aria-hidden="true" /> Plugins…
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onClick={() => {
             handoff.current = true;

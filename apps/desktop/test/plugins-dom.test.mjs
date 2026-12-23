@@ -14,7 +14,7 @@ import {
 import { skillSystems } from "../../../packages/plugins/skills/src/skills.ts";
 import { APP_CONTEXT, contextSystems } from "../../../packages/plugins/context/src/slots.ts";
 
-const { SettingsDialog } = await load("SettingsDialog");
+const { PluginsDialog } = await load("PluginsDialog");
 const { instructionsChoices } = await load("Instructions");
 const { skillChoices } = await load("Skills");
 const { contextChoices } = await load("Context");
@@ -81,7 +81,7 @@ const folded = (id) =>
 const unfold = (id) => run(() => rowOf(id).querySelector(".plugin-trigger").click());
 const open = async (api, ...rows) => {
   const view = await dom.mount(
-    h(SettingsDialog, { open: true, onClose() {}, api, preview: true, initialSection: "plugins" }),
+    h(PluginsDialog, { open: true, onClose() {}, api, preview: true, initialView: "plugins" }),
   );
   for (const id of rows) if (folded(id)) await unfold(id);
   return view;
@@ -517,8 +517,8 @@ test("a Learned memory shows the lessons switches under it, as saved, and saves 
   const view = await open(api, "memory");
   await settle(20);
   assert.equal(
-    doc.querySelector(".settings-nav [aria-current=page]").textContent.trim(),
-    "Plugins",
+    doc.querySelector('nav[aria-label="Plugins view"] [aria-current=page]').textContent.trim(),
+    "Other plugins",
   );
   assert.equal(lessonSwitch("Learn from work").getAttribute("aria-checked"), "false");
   assert.equal(lessonSwitch("Use lessons").getAttribute("aria-checked"), "true");
