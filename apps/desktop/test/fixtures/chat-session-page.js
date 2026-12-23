@@ -388,6 +388,7 @@
       out.beforeClick = state();
       const clicked = performance.now();
       button.click();
+      out.clickOnlyMs = Math.round(performance.now() - clicked);
       await frame();
       // The design's rule: the control takes aria-busy only if opening 60 messages takes longer than 150 ms, which a spinner would need.
       out.clickMs = Math.round(performance.now() - clicked);

@@ -320,6 +320,9 @@ export const ARM_MOVE = String.raw`function (stamp, x, y) {
   var labels = el.labels ? Array.prototype.slice.call(el.labels) : [];
   var around = el.closest ? el.closest("label") : null;
   if (around && labels.indexOf(around) < 0) labels.push(around);
+  // The page's timeOrigin took the wall clock when it loaded; Chromium turns the stamp into an event time with the clock of now. What
+  // the wall clock was corrected by in between is added back, or every click is refused on a page a few milliseconds adrift.
+  var due = stamp + win.performance.timeOrigin + win.performance.now() - win.Date.now();
   var timer;
   var state = {
     stamp: stamp,
@@ -340,8 +343,8 @@ export const ARM_MOVE = String.raw`function (stamp, x, y) {
     var path = event.composedPath();
     if (root !== el.ownerDocument && event.currentTarget === win && root.host &&
         path.indexOf(root.host) >= 0 && path.indexOf(el) < 0) return;
-    if (win.performance.timeOrigin + win.performance.now() >= stamp - 10 ||
-        Math.abs(win.performance.timeOrigin + event.timeStamp - stamp) > 2 ||
+    if (win.performance.timeOrigin + win.performance.now() >= due - 10 ||
+        Math.abs(win.performance.timeOrigin + event.timeStamp - due) > 2 ||
         Math.abs(event.clientX - x) > 1 || Math.abs(event.clientY - y) > 1 ||
         event.buttons !== 0) {
       state.ambiguous = true;

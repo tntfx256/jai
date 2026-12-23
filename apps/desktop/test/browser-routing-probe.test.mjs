@@ -9,6 +9,7 @@ function fixture() {
   const listeners = new Map();
   const window = {
     performance: { timeOrigin: 1000, now: () => 500 },
+    Date: { now: () => 1500 },
     addEventListener: (type, listener) => listeners.set(type, listener),
     removeEventListener: (type) => listeners.delete(type),
     setTimeout: () => 1,
@@ -47,6 +48,24 @@ test("move probe accepts only a trusted matching future-stamped event in the int
     assert.equal(arm.call(node, 2500, 10, 20), true);
     emit(extra);
     assert.deepEqual(read.call(node, 2500, true), expected);
+  }
+});
+
+test("a wall clock corrected since the page loaded moves the expected event time, not its tolerance", () => {
+  // "corrected" is how far the wall clock is from the page's own, which still counts from the clock at load.
+  for (const corrected of [50, -50, 3_600_000]) {
+    for (const [late, expected] of [
+      [0, { received: true, ambiguous: false }],
+      [5, { received: false, ambiguous: true }],
+    ]) {
+      const { node, window, emit } = fixture();
+      window.Date.now = () => 1500 + corrected;
+      const stamp = 2500 + corrected;
+      assert.equal(arm.call(node, stamp, 10, 20), true);
+      // Chromium turns the stamp into an event time with the corrected clock; the page reads it against its old origin.
+      emit({ timeStamp: stamp - corrected - 1000 + late });
+      assert.deepEqual(read.call(node, stamp, true), expected, `${corrected} ms, ${late} ms late`);
+    }
   }
 });
 

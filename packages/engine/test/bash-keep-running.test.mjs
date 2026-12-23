@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -46,31 +53,37 @@ test(
   "a command that ends in time gives its result and leaves no job; one that does not goes on, and says what it printed and its job",
   mac,
   async (t) => {
-    // Leave room for process startup delays on a loaded CI runner while still exercising a real foreground deadline.
-    const { bash, call, said, ended } = world(t, { foregroundMs: 400 });
-    let told = 0;
-    bash.onJobs(() => told++);
-    const quick = await call({ command: "printf out; printf err >&2; exit 4" });
-    assert.deepEqual(quick, { content: "out\n[stderr]\nerr\n[exit 4]", isError: true });
-    assert.deepEqual(bash.listJobs("a"), []);
-    assert.deepEqual([told, ended], [0, []], "nobody hears of it");
-    const waited = call({ command: "sleep 0.1" });
-    await delay(50);
-    assert.deepEqual(
-      (await said({ action: "list" })).jobs,
-      [],
-      "a command a call waits for is no job",
-    );
-    assert.equal((await waited).content, "\n[exit 0]");
-
-    const slow = await call({ command: "echo first; sleep 0.8; echo second; exit 3" });
+    // Two marks, so that process start-up on a loaded machine races neither: one far off for the commands that end in time, and a
+    // short one for a command that cannot end until this test says so.
+    {
+      const { bash, call, said, ended } = world(t, { foregroundMs: 30_000 });
+      let told = 0;
+      bash.onJobs(() => told++);
+      const quick = await call({ command: "printf out; printf err >&2; exit 4" });
+      assert.deepEqual(quick, { content: "out\n[stderr]\nerr\n[exit 4]", isError: true });
+      assert.deepEqual(bash.listJobs("a"), []);
+      assert.deepEqual([told, ended], [0, []], "nobody hears of it");
+      const waited = call({ command: "sleep 0.5" });
+      await delay(50);
+      assert.deepEqual(
+        (await said({ action: "list" })).jobs,
+        [],
+        "a command a call waits for is no job",
+      );
+      assert.equal((await waited).content, "\n[exit 0]");
+    }
+    const { dir, bash, call, said, ended } = world(t, { foregroundMs: 2_000 });
+    const slow = await call({
+      command: "echo first; while [ ! -e go ]; do sleep 0.05; done; echo second; exit 3",
+    });
     assert.equal(slow.isError, undefined);
     assert.match(
       slow.content,
-      /^first\n\n?\[Still running after 0 seconds\. It goes on as background job/,
+      /^first\n\n?\[Still running after 2 seconds\. It goes on as background job/,
     );
     const jobId = jobOf(slow);
     assert.equal(bash.listJobs("a")[0].id, jobId);
+    writeFileSync(join(dir, "go"), "");
     const done = await said({ action: "wait", jobId });
     assert.deepEqual([done.status, done.exitCode, done.output], ["exited", 3, "first\nsecond\n"]);
     assert.deepEqual(ended, [], "the call that waited was told, so nobody is woken");

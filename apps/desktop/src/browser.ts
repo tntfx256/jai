@@ -1977,7 +1977,9 @@ export function createBrowserManager(deps: Deps) {
       canGoBack:
         Boolean(live && hasEarlierPage(live.navigationHistory)) || Boolean(tab.blocked && live),
       canGoForward: Boolean(live?.navigationHistory.canGoForward()) && !tab.blocked,
-      loading: Boolean(live?.isLoading()) && !tab.blocked,
+      // Between the blank page a device is told to and the page asked for, nothing is loading yet, but the page is not there either.
+      loading:
+        (Boolean(live?.isLoading()) || (Boolean(live) && tab.priming !== null)) && !tab.blocked,
     };
     if (tab.blocked)
       return {
@@ -2501,7 +2503,7 @@ export function createBrowserManager(deps: Deps) {
     const live = tab.view && !tab.view.webContents.isDestroyed() ? tab.view.webContents : null;
     if (!live || tab.blocked || tab.failure || !isPageUrl(live.getURL()))
       return "There’s no page to point at.";
-    if (live.isLoading()) return "The page is loading.";
+    if (live.isLoading() || tab.priming !== null) return "The page is loading.";
     return null;
   }
 
@@ -4851,6 +4853,12 @@ export function createBrowserManager(deps: Deps) {
       if (tab.reviving) {
         backToEvicted(tab, tab.reviving);
         return;
+      }
+      // While a device is being told, the page is not asked for yet: there is no load to stop, only one not to start.
+      if (tab.priming !== null) {
+        tab.loads++;
+        tab.priming = null;
+        publish(tab);
       }
       contents.stop();
     },

@@ -166,7 +166,16 @@ app.whenReady().then(async () => {
       manager.openUrl("person", `${site.origin}/stale.html`);
       await wait(500);
       manager.openUrl("person", redirecting);
-      await wait(800);
+      // Until the refusal is said and the tab is done loading, or 8 s: the assertions below say what was still missing.
+      const refused = () =>
+        h.events
+          .slice(before)
+          .some(
+            (event) =>
+              event.type === "notice" && event.kind === "blocked" && event.owner === "user",
+          );
+      for (let n = 0; n < 320 && !(refused() && manager.state("person").page !== "loading"); n++)
+        await wait(25);
       const mine = manager.viewOf("person", "user").webContents;
       r.userAfter = { url: mine.getURL(), page: manager.state("person").page };
       r.notices = h.events
