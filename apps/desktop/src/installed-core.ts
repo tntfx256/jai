@@ -14,6 +14,7 @@ import { registerCoreTools } from "@jai/engine/tools/core-tools";
 import { InstalledDiscovery, installedMemorySearch } from "./installed-discovery.ts";
 import type { DiscoveryChange } from "@jai/plugin-api/tools";
 import { ToolRegistry } from "@jai/engine/tools/registry";
+import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
@@ -212,7 +213,11 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         ...(await options.prepare(core, runtime!.supervisor, binding, manifest)),
         tool: managedTools?.prepare(runtime!.supervisor, binding, manifest),
       }),
-      (binding) => runtime!.markUnavailable(binding),
+      (binding, error) =>
+        runtime!.markUnavailable(
+          binding,
+          error instanceof PluginRefusal ? error.reason : "not-accepted",
+        ),
       managedTools,
     );
     const manifestFor = (binding: ClaimBinding) => {
@@ -382,6 +387,9 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
           )
             permissions!.invalidateLineage(binding.principal);
           policy.onStatus(binding, status);
+        },
+        onFailure() {
+          options.onChanged?.();
         },
         onUse(binding, authority, method, result, qualified) {
           observe(binding, authority, method, result, qualified);

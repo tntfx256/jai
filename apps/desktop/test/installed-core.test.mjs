@@ -347,6 +347,9 @@ test("the reviewed desktop composition admits a generic Context but does not tru
     assert.equal(host.engine.contextStatus().value, "jai@1");
     assert.equal(host.transport.hasProviders(), false);
     assert.deepEqual(unavailable, ["jai/openrouter"]);
+    const refused = host.marketplace.listInstalled().lineages.find((item) => item.failure);
+    assert.equal(refused.id, "jai/openrouter");
+    assert.equal(refused.failure, "provider-review");
     for (const item of host.marketplace.listInstalled().lineages) {
       const review = await host.marketplace.prepareLifecycle("renderer", {
         kind: "remove",

@@ -24,6 +24,10 @@
 
 The packaged app ignores the `NODE_EXTRA_CA_CERTS` and `NODE_OPTIONS` environment variables and removes them from its own environment, so programs it starts don't receive them from JAI either. If your network or proxy re-signs HTTPS with its own certificate, you can't add that certificate through these variables, and JAI's connections that need it may fail. JAI has no setting for an extra certificate.
 
+## A plugin is not working
+
+Open **Marketplace**, then **Manage** on the plugin. JAI says why in general terms, such as "It failed to start" or "A recent call failed or took too long". It does not show the plugin's own error text. If it says to restart JAI, do that. Otherwise turn the plugin off, or update it.
+
 ## Get help
 
 - **Help → JAI Help** and **Copy Troubleshooting Information** (versions only, no chats or keys).

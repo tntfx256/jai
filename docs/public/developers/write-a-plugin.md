@@ -146,6 +146,8 @@ In Marketplace, choose **Advanced**, then **Import Local Plugin…** and pick th
 
 This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
 
+If the plugin does not work, **Manage** on it says in general terms why it is not working, such as "It failed to start". JAI does not show or keep your plugin's own error text, since it can hold secrets; to see it, call `activate` and your methods from a small Node script.
+
 ## 4. Share it
 
 There is no public submission process yet, and the public Marketplace is not live. Today you can:
