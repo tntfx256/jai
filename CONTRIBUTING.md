@@ -1,6 +1,6 @@
 # Contributing
 
-Please discuss substantial changes before implementing them. Bug fixes, documentation and focused tests are welcome. Include the problem, the change and the commands you ran in a pull request. Add regression tests for behavior changes and use synthetic accounts and data in tests.
+Please discuss substantial changes before implementing them. Bug fixes, documentation and focused tests are welcome. Include the problem, the change and the commands you ran in a pull request. Add regression tests for behavior changes and use synthetic accounts and data in tests. No check runs on GitHub: the [git hooks](docs/public/developers/development.md#git-hooks) run them on your machine.
 
 A change to behavior, a UI label, a command or a plugin contract updates the [documentation](docs/public/README.md) in the same pull request.
 
