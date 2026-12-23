@@ -334,7 +334,7 @@
   overflow: hidden;
   padding: 0;
   pointer-events: none;
-  font: 300 15px/1.5 var(--font);
+  font: var(--body-weight) 15px/1.5 var(--font);
   color: var(--fg);
   white-space: pre-wrap;
   overflow-wrap: break-word;

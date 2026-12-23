@@ -175,7 +175,7 @@
   resize: none;
   padding: 0;
   background: transparent;
-  font: 300 15px/1.5 var(--font);
+  font: var(--body-weight) 15px/1.5 var(--font);
 }
 .ws-composer-actions {
   display: flex;
