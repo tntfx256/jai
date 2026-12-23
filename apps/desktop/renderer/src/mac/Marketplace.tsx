@@ -866,7 +866,10 @@ export function MarketplacePanel({
                     {query.trim() ? "No matching providers." : "No providers installed."}
                   </p>
                 )}
-                <Row title="More providers" description="Find and install providers in the Marketplace.">
+                <Row
+                  title="More providers"
+                  description="Find and install providers in the Marketplace."
+                >
                   <Action
                     onClick={() => {
                       setQuery("");
