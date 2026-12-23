@@ -81,7 +81,7 @@ test("missing key, upstream errors and malformed or oversized responses are safe
   try {
     await assert.rejects(
       execute(createMacTools({ workspaceRoot: "/tmp/jai" }), "web_search", { query: "x" }),
-      /Settings/,
+      /Plugins/,
     );
     for (const status of [401, 429, 500]) {
       globalThis.fetch = async () => new Response(key, { status });

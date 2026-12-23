@@ -128,7 +128,7 @@ test("Accounts is the second section, after Appearance", async () => {
   const sections = [...doc.querySelectorAll('nav[aria-label="Settings sections"] button')].map(
     (b) => b.textContent,
   );
-  assert.deepEqual(sections.slice(0, 3), ["Appearance", "Accounts", "Providers"]);
+  assert.deepEqual(sections.slice(0, 3), ["Appearance", "Accounts", "Automatic"]);
   assert.equal(
     doc.querySelector('nav[aria-label="Settings sections"] [aria-current="page"]').textContent,
     "Accounts",

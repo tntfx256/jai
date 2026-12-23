@@ -15,7 +15,7 @@ const { FixtureChatEngine } = await import("../../../packages/engine/test/fixtur
 const { createMacTools } = await import("../../../packages/core/src/mac-tools.ts");
 const { createToolKeyStore } = await import("../src/router-key-store.ts");
 const { installToolPlugins } = await import("../src/tool-plugins.ts");
-const { SettingsDialog } = await load("SettingsDialog");
+const { PluginsDialog } = await load("PluginsDialog");
 await stopEsbuild();
 after(() => dom.close());
 const h = React.createElement;
@@ -124,7 +124,7 @@ async function setup(t) {
     removeToolSecret: (id) => invoke("jai:tool-secret-remove", id),
   };
   const view = await dom.mount(
-    h(SettingsDialog, { open: true, onClose() {}, api, preview: true, initialSection: "plugins" }),
+    h(PluginsDialog, { open: true, onClose() {}, api, preview: true, initialView: "plugins" }),
   );
   t.after(async () => {
     await view.unmount();

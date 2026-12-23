@@ -432,9 +432,10 @@ export function createChatStore(
     // ---- Loading ---------------------------------------------------------------------------------------------------------------------
     /**
      * The summaries of every chat, and the full copy of the one to show first: one list call and one chat call, however many chats
-     * there are. Resolves with the id of the chat to open once the list is in; that chat's copy is already being read.
+     * there are. Resolves with the id of the chat to open once the list is in; that chat's copy is already being read. With no
+     * chats one is made first, unless `createIfEmpty` is false: then it resolves with "".
      */
-    boot(): Promise<string> {
+    boot({ createIfEmpty = true }: { createIfEmpty?: boolean } = {}): Promise<string> {
       const generation = ++bootGeneration;
       latestBootGeneration = generation;
       const current: Promise<string> = (async () => {
@@ -442,7 +443,7 @@ export function createChatStore(
         if (generation !== bootGeneration)
           return latestBootGeneration > generation ? latestBoot! : (order[0] ?? "");
         let created: Chat | undefined;
-        if (!rows.length) {
+        if (!rows.length && createIfEmpty) {
           creatingChat ??= api.createChat();
           const creation = creatingChat;
           try {
@@ -477,7 +478,8 @@ export function createChatStore(
           copyAt.set(created.id, ++copyClock);
           setLoaded(created.id, created, true);
         }
-        const active = rows[0].id;
+        const active = rows[0]?.id;
+        if (!active) return "";
         // Pinned from the start: the copy that arrives is the one on screen.
         pinned.add(active);
         loadChat(active).catch(() => {});

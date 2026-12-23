@@ -501,47 +501,103 @@ test("the app starts with one call for the list of every chat and one for the ch
   assert.ok(sidebarRow(page, "a") && sidebarRow(page, "b"));
 });
 
-test("the installed app opens required Marketplace setup without remounting its chats", async () => {
-  more = {
-    marketplace: {
-      readiness: async () => ({
-        modelsConnected: false,
-        contextReady: false,
-        requiredReady: false,
-      }),
-      list: async () => ({
-        revision: 1,
-        lineages: [],
-        packs: [],
-        updates: [],
-        activity: [],
-        retained: [],
-        rollbackAvailable: false,
-      }),
-      refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
-      intent: async () => null,
-    },
-  };
+const emptyMarketplace = (extra = {}) => ({
+  readiness: async () => ({ modelsConnected: false, contextReady: false, requiredReady: false }),
+  list: async () => ({
+    revision: 1,
+    lineages: [],
+    packs: [],
+    updates: [],
+    activity: [],
+    retained: [],
+    rollbackAvailable: false,
+  }),
+  refresh: async () => ({ catalog: [], indexError: null, updates: [] }),
+  intent: async () => null,
+  ...extra,
+});
+const dialogTitles = () =>
+  [...dom.document.querySelectorAll('[data-slot="dialog-title"]')].map((item) => item.textContent);
+const setupPage = (page) => onShow(page, "[data-setup-page]");
+const labelled = (page, name) =>
+  [...page.querySelectorAll("button")].find((item) => item.textContent.trim() === name);
+/** An engine that makes a chat when asked, and says that it was asked. */
+const creating = () => ({
+  createChat: async () => {
+    engine.calls.push("create");
+    return {
+      ...row("new", { title: "New Chat" }),
+      messages: [],
+      queuedMessages: [],
+      draftAttachments: [],
+      brief: "",
+    };
+  },
+});
+
+test("existing chats with setup incomplete: no dialog and no setup page at launch", async () => {
+  more = { marketplace: emptyMarketplace() };
   const page = await start();
-  const popups = () => [...dom.document.querySelectorAll('[data-slot="dialog-content"]')];
-  const setup = popups().find(
-    (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
-  );
-  assert.ok(Boolean(setup));
-  assert.match(setup.textContent, /Connect a provider/);
-  const buttons = [...setup.querySelectorAll("button")];
-  assert.equal(buttons.find((button) => button.textContent === "Start Chatting").disabled, true);
-  const composer = page.querySelector("textarea");
-  await dom.click(buttons.find((button) => button.textContent === "Open Chats"));
-  await dom.settle();
-  assert.equal(
-    popups().some(
-      (item) => item.querySelector('[data-slot="dialog-title"]')?.textContent === "Marketplace",
-    ),
-    false,
-  );
+  assert.deepEqual(dialogTitles(), []);
+  assert.equal(setupPage(page), null);
   assert.equal(title(page), "Chat c");
-  assert.equal(page.querySelector("textarea"), composer);
+  assert.ok(page.querySelector("textarea"));
+});
+
+test("an empty profile shows the setup steps and makes no chat", async () => {
+  more = { ...creating(), marketplace: emptyMarketplace() };
+  const page = await start([]);
+  assert.ok(!engine.calls.includes("create"));
+  assert.match(setupPage(page).textContent, /Get ready to chat/);
+  assert.match(setupPage(page).textContent, /Install a provider first\./);
+  assert.equal(labelled(setupPage(page), "New Chat").disabled, true);
+  assert.deepEqual(dialogTitles(), []);
+  assert.equal(title(page), "");
+  assert.ok(labelled(page, "Set Up JAI"));
+});
+
+test("with no chat, New Chat makes exactly one and the setup page goes", async () => {
+  more = creating();
+  const page = await start([]);
+  assert.match(setupPage(page).textContent, /Ready to chat/);
+  await dom.click(labelled(setupPage(page), "New Chat"));
+  await dom.settle(30);
+  assert.deepEqual(
+    engine.calls.filter((call) => call === "create"),
+    ["create"],
+  );
+  assert.equal(setupPage(page), null);
+  assert.equal(title(page), "New Chat");
+  assert.equal(labelled(page, "Set Up JAI"), undefined);
+  assert.equal(dom.document.activeElement, composer(page), "ready to type in");
+});
+
+test("deleting the last chat shows the setup page, and undo reopens the chat", async () => {
+  more = creating();
+  const page = await start(["c"]);
+  await deleteFromMenu(page, "c");
+  assert.ok(!engine.calls.includes("create"));
+  assert.ok(setupPage(page));
+  await dom.click(labelled(toast(page), "Undo"));
+  await dom.settle(30);
+  await restored("c");
+  assert.equal(setupPage(page), null);
+  assert.equal(title(page), "Chat c");
+});
+
+test("a Marketplace link opens the Plugins dialog", async () => {
+  let link = { requestId: "link-1", kind: "plugin", id: "jai/web" };
+  more = {
+    marketplace: emptyMarketplace({
+      intent: async () => link,
+      intentClosed: async () => {
+        link = null;
+      },
+    }),
+  };
+  await start();
+  assert.deepEqual(dialogTitles(), ["Plugins"]);
+  assert.match(dom.document.body.textContent, /Opened from Marketplace/);
 });
 
 test("installed Planner and Router choices disappear immediately on off/revocation and leave the chat mounted", async () => {

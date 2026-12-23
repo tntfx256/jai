@@ -305,6 +305,7 @@ try {
   await button("Install", { top: true });
   await until(() => installed("jai/openrouter"), current.child);
   assert.equal((await readiness()).modelsConnected, false);
+  await button("Installed", { top: true });
   await waitBody("Connect");
   await button("Connect", { row: "OpenRouter" });
   await waitBody("Connect OpenRouter");
@@ -324,6 +325,7 @@ try {
     /Context plugin/,
   );
   record("Actual signed provider setup starts disconnected and stores a synthetic key");
+  await button("Marketplace", { top: true });
   await waitBody("Starter Pack");
   await button("Review Pack", { row: "Starter Pack" });
   await waitBody("Changes to your setup");
@@ -347,9 +349,9 @@ try {
     return state.lineages.length === 13 && state.lineages.every((item) => item.status === "ready");
   }, current.child);
   await screenshot("05-ready-to-chat");
-  await button("Start Chatting", { top: true });
+  await button("Close", { top: true });
   record(
-    "Starter and Pro installed via the real wizard and all required capabilities reported ready",
+    "Starter and Pro installed via the real Plugins dialog and all required capabilities reported ready",
   );
   await turn(chat, route.id, "synthetic streaming reply");
   await turn(chat, "automatic", "Pro automatic Router reply");

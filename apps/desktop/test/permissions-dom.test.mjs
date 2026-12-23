@@ -729,7 +729,7 @@ function dialogApi(f) {
 const navNames = () =>
   [...doc.querySelectorAll(".settings-nav button")].map((b) => b.textContent.trim());
 
-test("Permissions is the last of seven sections, after Prompt (Appearance is first, Accounts second), and opens its own surface", async () => {
+test("Permissions is the last of five sections, after Prompt (Appearance is first, Accounts second), and opens its own surface", async () => {
   const f = fake();
   const view = await dom.mount(
     h(SettingsDialog, {
@@ -737,19 +737,11 @@ test("Permissions is the last of seven sections, after Prompt (Appearance is fir
       onClose() {},
       api: dialogApi(f),
       preview: true,
-      initialSection: "providers",
+      initialSection: "appearance",
     }),
   );
   await settle(20);
-  assert.deepEqual(navNames(), [
-    "Appearance",
-    "Accounts",
-    "Providers",
-    "Automatic",
-    "Plugins",
-    "Prompt",
-    "Permissions",
-  ]);
+  assert.deepEqual(navNames(), ["Appearance", "Accounts", "Automatic", "Prompt", "Permissions"]);
   assert.equal(f.count("status"), 0, "the section is not read until it is opened");
   await click(
     [...doc.querySelectorAll(".settings-nav button")].find(

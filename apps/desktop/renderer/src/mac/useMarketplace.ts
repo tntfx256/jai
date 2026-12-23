@@ -59,15 +59,20 @@ function keepFocus(ids: string[]) {
   const held = document.activeElement;
   if (held && held !== document.body && held.getAttribute("data-slot") !== "dialog-content") return;
   const rows = ids.map((id) => `[data-row="${CSS.escape(id)}"] button:not(:disabled)`);
+  // Inside the dialog on top, if there is one: the same rows can also be on the page behind it.
+  const scope =
+    [...document.querySelectorAll('[data-slot="dialog-content"]:not([data-closed])')].at(-1) ??
+    document;
   for (const selector of [...rows, "[data-market-heading]"]) {
-    const target = document.querySelector<HTMLElement>(selector);
+    const target = scope.querySelector<HTMLElement>(selector);
     if (target) return target.focus();
   }
 }
 export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () => void) {
   const [enabled, setEnabled] = React.useState(cleanRenderer);
   const [readiness, setReadiness] = React.useState<MarketplaceReadiness | null>(null);
-  const [setupOpen, setSetupOpen] = React.useState(false);
+  // True once readiness has answered, either way: before that the setup page would guess.
+  const [settled, setSettled] = React.useState(() => !api || typeof api.readiness !== "function");
   const [installed, setInstalled] = React.useState(empty);
   const [catalog, setCatalog] = React.useState<ListedEntry[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -136,10 +141,11 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         if (!live) return;
         setEnabled(true);
         setReadiness(ready);
-        if (!ready.requiredReady) setSetupOpen(true);
+        setSettled(true);
         void refreshCatalog();
       })
       .catch((error: unknown) => {
+        if (live) setSettled(true);
         if (
           !live ||
           (error instanceof Error &&
@@ -148,7 +154,6 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
           return;
         setEnabled(true);
         setInstalledError(true);
-        setSetupOpen(true);
         void refreshCatalog();
       });
     return () => {
@@ -173,7 +178,6 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
         const next = await api.intent();
         if (live && next) {
           setIntent(next);
-          setSetupOpen(true);
         }
       } catch {
       } finally {
@@ -385,8 +389,7 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     api,
     enabled,
     readiness,
-    setupOpen,
-    setSetupOpen,
+    settled,
     installed,
     catalog,
     loading,

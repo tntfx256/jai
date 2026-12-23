@@ -100,6 +100,7 @@ type Props = {
   active: string;
   onSelect: (id: string) => void;
   onNew: (title: string, placement?: ChatPlacement) => Promise<string> | string;
+  onPlugins?: (trigger: HTMLElement | null) => void;
   onSettings: (trigger: HTMLElement | null) => void;
   revision?: number;
   creation: CreationKind | null;
@@ -594,6 +595,7 @@ export function ChatSidebar({
   active,
   onSelect,
   onNew,
+  onPlugins,
   onSettings,
   statusFor,
   revision,
@@ -1036,7 +1038,9 @@ export function ChatSidebar({
           <i />
         </div>
         {onToggleSidebar && <SidebarToggle open onToggle={onToggleSidebar} />}
-        {menu ?? <JaiMenu onCreate={onCreationChange} onSettings={onSettings} />}
+        {menu ?? (
+          <JaiMenu onCreate={onCreationChange} onPlugins={onPlugins} onSettings={onSettings} />
+        )}
       </div>
       {top}
       <CreationDialog

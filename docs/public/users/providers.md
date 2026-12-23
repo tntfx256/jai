@@ -1,18 +1,18 @@
 # Provider availability
 
-Install providers from **Marketplace**. In the installed-plugin desktop, **Settings > Providers** lists the ones you installed, where you connect and manage them; **Browse** there opens the Marketplace. The public Marketplace is not released yet. The sections on native integrations and account setup are for advanced users.
+Providers are plugins. Open the **JAI** menu, **Plugins…**: install them on the **Marketplace** tab, then connect and manage them on the **Installed** tab. The public Marketplace is not released yet. The sections on native integrations and account setup are for advanced users.
 
 JAI connects your own accounts or API keys. It does not sell model usage, include provider accounts or bundle OAuth client credentials. Requests, attachments and tool results may be sent to the selected model provider. Read its privacy and pricing terms before connecting an account.
 
 ## Models
 
-| Provider | Installed-plugin desktop | Phone development source |
-| --- | --- | --- |
-| ChatGPT | Install ChatGPT from Marketplace, then sign in with an eligible ChatGPT account. Background requests require a separate session-specific grant, which can be revoked. | Interactive account requests only. |
-| OpenRouter | Install the provider from Marketplace, then add your own API key. Requests may be billed by OpenRouter. | Your own API key. |
-| OrcaRouter | Install the provider from Marketplace, then add your own API key. Requests may be billed by OrcaRouter. | Your own API key. |
-| Claude Code | Local developer adapter only; public listing pending compliance review. | Unavailable. |
-| Antigravity | Local developer adapter only; public listing pending compliance review. | Unavailable. |
+| Provider    | Installed-plugin desktop                                                                                                                                              | Phone development source           |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| ChatGPT     | Install ChatGPT from Marketplace, then sign in with an eligible ChatGPT account. Background requests require a separate session-specific grant, which can be revoked. | Interactive account requests only. |
+| OpenRouter  | Install the provider from Marketplace, then add your own API key. Requests may be billed by OpenRouter.                                                               | Your own API key.                  |
+| OrcaRouter  | Install the provider from Marketplace, then add your own API key. Requests may be billed by OrcaRouter.                                                               | Your own API key.                  |
+| Claude Code | Local developer adapter only; public listing pending compliance review.                                                                                               | Unavailable.                       |
+| Antigravity | Local developer adapter only; public listing pending compliance review.                                                                                               | Unavailable.                       |
 
 Externally triggered email runs cannot use ChatGPT plan requests, including through agent descendants and retries. Background work does not automatically fall back to a billed key when a plan route is unavailable. See [privacy](../../../PRIVACY.md) for the data flow and [development](../developers/development.md) for local setup and test fixtures. Provider access depends on account eligibility and applicable conditions. See [Sign in with ChatGPT Terms](https://openai.com/policies/sign-in-with-chatgpt-terms/), [OpenRouter Terms](https://openrouter.ai/terms) and [OrcaRouter](https://www.orcarouter.ai/).
 

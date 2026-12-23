@@ -4,18 +4,13 @@ import {
   KeyRound,
   LogIn,
   Monitor,
-  Plug2,
   Plus,
-  Puzzle,
   ScrollText,
-  RefreshCw,
   ShieldCheck,
   Shuffle,
   Trash2,
 } from "lucide-react";
-import { MarketplacePanel } from "./Marketplace";
 import { useInstalledCapabilities } from "./InstalledCapabilities";
-import type { MarketplaceController } from "./useMarketplace";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
 import { Button } from "@jai/ui/components/ui/button";
 import {
@@ -43,7 +38,6 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from "@jai/ui/components/ui/sidebar";
-import { TooltipProvider } from "@jai/ui/components/ui/tooltip";
 import { ModelSelect, modelLabel } from "./ModelSelect";
 import {
   PermissionsSettings,
@@ -85,15 +79,7 @@ import { InstructionsRow, type InstructionsRowState } from "./Instructions";
 import { IconAction } from "./IconAction";
 import { KeyEditor } from "./KeyEditor";
 import { SwitchToolQuestion, ToolPluginRow, type ToolPluginView } from "./ToolPlugins";
-import {
-  NoPluginMatch,
-  PluginGroup,
-  PluginNotice,
-  PluginSearchField,
-  PluginsPaneProvider,
-  usePluginsPaneState,
-  type PluginsPaneInitial,
-} from "./PluginsPane";
+import { NoPluginMatch, PluginGroup, PluginNotice } from "./PluginsPane";
 import { AccountsSettings, accountsAccess } from "./Accounts";
 import { cleanIpcErrorMessage } from "./attachmentHelpers";
 
@@ -115,14 +101,7 @@ export type ProviderStatus = {
   keepsCliSignIn?: boolean;
 };
 
-export type SettingsSection =
-  | "appearance"
-  | "accounts"
-  | "providers"
-  | "automatic"
-  | "plugins"
-  | "prompt"
-  | "permissions";
+export type SettingsSection = "appearance" | "accounts" | "automatic" | "prompt" | "permissions";
 
 export type AppSettings = {
   automaticQuick: string | null;
@@ -565,7 +544,7 @@ function AutomaticSettings({
 }
 
 /** Settings > Plugins: the Instructions choice, read each time the section opens. A change applies from each chat's next message. */
-function PluginsSettings({ api }: { api: ProviderSettingsAPI }) {
+export function PluginsSettings({ api }: { api: ProviderSettingsAPI }) {
   const [status, setStatus] = React.useState<InstructionsStatus>();
   const [error, setError] = React.useState("");
   React.useEffect(() => {
@@ -972,7 +951,7 @@ function LoggerSettings({ api }: { api: ProviderSettingsAPI }) {
   );
 }
 
-function ProviderCard({
+export function ProviderCard({
   id,
   providers,
   api,
@@ -1417,55 +1396,8 @@ function ToolPluginSettings({ api }: { api: ProviderSettingsAPI }) {
   );
 }
 
-export function SettingsDialog({
-  open,
-  onClose,
-  api,
-  onProvidersChanged,
-  onAutomaticChanged,
-  finalFocus,
-  container,
-  preview = false,
-  simulated = false,
-  initialSection,
-  working,
-  initialPlugins,
-  marketplace,
-}: {
-  open: boolean;
-  onClose: () => void;
-  api: ProviderSettingsAPI;
-  onProvidersChanged?: () => void;
-  onAutomaticChanged?: (settings: AppSettings) => void;
-  finalFocus?: React.RefObject<HTMLElement | null>;
-  container?: HTMLElement | null;
-  preview?: boolean;
-  simulated?: boolean;
-  /** The section the dialog opens on; left out, the one it was on, and Appearance, the first, the first time. */
-  initialSection?: SettingsSection;
-  /** The chats and agents at work, which reopening JAI (Permissions) would stop; asked only when that is asked about. */
-  working?: () => Working;
-  /** Design boards only: Plugins with a search typed and rows opened, as if the person had. */
-  initialPlugins?: PluginsPaneInitial;
-  marketplace?: MarketplaceController;
-}) {
-  const [section, setSection] = React.useState<SettingsSection>(initialSection ?? "appearance");
-  const capabilities = useInstalledCapabilities();
-  React.useEffect(() => {
-    if (!capabilities.router && section === "automatic") setSection("plugins");
-  }, [capabilities.router, section]);
-  React.useEffect(() => {
-    if (open && initialSection) setSection(initialSection);
-  }, [open, initialSection]);
-  // Plugins' search and the rows the person opened live here, not in the pane: they stay while Settings is open, whichever section
-  // is shown, and are dropped when it closes. Nothing is saved.
-  const plugins = usePluginsPaneState(initialPlugins);
-  const { reset: resetPlugins, query: pluginQuery, setQuery: setPluginQuery } = plugins;
-  React.useEffect(() => {
-    if (!open) resetPlugins();
-  }, [open, resetPlugins]);
-  const searchRef = React.useRef<HTMLInputElement>(null);
-  const navRef = React.useRef<HTMLElement>(null);
+/** Every provider's status, read while `reading`: the plugins dialog's cards, without the Marketplace. */
+export function useProviderStatuses(api: ProviderSettingsAPI, reading: boolean) {
   const [statuses, setStatuses] = React.useState(initialStatuses);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -1497,227 +1429,168 @@ export function SettingsDialog({
     }
   }, [api]);
   React.useEffect(() => {
-    if (open && !marketplace) void refresh();
-  }, [open, refresh, Boolean(marketplace)]);
+    if (reading) void refresh();
+  }, [reading, refresh]);
+  return {
+    statuses: { ids: Object.keys(labels) as ProviderId[], all: statuses },
+    loading,
+    error,
+    refresh,
+  };
+}
+
+export function SettingsDialog({
+  open,
+  onClose,
+  api,
+  onAutomaticChanged,
+  finalFocus,
+  container,
+  preview = false,
+  simulated = false,
+  initialSection,
+  working,
+}: {
+  open: boolean;
+  onClose: () => void;
+  api: ProviderSettingsAPI;
+  onAutomaticChanged?: (settings: AppSettings) => void;
+  finalFocus?: React.RefObject<HTMLElement | null>;
+  container?: HTMLElement | null;
+  preview?: boolean;
+  simulated?: boolean;
+  /** The section the dialog opens on; left out, the one it was on, and Appearance, the first, the first time. */
+  initialSection?: SettingsSection;
+  /** The chats and agents at work, which reopening JAI (Permissions) would stop; asked only when that is asked about. */
+  working?: () => Working;
+}) {
+  const [section, setSection] = React.useState<SettingsSection>(initialSection ?? "appearance");
+  const capabilities = useInstalledCapabilities();
+  React.useEffect(() => {
+    if (!capabilities.router && section === "automatic") setSection("appearance");
+  }, [capabilities.router, section]);
+  React.useEffect(() => {
+    if (open && initialSection) setSection(initialSection);
+  }, [open, initialSection]);
 
   return (
-    <PluginsPaneProvider value={plugins}>
-      <Dialog
-        open={open}
-        onOpenChange={(next, details) => {
-          if (next) return;
-          // Escape clears Plugins' search first; a second Escape closes Settings.
-          if (details.reason === "escape-key" && section === "plugins" && pluginQuery) {
-            details.cancel();
-            setPluginQuery("");
-            return;
-          }
-          onClose();
-        }}
-        modal={!preview}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      modal={!preview}
+    >
+      <DialogContent
+        container={container}
+        finalFocus={preview ? false : finalFocus}
+        initialFocus={preview ? false : undefined}
+        className="settings-window app-settings-window settings-sized flex flex-col gap-0 overflow-hidden p-0"
+        aria-describedby={undefined}
       >
-        <DialogContent
-          container={container}
-          finalFocus={preview ? false : finalFocus}
-          // Opening Settings doesn't focus the search, the first thing in the dialog to take focus: the first section stays what it was.
-          initialFocus={
-            preview
-              ? false
-              : () =>
-                  section === "plugins" ? (navRef.current?.querySelector("button") ?? true) : true
-          }
-          className="settings-window app-settings-window settings-sized flex flex-col gap-0 overflow-hidden p-0"
-          aria-describedby={undefined}
-          onKeyDown={(event) => {
-            // ⌘F finds in the pane that has a search; the app has no other ⌘F.
-            if (
-              section === "plugins" &&
-              event.metaKey &&
-              !event.ctrlKey &&
-              !event.altKey &&
-              event.key.toLowerCase() === "f"
-            ) {
-              event.preventDefault();
-              searchRef.current?.focus();
-              searchRef.current?.select();
+        <DialogHeader className="settings-toolbar">
+          <DialogTitle>Settings</DialogTitle>
+        </DialogHeader>
+        <SidebarProvider className="settings-layout">
+          <nav className="settings-nav" aria-label="Settings sections">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  aria-current={section === "appearance" ? "page" : undefined}
+                  isActive={section === "appearance"}
+                  onClick={() => setSection("appearance")}
+                >
+                  <Monitor aria-hidden="true" />
+                  <span>Appearance</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  aria-current={section === "accounts" ? "page" : undefined}
+                  isActive={section === "accounts"}
+                  onClick={() => setSection("accounts")}
+                >
+                  <CircleUserRound aria-hidden="true" />
+                  <span>Accounts</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {capabilities.router && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    aria-current={section === "automatic" ? "page" : undefined}
+                    isActive={section === "automatic"}
+                    onClick={() => setSection("automatic")}
+                  >
+                    <Shuffle aria-hidden="true" />
+                    <span>Automatic</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  aria-current={section === "prompt" ? "page" : undefined}
+                  isActive={section === "prompt"}
+                  onClick={() => setSection("prompt")}
+                >
+                  <ScrollText aria-hidden="true" />
+                  <span>Prompt</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  aria-current={section === "permissions" ? "page" : undefined}
+                  isActive={section === "permissions"}
+                  onClick={() => setSection("permissions")}
+                >
+                  <ShieldCheck aria-hidden="true" />
+                  <span>Permissions</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </nav>
+          <section
+            className="settings-surface"
+            aria-label={
+              section === "accounts"
+                ? "Accounts"
+                : section === "automatic"
+                  ? "Automatic"
+                  : section === "prompt"
+                    ? "Prompt"
+                    : section === "permissions"
+                      ? "Permissions"
+                      : "Appearance"
             }
-          }}
-        >
-          <DialogHeader className="settings-toolbar">
-            <DialogTitle>Settings</DialogTitle>
-            {section === "plugins" && !marketplace && <PluginSearchField inputRef={searchRef} />}
-            {section === "providers" && !marketplace && (
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                title="Refresh status"
-                aria-label="Refresh provider status"
-                disabled={loading}
-                onClick={() => void refresh().then(() => onProvidersChanged?.())}
-              >
-                <RefreshCw aria-hidden="true" />
-              </Button>
-            )}
-          </DialogHeader>
-          <SidebarProvider className="settings-layout">
-            <nav ref={navRef} className="settings-nav" aria-label="Settings sections">
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "appearance" ? "page" : undefined}
-                    isActive={section === "appearance"}
-                    onClick={() => setSection("appearance")}
-                  >
-                    <Monitor aria-hidden="true" />
-                    <span>Appearance</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "accounts" ? "page" : undefined}
-                    isActive={section === "accounts"}
-                    onClick={() => setSection("accounts")}
-                  >
-                    <CircleUserRound aria-hidden="true" />
-                    <span>Accounts</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "providers" ? "page" : undefined}
-                    isActive={section === "providers"}
-                    onClick={() => setSection("providers")}
-                  >
-                    <Plug2 aria-hidden="true" />
-                    <span>Providers</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                {capabilities.router && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      aria-current={section === "automatic" ? "page" : undefined}
-                      isActive={section === "automatic"}
-                      onClick={() => setSection("automatic")}
-                    >
-                      <Shuffle aria-hidden="true" />
-                      <span>Automatic</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "plugins" ? "page" : undefined}
-                    isActive={section === "plugins"}
-                    onClick={() => setSection("plugins")}
-                  >
-                    <Puzzle aria-hidden="true" />
-                    <span>Plugins</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "prompt" ? "page" : undefined}
-                    isActive={section === "prompt"}
-                    onClick={() => setSection("prompt")}
-                  >
-                    <ScrollText aria-hidden="true" />
-                    <span>Prompt</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    aria-current={section === "permissions" ? "page" : undefined}
-                    isActive={section === "permissions"}
-                    onClick={() => setSection("permissions")}
-                  >
-                    <ShieldCheck aria-hidden="true" />
-                    <span>Permissions</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </nav>
-            <section
-              className="settings-surface"
-              aria-label={
-                section === "providers"
-                  ? "Providers"
-                  : section === "accounts"
-                    ? "Accounts"
-                    : section === "automatic"
-                      ? "Automatic"
-                      : section === "plugins"
-                        ? "Plugins"
-                        : section === "prompt"
-                          ? "Prompt"
-                          : section === "permissions"
-                            ? "Permissions"
-                            : "Appearance"
-              }
-            >
-              <div className="settings-pane">
-                {marketplace && (section === "providers" || section === "plugins") ? (
-                  open ? (
-                    // One panel serves both sections, so the tab that Browse picks is kept across the change. Do not key it.
-                    <MarketplacePanel
-                      market={marketplace}
-                      providersOnly={section === "providers"}
-                      onBrowse={() => setSection("plugins")}
-                    />
-                  ) : null
-                ) : section === "providers" ? (
-                  <TooltipProvider delay={300}>
-                    {error && (
-                      <p role="alert" className="py-1 text-sm text-destructive">
-                        {error}
-                      </p>
-                    )}
-                    {(Object.keys(labels) as ProviderId[]).map((id) => (
-                      <ProviderCard
-                        key={id}
-                        id={id}
-                        providers={statuses.filter((provider) => provider.id === id)}
-                        api={api}
-                        onChange={async () => {
-                          onProvidersChanged?.();
-                          await refresh();
-                        }}
-                      />
-                    ))}
-                  </TooltipProvider>
-                ) : section === "accounts" ? (
-                  // Mounted only while Settings is open: Gmail's status is read each time it opens.
-                  open ? (
-                    <AccountsSettings api={accountsAccess(api)} />
-                  ) : null
-                ) : section === "automatic" ? (
-                  <AutomaticSettings api={api} onChange={onAutomaticChanged} />
-                ) : section === "plugins" ? (
-                  // Mounted only while Settings is open, so the instructions and AGENTS.md are read again each time it opens.
-                  open ? (
-                    <PluginsSettings api={api} />
-                  ) : null
-                ) : section === "prompt" ? (
-                  // Mounted only while Settings is open: the values are read then, and what was typed is saved as it closes.
-                  open ? (
-                    <PromptSection api={api} />
-                  ) : null
-                ) : section === "permissions" ? (
-                  // Mounted only while Settings is open: its statuses are read when it opens and when the window comes back to the front.
-                  open ? (
-                    <PermissionsSettings
-                      api={api.permissions}
-                      working={working}
-                      schedules={scheduleAccess(api)}
-                    />
-                  ) : null
-                ) : (
-                  <AppearanceSettings preview={simulated} api={api} />
-                )}
-              </div>
-            </section>
-          </SidebarProvider>
-        </DialogContent>
-      </Dialog>
-    </PluginsPaneProvider>
+          >
+            <div className="settings-pane">
+              {section === "accounts" ? (
+                // Mounted only while Settings is open: Gmail's status is read each time it opens.
+                open ? (
+                  <AccountsSettings api={accountsAccess(api)} />
+                ) : null
+              ) : section === "automatic" ? (
+                <AutomaticSettings api={api} onChange={onAutomaticChanged} />
+              ) : section === "prompt" ? (
+                // Mounted only while Settings is open: the values are read then, and what was typed is saved as it closes.
+                open ? (
+                  <PromptSection api={api} />
+                ) : null
+              ) : section === "permissions" ? (
+                // Mounted only while Settings is open: its statuses are read when it opens and when the window comes back to the front.
+                open ? (
+                  <PermissionsSettings
+                    api={api.permissions}
+                    working={working}
+                    schedules={scheduleAccess(api)}
+                  />
+                ) : null
+              ) : (
+                <AppearanceSettings preview={simulated} api={api} />
+              )}
+            </div>
+          </section>
+        </SidebarProvider>
+      </DialogContent>
+    </Dialog>
   );
 }

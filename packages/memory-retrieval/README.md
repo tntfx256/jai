@@ -8,7 +8,7 @@ The core ranks by distinct query-word matches (ignoring common English words whe
 
 ## JAI adapter
 
-The installed desktop uses `federatedSearch` alongside the selected Memory slot's local search. In Settings › Plugins, open Memory and choose its search and read sources. The source list comes from the capabilities of the active installed tools. Every source and operation starts disabled. Search permission allows sending the query to the source. Read permission allows fetching a matching result using a short-lived broker reference. The public Web source requires a configured Tavily key.
+The installed desktop uses `federatedSearch` alongside the selected Memory slot's local search. In the Plugins dialog, open Memory and choose its search and read sources. The source list comes from the capabilities of the active installed tools. Every source and operation starts disabled. Search permission allows sending the query to the source. Read permission allows fetching a matching result using a short-lived broker reference. The public Web source requires a configured Tavily key.
 
 Grants are tied to the exact installed Memory and source artifacts in the local profile. They survive restart and are removed on explicit revocation or withdrawal of an artifact. A source's key change invalidates its existing access revisions. The broker owns all dispatch, access checks and cancellation. The neutral retrieval package never calls a provider directly.
 

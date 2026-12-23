@@ -31,11 +31,21 @@ export function Row({
     </div>
   );
 }
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  /** Right of the title. */
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Card className="gap-0 py-0">
-      <CardHeader className="gap-0 px-3 pt-3 pb-0">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 pt-3 pb-0">
         <CardTitle className="text-[15px] font-semibold">{title}</CardTitle>
+        {aside}
       </CardHeader>
       <CardContent className="divide-y divide-border px-3 py-1">{children}</CardContent>
     </Card>

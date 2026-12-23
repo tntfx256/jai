@@ -7,7 +7,7 @@ import { load } from "./fixtures/renderer-load.mjs";
 
 // Settings > Providers as a person uses it: the real Settings dialog in a DOM over a fake of the main process's accounts. Every account, on
 // every subscription, has one Remove (a trash can) and one confirmation; only its sentence says what happens to the sign-in.
-const { SettingsDialog } = await load("SettingsDialog");
+const { PluginsDialog } = await load("PluginsDialog");
 await stopEsbuild();
 after(() => dom.close());
 afterEach(() => dom.document.body.replaceChildren());
@@ -39,12 +39,12 @@ const confirm = () => doc.querySelector('[data-slot="alert-dialog-footer"] butto
 const names = () => [...doc.querySelectorAll(".provider-account-name")].map((n) => n.textContent);
 const open = async (f) => {
   const view = await dom.mount(
-    React.createElement(SettingsDialog, {
+    React.createElement(PluginsDialog, {
       open: true,
       onClose() {},
       api: f.api,
       preview: true,
-      initialSection: "providers",
+      initialView: "providers",
     }),
   );
   await settle(20);
