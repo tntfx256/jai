@@ -48,7 +48,7 @@ The optional Logger saves prompts, tool results and provider traffic. Secrets ar
 
 ## Delete everything
 
-1. Sign out of accounts in **Settings**, and remove provider keys in **Plugins…**.
+1. Sign out of Google and Microsoft accounts in **Settings**. In **Plugins…**, sign out of providers and remove their keys.
 2. Quit JAI.
 3. Move the profile folder to the Trash.
 

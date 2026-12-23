@@ -768,3 +768,22 @@ test("the Plugins dialog makes an installed Context the one in use", async (t) =
   assert.equal(chosen, true);
   assert.equal(Boolean(button("Use Context")), false);
 });
+
+test("the Plugins dialog says when Context could not be selected", async (t) => {
+  const f = fixture({ initial: ["jai/openrouter", "jai/context"], connected: true });
+  const readiness = f.api.readiness;
+  f.api.readiness = async () => ({
+    ...(await readiness()),
+    contextReady: false,
+    requiredReady: false,
+  });
+  f.api.choice = async () => {
+    throw new Error("secret text");
+  };
+  const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Use Context");
+  assert.ok(doc.querySelector('[role="alert"]').textContent.includes("Couldn’t select Context."));
+  assert.equal(doc.body.textContent.includes("secret text"), false);
+});

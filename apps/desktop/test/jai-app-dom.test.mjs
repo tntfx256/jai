@@ -569,6 +569,7 @@ test("with no chat, New Chat makes exactly one and the setup page goes", async (
   assert.equal(setupPage(page), null);
   assert.equal(title(page), "New Chat");
   assert.equal(labelled(page, "Set Up JAI"), undefined);
+  assert.equal(dom.document.activeElement, composer(page), "ready to type in");
 });
 
 test("deleting the last chat shows the setup page, and undo reopens the chat", async () => {

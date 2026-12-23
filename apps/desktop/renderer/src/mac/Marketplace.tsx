@@ -61,6 +61,7 @@ export function useContextChoice(market: MarketplaceController) {
         revision: market.readiness?.settingsRevision,
       })
       .then(market.refreshInstalled)
+      .then(market.restoreFocus)
       .catch(() => setError(true))
       .finally(() => setBusy(false));
   };
@@ -770,6 +771,11 @@ export function MarketplacePanel({
         </div>
       )}
       <CatalogNotices market={market} />
+      {context.error && (
+        <p role="alert" className="text-sm text-destructive">
+          Couldn’t select Context. Refresh and try again.
+        </p>
+      )}
       {market.intent && (
         <Group title="Opened from Marketplace">
           <Row title={market.intent.id} description="Review the exact package before installation.">

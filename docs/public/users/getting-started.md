@@ -17,7 +17,7 @@ The first run downloads Electron, so you need a network connection.
 
 ## 2. Set up the empty app
 
-A new installation has no plugins, accounts or chats. It opens on **Set up JAI**, which lists what a simple chat needs:
+A new installation has no plugins, accounts or chats. It opens on **Get ready to chat**, which lists what a simple chat needs:
 
 1. Install a **provider**: ChatGPT, OpenRouter or OrcaRouter.
 2. Press **Connect** on it to sign in or paste your API key.

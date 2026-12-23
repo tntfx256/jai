@@ -1055,8 +1055,16 @@ export function JaiApp() {
     setRevision((value) => value + 1);
     return next.id;
   };
-  const startChat = () =>
-    void newChat("").catch((e) => setError(String((e as Error).message || e)));
+  const starting = React.useRef(false);
+  // The setup page's New Chat: one chat however often it is pressed, ready to type in.
+  const startChat = () => {
+    if (starting.current) return;
+    starting.current = true;
+    void newChat("")
+      .then(focusMessageField)
+      .catch((e) => setError(String((e as Error).message || e)))
+      .finally(() => (starting.current = false));
+  };
   /** A chat from Schedules: a run's (not in the list, so it is read first), or the chat whose agent made a schedule. */
   // A schedule's own chat in the inspector beside its page (docs/design/schedule-chat.md): open by default, the choice kept.
   const [scheduleChatOpen, setScheduleChatOpenState] = React.useState(() => {
@@ -1274,7 +1282,13 @@ export function JaiApp() {
   }, []);
   // No chat of the person's own: the setup page is what the main area has.
   const noChat = chatsRead && !summaries.some((row) => !row.scheduleId && !row.planner);
-  const onSetup = noChat && !picked && !schedulesView && !plannerOpen && marketplace.settled;
+  // The installed app is known from the start, so its page can say it is still checking.
+  const onSetup =
+    noChat &&
+    !picked &&
+    !schedulesView &&
+    !plannerOpen &&
+    (marketplace.settled || marketplace.enabled);
   // A chat that came from elsewhere while nothing was on show is opened: the setup page is only for no chat.
   React.useEffect(() => {
     if (chatsRead && !noChat && !picked) setActive(chatStore.fallbackChat() ?? "");

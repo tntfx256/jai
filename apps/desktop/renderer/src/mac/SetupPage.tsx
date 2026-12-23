@@ -388,7 +388,15 @@ export function SetupPage({
         />
       )}
       {connection && (
-        <ProviderConnection plugin={connection} market={market} onClose={() => setConnect(null)} />
+        <ProviderConnection
+          plugin={connection}
+          market={market}
+          onClose={() => {
+            setConnect(null);
+            // A connected provider's Connect button goes with its step: focus must not be left on the page's body.
+            market.restoreFocus();
+          }}
+        />
       )}
     </Page>
   );

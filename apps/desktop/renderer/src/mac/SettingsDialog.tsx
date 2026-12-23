@@ -1472,7 +1472,6 @@ export function SettingsDialog({
   React.useEffect(() => {
     if (open && initialSection) setSection(initialSection);
   }, [open, initialSection]);
-  const navRef = React.useRef<HTMLElement>(null);
 
   return (
     <Dialog
@@ -1493,7 +1492,7 @@ export function SettingsDialog({
           <DialogTitle>Settings</DialogTitle>
         </DialogHeader>
         <SidebarProvider className="settings-layout">
-          <nav ref={navRef} className="settings-nav" aria-label="Settings sections">
+          <nav className="settings-nav" aria-label="Settings sections">
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
