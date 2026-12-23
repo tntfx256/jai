@@ -39,6 +39,7 @@ import {
 } from "@jai/plugin-store/trust";
 import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
+import { unservedReason } from "@jai/plugin-host/served-claims";
 import {
   resolveOperationDecision,
   type PermissionActivity,
@@ -1228,6 +1229,19 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
   ];
 }
 
+/** A new or changed package must be one JAI can use in full. Packages already installed stay as they are. */
+function refuseUnserved(
+  before: Parameters<typeof prepareInstallation>[0]["installed"],
+  next: Parameters<typeof prepareInstallation>[0]["installed"],
+) {
+  const installed = new Set(before.lineages.map((item) => item.current?.sha256));
+  for (const { id, current } of next.lineages) {
+    if (!current || installed.has(current.sha256)) continue;
+    const reason = unservedReason(current.manifest);
+    if (reason) throw new Error(`JAI cannot use this plugin: ${id}: ${reason}.`);
+  }
+}
+
 /** Preparation discovers exact replacement conflicts; no mutation happens until the sheet's token is approved. */
 async function prepareReviewedInstallation(
   context: Parameters<typeof prepareInstallation>[0],
@@ -1238,7 +1252,9 @@ async function prepareReviewedInstallation(
   const targets = new Set(replacements);
   for (;;) {
     try {
-      return await prepareInstallation(context, inputs, pack, targets);
+      const plan = await prepareInstallation(context, inputs, pack, targets);
+      refuseUnserved(context.installed, plan.next);
+      return plan;
     } catch (error) {
       if (
         !(error instanceof ReplacementRequired) ||

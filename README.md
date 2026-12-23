@@ -25,7 +25,7 @@ JAI stores chats locally. Agents can use tools with your operating-system permis
 - [Architecture](docs/public/developers/architecture.md)
 - [Build a UI](docs/public/developers/core-api.md)
 - [Make a theme](docs/public/developers/themes.md)
-- [Plugin packages](docs/public/developers/plugins.md)
+- [Plugin packages](docs/public/developers/plugins.md): JAI is pluggable in five slots for other authors (Context, Memory, Router, Skills and Logger)
 - [Development](docs/public/developers/development.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)

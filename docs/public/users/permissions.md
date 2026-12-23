@@ -4,6 +4,8 @@
 
 Each plugin declares what it can do, and whether each action is allowed, asked or denied. JAI shows a prompt when it must ask. An approval covers that one action.
 
+JAI checks these only for actions a plugin does through JAI. The network hosts and programs a plugin lists are its author's statement. JAI does not enforce them, and a plugin can reach your files and the network on its own.
+
 - **Bash** must be enabled for the session, then each command is approved. **Tools → Revoke Bash Tool Access** turns it off.
 - **Terminal** asks before it opens, per chat and folder.
 - **ChatGPT background work** (schedules and other runs without you) needs a separate consent for the session: **Providers → Allow ChatGPT Background Work**.

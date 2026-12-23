@@ -35,6 +35,9 @@ type ReviewRequest = {
 /** Translate known store errors without displaying arbitrary plugin output or local paths. */
 function reviewFailure(error: unknown): string | null {
   const message = error instanceof Error ? error.message : "";
+  // The host writes this sentence from a validated plugin ID and choice tag.
+  const unusable = message.indexOf("JAI cannot use this plugin: ");
+  if (unusable >= 0) return message.slice(unusable);
   if (/incompatible|API range/i.test(message))
     return "This package is incompatible with the installed JAI version.";
   if (/publisher changed|continuity|publisher signature/i.test(message))

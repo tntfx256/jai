@@ -103,7 +103,7 @@ async function signedDownloads(directory, now) {
     Object.assign(manifest.extensions[namespace], {
       id: "example/" + kind,
       kinds: [kind],
-      choices: [{ kind, tag: "example@1" }],
+      choices: [{ kind, tag: kind === "memory" ? "learned@4" : "example@1" }],
     });
     const files = fixtureFiles(manifest);
     files.set(

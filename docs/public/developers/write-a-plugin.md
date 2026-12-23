@@ -15,7 +15,17 @@ A plugin supplies its own implementation of an interface JAI already has. It can
 | Memory | `learned@1` to `learned@4` |
 | Logger (`logs` in the manifest) | `file@1` |
 
-A tool plugin implements JAI's built-in tool names (`web_search`, `web_fetch`, `read_file`, `edit_file`, `search_files`, `view_image`, `browser`, `browser_screenshot`, `bash`); it can't add a new one. A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts), [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts) and [`tool-wire.ts`](../../../packages/plugin-api/src/tool-wire.ts).
+Another author can replace five of these: **Context, Memory, Router, Skills and Logger**. Instructions is partly open: your plugin can claim `jai@1` only, because reading the other tools' instruction files is reserved for JAI's own plugin.
+
+JAI refuses to install a plugin that declares something it would never use, and says why: a tool, a `listener`, `channel` or `ui` kind, or a choice tag it has no interface for. A plugin already installed stays.
+
+### What a plugin can't change yet
+
+- **Tools.** Only JAI's own tool plugins work, including web search and web pages. You can't add a tool or replace one.
+- **Permissions and approvals**, the **interface** and **storage**.
+- **Apps built on JAI Core.** Plugins run in the Mac app only.
+
+A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts), [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts) and [`tool-wire.ts`](../../../packages/plugin-api/src/tool-wire.ts).
 
 ## 1. Create the files
 
@@ -101,7 +111,7 @@ From the repository root:
 node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.0.0
 ```
 
-The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On any problem the packager only prints `Packaging failed`; check the manifest fields, the file names and that the folder holds no other files.
+The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason.
 
 ## 3. Install it locally
 
