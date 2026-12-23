@@ -861,7 +861,7 @@ export function MarketplacePanel({
             {installedProviders.map(installedRow)}
             {providersOnly ? (
               <>
-                {!installedProviders.length && !market.installedError && (
+                {!installedProviders.length && market.installedRead && !market.installedError && (
                   <p className="py-2 text-xs text-muted-foreground">
                     {query.trim() ? "No matching providers." : "No providers installed."}
                   </p>
