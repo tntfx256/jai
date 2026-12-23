@@ -1657,9 +1657,11 @@ export function SettingsDialog({
               <div className="settings-pane">
                 {marketplace && (section === "providers" || section === "plugins") ? (
                   open ? (
+                    // One panel serves both sections, so the tab that Browse picks is kept across the change. Do not key it.
                     <MarketplacePanel
                       market={marketplace}
                       providersOnly={section === "providers"}
+                      onBrowse={() => setSection("plugins")}
                     />
                   ) : null
                 ) : section === "providers" ? (

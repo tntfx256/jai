@@ -522,11 +522,15 @@ export function MarketplacePanel({
   market,
   setup = false,
   providersOnly = false,
+  onBrowse,
 }: {
   market: MarketplaceController;
   setup?: boolean;
   providersOnly?: boolean;
+  /** Settings > Providers lists installed providers only; this shows the section that holds the Marketplace. */
+  onBrowse?: () => void;
 }) {
+  const heading = React.useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = React.useState(""),
     [tab, setTab] = React.useState<"installed" | "catalog" | "activity">("installed");
   const [manage, setManage] = React.useState<string | null>(null),
@@ -731,6 +735,7 @@ export function MarketplacePanel({
         <>
           <header>
             <h2
+              ref={heading}
               className="text-[22px] leading-tight font-semibold"
               tabIndex={-1}
               data-market-heading
@@ -770,8 +775,20 @@ export function MarketplacePanel({
         <div className="flex items-center gap-2">
           <Search size={16} className="shrink-0 text-muted-foreground" />
           <Input
-            aria-label={tab === "activity" ? "Search plugin activity" : "Search Marketplace"}
-            placeholder={tab === "activity" ? "Search plugin activity" : "Search plugins and packs"}
+            aria-label={
+              providersOnly
+                ? "Search providers"
+                : tab === "activity"
+                  ? "Search plugin activity"
+                  : "Search Marketplace"
+            }
+            placeholder={
+              providersOnly
+                ? "Search providers"
+                : tab === "activity"
+                  ? "Search plugin activity"
+                  : "Search plugins and packs"
+            }
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -842,11 +859,36 @@ export function MarketplacePanel({
         <>
           <Group title="Models · providers">
             {installedProviders.map(installedRow)}
-            {catalog.filter((entry) => catalogGroup(entry) === "provider").map(catalogRow)}
-            {!installedProviders.length &&
-              !catalog.some((entry) => catalogGroup(entry) === "provider") && (
-                <p className="py-2 text-xs text-muted-foreground">No providers available.</p>
-              )}
+            {providersOnly ? (
+              <>
+                {!installedProviders.length && !market.installedError && (
+                  <p className="py-2 text-xs text-muted-foreground">
+                    {query.trim() ? "No matching providers." : "No providers installed."}
+                  </p>
+                )}
+                <Row title="More providers" description="Find and install providers in the Marketplace.">
+                  <Action
+                    onClick={() => {
+                      setQuery("");
+                      setTab("catalog");
+                      onBrowse?.();
+                      // The pressed button goes away with this view.
+                      heading.current?.focus();
+                    }}
+                  >
+                    Browse
+                  </Action>
+                </Row>
+              </>
+            ) : (
+              <>
+                {catalog.filter((entry) => catalogGroup(entry) === "provider").map(catalogRow)}
+                {!installedProviders.length &&
+                  !catalog.some((entry) => catalogGroup(entry) === "provider") && (
+                    <p className="py-2 text-xs text-muted-foreground">No providers available.</p>
+                  )}
+              </>
+            )}
           </Group>
           {!providersOnly && (
             <>
