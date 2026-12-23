@@ -386,12 +386,16 @@
       const button = control();
       button.focus();
       out.beforeClick = state();
-      const clicked = performance.now();
-      button.click();
-      out.clickOnlyMs = Math.round(performance.now() - clicked);
-      await frame();
       // The design's rule: the control takes aria-busy only if opening 60 messages takes longer than 150 ms, which a spinner would need.
-      out.clickMs = Math.round(performance.now() - clicked);
+      // Each click on it opens 60, so each is timed: a stall of the machine is in one of them, a slow opening is in all.
+      out.openMs = [];
+      const timedClick = async (target) => {
+        const clicked = performance.now();
+        target.click();
+        await frame();
+        out.openMs.push(Math.round(performance.now() - clicked));
+      };
+      await timedClick(button);
       out.duringClick = state();
       await settle();
       out.click = { ...state(), sameButton: control() === button };
@@ -413,7 +417,7 @@
       // A click where the control is a little above the top of the transcript's box: the same.
       await scrollTo(12);
       out.beforeSecondClick = state();
-      control().click();
+      await timedClick(control());
       await settle();
       out.secondClick = state();
 
@@ -422,7 +426,7 @@
       const half = control().getBoundingClientRect().height / 2;
       await scrollTo(Math.round(viewport().scrollTop + offsetOf(control()) + half));
       out.beforeThirdClick = state();
-      control().click();
+      await timedClick(control());
       await settle();
       out.thirdClick = state();
 

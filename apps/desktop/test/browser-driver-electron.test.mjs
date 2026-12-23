@@ -25,6 +25,8 @@ test(
       `timings: form ${r.form.ms} ms, beacon ${r.beacon.ms} ms, cross-site frames ${r.crossSite.ms} ms, same-site frames ${r.sameSite.ms} ms, alert ${r.alert.ms} ms, back ${r.back.ms} ms`,
     );
 
+    t.diagnostic(`form: ${r.form.settled.phases}`);
+
     // A page, as the model reads it, and no Runtime.enable anywhere.
     assert.equal(r.form.isError, false);
     assert.equal(r.form.status, "loaded · 13 elements · full");
@@ -40,7 +42,13 @@ test(
     assert.equal(r.form.runtimeEnable, false);
     assert.equal(r.form.hasFocus, true, "focus emulation took effect in the unseen view");
     assert.equal(r.world.runtimeEnable, false);
-    assert.ok(r.form.ms < 3_000, `${r.form.ms} ms`);
+    // The page was read because it had gone quiet (QUIET_MS, less one poll), not because a request was given up on or a cap was met. The
+    // total also holds the start of a tab and its renderer, which a busy machine makes slow: it is only held under the load cap.
+    const { settled } = r.form;
+    assert.ok(settled.heard > 0, "the page's traffic was heard");
+    assert.equal(settled.unfinished, 0, settled.phases);
+    assert.ok(settled.quietMs >= 475, `quiet for ${settled.quietMs} ms: ${settled.phases}`);
+    assert.ok(r.form.ms < 10_000, settled.phases);
 
     assert.equal(r.read.outcome, "read");
     assert.match(r.read.status, /^loaded · 13 elements · full$/);

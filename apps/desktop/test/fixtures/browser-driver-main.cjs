@@ -46,13 +46,36 @@ app.whenReady().then(async () => {
     // 1. A form page: the page, the refs, and no Runtime.enable.
     if (want("page")) {
       const { port, driver } = fresh();
+      const heard = h.traffic.length;
+      const sent = commands.length;
+      const started = Date.now();
       const opened = await open(driver, `${site.origin}/form.html`);
+      // Why the wait ended: at the first read of the page, what was still unanswered and how long it had been quiet.
+      const readAt = commands
+        .slice(sent)
+        .find((c) => c.method === "Accessibility.getFullAXTree")?.at;
+      const toRead = h.traffic.slice(heard).filter((t) => t.at <= readAt);
+      const answered = new Set(
+        toRead.filter((t) => t.method.startsWith("Network.loading")).map((t) => t.id),
+      );
+      const settled = {
+        unfinished: toRead.filter(
+          (t) =>
+            t.method === "Network.requestWillBeSent" &&
+            !["WebSocket", "EventSource", "Ping"].includes(t.type) &&
+            !answered.has(t.id),
+        ).length,
+        heard: toRead.length,
+        quietMs: readAt - toRead.at(-1)?.at,
+        phases: `first command ${commands[sent]?.at - started} ms, last traffic ${toRead.at(-1)?.at - started} ms, read ${readAt - started} ms, done ${opened.ms} ms`,
+      };
       // Focus emulation took effect: with it the unseen view believes it has focus (without it, no animation frames run either).
       const hasFocus = await port.contents().executeJavaScript("document.hasFocus()");
       result.form = {
         hasFocus,
         status: opened.status,
         ms: opened.ms,
+        settled,
         isError: opened.isError ?? false,
         title: opened.title,
         body: opened.body,

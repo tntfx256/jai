@@ -54,7 +54,13 @@ import {
   oneLine,
   quoteBrowserText,
 } from "@jai/plugin-api/browser-text";
-import { PageChangedError, PageStuckError, clampLayout, createCdpSession } from "./browser-cdp.ts";
+import {
+  CALL_CUT_SHORT,
+  PageChangedError,
+  PageStuckError,
+  clampLayout,
+  createCdpSession,
+} from "./browser-cdp.ts";
 import { deviceShape, parseDevice, DEVICES } from "./browser-devices.ts";
 import type { PageLayout } from "./browser-devices.ts";
 import type { ActiveElement, CdpSession, ChooserOpened, NodeHandle } from "./browser-cdp.ts";
@@ -686,9 +692,11 @@ export function createBrowserDriver(options: DriverOptions) {
       );
     } catch (error) {
       // The node, its world or the session that held it went away since it was resolved.
+      const message = String((error as Error).message);
       if (
+        CALL_CUT_SHORT.test(message) ||
         /object with given id|cannot find context|context with specified id|session with given id/i.test(
-          String((error as Error).message),
+          message,
         )
       )
         return "gone";

@@ -397,7 +397,13 @@ test("a frame's sandbox attribute is read from the element that holds it, and a 
 /* ---------- gone ---------- */
 
 test("a ref in a frame of another site is gone when its session detaches, its frame navigates, or a session above it is gone", async () => {
-  for (const how of ["detached", "navigated", "outer session detached", "went away mid-call"]) {
+  for (const how of [
+    "detached",
+    "navigated",
+    "outer session detached",
+    "went away mid-call",
+    "cut short mid-call",
+  ]) {
     const s = setup();
     deepGeometry(s);
     const opened = await s.open();
@@ -411,6 +417,8 @@ test("a ref in a frame of another site is gone when its session detaches, its fr
       s.dbg.emit("Target.detachedFromTarget", { sessionId: "sf2" });
     if (how === "went away mid-call")
       s.page.failOnce["Runtime.callFunctionOn"] = "Session with given id not found.";
+    if (how === "cut short mid-call")
+      s.page.failOnce["Runtime.callFunctionOn"] = "Inspected target navigated or closed";
     const before = s.dbg.commands.length;
     const result = await s.timed(s.call().click({ n: target }));
     assert.equal(result.isError, true, how);
@@ -420,7 +428,7 @@ test("a ref in a frame of another site is gone when its session detaches, its fr
       how,
     );
     assert.deepEqual(s.input(), [], how);
-    if (how !== "went away mid-call")
+    if (!how.endsWith("mid-call"))
       assert.equal(
         s.dbg.commands
           .slice(before)
@@ -882,8 +890,12 @@ test("a click is called a click only when the element heard it: armed before the
 });
 
 test("a click on an element whose world went away as it was clicked is a click when its document changed, and unknown when it did not", async () => {
-  for (const changed of ["the page", "its frame", "nothing"]) {
+  for (const [changed, goneWith] of ["the page", "its frame", "nothing"].flatMap((changed) => [
+    [changed, undefined],
+    [changed, "Inspected target navigated or closed"],
+  ])) {
     const s = setup();
+    s.dbg.click.goneWith = goneWith;
     geometry(s);
     const opened = await s.open();
     const button = ref(opened.body, "button", "Frame button", '(iframe "Cross origin frame"');
