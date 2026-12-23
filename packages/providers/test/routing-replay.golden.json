@@ -500,21 +500,21 @@
   "pinned-unavailable|cards@1": {
     "trace": [
       {"thrown":"Selected model is unavailable."},
-      {"thrown":"Choose an available Claude model again. Check Anthropic in Settings → Providers if none are listed."}
+      {"thrown":"Choose an available Claude model again. Check your Anthropic provider if none are listed."}
     ],
     "replies": [
       {"status":"error","route":null,"reason":"","error":"Selected model is unavailable.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"},
-      {"status":"error","route":null,"reason":"","error":"Choose an available Claude model again. Check Anthropic in Settings → Providers if none are listed.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"}
+      {"status":"error","route":null,"reason":"","error":"Choose an available Claude model again. Check your Anthropic provider if none are listed.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"}
     ]
   },
   "pinned-unavailable|keywords@1": {
     "trace": [
       {"thrown":"Selected model is unavailable."},
-      {"thrown":"Choose an available Claude model again. Check Anthropic in Settings → Providers if none are listed."}
+      {"thrown":"Choose an available Claude model again. Check your Anthropic provider if none are listed."}
     ],
     "replies": [
       {"status":"error","route":null,"reason":"","error":"Selected model is unavailable.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"},
-      {"status":"error","route":null,"reason":"","error":"Choose an available Claude model again. Check Anthropic in Settings → Providers if none are listed.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"}
+      {"status":"error","route":null,"reason":"","error":"Choose an available Claude model again. Check your Anthropic provider if none are listed.","metrics":"{\"memory\":\"learned@1\",\"skills\":\"workspace@1\",\"instructions\":\"none@1\",\"endCause\":\"error\"}"}
     ]
   },
   "failover-same-model|cards@1": {
