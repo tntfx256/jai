@@ -185,9 +185,9 @@ export function AccessNotice() {
       <strong>Runs with your access</strong>
       <p className="mt-1 text-muted-foreground">
         Plugin code can read or change files and use the network with your Mac account. JAI does not
-        sandbox plugins. The declarations describe access through JAI. The Marketplace checks
-        package signatures and authorized publisher keys, rather than verifying real-world identity
-        or auditing code.
+        sandbox plugins. JAI applies permissions only to actions done through it, and does not
+        enforce the network and program lists. The Marketplace checks package signatures and
+        authorized publisher keys, rather than verifying real-world identity or auditing code.
       </p>
     </div>
   );
