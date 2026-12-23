@@ -1,6 +1,7 @@
 import type { Transport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
+import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { reviewedOrganizer } from "@jai/plugin-host/served-claims";
 import { ClaimRegistry, type ClaimBinding } from "@jai/plugin-host/claims";
 import { PluginStorage, type PluginSecretStore } from "@jai/plugin-host/storage";
@@ -158,7 +159,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           accountBackends.set(binding.principal, await options.models.chatgptBackend(binding));
         const models = await providers.prepare(binding, manifest);
         if (!models.providers.length)
-          throw new Error("No reviewed provider interface is available");
+          throw new PluginRefusal("provider-review", "No reviewed provider interface is available");
         bindings.set(binding.principal, binding);
         return { ...standard, ...models };
       }

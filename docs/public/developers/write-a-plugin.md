@@ -111,7 +111,7 @@ From the repository root:
 node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.0.0
 ```
 
-The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason.
+The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason. After install, **Manage** on the plugin says in general terms why it is not working, such as "It failed to start". JAI does not show or keep your plugin's own error text, since it can hold secrets; to see it, call `activate` and your methods from a small Node script.
 
 ## 3. Install it locally
 

@@ -36,12 +36,23 @@ import {
 } from "./marketplace-controls";
 export { MarketplaceReviewDialog } from "./MarketplaceReview";
 
+/** JAI's own words for each failure. A plugin's error text is never shown. */
+const FAILURES: Record<NonNullable<InstalledPlugin["failure"]>, string> = {
+  "start-failed": "It failed to start.",
+  "start-timeout": "It did not start within 10 seconds.",
+  stopped: "Its process stopped.",
+  protocol: "It sent a message JAI could not read.",
+  "call-failed": "Its last call failed.",
+  "call-timeout": "Its last call took too long.",
+  "provider-review": "JAI has no developer review for this provider, so it does not load it.",
+  "not-accepted": "JAI could not use what it declares.",
+};
 function status(plugin: InstalledPlugin) {
   if (plugin.status === "revoked") return "Withdrawn by the Marketplace";
   if (plugin.linkedChanged) return "Linked plugin unavailable";
   if (plugin.reapprovalRequired) return "Approval required";
   if (plugin.desired === "off") return "Off";
-  if (plugin.status === "ready") return "Active";
+  if (plugin.status === "ready") return plugin.failure ? "Active · Last call failed" : "Active";
   if (plugin.status === "starting" || plugin.status === "stopping") return "Updating…";
   return "Unavailable";
 }
@@ -366,6 +377,12 @@ function PluginDetails({
           {plugin.linkedChanged && (
             <Notice title="Linked plugin unavailable" warning>
               Review the current folder before running it again.
+            </Notice>
+          )}
+          {plugin.failure && !plugin.linkedChanged && !plugin.reapprovalRequired && (
+            <Notice title={plugin.status === "ready" ? "Last call failed" : "Not working"} warning>
+              {FAILURES[plugin.failure]}
+              {plugin.status === "quarantined" && " Restart JAI to try again."}
             </Notice>
           )}
           {plugin.reapprovalRequired && !plugin.withdrawalReason && (

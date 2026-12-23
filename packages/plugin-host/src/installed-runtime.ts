@@ -1,5 +1,6 @@
 import { lstatSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import type { PluginFailure } from "./plugin-failure.ts";
 import type {
   InstalledLedger,
   InstalledState,
@@ -70,6 +71,7 @@ export class InstalledRuntime implements InstallerHost {
   readonly supervisor: PluginSupervisor;
   readonly #active = new Map<string, InstalledBinding>();
   readonly #unavailable = new Set<string>();
+  readonly #refusals = new Map<string, PluginFailure>();
   #held = true;
   #tail: Promise<unknown> = Promise.resolve();
   #connectionActivity: "review" | "mutation" | undefined;
@@ -171,19 +173,33 @@ export class InstalledRuntime implements InstallerHost {
     this.#options.holdAdmission(false);
   }
   /** An adapter admission failure retires only that verified process, while the coherent registry stays usable. */
-  async markUnavailable(binding: InstalledBinding): Promise<void> {
+  async markUnavailable(
+    binding: InstalledBinding,
+    reason: PluginFailure = "not-accepted",
+  ): Promise<void> {
     if (!this.#held || this.#active.get(binding.principal) !== binding)
       throw new Error("Unavailable binding does not match held admission");
     await this.#options.withdraw([binding]);
     await this.supervisor.stop(binding.id, 0);
     this.#active.delete(binding.principal);
     this.#unavailable.add(binding.principal);
+    this.#refusals.set(binding.principal, reason);
     this.#options.onUnavailable(binding.id, "unavailable");
   }
   status(lineage: { lineage: string; id: string; desired: "on" | "off" }): PluginStatus {
     if (lineage.desired === "off") return "off";
     if (this.#unavailable.has(lineage.lineage)) return "unavailable";
     return this.supervisor.status(lineage.id);
+  }
+  /** The recorded reason for a plugin that is turned on and not working, or null. Kept until the app closes. */
+  failure(lineage: { lineage: string; id: string; desired: "on" | "off" }): PluginFailure | null {
+    const status = this.status(lineage);
+    if (status === "off" || status === "revoked") return null;
+    return (
+      this.#refusals.get(lineage.lineage) ??
+      this.supervisor.failure(lineage.id) ??
+      (status === "unavailable" ? "start-failed" : null)
+    );
   }
   async deleteLineageData(lineage: { lineage: string; id: string }): Promise<void> {
     if (!this.#options.deleteLineageData || !this.#held)
@@ -422,6 +438,7 @@ export class InstalledRuntime implements InstallerHost {
         continue;
       try {
         this.#unavailable.delete(lineage.lineage);
+        this.#refusals.delete(lineage.lineage);
         const verified = await this.#lifecycle.verifyForActivation(lineage.lineage);
         const data = join(this.#options.ledger.profile, "plugins-data");
         mkdirSync(data, { recursive: true, mode: 0o700 });

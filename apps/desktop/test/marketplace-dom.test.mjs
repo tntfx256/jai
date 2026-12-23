@@ -64,6 +64,7 @@ const installedDetails = {
   ownerLabels: [],
   reapprovalRequired: false,
   linkedChanged: false,
+  failure: null,
   withdrawalReason: null,
 };
 const reviewDetails = {

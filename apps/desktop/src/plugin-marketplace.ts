@@ -299,6 +299,7 @@ export class PluginMarketplace {
           reapprovalRequired:
             item.status === "inactive" && item.approvalHash !== item.current!.sha256,
           withdrawalReason: withdrawalReason(item),
+          failure: this.#options.runtime.failure(item),
           linkedChanged:
             item.current!.source === "local-link" &&
             this.#options.runtime.status(item) === "unavailable",

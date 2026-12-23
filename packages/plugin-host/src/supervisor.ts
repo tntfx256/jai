@@ -4,6 +4,7 @@ import {
   type OperationGrant,
   type PermissionContext,
 } from "./operation-permissions.ts";
+import type { PluginFailure } from "./plugin-failure.ts";
 import { type Identity, type Value, PluginRpcError } from "./wire.ts";
 import { type CallOptions, type Handler, type Invocation, type Method, RpcPeer } from "./rpc.ts";
 import type { LaunchedPlugin, LaunchPlugin, PluginLauncher } from "./node-launcher.ts";
@@ -55,6 +56,8 @@ export interface PluginPolicy {
   outbound(binding: InstalledBinding): ReadonlyMap<string, Method>;
   services(binding: InstalledBinding): ReadonlyMap<string, Service>;
   onStatus(binding: InstalledBinding, status: PluginStatus): void;
+  /** A recorded failure appeared or cleared without a status change. */
+  onFailure?(binding: InstalledBinding): void;
   permissionContext?(authority: Authority): PermissionContext;
   authorizeOperation?(
     binding: InstalledBinding,
@@ -125,6 +128,7 @@ export class PluginSupervisor {
   readonly #generation = new Map<string, number>();
   readonly #status = new Map<string, PluginStatus>();
   readonly #operations = new Map<string, Promise<unknown>>();
+  readonly #failures = new Map<string, { reason: PluginFailure; method?: string }>();
   readonly #lifecycleRevision = new Map<string, number>();
   #closed = false;
 
@@ -134,6 +138,9 @@ export class PluginSupervisor {
   }
   status(id: string): PluginStatus {
     return this.#status.get(id) ?? "off";
+  }
+  failure(id: string): PluginFailure | null {
+    return this.#failures.get(id)?.reason ?? null;
   }
 
   activate(binding: InstalledBinding): Promise<void> {
@@ -160,6 +167,7 @@ export class PluginSupervisor {
         this.#set(binding, "unavailable");
         throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
       }
+      this.#failures.delete(binding.id);
       this.#set(binding, "starting");
       const generation = (this.#generation.get(binding.id) ?? 0) + 1;
       this.#generation.set(binding.id, generation);
@@ -171,6 +179,7 @@ export class PluginSupervisor {
         outbound = new Map(this.#policy.outbound(binding));
         reviewedServices = this.#policy.services(binding);
       } catch (error) {
+        this.#failures.set(binding.id, { reason: "start-failed" });
         this.#set(binding, "unavailable");
         throw error;
       }
@@ -260,6 +269,7 @@ export class PluginSupervisor {
           serviceName: `${binding.id} ${binding.version}`,
         });
       } catch (error) {
+        this.#failures.set(binding.id, { reason: "start-failed" });
         this.#set(binding, "unavailable");
         throw error;
       }
@@ -271,11 +281,13 @@ export class PluginSupervisor {
           outbound,
           inbound: services,
           onProtocolFault: () => {
-            if (active) this.#quarantine(active);
+            if (active)
+              this.#quarantine(active, active.status === "starting" ? "start-failed" : "protocol");
           },
         });
       } catch (error) {
         await process.stop();
+        this.#failures.set(binding.id, { reason: "start-failed" });
         this.#set(binding, "unavailable");
         throw error;
       }
@@ -291,7 +303,8 @@ export class PluginSupervisor {
       };
       this.#active.set(binding.id, active);
       void process.exited.then(() => {
-        if (active.status === "ready" || active.status === "starting") this.#quarantine(active);
+        if (active.status === "ready" || active.status === "starting")
+          this.#quarantine(active, active.status === "starting" ? "start-failed" : "stopped");
       });
       try {
         await peer.call("runtime.ready", null);
@@ -300,7 +313,8 @@ export class PluginSupervisor {
         active.status = "ready";
         this.#set(binding, "ready");
       } catch (error) {
-        this.#quarantine(active);
+        const timedOut = error instanceof PluginRpcError && error.code === "TIMED_OUT";
+        this.#quarantine(active, timedOut ? "start-timeout" : "start-failed");
         await process.stop();
         throw error;
       }
@@ -373,11 +387,22 @@ export class PluginSupervisor {
                 throw new PluginRpcError("PERMISSION_DENIED");
             }
           }
-          const result = await active.peer.call(method, args, {
-            ...options,
-            signal: scopeSignal,
-            handle,
-          });
+          let result: Value;
+          try {
+            result = await active.peer.call(method, args, {
+              ...options,
+              signal: scopeSignal,
+              handle,
+            });
+          } catch (error) {
+            if (!scopeSignal.aborted && active.status === "ready")
+              this.#recordCall(active.binding, method, error);
+            throw error;
+          }
+          if (this.#failures.get(id)?.method === method) {
+            this.#failures.delete(id);
+            this.#policy.onFailure?.(active.binding);
+          }
           for (const approval of scope.grants.values()) await approval;
           scopeSignal.throwIfAborted();
           if (!this.#usable(active, true)) throw new PluginRpcError("PERMISSION_DENIED");
@@ -505,7 +530,21 @@ export class PluginSupervisor {
     active.scopes.clear();
     for (const listener of Array.from(active.idleListeners)) listener();
   }
-  #quarantine(active: Active): void {
+  /** A refused or cancelled call says nothing about the plugin, so only its own errors and deadlines count. */
+  #recordCall(binding: InstalledBinding, method: string, error: unknown): void {
+    const code = error instanceof PluginRpcError ? error.code : null;
+    const reason =
+      code === "TIMED_OUT"
+        ? "call-timeout"
+        : code === "INTERNAL_ERROR" || code === "OUTCOME_UNKNOWN"
+          ? "call-failed"
+          : null;
+    if (!reason) return;
+    const prior = this.#failures.get(binding.id);
+    this.#failures.set(binding.id, { reason, method });
+    if (prior?.reason !== reason) this.#policy.onFailure?.(binding);
+  }
+  #quarantine(active: Active, reason: PluginFailure): void {
     if (
       !active ||
       active.status === "revoked" ||
@@ -514,6 +553,7 @@ export class PluginSupervisor {
     )
       return;
     active.status = "quarantined";
+    this.#failures.set(active.binding.id, { reason });
     this.#set(active.binding, "quarantined");
     this.#abort(active);
     active.peer.close();

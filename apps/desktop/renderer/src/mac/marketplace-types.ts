@@ -31,6 +31,17 @@ export interface InstalledPlugin {
   ownerLabels: { id: string; label: string }[];
   reapprovalRequired: boolean;
   linkedChanged: boolean;
+  /** A host code, never text from the plugin. */
+  failure:
+    | "start-failed"
+    | "start-timeout"
+    | "stopped"
+    | "protocol"
+    | "call-failed"
+    | "call-timeout"
+    | "provider-review"
+    | "not-accepted"
+    | null;
   withdrawalReason: string | null;
 }
 export interface InstalledPack {
