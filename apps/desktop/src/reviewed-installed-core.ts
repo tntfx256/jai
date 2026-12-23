@@ -1,6 +1,7 @@
 import type { Transport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
+import { reviewedOrganizer } from "@jai/plugin-host/served-claims";
 import { ClaimRegistry, type ClaimBinding } from "@jai/plugin-host/claims";
 import { PluginStorage, type PluginSecretStore } from "@jai/plugin-host/storage";
 import {
@@ -35,13 +36,6 @@ interface ModelsOptions {
     allowed(binding: InstalledBinding, authority: Authority, method: string): boolean;
     modelAllowed(binding: InstalledBinding, authority: Authority, model: string): boolean;
   }): NativeModelServices;
-}
-/** The installed Planner adapter exposes a fixed read and approved-write contract. Its manifest must declare both. */
-function reviewedOrganizer(manifest: JaiPluginManifest): boolean {
-  if (!manifest.kinds.includes("organizer")) return false;
-  const read = manifest.operations.find((operation) => operation.id === "planner.read");
-  const change = manifest.operations.find((operation) => operation.id === "planner.change");
-  return manifest.operations.length === 2 && read?.effect === "read" && change?.effect === "change";
 }
 interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approve" | "onProgress"> {
   services: PlannerHostServices;

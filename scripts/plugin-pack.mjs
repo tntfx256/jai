@@ -183,7 +183,10 @@ async function main([command, input, output, extra, ...rest]) {
 
 try {
   await main(process.argv.slice(2));
-} catch {
-  console.error("Packaging failed. Check inputs, format, and output directory.");
+} catch (error) {
+  // A JSON parse error quotes the file it read, which may be a key.
+  const reason =
+    error instanceof SyntaxError ? "An input file is not valid JSON." : (error?.message ?? error);
+  console.error(`Packaging failed: ${reason}`);
   process.exitCode = 1;
 }

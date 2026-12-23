@@ -14,7 +14,7 @@ import { PluginRpcError } from "./wire.ts";
 const exactBinding = (a: InstalledBinding, b: InstalledBinding) =>
   a.id === b.id && a.principal === b.principal && a.sha256 === b.sha256 && a.version === b.version;
 const denied = () => new PluginRpcError("PERMISSION_DENIED");
-const familyFor = (manifest: JaiPluginManifest): ToolFamily | undefined => {
+export const familyFor = (manifest: JaiPluginManifest): ToolFamily | undefined => {
   if (!manifest.kinds.includes("tool")) return undefined;
   const family = manifest.id.slice(4);
   if (!manifest.id.startsWith("jai/") || !Object.hasOwn(NATIVE_TOOL_FAMILIES, family))
