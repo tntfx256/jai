@@ -22,6 +22,14 @@ const SLOTS = {
   logs: (tag: string) => tag === "file@1",
 };
 
+/** The installed Planner adapter exposes a fixed read and approved-write contract. Its manifest must declare both. */
+export function reviewedOrganizer(manifest: JaiPluginManifest): boolean {
+  if (!manifest.kinds.includes("organizer")) return false;
+  const read = manifest.operations.find((operation) => operation.id === "planner.read");
+  const change = manifest.operations.find((operation) => operation.id === "planner.change");
+  return manifest.operations.length === 2 && read?.effect === "read" && change?.effect === "change";
+}
+
 /**
  * Why JAI would install this plugin and never use part of it, or null when it can serve all of it.
  * Checked before an install or update is approved, not when an installed profile starts.
@@ -29,6 +37,8 @@ const SLOTS = {
 export function unservedReason(manifest: JaiPluginManifest): string | null {
   if (manifest.kinds.includes("tool") && !familyFor(manifest))
     return "it adds a tool, and only JAI's own tool plugins work today";
+  if (manifest.kinds.includes("organizer") && !reviewedOrganizer(manifest))
+    return "a Planner plugin must declare exactly the planner.read and planner.change operations";
   for (const kind of ["listener", "channel", "ui"] as const)
     if (manifest.kinds.includes(kind))
       return `it declares a "${kind}" part, which JAI does not support yet`;

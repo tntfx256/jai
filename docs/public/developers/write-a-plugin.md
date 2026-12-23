@@ -11,11 +11,11 @@ A plugin supplies its own implementation of an interface JAI already has. It can
 | Skills | `workspace@1`, `workspace@2` |
 | Instructions | `jai@1`, `codex@1`, `claude-code@1`, `gemini-cli@1` |
 | Router | `cards@1`, `keywords@1` |
-| Context | `jai@1`, `claude-code@1`, `codex@1` |
+| Context | `jai@1`, `claude-code@1`, `codex@1`, or a tag of your own |
 | Memory | `learned@1` to `learned@4` |
 | Logger (`logs` in the manifest) | `file@1` |
 
-Another author can replace five of these: **Context, Memory, Router, Skills and Logger**. Instructions is partly open: your plugin can claim `jai@1` only, because reading the other tools' instruction files is reserved for JAI's own plugin.
+Another author can replace five of these: **Context, Memory, Router, Skills and Logger**. Instructions is partly open: your plugin can claim `jai@1` only, because reading the other tools' instruction files is reserved for JAI's own plugin. The Planner interface is fixed: a plugin for it (`organizer` in the manifest) must declare exactly the `planner.read` and `planner.change` operations and works through JAI's Planner services. No other author's Planner plugin has been tried.
 
 JAI refuses to install a plugin that declares something it would never use, and says why: a tool, a `listener`, `channel` or `ui` kind, or a choice tag it has no interface for. A plugin already installed stays.
 
@@ -25,7 +25,7 @@ JAI refuses to install a plugin that declares something it would never use, and 
 - **Permissions and approvals**, the **interface** and **storage**.
 - **Apps built on JAI Core.** Plugins run in the Mac app only.
 
-A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts), [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts) and [`tool-wire.ts`](../../../packages/plugin-api/src/tool-wire.ts).
+A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts) and [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts).
 
 ## 1. Create the files
 

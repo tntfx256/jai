@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { approvalDigest, prepareInstallation } from "@jai/plugin-store/planner";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,9 +20,10 @@ test("actual installed composition refuses an organizer without declared planner
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-organizer-authority-")));
   const admission = { apiVersion: "1.0.0" };
   let admitted = 0;
+  const root = generateKeyPairSync("ed25519").publicKey;
   const host = await startReviewedInstalledCore({
     profile: join(dir, "profile"),
-    root: generateKeyPairSync("ed25519").publicKey,
+    root,
     marketplaceOrigin: new URL("https://fixture.example"),
     fetch: async () => assert.fail("no external requests"),
     launcher: nodeLauncher(bootstrap),
@@ -61,7 +63,7 @@ test("actual installed composition refuses an organizer without declared planner
         if (version) await files.removeVersion(lineage.lineage, version.sha256);
     await rm(dir, { recursive: true, force: true });
   });
-  const install = async (id, ops) => {
+  const build = async (id, ops) => {
     const raw = fixture();
     raw.name = id.split("/")[1];
     const declared = raw.extensions[namespace];
@@ -80,12 +82,36 @@ test("actual installed composition refuses an organizer without declared planner
       Buffer.from("export const activate = () => ({version:1,hostMethods:[],methods:{}});"),
     );
     const path = join(dir, raw.name + ".jaiplugin");
-    await writeFile(path, await buildPlugin(files, admission));
+    const bytes = await buildPlugin(files, admission);
+    await writeFile(path, bytes);
+    return { path, bytes };
+  };
+  const find = (id) => host.marketplace.listInstalled().lineages.find((item) => item.id === id);
+  const install = async (id, ops) => {
+    const { path } = await build(id, ops);
     const review = await host.marketplace.prepareLocalSelection("fixture-renderer", path, false);
     await host.marketplace.approve("fixture-renderer", review.token);
-    return host.marketplace.listInstalled().lineages.find((item) => item.id === id);
+    return find(id);
   };
-  const forged = await install("fixture/forged", []);
+  await assert.rejects(
+    install("fixture/forged", []),
+    /JAI cannot use this plugin: fixture\/forged: a Planner plugin must declare/,
+  );
+  // One approved before that rule is still refused the Planner when it starts.
+  const { bytes } = await build("fixture/forged", []);
+  const plan = await prepareInstallation(
+    {
+      installed: host.ledger.read(),
+      trust: host.ledger.trust(),
+      settings: await host.runtime.settings(),
+      root,
+      now: Date.now(),
+      admission,
+    },
+    [{ source: "local-copy", bytes }],
+  );
+  await host.runtime.apply(plan, approvalDigest(plan));
+  const forged = find("fixture/forged");
   assert.equal(forged.status, "unavailable");
   assert.equal(host.organizer(forged.lineage), undefined);
   assert.equal(host.engine.planner, undefined);

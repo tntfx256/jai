@@ -4,7 +4,12 @@ import test from "node:test";
 import { unservedReason } from "../src/served-claims.ts";
 
 const root = new URL("../../../plugins/jai/", import.meta.url);
-const claim = (kinds, choices = [], id = "example/plugin") => ({ id, kinds, choices });
+const claim = (kinds, choices = [], id = "example/plugin") => ({
+  id,
+  kinds,
+  choices,
+  operations: [],
+});
 
 test("JAI can serve every part of each of its own plugins", async () => {
   let checked = 0;
@@ -21,6 +26,7 @@ test("JAI can serve every part of each of its own plugins", async () => {
 test("a part JAI would never use has a stated reason", () => {
   for (const [manifest, reason] of [
     [claim(["tool"]), /adds a tool/],
+    [claim(["organizer"]), /planner\.read and planner\.change/],
     [claim(["tool"], [{ kind: "tool", tag: "tavily@1" }]), /adds a tool/],
     [claim(["listener"]), /"listener" part/],
     [claim(["channel"]), /"channel" part/],
