@@ -276,7 +276,7 @@ function fixture({
   };
   return { api, calls };
 }
-function Harness({ api, settings = false }) {
+function Harness({ api, settings = false, section = "plugins" }) {
   const market = useMarketplace(api);
   const legacy = { providerStatus: async () => [], permissions: {} };
   return market.enabled
@@ -289,7 +289,7 @@ function Harness({ api, settings = false }) {
               onClose() {},
               api: legacy,
               marketplace: market,
-              initialSection: "plugins",
+              initialSection: section,
               preview: true,
             })
           : h(MarketplaceSetup, { market }),
@@ -712,4 +712,54 @@ test("Manage says why a plugin is not working, in JAI's words", async (t) => {
   const text = popup("Web").textContent;
   assert.ok(text.includes("Active · A call failed"));
   assert.ok(text.includes("A recent call failed or took too long."));
+});
+
+const settingsPane = () => doc.querySelector(".settings-pane");
+
+test("Settings lists only installed providers, and Browse opens the Marketplace", async (t) => {
+  const f = fixture(),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(settingsPane().textContent.includes("No providers installed."));
+  assert.equal(settingsPane().textContent.includes("OpenRouter"), false);
+  assert.equal(Boolean(button("Install")), false);
+  await press("Browse");
+  assert.equal(button("Marketplace").getAttribute("aria-current"), "page");
+  assert.equal(doc.activeElement.textContent, "Plugins");
+  assert.ok(settingsPane().textContent.includes("OpenRouter"));
+  assert.ok(Boolean(button("Install")));
+});
+
+test("an installed provider keeps its update in Settings without a catalogue row", async (t) => {
+  const update = {
+    kind: "plugin",
+    lineage: "lineage-jai/openrouter",
+    entry: { ...entry("jai/openrouter"), version: "2.0.0", sha256: "f".repeat(64) },
+    firstObserved: 0,
+    badge: true,
+    identityChanged: false,
+  };
+  const f = fixture({
+      initial: ["jai/openrouter", "jai/context"],
+      connected: true,
+      updates: [update],
+    }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.ok(settingsPane().textContent.includes("Update available"));
+  assert.equal(Boolean(button("Review Update")), false);
+  await press("Manage");
+  await press("Review Update", popup("OpenRouter"));
+  assert.equal(f.calls.find((call) => call[0] === "prepare")[1].sha256, "f".repeat(64));
+});
+
+test("searching Settings providers says when nothing matches", async (t) => {
+  const f = fixture({ initial: ["jai/openrouter"] }),
+    view = await dom.mount(h(Harness, { api: f.api, settings: true, section: "providers" }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await dom.type(doc.querySelector('input[aria-label="Search providers"]'), "nothing-like-this");
+  assert.ok(settingsPane().textContent.includes("No matching providers."));
 });

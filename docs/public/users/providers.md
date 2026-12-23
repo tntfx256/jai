@@ -1,6 +1,6 @@
 # Provider availability
 
-Providers are connected in **Marketplace** or **Settings**. The public Marketplace is not released yet. The sections on native integrations and account setup are for advanced users.
+Install providers from **Marketplace**. In the installed-plugin desktop, **Settings > Providers** lists the ones you installed, where you connect and manage them; **Browse** there opens the Marketplace. The public Marketplace is not released yet. The sections on native integrations and account setup are for advanced users.
 
 JAI connects your own accounts or API keys. It does not sell model usage, include provider accounts or bundle OAuth client credentials. Requests, attachments and tool results may be sent to the selected model provider. Read its privacy and pricing terms before connecting an account.
 

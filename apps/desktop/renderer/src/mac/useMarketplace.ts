@@ -392,6 +392,8 @@ export function useMarketplace(api: MarketplaceAPI | undefined, onChanged?: () =
     loading,
     catalogError,
     installedError,
+    /** False until the installed list has been read once. */
+    installedRead: installed !== empty,
     refreshInstalled,
     refreshCatalog,
     request,
