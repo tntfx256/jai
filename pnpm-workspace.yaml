@@ -19,3 +19,8 @@ overrides:
 # Remove when native-run accepts plist 5 Uint8Array pairing records.
 patchedDependencies:
   native-run@2.1.0: scripts/dependency-patches/native-run@2.1.0.patch
+
+# Security fix for CVE-2026-143945, taken before pnpm's 7-day release-age guard would allow it.
+# Remove after 2026-12-25, when the version is old enough.
+minimumReleaseAgeExclude:
+  - electron@45.8.2

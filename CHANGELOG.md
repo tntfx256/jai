@@ -10,6 +10,7 @@
 - The packaged app can no longer be run as plain Node or opened for debugging, and it reports its real release version.
 - The official app checks once a day for a newer release and says so in the Help menu. It downloads nothing, and you can turn it off.
 - An install, update and removal guide.
+- Updates Electron to 45.8.2, which fixes a critical bug where malformed JSON could crash the app or run code (CVE-2026-143945).
 - Session-specific Bash approval and revocation, native consent for interactive Terminal sessions, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages.
 - Search and read capability discovery, user-approved Memory sources, public developer and contributor documentation, deterministic source checks and release packaging tooling.

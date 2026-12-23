@@ -191,7 +191,7 @@ test(
     // host's tripwire guards the count of listeners; nothing but this guards a signature that keeps the count at 1).
     assert.equal(
       r.electron,
-      "45.7.0",
+      "45.8.2",
       "Electron changed: check `-run-dialog`'s (info, callback) and `-cancel-dialogs` (browser-host.ts createView) before changing this",
     );
     assert.equal(d.stubbed, true, "the message boxes were replaced by counted stand-ins");

@@ -32,6 +32,6 @@
     "@jai/router-plugin": "workspace:*",
     "@jai/skills-plugin": "workspace:*",
     "@jai/web-plugin": "workspace:*",
-    "electron": "45.7.0"
+    "electron": "45.8.2"
   }
 }
