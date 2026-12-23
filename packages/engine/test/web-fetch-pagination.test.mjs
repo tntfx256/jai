@@ -84,7 +84,7 @@ test("continuations check key, owner, cancellation and eviction", async () => {
     key = "other";
     await assert.rejects(tool.execute({ url, cursor }, { chatId: "a" }), /cursor/i);
     key = "";
-    await assert.rejects(tool.execute({ url, cursor }, { chatId: "a" }), /Settings/);
+    await assert.rejects(tool.execute({ url, cursor }, { chatId: "a" }), /Plugins/);
     key = "key";
     const controller = new AbortController();
     controller.abort();
