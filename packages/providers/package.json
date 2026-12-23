@@ -23,6 +23,6 @@
     "@jai/router-plugin": "workspace:*"
   },
   "devDependencies": {
-    "electron": "45.7.0"
+    "electron": "45.8.2"
   }
 }

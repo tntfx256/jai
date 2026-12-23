@@ -24,9 +24,10 @@ import { root, runElectron, skipReason } from "./fixtures/run-electron.mjs";
 // What keeps the fused copy off the person's Keychain is that Chromium honours --use-mock-keychain for the cookie key. The test proves
 // it on every run (the stored cookie must decrypt with the mock's constant key, which the person's Keychain key never would), and it
 // has been shown only on the Electron below: another version is re-checked by hand before this test may run the fused copy at all.
-// Electron v45.7.0 applies revert_oscrypt_remove_sync_backend.patch: on macOS GetKeychain
-// returns FakeKeychainV2 when kUseMockKeychain is present, before reaching the system Keychain.
-const CHECKED_ELECTRON = "45.7.0";
+// Electron v45.8.2 (Chromium 156.0.8078.159) gets the cookie key from Chromium's KeychainKeyProvider
+// (components/os_crypt/async/browser/keychain_key_provider.mm), which uses FakeKeychainV2 when kUseMockKeychain is present, before
+// reaching the system Keychain. The sync GetKeychain (revert_oscrypt_remove_sync_backend.patch) has the same check.
+const CHECKED_ELECTRON = "45.8.2";
 const fixture = join(root, "test", "fixtures", "cookie-encryption-main.cjs");
 const stockBinary = createRequire(join(root, "package.json"))("electron");
 const stockApp = resolve(String(stockBinary), "../../..");
@@ -48,7 +49,7 @@ const installedVersion = () =>
 
 test("the Electron the test was checked against is the one the desktop app pins", () => {
   assert.equal(versionProblem(CHECKED_ELECTRON), null);
-  assert.match(versionProblem("0.0.0"), /Electron 0\.0\.0 is installed.*checked against 45\.7\.0/);
+  assert.match(versionProblem("0.0.0"), /Electron 0\.0\.0 is installed.*checked against 45\.8\.2/);
   assert.match(
     versionProblem("0.0.0"),
     /re-check that --use-mock-keychain is honoured.*update CHECKED_ELECTRON/,
