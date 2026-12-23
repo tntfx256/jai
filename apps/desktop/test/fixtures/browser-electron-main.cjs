@@ -458,7 +458,13 @@ app
       const s = state(closedChat);
       return s && s.page === "failed" ? s : null;
     }, "the reload of the closed page to fail");
-    await wait(500);
+    await until(
+      () =>
+        trace
+          .slice(traced)
+          .some(([name, chat]) => name === "did-stop-loading" && chat === closedChat),
+      "the error page's load to end",
+    );
     const afterFail = state(closedChat);
     result.lifecycle.failed = {
       page: failed.page,
