@@ -210,7 +210,7 @@ export function fakeDebugger({
         }
         if (fn.includes("jai:clickReceived")) {
           if (fake.click.received === "gone")
-            throw new Error("Cannot find context with specified id");
+            throw new Error(fake.click.goneWith ?? "Cannot find context with specified id");
           const pressed = commands
             .slice(fake.click.armedAt ?? commands.length)
             .some(

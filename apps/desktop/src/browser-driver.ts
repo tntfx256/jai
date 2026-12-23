@@ -54,7 +54,13 @@ import {
   oneLine,
   quoteBrowserText,
 } from "@jai/plugin-api/browser-text";
-import { PageChangedError, PageStuckError, clampLayout, createCdpSession } from "./browser-cdp.ts";
+import {
+  CALL_CUT_SHORT,
+  PageChangedError,
+  PageStuckError,
+  clampLayout,
+  createCdpSession,
+} from "./browser-cdp.ts";
 import { deviceShape, parseDevice, DEVICES } from "./browser-devices.ts";
 import type { PageLayout } from "./browser-devices.ts";
 import type { ActiveElement, CdpSession, ChooserOpened, NodeHandle } from "./browser-cdp.ts";
@@ -686,9 +692,12 @@ export function createBrowserDriver(options: DriverOptions) {
       );
     } catch (error) {
       // The node, its world or the session that held it went away since it was resolved.
+      const message = String((error as Error).message);
+      // PREPARE_TYPE is the one of these that acts: it chooses a list's option. Cut short, it is not known whether it did.
+      if (CALL_CUT_SHORT.test(message)) return declaration === PREPARE_TYPE ? "cut" : "gone";
       if (
         /object with given id|cannot find context|context with specified id|session with given id/i.test(
-          String((error as Error).message),
+          message,
         )
       )
         return "gone";
@@ -1552,6 +1561,13 @@ export function createBrowserDriver(options: DriverOptions) {
     /** Prepares the field (focused, its text selected) and says why not, or null when it is ready. */
     const prepare = async (): Promise<Typed | null> => {
       const prep = await onNode(call, c, node, PREPARE_TYPE, [text]);
+      if (prep === "cut")
+        return {
+          ok: false,
+          label,
+          reason: `the page navigated while ${label} was being set; if it is a list, an option may have been chosen; read the page before trying again`,
+          touched: true,
+        };
       if (prep === "gone" || (!prep.ok && prep.reason === "gone"))
         return { ok: false, label, reason: `${label} is gone`, gone: true };
       if (!prep.ok) {

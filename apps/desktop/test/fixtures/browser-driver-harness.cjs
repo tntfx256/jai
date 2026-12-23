@@ -52,6 +52,7 @@ module.exports = function createHarness({
 
   /** Every command the driver's sessions send, in order (the parameters of input, emulation, auto-attach, the file chooser's interception and the files put in an input only; whether a detach was accepted or why not). */
   const commands = [];
+  const traffic = [];
   const events = [];
   /**
    * Every JavaScript dialog (alert, confirm) of a view made for an agent's call (in the holder) that reached the private `-run-dialog`
@@ -129,6 +130,17 @@ module.exports = function createHarness({
       // Records what the debugger is sent, at the contents: what the manager's port passes on is what is recorded.
       const real = view.webContents.debugger;
       const send = real.sendCommand.bind(real);
+      // What the driver's wait counts as the page being busy, with the time it was heard.
+      real.on("message", (_event, method, params, sessionId) => {
+        if (/^(?:Network\.(?:requestWillBeSent|loading)|Page\.frameSt)/.test(method))
+          traffic.push({
+            at: Date.now(),
+            method,
+            id: params.requestId,
+            type: params.type,
+            sessionId: sessionId ?? "",
+          });
+      });
       real.sendCommand = (method, params, sessionId) => {
         const entry = {
           method,
@@ -246,6 +258,7 @@ module.exports = function createHarness({
   return {
     manager,
     commands,
+    traffic,
     events,
     nativeDialogs,
     pageDialogs,

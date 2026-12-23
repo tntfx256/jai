@@ -164,6 +164,11 @@ const NODE_OR_FRAME_GONE =
   /no node with given id|could not find node|no frame for given id|frame with the given id|does not belong to the (?:target|document)/i;
 /** What the browser says when a command names a session that has gone (its frame was removed, navigated to another process, or crashed). */
 const SESSION_GONE = /session with given id/i;
+/**
+ * What the browser says to a call it was still running when a navigation replaced the frame's host: the node is gone, though the call
+ * may already have run.
+ */
+export const CALL_CUT_SHORT = /inspected target navigated or closed/i;
 /** How far (in layout pixels) a frame's box may differ from its layout size and still be called untransformed: rounding. */
 const TRANSFORM_TOLERANCE_PX = 1.5;
 /** How long to wait, and how many times, for the frames around a frame of another process to finish scrolling to it. */
@@ -974,7 +979,8 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       const id = result.exceptionDetails ? undefined : result.result?.objectId;
       return typeof id === "string" ? id : null;
     } catch (error) {
-      if (handleGone(error)) return null;
+      // A lookup that was cut short found nothing: it changes nothing on the page, so there is nothing to be unsure of.
+      if (handleGone(error) || CALL_CUT_SHORT.test(String((error as Error).message))) return null;
       throw error;
     }
   }
@@ -1095,7 +1101,11 @@ export function createCdpSession(debuggerLike: DebuggerLike, options: CdpOptions
       } catch (error) {
         // A frame (or a session) that went away while the walk was in it holds no focus any more.
         const message = String((error as Error).message);
-        if (NODE_OR_FRAME_GONE.test(message) || SESSION_GONE.test(message))
+        if (
+          NODE_OR_FRAME_GONE.test(message) ||
+          SESSION_GONE.test(message) ||
+          CALL_CUT_SHORT.test(message)
+        )
           return { kind: "unknown" };
         throw error;
       }
