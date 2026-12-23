@@ -185,7 +185,11 @@ export class InstalledRuntime implements InstallerHost {
     await this.supervisor.stop(binding.id, 0);
     this.#active.delete(binding.principal);
     this.#unavailable.add(binding.principal);
-    this.#refusals.set(binding.principal, recorded ?? reason);
+    // An earlier failed call is older news than this refusal.
+    this.#refusals.set(
+      binding.principal,
+      recorded && recorded !== "call-failed" ? recorded : reason,
+    );
     this.#options.onUnavailable(binding.id, "unavailable");
   }
   status(lineage: { lineage: string; id: string; desired: "on" | "off" }): PluginStatus {

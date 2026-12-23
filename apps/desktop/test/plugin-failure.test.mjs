@@ -82,8 +82,12 @@ test("a failed call is recorded by code alone until that method succeeds", async
     assert.equal(supervisor.failure(binding.id), null, mode);
   }
   assert.equal(changes(), 6);
-  // Another method's success does not clear it.
+  // Failing again changes nothing, so nothing is reported.
   await assert.rejects(call("throw"));
+  await assert.rejects(call("throw"));
+  await assert.rejects(call("throw", "probe.other"));
+  assert.equal(changes(), 7);
+  // Another method's success does not clear it.
   assert.equal(await call("ok", "probe.other"), "ok");
   assert.equal(supervisor.failure(binding.id), "call-failed");
   // The host's own bad arguments are not the plugin's failure.

@@ -540,15 +540,17 @@ export class PluginSupervisor {
   #recordCall(binding: InstalledBinding, method: string, args: Value, error: unknown): void {
     const code = error instanceof PluginRpcError ? error.code : null;
     // INVALID_ARGUMENT is the plugin's only when the host sent valid arguments: its result was not.
-    const counted =
-      code === "TIMED_OUT" ||
-      code === "OUTCOME_UNKNOWN" ||
-      code === "INTERNAL_ERROR" ||
-      (code === "INVALID_ARGUMENT" && this.#policy.outbound(binding).get(method)?.args(args));
+    let counted = code === "TIMED_OUT" || code === "OUTCOME_UNKNOWN" || code === "INTERNAL_ERROR";
+    if (code === "INVALID_ARGUMENT")
+      try {
+        counted = Boolean(this.#policy.outbound(binding).get(method)?.args(args));
+      } catch {} // The call's own error must still reach the caller.
     if (!counted) return;
     const failed = this.#failedCalls.get(binding.id) ?? new Set<string>();
+    // Only a change is reported: a refresh that calls the plugin again must not start the next one.
+    const first = !failed.size;
     this.#failedCalls.set(binding.id, failed.add(method));
-    if (failed.size === 1) this.#reportFailure(binding);
+    if (first) this.#reportFailure(binding);
   }
   #reportFailure(binding: InstalledBinding): void {
     try {
