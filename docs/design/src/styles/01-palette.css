@@ -1,40 +1,3 @@
-/* Resolve the installed faces by name so 300 selects IBM Plex Light on Apple platforms. */
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond-Light"), local("IBM Plex Sans Condensed Light");
-  font-weight: 300;
-  font-style: normal;
-}
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond-LightItalic"), local("IBM Plex Sans Condensed Light Italic");
-  font-weight: 300;
-  font-style: italic;
-}
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond"), local("IBM Plex Sans Condensed Regular");
-  font-weight: 400;
-  font-style: normal;
-}
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond-Medm"), local("IBM Plex Sans Condensed Medium");
-  font-weight: 500;
-  font-style: normal;
-}
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond-SmBld"), local("IBM Plex Sans Condensed SemiBold");
-  font-weight: 600;
-  font-style: normal;
-}
-@font-face {
-  font-family: "JAI Plex Condensed";
-  src: local("IBMPlexSansCond-Bold"), local("IBM Plex Sans Condensed Bold");
-  font-weight: 700;
-  font-style: normal;
-}
 /* Nested Mac surfaces share one inset. Each radius follows its parent. */
 :root {
   --panel-gap: 4px;
@@ -44,10 +7,8 @@
 }
 /* Colours for both themes. Every component reads these and nothing else. */
 :root {
-  --body-weight: 300;
-  --font:
-    "JAI Plex Condensed", "IBM Plex Sans Condensed", -apple-system, BlinkMacSystemFont, system-ui,
-    sans-serif;
+  --body-weight: 400;
+  --font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: Menlo, ui-monospace, monospace;
 }
 :root[data-theme="dark"] {
