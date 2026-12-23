@@ -43,6 +43,15 @@ A personal pack is an unchecked list. Each member still needs its own exact Mark
 
 The trust root, index delegation and publisher signing keys have separate responsibilities. Keep the master key and its backups offline, rotate the delegated metadata key by issuing a higher-epoch signed delegation ([steps](rotate-catalog-key.md)), and keep publisher keys private. Use `plugin-pack.mjs`'s explicit `publisher`, `continuity`, `delegation`, `index` and `revocations` commands on a private signing machine. Always verify every finished artifact and metadata file through the production reader before publication. Use increasing signed sequences for new decisions and for recovery. A compromised master key requires an app update with a new trusted root. Offline devices receive no new revocations until they reconnect. An authorized compromised index signer could introduce a new apparently trusted publisher on a device that has no prior identity record.
 
+### Extensions in signed metadata
+
+The delegation, index and revocations may each carry one optional `extensions` object at the top level. JAI checks that it is an object and then ignores it: it is in no returned value and not in the stored trust state. The signature and the JSON limits cover everything inside it. Every other unknown field is refused, including `extensions` anywhere below the top level. A build without this support refuses the whole document, so do not publish the field while such a build is in use.
+
+- Never put anything in it that an app must obey for safety, because apps may ignore it. Such a change needs a new format.
+- Put per-package data in the index's `extensions`, keyed by package ID and version. The publisher's signature does not cover it; only the index signature does.
+- A changed index or revocations extension needs a new sequence.
+- A changed delegation extension needs a higher epoch and a new index key, like any other delegation change.
+
 ## Local execution and recovery
 
 Installed plugins run in separate local processes with the operating-system permissions of the user. The process boundary allows JAI to control its own host RPCs and process lifecycle. A signed package establishes its claimed origin and integrity. Review package behavior, requested capabilities and source before use.
