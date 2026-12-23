@@ -180,10 +180,12 @@ export class InstalledRuntime implements InstallerHost {
     if (!this.#held || this.#active.get(binding.principal) !== binding)
       throw new Error("Unavailable binding does not match held admission");
     await this.#options.withdraw([binding]);
+    // What the process itself did wrong while JAI prepared it says more than the refusal that followed.
+    const recorded = this.supervisor.failure(binding.id);
     await this.supervisor.stop(binding.id, 0);
     this.#active.delete(binding.principal);
     this.#unavailable.add(binding.principal);
-    this.#refusals.set(binding.principal, reason);
+    this.#refusals.set(binding.principal, recorded ?? reason);
     this.#options.onUnavailable(binding.id, "unavailable");
   }
   status(lineage: { lineage: string; id: string; desired: "on" | "off" }): PluginStatus {

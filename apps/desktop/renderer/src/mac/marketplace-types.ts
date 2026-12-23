@@ -38,7 +38,6 @@ export interface InstalledPlugin {
     | "stopped"
     | "protocol"
     | "call-failed"
-    | "call-timeout"
     | "provider-review"
     | "not-accepted"
     | null;

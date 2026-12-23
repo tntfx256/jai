@@ -111,7 +111,7 @@ From the repository root:
 node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.0.0
 ```
 
-The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason. After install, **Manage** on the plugin says in general terms why it is not working, such as "It failed to start". JAI does not show or keep your plugin's own error text, since it can hold secrets; to see it, call `activate` and your methods from a small Node script.
+The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason.
 
 ## 3. Install it locally
 
@@ -145,6 +145,8 @@ pnpm --filter @jai/desktop exec electron . --jai-marketplace-config=/absolute/pa
 In Marketplace, choose **Advanced**, then **Import Local Plugin…** and pick the `.jaiplugin` file. While you are still editing, **Link Development Folder…** points at your source folder instead. Review and approve the install. Two plugins can't serve the same choice, so turn off another Skills plugin first. Then choose **Manage**, then **Use**, or JAI never calls it.
 
 This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
+
+If the plugin does not work, **Manage** on it says in general terms why it is not working, such as "It failed to start". JAI does not show or keep your plugin's own error text, since it can hold secrets; to see it, call `activate` and your methods from a small Node script.
 
 ## 4. Share it
 

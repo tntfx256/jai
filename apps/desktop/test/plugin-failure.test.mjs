@@ -16,14 +16,17 @@ const authority = { chatId: "c", ownerChatId: "c", turnId: "t", permissions: new
 
 /** A plugin whose one method does what its argument says. */
 const source = `export function activate() {
-  return { version: 1, hostMethods: [], methods: { "probe.run": {
-    args: (v) => typeof v === "string", result: (v) => typeof v === "string",
+  const method = {
+    args: (v) => typeof v === "string",
+    result: (v) => typeof v === "string",
     run(mode) {
       if (mode === "throw") throw new Error("${SECRET}");
       if (mode === "hang") return new Promise(() => {});
       if (mode === "exit") process.exit(1);
-      return mode;
-    } } } };
+      return mode === "number" ? 5 : mode;
+    },
+  };
+  return { version: 1, hostMethods: [], methods: { "probe.run": method, "probe.other": method } };
 }`;
 
 async function supervise(t, code) {
@@ -33,7 +36,13 @@ async function supervise(t, code) {
   let changes = 0;
   const supervisor = new PluginSupervisor(nodeLauncher(bootstrap), {
     current: () => true,
-    outbound: () => new Map([["probe.run", { args: text, result: text, timeoutMs: 300 }]]),
+    outbound: () => {
+      const method = { args: text, result: text, timeoutMs: 300 };
+      return new Map([
+        ["probe.run", method],
+        ["probe.other", method],
+      ]);
+    },
     services: () => new Map(),
     onStatus() {},
     onFailure: () => changes++,
@@ -51,10 +60,10 @@ async function supervise(t, code) {
     entry,
     environment: { HOME: root, TMPDIR: root },
   };
-  const call = async (mode) => {
+  const call = async (mode, method = "probe.run") => {
     const lease = supervisor.acquire(binding.id);
     try {
-      return await lease.call("probe.run", mode, authority);
+      return await lease.call(method, mode, authority);
     } finally {
       lease.release();
     }
@@ -62,18 +71,28 @@ async function supervise(t, code) {
   return { supervisor, binding, call, changes: () => changes };
 }
 
-test("a failed or slow call is recorded by code alone, and the next good call clears it", async (t) => {
+test("a failed call is recorded by code alone until that method succeeds", async (t) => {
   const { supervisor, binding, call, changes } = await supervise(t, source);
   await supervisor.activate(binding);
   assert.equal(supervisor.failure(binding.id), null);
+  for (const mode of ["throw", "hang", "number"]) {
+    await assert.rejects(call(mode));
+    assert.equal(supervisor.failure(binding.id), "call-failed", mode);
+    assert.equal(await call("ok"), "ok");
+    assert.equal(supervisor.failure(binding.id), null, mode);
+  }
+  assert.equal(changes(), 6);
+  // Another method's success does not clear it.
   await assert.rejects(call("throw"));
+  assert.equal(await call("ok", "probe.other"), "ok");
   assert.equal(supervisor.failure(binding.id), "call-failed");
-  await assert.rejects(call("hang"));
-  assert.equal(supervisor.failure(binding.id), "call-timeout");
+  // The host's own bad arguments are not the plugin's failure.
   assert.equal(await call("ok"), "ok");
+  await assert.rejects(call(7));
   assert.equal(supervisor.failure(binding.id), null);
-  assert.equal(changes(), 3);
-  assert.equal(JSON.stringify(supervisor.failure(binding.id)).includes(SECRET), false);
+  await assert.rejects(call("throw"));
+  await supervisor.stop(binding.id);
+  assert.equal(supervisor.failure(binding.id), null);
 });
 
 test("a process that stops while running says so", async (t) => {

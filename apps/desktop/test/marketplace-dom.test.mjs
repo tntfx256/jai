@@ -690,3 +690,26 @@ for (const official of [false, true])
       assert.ok(sheet.textContent.includes(kept), kept);
     await press("Cancel", sheet);
   });
+
+test("Manage says why a plugin is not working, in JAI's words", async (t) => {
+  const f = fixture({ initial: ["jai/web", "jai/openrouter", "jai/context"], connected: true });
+  const api = {
+    ...f.api,
+    list: async () => {
+      const state = await f.api.list();
+      return {
+        ...state,
+        lineages: state.lineages.map((plugin) =>
+          plugin.id === "jai/web" ? { ...plugin, failure: "call-failed" } : plugin,
+        ),
+      };
+    },
+  };
+  const view = await dom.mount(h(Harness, { api, settings: true }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Manage");
+  const text = popup("Web").textContent;
+  assert.ok(text.includes("Active · A call failed"));
+  assert.ok(text.includes("A recent call failed or took too long."));
+});
