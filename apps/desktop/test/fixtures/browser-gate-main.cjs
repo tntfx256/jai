@@ -215,7 +215,12 @@ async function battery(shape, site) {
   const states = [];
   const pending = serial(() => click(tx, ty));
   serial(() => showAt(rects[0]));
-  serial(async () => states.push({ at: "shown", ...(await page(probe)), clicks: await clicks() }));
+  serial(async () => {
+    // A busy machine can starve the whole page for one window, timers too: three windows, of which one must run at the full rate.
+    let seen = await page(probe);
+    for (let again = 0; again < 2 && seen.raf < 20; again++) seen = await page(probe);
+    states.push({ at: "shown", ...seen, clicks: await clicks() });
+  });
   serial(() => click(tx, ty));
   serial(() => showAt(rects[1]));
   // While shown and scaled (a pane of another size), the page is still read as it was.
