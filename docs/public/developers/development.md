@@ -34,9 +34,18 @@ pnpm exec electron . --user-data-dir="$(mktemp -d)"
 
 Source runs and default local packages use a checkout-specific data and application identity. Use `JAI_FORK_ID=com.example.myjai pnpm package:mac` to select a stable independent macOS app identity. Choose a reverse-DNS identifier that you control. Only an intentional official build uses `JAI_OFFICIAL_PACKAGE=1 JAI_RELEASE_VERSION=0.1.0-preview.1 pnpm package:mac` (`pnpm install:mac` with `JAI_OFFICIAL_PACKAGE=1` needs the version too). An official package refuses to build without `JAI_RELEASE_VERSION` (`X.Y.Z` or `X.Y.Z-preview.N`, with `Z` up to 99 and `N` up to 998); other packages are version 0.1.0 unless it is set. `CFBundleShortVersionString` is `X.Y.Z` and `CFBundleVersion` is `X.<Y*100+Z>.<N, or 999 for a final release>`, so a final release sorts above its previews. Fork bundles have their own package identity. Automatic system wake is deferred; both official preview and fork bundles omit its daemon and client. If upgrading from an earlier private build that enabled wake, first use Settings → Permissions → Wake the Mac → Turn Off to clear JAI’s existing wake events and unregister the old helper before replacing the app. For a stable local signed build, select an Apple Development certificate using `JAI_SIGN_IDENTITY`. Create one in Xcode Settings → Accounts → Manage Certificates if you have an authorized Apple account. Ad hoc signing is a development fallback and can cause macOS to ask again for protected resources. The `--jai-import-legacy` switch is reserved for an intentional upgrade of the official app's old local account and key stores. Back up the profile first. If an upgrade fails, restore the backup with the previous compatible binary.
 
+## Git hooks
+
+There is no pull request check on GitHub. `pnpm install` turns on the hooks in `.githooks`:
+
+- **Before a commit:** the staged files are linted and formatted.
+- **Before a push:** a secret scan (needs [gitleaks](https://github.com/gitleaks/gitleaks)), `pnpm audit --prod` and `pnpm check:release`. This takes several minutes, needs macOS and a clean checkout of what is pushed.
+
+`--no-verify` skips a hook. A maintainer runs the checks on a contributed change before merging it.
+
 ## Release rehearsal
 
-The required pull request check runs `pnpm audit --prod`. The separate **Full dependency audit** workflow checks the entire dependency graph on demand (`workflow_dispatch`), including development dependencies. The maintainer reviews any failures and resolves applicable findings before release.
+The `pre-push` hook runs `pnpm audit --prod`. The separate **Full dependency audit** workflow checks the entire dependency graph on demand (`workflow_dispatch`), including development dependencies. The maintainer reviews any failures and resolves applicable findings before release.
 
 A release operator runs the full checks on the exact frozen source commit in a fresh clone, even if a focused check passed on an earlier commit:
 

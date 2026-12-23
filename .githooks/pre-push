@@ -1,0 +1,49 @@
+#!/bin/sh
+# The checks a change passes before it leaves this machine: a secret scan, the production dependency audit and `pnpm check:release`.
+# `git push --no-verify` skips them.
+set -e
+
+head=""
+check=false
+while read -r _ref sha _remote_ref _old; do
+  case "$sha" in
+  *[!0]*) check=true ;;
+  *) continue ;; # a deletion
+  esac
+  head=$(git rev-parse HEAD)
+  if [ "$(git rev-parse "$sha^{commit}")" != "$head" ]; then
+    echo "pre-push: check out what you are pushing; the checks run on the checked-out files." >&2
+    exit 1
+  fi
+done
+"$check" || exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+# Git points its commands at this repository through the environment. Tests that make their own repositories must not inherit that.
+unset $(git rev-parse --local-env-vars)
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "pre-push: commit or remove the uncommitted files first, so that what is checked is what is pushed." >&2
+  exit 1
+fi
+if ! command -v gitleaks >/dev/null; then
+  echo "pre-push: install gitleaks first (brew install gitleaks)." >&2
+  exit 1
+fi
+
+# The committed files only: a scan of the folder would read node_modules and local files.
+scan=$(mktemp -d)
+trap 'rm -rf "$scan"' EXIT
+mkdir "$scan/source"
+# To a file first: a pipe would hide a failure of git, and an empty folder would pass the scan.
+git archive -o "$scan/source.tar" HEAD
+tar -x -C "$scan/source" -f "$scan/source.tar"
+status=0
+gitleaks dir --redact --no-banner --exit-code 42 --report-format json --report-path "$scan/report.json" "$scan/source" || status=$?
+[ "$status" = 0 ] || [ "$status" = 42 ] || exit "$status"
+node scripts/check-secret-report.mjs "$scan/report.json" "$scan/source"
+
+pnpm install --frozen-lockfile
+pnpm audit --prod
+# One package and two test files at a time: more makes the tests that open real windows fail at random.
+pnpm_config_workspace_concurrency=1 JAI_TEST_CONCURRENCY=2 pnpm check:release

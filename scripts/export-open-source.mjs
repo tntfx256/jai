@@ -48,7 +48,7 @@ const include = (name) =>
   /^(apps|packages|plugins|scripts|third_party|examples)\//.test(name) ||
   /^\.github\/(workflows|ISSUE_TEMPLATE)\//.test(name) ||
   name === ".github/pull_request_template.md" ||
-  name === ".githooks/pre-commit" ||
+  name.startsWith(".githooks/") ||
   name.startsWith("docs/public/") ||
   name.startsWith(".agents/skills/") ||
   /^docs\/design\/(src|test)\//.test(name) ||
