@@ -77,6 +77,7 @@ export function loggerProxy(options: {
       if (authority.chatId !== turn.chatId) throw new PluginRpcError("PERMISSION_DENIED");
       const session = { chatId: turn.chatId, replyId: turn.replyId };
       const key = JSON.stringify([turn.chatId, turn.replyId]);
+      const opening = toWire({ turn: { ...turn, title: redact(turn.title) }, caps: env.caps });
       // The plugin sees one open and one close at a time for each log.
       while (sessions.get(key)?.ending) await sessions.get(key)!.ending;
       const lease = supervisor.acquire(binding.id, binding);
@@ -85,11 +86,7 @@ export function loggerProxy(options: {
       else {
         shared = {
           users: 1,
-          ready: lease.call(
-            "logger.open",
-            toWire({ turn: { ...turn, title: redact(turn.title) }, caps: env.caps }),
-            authority,
-          ),
+          ready: lease.call("logger.open", opening, authority),
           paths: [],
           tail: Promise.resolve(),
           pending: 0,
