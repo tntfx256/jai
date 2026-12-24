@@ -301,3 +301,41 @@ test("audit v2 migration preserves historic rows and binds new entries to redact
     gate.close();
   }
 });
+
+test("sending a message is permission for its reply's model requests, and for nothing else", async (t) => {
+  const profile = await mkdtemp(join(tmpdir(), "jai-operation-permissions-"));
+  t.after(() => rm(profile, { recursive: true, force: true }));
+  let send = "ask";
+  const prompts = [];
+  const gate = new OperationPermissions({
+    profile,
+    manifest: () => ({
+      label: "Provider",
+      operations: [
+        { id: "provider.send", effect: "reaches-others", default: send, overrides: {} },
+        { id: operation, effect: "change", default: "ask", overrides: {} },
+      ],
+    }),
+    prompt: async (request) => {
+      prompts.push(request.operation);
+      return true;
+    },
+  });
+  t.after(() => gate.close());
+  const sent = { ...context, userSent: true };
+  const grant = await gate.authorize(binding, "provider.send", sent, signal);
+  grant.finish(true);
+  assert.deepEqual(prompts, []);
+  assert.equal(gate.activity()[0].reason, "Sent by the user");
+  await gate.authorize(binding, operation, sent, signal);
+  await gate.authorize(binding, "provider.send", context, signal);
+  assert.deepEqual(prompts, [operation, "provider.send"]);
+  await assert.rejects(
+    gate.authorize(binding, "provider.send", { ...context, present: false }, signal),
+    { code: "PERMISSION_DENIED" },
+  );
+  send = "deny";
+  await assert.rejects(gate.authorize(binding, "provider.send", sent, signal), {
+    code: "PERMISSION_DENIED",
+  });
+});

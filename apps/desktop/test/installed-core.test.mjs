@@ -221,10 +221,8 @@ test("only a completed Core turn retires the previous installed provider version
             ],
           },
     withdraw() {},
-    askOperationPermission: async ({ operation }) => {
-      assert.equal(operation, "provider.send");
-      return true;
-    },
+    // The person sent the message: its model request asks nothing.
+    askOperationPermission: async ({ operation }) => assert.fail(`asked for ${operation}`),
     authorizeJournal() {},
     onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
   });

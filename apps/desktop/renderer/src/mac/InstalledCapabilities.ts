@@ -85,6 +85,23 @@ export function singleModel<
     return undefined;
   return eligible[0];
 }
+/**
+ * The model a new chat starts on when no Router chooses: the first of the one connected provider's list. With several providers, or
+ * any route that bills a key, the person chooses.
+ */
+export function firstModel<
+  R extends Pick<Route, "provider"> &
+    Partial<
+      Pick<Route, "billing" | "managedSession" | "chatPickOnly" | "userTurnOnly" | "exhausted">
+    >,
+>(routes: readonly R[]): R | undefined {
+  if (new Set(routes.map((route) => route.provider)).size !== 1) return undefined;
+  if (routes.some((route) => route.billing === "key")) return undefined;
+  return routes.find(
+    (route) =>
+      !route.chatPickOnly && !route.managedSession && !route.userTurnOnly && !route.exhausted,
+  );
+}
 export function installedEffortDisplay(routes: Route[], requested: string | undefined) {
   const effortLevels = availableEfforts(routes);
   return {
