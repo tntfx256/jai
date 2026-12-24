@@ -37,7 +37,9 @@ const fake = async (url, init) => {
   }
   return response;
 };
-const signIn = chatGPTSignIn({ fetch: fake, ...${JSON.stringify(options)} });
+// An hour passes when the test says so.
+const now = () => Date.now() + (existsSync("later") ? 3_600_000 : 0);
+const signIn = chatGPTSignIn({ fetch: fake, now, ...${JSON.stringify(options)} });
 const yes = () => true;
 /** The call's own host, with marks that tell the test how far the plugin has come. */
 function watched(context, state) {
@@ -80,7 +82,9 @@ async function ask(what, context) {
     while (!existsSync("go")) await new Promise((resolve) => setImmediate(resolve));
   }
   state.renewing = true;
-  return accounts.accessToken(account.id, account, context.signal);
+  const pass = await accounts.accessToken(account.id, account, context.signal);
+  if (what !== "turned-away") return pass;
+  return accounts.accessToken(account.id, account, context.signal, { rejected: pass });
 }
 export const activate = definePlugin({
   version: 1,
@@ -640,6 +644,20 @@ test("a sign-in that can't be read is no account, and its text reaches no error"
   assert.equal((await jai.ask("token")).error, "JAI could not read the saved ChatGPT sign-in.");
   await rm(tail.file);
   assert.deepEqual(await jai.ask("token"), { value: "no account" });
+});
+
+test("a pass that runs out while its renewal fails is not given", async (t) => {
+  const jai = await setup(t);
+  // OpenAI allows a forced renewal at once.
+  jai.service.earliest = -10;
+  await jai.signIn();
+  const held = jai.service.hold();
+  jai.service.refuse = true;
+  const call = jai.ask("turned-away");
+  await held.asked;
+  await jai.release("later");
+  held.release();
+  assert.equal((await call).code, "ACCOUNT_REAUTH_REQUIRED");
 });
 
 test("a pass is given only for the account and revision that were asked", async (t) => {
