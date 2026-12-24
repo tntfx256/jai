@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import {
   chmodSync,
   copyFileSync,
@@ -34,7 +35,7 @@ function binary(dir, ignoreTerm) {
     out = join(dir, `fake-${ignoreTerm}`);
   writeFileSync(
     source,
-    `#include <signal.h>\n#include <unistd.h>\nint main(void){${ignoreTerm ? "signal(SIGTERM, SIG_IGN);" : ""}for(;;) sleep(1);}\n`,
+    `#include <signal.h>\n#include <unistd.h>\nint main(void){${ignoreTerm ? 'signal(SIGTERM, SIG_IGN);write(1,".",1);' : ""}for(;;) sleep(1);}\n`,
   );
   execFileSync("/usr/bin/cc", ["-o", out, source], { stdio: "pipe" });
   return (binaries[key] = out);
@@ -141,13 +142,16 @@ test("stops with a clear error, without killing, when the app will not quit", ma
   const dir = setup(t),
     dest = join(dir, "JAI.app");
   replaceApp(fakeApp(dir, "v1.app", "stubborn", { ignoreTerm: true }), dest, { log: quiet });
-  const child = spawn(join(dest, "Contents/MacOS/FakeJAI"), { stdio: "ignore" });
+  const child = spawn(join(dest, "Contents/MacOS/FakeJAI"), {
+    stdio: ["ignore", "pipe", "ignore"],
+  });
   t.after(() => {
     try {
       child.kill("SIGKILL");
     } catch {}
   });
-  await new Promise((r) => setTimeout(r, 300));
+  // It says so once it ignores the signal; a quit sent before that would end it.
+  await once(child.stdout, "data");
   const lines = [];
   await assert.rejects(
     quitRunning([child.pid], { timeoutMs: 600, noticeMs: 200, log: (line) => lines.push(line) }),
