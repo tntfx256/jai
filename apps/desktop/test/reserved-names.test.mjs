@@ -17,7 +17,8 @@ import { publisherCatalog, signer } from "./fixtures/publisher-catalog.mjs";
 const admission = { apiVersion: "1.0.0" };
 const refused = /only plugins signed by JAI can have a name that starts with "jai\/"/;
 
-async function setup(t, pinned = signer()) {
+/** `keyIds`: the publisher keys this JAI knows. */
+async function setup(t, pinned = signer(), keyIds = [pinned.identity.keyId]) {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-reserved-names-")));
   const catalog = publisherCatalog();
   const profile = join(dir, "profile");
@@ -55,7 +56,7 @@ async function setup(t, pinned = signer()) {
               officialPublisher: {
                 id: pinned.identity.publisherId,
                 lineage: pinned.identity.lineageId,
-                keyIds: [pinned.identity.keyId],
+                keyIds,
               },
             },
             identity,
@@ -216,6 +217,43 @@ test("a jai/ plugin signed with another key is refused, and so is a copy of a si
   const own = await jai.catalog.plugin(jai.pinned, "context");
   await assert.rejects(jai.file(own.bytes), refused);
   assert.deepEqual(state(host), []);
+});
+
+test("a file with the bytes of the signed plugin that runs is refused, and the signed one keeps running", async (t) => {
+  const jai = await setup(t);
+  const host = await jai.open();
+  const own = await jai.catalog.plugin(jai.pinned, "context");
+  await jai.publish(own);
+  await jai.install(own);
+  await assert.rejects(jai.file(own.bytes), refused);
+  assert.equal(host.ledger.read().lineages[0].current.source, "marketplace");
+  assert.equal(running(host, "jai/context"), true);
+});
+
+test("a new JAI must still know the key its installed plugins were signed with", async (t) => {
+  const old = signer();
+  const current = signer();
+  const keyIds = [old.identity.keyId];
+  const jai = await setup(t, old, keyIds);
+  let host = await jai.open();
+  const own = await jai.catalog.plugin(old, "context");
+  await jai.publish(own);
+  await jai.install(own);
+  keyIds.splice(0, 1, current.identity.keyId);
+  host = await jai.open();
+  assert.deepEqual(state(host), [["jai/context", "1.0.0", "unavailable", "reserved-name"]]);
+  keyIds.push(old.identity.keyId);
+  host = await jai.open();
+  assert.equal(running(host, "jai/context"), true);
+});
+
+test("a refused plugin does not stop another one from being installed", async (t) => {
+  const jai = await setup(t);
+  await jai.open({ fromSource: true });
+  await jai.file((await buildNativeTool("images")).bytes);
+  const host = await jai.open();
+  await jai.file((await jai.catalog.plugin(signer("example"), "context")).bytes);
+  assert.equal(running(host, "example/context"), true);
 });
 
 test("one plugin is one part", async (t) => {

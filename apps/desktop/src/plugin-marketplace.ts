@@ -332,7 +332,8 @@ export class PluginMarketplace {
           failure: this.#options.runtime.failure(item),
           linkedChanged:
             item.current!.source === "local-link" &&
-            this.#options.runtime.status(item) === "unavailable",
+            this.#options.runtime.status(item) === "unavailable" &&
+            this.#options.runtime.failure(item) !== "reserved-name",
           version: item.current!.version,
           manifest: structuredClone(item.current!.manifest),
           source: item.current!.source,
@@ -1262,12 +1263,17 @@ function refuseUnserved(
   jaiSigned: (version: InstalledVersion) => boolean,
 ) {
   const installed = new Set(before.lineages.map((item) => item.current?.sha256));
-  for (const { id, current } of next.lineages) {
-    if (!current || installed.has(current.sha256)) continue;
+  for (const { id, lineage, current } of next.lineages) {
+    if (!current) continue;
+    const prior = before.lineages.find((item) => item.lineage === lineage)?.current;
+    // The same bytes from a file are not the signed copy: a local import would replace it with one that may not run.
+    const same = prior?.sha256 === current.sha256 && prior.source === current.source;
     const reason =
-      reservedName(id) && !jaiSigned(current)
+      !same && reservedName(id) && !jaiSigned(current)
         ? 'only plugins signed by JAI can have a name that starts with "jai/"'
-        : unservedReason(current.manifest);
+        : installed.has(current.sha256)
+          ? null
+          : unservedReason(current.manifest);
     if (reason) throw new Error(`JAI cannot use this plugin: ${id}: ${reason}.`);
   }
 }

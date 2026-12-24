@@ -35,6 +35,7 @@ JAI shows **By JAI** on a package from the Marketplace that was signed with the 
 - A withdrawn package loses the label.
 - The label depends on the keys your version of JAI knows. After JAI changes its publisher key, an older app can show **Unverified publisher** in the Marketplace list, and keeps **By JAI** on an installed or reviewed package only when the old key signed the change to the new one.
 - A revoked key no longer counts. If the old key is revoked, a package that had **By JAI** only through that change loses the label.
+- Names that start with `jai/` are JAI's own. JAI does not install or run such a plugin when it can't confirm that JAI signed it. If yours came from the Marketplace and stopped for this reason, update JAI.
 
 ## Packs
 
@@ -53,7 +54,7 @@ Each install and update shows the package, its publisher, its signing key and th
 
 ## Offline and local plugins
 
-**Import Plugin** installs a verified Marketplace download without a connection. The advanced local import accepts unsigned folders and archives. Those are treated as **Local**: nobody verified them.
+**Import Plugin** installs a verified Marketplace download without a connection. The advanced local import accepts unsigned folders and archives, but not one with a name that starts with `jai/`. Those are treated as **Local**: nobody verified them.
 
 ## Activity
 
