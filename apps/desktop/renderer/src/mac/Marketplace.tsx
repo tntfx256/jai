@@ -45,6 +45,8 @@ const FAILURES: Record<NonNullable<InstalledPlugin["failure"]>, string> = {
   protocol: "It sent a message JAI could not read.",
   "call-failed": "A recent call failed or took too long.",
   "provider-review": "JAI has no developer review for this provider, so it does not load it.",
+  "reserved-name":
+    "Its name starts with “jai/”, and JAI can’t confirm that JAI signed it, so it does not run. If it came from the Marketplace, update JAI.",
   "not-accepted": "JAI could not load it.",
 };
 /** Making an installed Context, Memory or Skills the one in use. */

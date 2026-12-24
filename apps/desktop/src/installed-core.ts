@@ -25,7 +25,12 @@ import { InstallSettings } from "@jai/plugin-host/install-settings";
 import type { Authority, InstalledBinding, PluginSupervisor } from "@jai/plugin-host/supervisor";
 import { prepareDataPaths } from "./data-paths.ts";
 import { ownProfile } from "./profile-ownership.ts";
-import { PluginMarketplace, type PluginMarketplaceOptions } from "./plugin-marketplace.ts";
+import {
+  officialVersion,
+  PluginMarketplace,
+  type PluginMarketplaceOptions,
+} from "./plugin-marketplace.ts";
+import { reservedName } from "@jai/plugin-host/served-claims";
 import { InstallIntents } from "./plugin-install-intents.ts";
 import type { Value } from "@jai/plugin-host/wire";
 import type { ClaimBinding } from "@jai/plugin-host/claims";
@@ -90,6 +95,8 @@ export interface InstalledCoreOptions extends Pick<
   onChanged?(): void;
   /** Which signed identities the Marketplace labels as official. Without it, none. */
   official?: PluginMarketplaceOptions["official"];
+  /** Only JAI run from source: its own plugins may then be unsigned builds. */
+  unsignedJaiNames?: PluginMarketplaceOptions["unsignedJaiNames"];
   beforeClose?(engine: ChatEngine): void | Promise<void>;
   withdraw(engine: ChatEngine, bindings: readonly InstalledBinding[]): void | Promise<void>;
 }
@@ -366,6 +373,13 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       settings,
       launcher: options.launcher,
       admission: options.admission,
+      // An older build may have installed one, and Go Back may bring one back: the name is checked here too.
+      refusal: ({ id, current }) =>
+        reservedName(id) &&
+        !options.unsignedJaiNames &&
+        !officialVersion(options.official, current, store.trust())
+          ? "reserved-name"
+          : null,
       policy: {
         ...policy,
         permissionContext,
@@ -459,6 +473,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       fetch: options.fetch,
       now: options.now,
       official: options.official,
+      unsignedJaiNames: options.unsignedJaiNames,
       permissionActivity: () => permissions!.activity(),
       connectedProviders: async () => {
         const providers = new Set(

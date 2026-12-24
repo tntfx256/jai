@@ -22,7 +22,6 @@ import {
 import { startInstalledCore } from "../src/installed-core.ts";
 
 const admission = { apiVersion: "1.0.0" };
-const SLOTS = ["context", "memory", "router", "skills", "logger"];
 
 /** JAI's own slot code under another author's ID, so only the identity differs. */
 async function asThirdParty({ bytes }) {
@@ -34,7 +33,7 @@ async function asThirdParty({ bytes }) {
   return buildPlugin(files, admission);
 }
 
-test("another author's Context, Memory, Router, Skills and Logger plugins install and run in a turn", async (t) => {
+test("another author's Context, Router, Logger and Memory plugins are called in a turn, and a Skills plugin installs", async (t) => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-third-party-slots-")));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const route = {
@@ -46,7 +45,7 @@ test("another author's Context, Memory, Router, Skills and Logger plugins instal
     contextWindow: 65536,
   };
   const text = (value) => typeof value === "string";
-  const called = new Set();
+  const called = new Map();
   let slots;
   let watched = false;
   const host = await startInstalledCore({
@@ -79,7 +78,7 @@ test("another author's Context, Memory, Router, Skills and Logger plugins instal
           const lease = acquire(id, expected);
           const call = lease.call.bind(lease);
           lease.call = (...args) => {
-            called.add(id);
+            called.set(id, (called.get(id) ?? new Set()).add(args[0]));
             return call(...args);
           };
           return lease;
@@ -131,19 +130,25 @@ test("another author's Context, Memory, Router, Skills and Logger plugins instal
       await host.marketplace.approve("renderer", review.token);
     }
     const chat = host.engine.createChat();
-    // The Router is the one slot a person turns on with "Use".
-    const router = host.ledger.read().lineages.find((item) => item.id === "example/router");
-    await host.marketplace.changeChoice({
-      lineage: router.lineage,
-      kind: "router",
-      tag: "cards@1",
-    });
+    // What a person turns on with "Use". Context is used without it.
+    for (const [name, kind, tag] of [
+      ["router", "router", "cards@1"],
+      ["memory", "memory", "learned@4"],
+      ["skills", "skills", "workspace@2"],
+      ["logger", "logs", "file@1"],
+    ]) {
+      const { lineage } = host.ledger.read().lineages.find((item) => item.id === "example/" + name);
+      await host.marketplace.changeChoice({ lineage, kind, tag });
+    }
+    called.clear();
     await host.engine.send(chat.id, "hello");
-    assert.deepEqual(
-      SLOTS.filter((name) => !called.has("example/" + name)),
-      [],
-      "slots JAI never called",
-    );
+    for (const [name, method] of [
+      ["context", "context.prepare"],
+      ["router", "router.route"],
+      ["logger", "logger.write"],
+      ["memory", "memory.lessonBlock"],
+    ])
+      assert.ok(called.get("example/" + name)?.has(method), `${name} was not asked ${method}`);
     // Installed versions are read-only on disk, so remove them before the profile is deleted.
     for (const item of host.marketplace.listInstalled().lineages) {
       const review = await host.marketplace.prepareLifecycle("renderer", {

@@ -26,6 +26,8 @@ import {
 
 interface Options {
   config: MarketplaceConfig;
+  /** JAI run from source, never the packaged app. */
+  fromSource: boolean;
   profile: string;
   workspaceRoot: string;
   bootstrap: string;
@@ -93,6 +95,7 @@ export async function startInstalledDesktop(options: Options) {
     onChanged: options.onChanged,
     official: (identity, verifiedPredecessors) =>
       isOfficialPublisher(options.config, identity, verifiedPredecessors),
+    unsignedJaiNames: options.fromSource,
     askOperationPermission: options.askOperationPermission,
     async deleteLineageHostData(target) {
       const binding = { id: target.id, principal: target.lineage };

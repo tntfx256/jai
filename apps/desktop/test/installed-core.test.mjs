@@ -168,6 +168,7 @@ test("only a completed Core turn retires the previous installed provider version
   const text = (value) => typeof value === "string";
   let slots;
   const host = await startInstalledCore({
+    unsignedJaiNames: true,
     profile: join(dir, "profile"),
     root,
     marketplaceOrigin: new URL("https://marketplace.example"),
@@ -300,6 +301,7 @@ test("the reviewed desktop composition admits a generic Context but does not tru
   t.after(() => rm(directory, { recursive: true, force: true }));
   const unavailable = [];
   const host = await startReviewedInstalledCore({
+    unsignedJaiNames: true,
     profile: join(directory, "profile"),
     root: generateKeyPairSync("ed25519").publicKey,
     marketplaceOrigin: new URL("https://marketplace.example"),

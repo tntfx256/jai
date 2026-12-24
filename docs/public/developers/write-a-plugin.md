@@ -17,7 +17,12 @@ A plugin supplies its own implementation of an interface JAI already has. It can
 
 Another author can replace five of these: **Context, Memory, Router, Skills and Logger**. Instructions is partly open: your plugin can claim `jai@1` only, because reading the other tools' instruction files is reserved for JAI's own plugin. The Planner interface is fixed: a plugin for it (`organizer` in the manifest) must declare exactly the `planner.read` and `planner.change` operations and works through JAI's Planner services. No other author's Planner plugin has been tried.
 
-JAI refuses to install a plugin that declares something it would never use, and says why: a tool, a `listener`, `channel` or `ui` kind, or a choice tag it has no interface for. A plugin already installed stays.
+JAI refuses to install a plugin that declares something it would never use, and says why: a tool, a `listener`, `channel` or `ui` kind, or a choice tag it has no interface for. The packager refuses the same. A plugin already installed stays.
+
+Two more rules:
+
+- **One plugin is one part.** `kinds` holds exactly one kind. Make a plugin for each part, and a pack to install them together.
+- **Names that start with `jai/` are JAI's own.** JAI refuses such a plugin without JAI's signature, also from a file, and does not run one that is already installed. JAI run from source allows it, so you can test a change to JAI's own plugins.
 
 ### What a plugin can't change yet
 
@@ -201,5 +206,5 @@ node scripts/plugin-pack.mjs publisher /absolute/path/entry.json /absolute/path/
 ## Next
 
 - [Plugin packages](plugins.md) for permissions, host calls, settings and data migrations.
-- The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind.
+- The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind JAI can use. There is none for `listener`, `channel` or `ui`, which it cannot use yet.
 - To have a plugin or a fix included in JAI, discuss it first and follow [CONTRIBUTING.md](../../../CONTRIBUTING.md).
