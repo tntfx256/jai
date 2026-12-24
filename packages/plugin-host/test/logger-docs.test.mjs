@@ -36,7 +36,7 @@ test("the Logger in the docs has every method and logs a reply", async (t) => {
     apiVersion: "^1.1.0",
     kinds: ["logs"],
     choices: [{ kind: "logs", tag: "file@1" }],
-    settings: [{ id: "team", type: "string", packSettable: false, title: "Team" }],
+    ...JSON.parse(`{${block(page, "json", '"settings"')}}`),
   });
   const files = new Map([
     ["plugin.json", Buffer.from(JSON.stringify(manifest))],
@@ -93,6 +93,22 @@ test("the Logger in the docs has every method and logs a reply", async (t) => {
     days: 0,
   });
   assert.equal(await logger.writeError(), null);
+  // An agent's reply is also told in the chat that started it, under the same ID.
+  const open = (chatId) =>
+    logger.open(
+      { chatId, replyId: "reply-2", title: "" },
+      { root: "/not-used", caps: LOG_DEFAULTS },
+    );
+  const agent = await open("chat-2");
+  const starter = await open("chat-1");
+  await starter.write("agent_turn", {});
+  await starter.close();
+  await agent.write("end", {});
+  await agent.close();
+  assert.deepEqual(
+    supervisor.failure(binding.id) ?? [starter, agent].map(({ paths }) => paths.length),
+    [1, 1],
+  );
   await logger.removeChat("/not-used", "chat-1");
   await reply.write("steer", {});
   await reply.close();

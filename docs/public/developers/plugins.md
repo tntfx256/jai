@@ -14,13 +14,13 @@ All of these are required, except `signIn`. Use `[]` for a list you don't need. 
 
 | Field | Value |
 |---|---|
-| `id` | `publisher/name`. Each part has up to 64 small letters, digits, `.` and `-`. The second part must be the same as `name` at the top of the file |
+| `id` | `publisher/name`. Each part has up to 64 small letters, digits, `.` and `-`, starts and ends with a letter or digit, and has no `--` or `..`. The second part must be the same as `name` at the top of the file |
 | `version` | Such as `1.0.0`, the same as `version` at the top of the file |
 | `apiVersion` | The plugin API you need. `^1.0.0`, or `^1.1.0` if you use the setting fields `title`, `help`, `choices`, `default` and `needed`, or `signIn` |
 | `label` | The name people see. Up to 30 letters, digits and single spaces, nothing else |
 | `line` | What it does, with the same limits as `label` |
 | `publisher` | Your name, up to 128 characters. For a Marketplace plugin, the signed catalog must agree |
-| `kinds` | One of `provider`, `organizer`, `context`, `memory`, `router`, `instructions`, `skills` or `logs` |
+| `kinds` | A list with one of them, such as `["logs"]`: `provider`, `organizer`, `context`, `memory`, `router`, `instructions`, `skills` or `logs` |
 | `choices` | The interface you implement, such as `[{ "kind": "logs", "tag": "file@1" }]`. The tags are in [Write a plugin](write-a-plugin.md#what-a-plugin-can-do) |
 | `routes`, `accountPrefix` | For a `provider`: the model routes it serves, and what its account IDs start with. Else `[]` and `null` |
 | `things` | Names of what the plugin works with. Shown when an update changes them |
@@ -30,7 +30,7 @@ All of these are required, except `signIn`. Use `[]` for a list you don't need. 
 | `settings` | Its form, see [Settings](every-plugin.md#settings) |
 | `signIn` | Its accounts, see [Sign-in](every-plugin.md#sign-in) |
 | `where` | `mac`, or `both` for the Mac and phones |
-| `entry` | The JavaScript file, such as `io.tntfx.jai/entry.mjs` |
+| `entry` | The JavaScript file, such as `io.tntfx.jai/entry.mjs`. It must be in `io.tntfx.jai/` and end in `.mjs` |
 | `assets` | Every other file in `io.tntfx.jai/` that the plugin reads |
 | `migrations` | The older versions whose data this version changes, see [Local execution and recovery](#local-execution-and-recovery) |
 

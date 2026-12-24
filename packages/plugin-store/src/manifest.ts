@@ -109,7 +109,7 @@ export function parseAgentPlugin(
 ) {
   const raw = object(parseJson(bytes, 256 * 1024));
   if (raw.$schema !== AGENT_PLUGINS_SCHEMA) throw new Error("Unsupported Agent Plugins schema");
-  const name = string(raw.name, 64);
+  const name = inField("name", () => string(raw.name, 64));
   if (!NAME.test(name)) throw new Error("Invalid standard name");
   const manifest: AgentPluginManifest = { $schema: AGENT_PLUGINS_SCHEMA, name, extensions: {} };
   for (const key of ["version", "description", "homepage", "repository", "license"] as const) {
@@ -182,11 +182,14 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
   );
   const id = inField("id", () => pluginId(data.id));
   const packageVersion = inField("version", () => version(data.version));
-  if (id.split("/")[1] !== standard.name || packageVersion !== version(standard.version))
+  if (
+    id.split("/")[1] !== standard.name ||
+    packageVersion !== inField("version", () => version(standard.version))
+  )
     throw new Error("name and version must match the id and version of the JAI part");
   const apiVersion = inField("apiVersion", () => string(data.apiVersion, 128));
   if (!semver.validRange(apiVersion) || !/[0-9]/.test(apiVersion))
-    throw new Error("apiVersion: Must be a version range such as ^1.1.0");
+    throw new Error("apiVersion: Must be an API range such as ^1.1.0");
   const kinds = inField("kinds", () => unique(list(data.kinds, (item) => oneOf(item, KINDS))));
   if (!kinds.length) throw new Error("Plugin must declare a kind");
   const entry = inField("entry", () => archivePath(string(data.entry)));

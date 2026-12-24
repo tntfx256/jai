@@ -29,6 +29,14 @@ test("a refused manifest names the field that is wrong", () => {
     [(jai) => (jai.label = "Tidy-Skills"), "label: Use only letters, numbers and single spaces"],
     [(jai) => delete jai.things, "Missing required field things"],
     [(jai) => (jai.colour = "red"), 'Unknown field "colour"'],
+    [(jai) => (jai["see evil.example: now"] = 1), "Unknown field"],
+    [(jai) => (jai.apiVersion = "latest"), "apiVersion: Must be an API range such as ^1.1.0"],
+    [(_jai, manifest) => delete manifest.version, "version: Must be text of 1 to 128 characters"],
+    [(_jai, manifest) => (manifest.version = "1"), "version: Must be a version such as 1.0.0"],
+    [
+      (_jai, manifest) => (manifest.name = "x".repeat(65)),
+      "name: Must be text of 1 to 64 characters",
+    ],
     [(jai) => (jai.where = "phone"), "where: Must be one of mac, both"],
     [
       (jai) => (jai.settings = [setting, { ...setting, id: "a b" }]),

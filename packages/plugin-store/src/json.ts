@@ -62,12 +62,15 @@ export function fields(
 ) {
   const record = object(value);
   const missing = required.find((key) => !Object.hasOwn(record, key));
-  if (missing) throw new Error(`Missing required field ${missing}`);
+  if (missing !== undefined) throw new Error(`Missing required field ${missing}`);
   const unknown = Object.keys(record).find(
     (key) => !required.includes(key) && !optional.includes(key),
   );
+  // A stranger's file must not put a sentence of its own in JAI's error, so only a plain name is repeated.
   if (unknown !== undefined)
-    throw new Error(`Unknown field ${JSON.stringify(unknown.slice(0, 64))}`);
+    throw new Error(
+      /^[A-Za-z0-9_-]{1,64}$/.test(unknown) ? `Unknown field "${unknown}"` : "Unknown field",
+    );
   return record;
 }
 
