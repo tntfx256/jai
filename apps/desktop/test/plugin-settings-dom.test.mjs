@@ -135,7 +135,7 @@ test("a setting that can't be saved says so, without the host's words", async (t
 
 test("a key that can't be read keeps its place in the form, to replace or remove it", async (t) => {
   const { calls } = await mounted(t, { stored: "unreadable" });
-  assert.match(row("API key").textContent, /Can’t be read.*JAI can’t read the saved key/);
+  assert.match(row("API key").textContent, /Can’t be read.*JAI can’t read its saved keys now/);
   assert.ok(field("Team"));
   await press("API key", "Remove Key");
   assert.match(row("API key").textContent, /Needed/);
