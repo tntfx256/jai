@@ -17,12 +17,19 @@ The first run downloads Electron, so you need a network connection.
 
 ## 2. Set up the empty app
 
-A new installation has no plugins, accounts or chats. It opens on **Get ready to chat**, which lists what a simple chat needs:
+A new JAI is empty: no plugins, accounts or chats. It opens on **Build your JAI**, the guide. It shows the three parts JAI is built from:
 
-1. Install a **provider**: ChatGPT, OpenRouter or OrcaRouter.
-2. Press **Connect** on it to sign in or paste your API key.
-3. Install **Context**, then press **Use Context**. JAI needs a provider and Context before you can send a message.
-4. Press **New Chat**.
+| Part    | What it does                                                                | Needed |
+| ------- | --------------------------------------------------------------------------- | ------ |
+| Model   | The brain. It thinks, and decides what to do next.                          | Yes    |
+| Context | What the brain knows right now: your rules, your files and the work so far. | Yes    |
+| Tools   | The hands. They read files, search the web and run commands.                | No     |
+
+1. Under **Model**, install ChatGPT, OpenRouter or OrcaRouter. Then press **Connect…** to sign in or paste your API key.
+2. Under **Context**, install **Context**. If it says "Installed, not in use", press **Use Context**.
+3. Press **Start**.
+
+The guide stays in the sidebar until you have a chat.
 
 You can add more at any time from the **JAI** menu, **Plugins…**, which holds providers and every other plugin. A pack selects its plugins for you. After installing a single plugin, choose **Manage**, then **Use**, or JAI does not use it.
 
@@ -33,7 +40,7 @@ Every installation shows a review first: what the package is, who published it a
 
 ## 3. Send your first message
 
-1. Use your new chat, or press **⌘N** for another.
+1. **Start** opened a chat. Press **⌘N** for another.
 2. Pick a model below the message box. With one provider connected on a subscription, a new chat starts on its first model. **Automatic** needs the Router plugin when more than one model is available.
 3. Choose a **Working folder** if JAI should work on your files. Without one, commands run in a private folder that JAI keeps for that chat.
 4. Type in **Message JAI** and press **Enter**.

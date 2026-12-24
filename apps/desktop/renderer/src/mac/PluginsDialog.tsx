@@ -35,6 +35,7 @@ export function PluginsDialog({
   preview = false,
   initialView,
   initialTab,
+  only,
   initialPlugins,
 }: {
   open: boolean;
@@ -49,6 +50,8 @@ export function PluginsDialog({
   initialView?: PluginsView;
   /** With the Marketplace: the tab it opens on. */
   initialTab?: "installed" | "catalog";
+  /** The one kind of part its Marketplace opens on. */
+  only?: "provider" | "tool";
   /** Design boards only: a search typed and rows opened, as if the person had. */
   initialPlugins?: PluginsPaneInitial;
 }) {
@@ -129,7 +132,7 @@ export function PluginsDialog({
               {marketplace ? (
                 // Mounted only while the dialog is open, so it opens on the tab asked for.
                 open ? (
-                  <MarketplacePanel market={marketplace} initialTab={initialTab} />
+                  <MarketplacePanel market={marketplace} initialTab={initialTab} only={only} />
                 ) : null
               ) : (
                 <>

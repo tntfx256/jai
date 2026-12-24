@@ -544,23 +544,58 @@ test("existing chats with setup incomplete: no dialog and no setup page at launc
   assert.ok(page.querySelector("textarea"));
 });
 
-test("an empty profile shows the setup steps and makes no chat", async () => {
+test("a new JAI shows only the guide and makes no chat", async () => {
   more = { ...creating(), marketplace: emptyMarketplace() };
   const page = await start([]);
   assert.ok(!engine.calls.includes("create"));
-  assert.match(setupPage(page).textContent, /Get ready to chat/);
-  assert.match(setupPage(page).textContent, /Install a provider first\./);
-  assert.equal(labelled(setupPage(page), "New Chat").disabled, true);
+  assert.match(setupPage(page).textContent, /Build your JAI/);
+  assert.match(setupPage(page).textContent, /Needs a model and context\./);
+  assert.equal(labelled(setupPage(page), "Start").disabled, true);
   assert.deepEqual(dialogTitles(), []);
   assert.equal(title(page), "");
-  assert.ok(labelled(page, "Set Up JAI"));
+  assert.deepEqual(
+    [...page.querySelectorAll(".sc-entry")].map((item) => item.textContent.trim()),
+    ["Guide"],
+  );
 });
 
-test("with no chat, New Chat makes exactly one and the setup page goes", async () => {
+test("Schedules comes with the first schedule, and stays when the list can't be read", async () => {
+  const shown = (page) =>
+    [...page.querySelectorAll(".sc-entry")].some((item) => item.textContent.trim() === "Schedules");
+  let list = async () => ({ schedules: [], attention: null, notices: {} });
+  const listeners = new Set();
+  more = {
+    schedules: {
+      list: () => list(),
+      onChange: (callback) => {
+        listeners.add(callback);
+        return () => listeners.delete(callback);
+      },
+    },
+  };
+  const page = await start();
+  assert.equal(shown(page), false);
+  list = async () => ({ schedules: [{ id: "s1" }], attention: null, notices: {} });
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), true);
+  list = async () => ({ schedules: [], attention: null, notices: {} });
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), false);
+  list = async () => {
+    throw new Error("unreadable");
+  };
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), true);
+});
+
+test("with no chat, Start makes exactly one and the setup page goes", async () => {
   more = creating();
   const page = await start([]);
-  assert.match(setupPage(page).textContent, /Ready to chat/);
-  await dom.click(labelled(setupPage(page), "New Chat"));
+  assert.match(setupPage(page).textContent, /Your JAI is built/);
+  await dom.click(labelled(setupPage(page), "Start"));
   await dom.settle(30);
   assert.deepEqual(
     engine.calls.filter((call) => call === "create"),
@@ -568,7 +603,7 @@ test("with no chat, New Chat makes exactly one and the setup page goes", async (
   );
   assert.equal(setupPage(page), null);
   assert.equal(title(page), "New Chat");
-  assert.equal(labelled(page, "Set Up JAI"), undefined);
+  assert.equal(labelled(page, "Guide"), undefined);
   assert.equal(dom.document.activeElement, composer(page), "ready to type in");
 });
 

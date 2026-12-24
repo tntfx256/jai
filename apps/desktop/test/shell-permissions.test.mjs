@@ -4,11 +4,16 @@ import { createShellPermissions } from "../src/shell-permissions.ts";
 
 test("session opt-in, exact command approval and revocation", async () => {
   const prompts = [];
+  const access = [];
   let allow = true;
-  const gate = createShellPermissions(async (request) => {
-    prompts.push(request);
-    return allow;
-  });
+  const gate = createShellPermissions(
+    async (request) => {
+      prompts.push(request);
+      return allow;
+    },
+    () => access.push(gate.enabled),
+  );
+  assert.equal(gate.enabled, false);
   const first = await gate.approve({ command: "printf one", cwd: "/tmp" });
   assert.deepEqual(
     prompts.map((p) => p.kind),
@@ -23,6 +28,7 @@ test("session opt-in, exact command approval and revocation", async () => {
   assert.equal(first.aborted, true);
   await assert.rejects(gate.approve({ command: "printf three", cwd: "/tmp" }), /disabled/);
   assert.equal(prompts.at(-1).kind, "enable");
+  assert.deepEqual(access, [true, false]);
 });
 
 test("revoking while consent waits cannot authorize an invocation", async () => {

@@ -8,7 +8,11 @@ export type ShellPrompt = {
 };
 
 /** Session-only consent. Each dispatch gets its own confirmation and the current revocation signal. */
-export function createShellPermissions(prompt: (request: ShellPrompt) => Promise<boolean>) {
+export function createShellPermissions(
+  prompt: (request: ShellPrompt) => Promise<boolean>,
+  /** Bash access was given or taken back. */
+  changed?: () => void,
+) {
   let enabled = false;
   let generation = new AbortController();
   let queue: Promise<unknown> = Promise.resolve();
@@ -30,6 +34,7 @@ export function createShellPermissions(prompt: (request: ShellPrompt) => Promise
           throw new Error("Bash tool access is disabled.");
         active.throwIfAborted();
         enabled = true;
+        changed?.();
       }
       if (!(await prompt({ kind: "command", command, cwd, signal: active })))
         throw new Error("Command denied.");
@@ -41,10 +46,15 @@ export function createShellPermissions(prompt: (request: ShellPrompt) => Promise
   };
   return {
     approve,
+    /** Whether there is access to take back. */
+    get enabled() {
+      return enabled;
+    },
     revoke() {
       enabled = false;
       generation.abort();
       generation = new AbortController();
+      changed?.();
     },
   };
 }

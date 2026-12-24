@@ -712,6 +712,8 @@ function useEmailAccounts(active: boolean): AccountsRead | undefined {
 export function useSchedulesOverview(read = true) {
   const [overview, setOverview] = React.useState<Overview | null>(null);
   const [revision, setRevision] = React.useState(0);
+  // The list could not be read: that is not the same as having none.
+  const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
     if (!hasApi()) return;
     let live = true;
@@ -720,9 +722,13 @@ export function useSchedulesOverview(read = true) {
       api()
         .list()
         .then((next) => {
-          if (live) setOverview(next);
+          if (!live) return;
+          setOverview(next);
+          setFailed(false);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (live) setFailed(true);
+        });
     };
     load();
     const stop = api().onChange(() => {
@@ -737,7 +743,7 @@ export function useSchedulesOverview(read = true) {
       window.removeEventListener("focus", load);
     };
   }, [read]);
-  return { overview, revision };
+  return { overview, revision, failed };
 }
 
 /** The editor in a sheet over the window, for a new schedule, an edit, or a copy. */
