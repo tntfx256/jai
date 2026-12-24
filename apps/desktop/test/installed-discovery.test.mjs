@@ -35,6 +35,7 @@ test("installed Core Memory uses only explicitly granted Web search/read and per
   );
   const requests = [];
   const options = {
+    unsignedJaiNames: true,
     profile: join(directory, "profile"),
     root: generateKeyPairSync("ed25519").publicKey,
     marketplaceOrigin: new URL("https://marketplace.example"),

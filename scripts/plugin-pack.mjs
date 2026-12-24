@@ -8,6 +8,7 @@ import {
   inspectPlugin,
   readPluginFolder,
 } from "../packages/plugin-store/src/archive.ts";
+import { unservedReason } from "../packages/plugin-host/src/served-claims.ts";
 import { digest, fields, parseJson } from "../packages/plugin-store/src/json.ts";
 import { parsePack, publisherIdentity } from "../packages/plugin-store/src/pack.ts";
 import {
@@ -49,6 +50,9 @@ async function main([command, input, output, extra, ...rest]) {
     const options = { apiVersion: extra };
     const archive = await buildPlugin(await readPluginFolder(input), options);
     const inspected = await inspectPlugin(archive, options);
+    // The installer refuses the same package: say it here, before it is signed or shared.
+    const reason = unservedReason(inspected.manifest);
+    if (reason) throw new Error(`JAI cannot use this plugin: ${reason}.`);
     const name =
       inspected.manifest.id.replace("/", "-") + "-" + inspected.manifest.version + ".jaiplugin";
     files = [

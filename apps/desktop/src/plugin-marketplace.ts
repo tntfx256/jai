@@ -39,7 +39,7 @@ import {
 } from "@jai/plugin-store/trust";
 import { digest } from "@jai/plugin-store/json";
 import { parsePack } from "@jai/plugin-store/pack";
-import { unservedReason } from "@jai/plugin-host/served-claims";
+import { reservedName, unservedReason } from "@jai/plugin-host/served-claims";
 import {
   resolveOperationDecision,
   type PermissionActivity,
@@ -75,8 +75,49 @@ export interface PluginMarketplaceOptions {
   permissionActivity?: () => PermissionActivity[];
   /** Usable connections resolved by the trusted host to exact installed bindings. */
   connectedProviders?: () => Promise<readonly ConnectedProvider[]>;
-  /** Whether a signed identity is the pinned official publisher. It only labels what the renderer shows. */
-  official?: (identity: PublisherIdentity, verifiedPredecessors?: readonly string[]) => boolean;
+  /** Whether a signed identity is the pinned official publisher: the label the renderer shows, and who may use a `jai/` name. */
+  official?: OfficialCheck;
+  /** Only JAI run from source: contributors test their own unsigned builds of JAI's plugins. */
+  unsignedJaiNames?: boolean;
+}
+export type OfficialCheck = (
+  identity: PublisherIdentity,
+  verifiedPredecessors?: readonly string[],
+) => boolean;
+/** A catalogue row is judged on its current key. Verified predecessor keys count only for installed copies. */
+function officialEntry(
+  official: OfficialCheck | undefined,
+  entry: CatalogEntry,
+  trust: TrustState,
+  verifiedPredecessors: readonly string[] = [],
+): boolean {
+  // A revoked key counts for nothing, whether it signs this package or signed an earlier one. It also breaks the chain: whoever
+  // holds it could have handed the package on, so only the keys after the last revoked one vouch for a successor.
+  const stands = (keyId: string) => {
+    try {
+      assertNotRevoked(trust, { ...entry, identity: { ...entry.identity, keyId } });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  return (
+    stands(entry.identity.keyId) &&
+    official?.(
+      entry.identity,
+      verifiedPredecessors.slice(verifiedPredecessors.findLastIndex((keyId) => !stands(keyId)) + 1),
+    ) === true
+  );
+}
+/** A local copy stays unverified, even when its bytes are those of an official archive. */
+export function officialVersion(
+  official: OfficialCheck | undefined,
+  version: InstalledVersion | null | undefined,
+  trust: TrustState,
+): boolean {
+  return version?.source === "marketplace" && version.entry
+    ? officialEntry(official, version.entry, trust, version.publisherAnchors)
+    : false;
 }
 const MAX_ARCHIVE = 25 * 1024 * 1024;
 const APPROVAL_MS = 5 * 60_000;
@@ -184,37 +225,11 @@ export class PluginMarketplace {
         entry: { ...update.entry, official: this.#officialEntry(update.entry, trust) },
       }));
   }
-  /** A catalogue row is judged on its current key. Verified predecessor keys count only for installed copies. */
-  #officialEntry(
-    entry: CatalogEntry,
-    trust: TrustState,
-    verifiedPredecessors: readonly string[] = [],
-  ): boolean {
-    // A revoked key counts for nothing, whether it signs this package or signed an earlier one. It also breaks the chain: whoever
-    // holds it could have handed the package on, so only the keys after the last revoked one vouch for a successor.
-    const stands = (keyId: string) => {
-      try {
-        assertNotRevoked(trust, { ...entry, identity: { ...entry.identity, keyId } });
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    return (
-      stands(entry.identity.keyId) &&
-      this.#options.official?.(
-        entry.identity,
-        verifiedPredecessors.slice(
-          verifiedPredecessors.findLastIndex((keyId) => !stands(keyId)) + 1,
-        ),
-      ) === true
-    );
+  #officialEntry(entry: CatalogEntry, trust: TrustState, verifiedPredecessors?: readonly string[]) {
+    return officialEntry(this.#options.official, entry, trust, verifiedPredecessors);
   }
-  /** A local copy stays unverified, even when its bytes are those of an official archive. */
-  #officialVersion(version: InstalledVersion | null | undefined, trust: TrustState): boolean {
-    return version?.source === "marketplace" && version.entry
-      ? this.#officialEntry(version.entry, trust, version.publisherAnchors)
-      : false;
+  #officialVersion(version: InstalledVersion | null | undefined, trust: TrustState) {
+    return officialVersion(this.#options.official, version, trust);
   }
   #officialPack(pack: InstalledPack, trust: TrustState): boolean {
     if (pack.pack.source !== "marketplace" || !pack.entry || pack.status === "withdrawn")
@@ -225,6 +240,21 @@ export class PluginMarketplace {
       return false;
     }
     return this.#officialEntry(pack.entry, trust, pack.publisherAnchors);
+  }
+  #prepareReviewed(
+    context: Parameters<typeof prepareInstallation>[0],
+    inputs: Parameters<typeof prepareInstallation>[1],
+    pack?: Parameters<typeof prepareInstallation>[2],
+    replacements: ReadonlySet<string> = new Set(),
+  ) {
+    return prepareReviewedInstallation(
+      context,
+      inputs,
+      pack,
+      replacements,
+      (version) =>
+        this.#options.unsignedJaiNames === true || this.#officialVersion(version, context.trust),
+    );
   }
   #markIncompatible(sha256: string) {
     const poll = this.#options.ledger.pollState();
@@ -390,7 +420,7 @@ export class PluginMarketplace {
     const downloaded = await use(entry);
     const replacements = new Set(request.replacements ?? []);
     if (entry.kind === "plugin") {
-      const plan = await prepareReviewedInstallation(
+      const plan = await this.#prepareReviewed(
         await this.#context(),
         [{ source: "marketplace", id: entry.id, version: entry.version, ...downloaded }],
         undefined,
@@ -414,7 +444,7 @@ export class PluginMarketplace {
     if (verified.kind !== "pack") throw new Error("Expected a verified pack");
     const pack: PluginPack = verified.pack;
     const members = await this.#downloadMembers(pack, metadata, signal);
-    const plan = await prepareReviewedInstallation(
+    const plan = await this.#prepareReviewed(
       await this.#context(),
       members,
       { bytes: downloaded.bytes, proof: downloaded.proof, continuity: downloaded.continuity },
@@ -451,7 +481,7 @@ export class PluginMarketplace {
       return this.#remember(
         renderer,
         generation,
-        await prepareReviewedInstallation(
+        await this.#prepareReviewed(
           await this.#context(),
           members,
           { bytes },
@@ -476,12 +506,7 @@ export class PluginMarketplace {
     return this.#remember(
       renderer,
       generation,
-      await prepareReviewedInstallation(
-        await this.#context(),
-        [input],
-        undefined,
-        new Set(replacements),
-      ),
+      await this.#prepareReviewed(await this.#context(), [input], undefined, new Set(replacements)),
     );
   }
   /** Native multi-file dialog only. Neither archive paths nor proof contents originate from the renderer. */
@@ -582,7 +607,7 @@ export class PluginMarketplace {
     const inputs = members.map((member) => ({ source: "marketplace" as const, ...member }));
     // Verify every archive and publisher proof, exact pack membership, and install constraints before
     // advancing durable trust. Invalid or incomplete downloads cannot partially accept metadata.
-    let plan = await prepareReviewedInstallation(
+    let plan = await this.#prepareReviewed(
       { ...before, trust: accepted.state },
       inputs,
       pack,
@@ -615,7 +640,7 @@ export class PluginMarketplace {
     const reconciliation = prepareRevocationReconciliation(await this.#context());
     if (reconciliation) {
       await runtime.apply(reconciliation, approvalDigest(reconciliation));
-      plan = await prepareReviewedInstallation(
+      plan = await this.#prepareReviewed(
         await this.#context(),
         inputs,
         pack,
@@ -707,7 +732,7 @@ export class PluginMarketplace {
           this.#options.admission,
           lineage.lineage,
         );
-        plan = await prepareReviewedInstallation(context, [input]);
+        plan = await this.#prepareReviewed(context, [input]);
         break;
       }
       case "remove-pack":
@@ -1234,11 +1259,15 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
 function refuseUnserved(
   before: Parameters<typeof prepareInstallation>[0]["installed"],
   next: Parameters<typeof prepareInstallation>[0]["installed"],
+  jaiSigned: (version: InstalledVersion) => boolean,
 ) {
   const installed = new Set(before.lineages.map((item) => item.current?.sha256));
   for (const { id, current } of next.lineages) {
     if (!current || installed.has(current.sha256)) continue;
-    const reason = unservedReason(current.manifest);
+    const reason =
+      reservedName(id) && !jaiSigned(current)
+        ? 'only plugins signed by JAI can have a name that starts with "jai/"'
+        : unservedReason(current.manifest);
     if (reason) throw new Error(`JAI cannot use this plugin: ${id}: ${reason}.`);
   }
 }
@@ -1247,14 +1276,15 @@ function refuseUnserved(
 async function prepareReviewedInstallation(
   context: Parameters<typeof prepareInstallation>[0],
   inputs: Parameters<typeof prepareInstallation>[1],
-  pack?: Parameters<typeof prepareInstallation>[2],
-  replacements = new Set<string>(),
+  pack: Parameters<typeof prepareInstallation>[2],
+  replacements: ReadonlySet<string>,
+  jaiSigned: (version: InstalledVersion) => boolean,
 ) {
   const targets = new Set(replacements);
   for (;;) {
     try {
       const plan = await prepareInstallation(context, inputs, pack, targets);
-      refuseUnserved(context.installed, plan.next);
+      refuseUnserved(context.installed, plan.next, jaiSigned);
       return plan;
     } catch (error) {
       if (

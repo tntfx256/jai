@@ -46,6 +46,8 @@ export interface InstalledRuntimeOptions {
   installerFault?: InstallerFaultPoint;
   admission: AdmissionOptions;
   policy: Omit<PluginPolicy, "current"> & { current?(binding: InstalledBinding): boolean };
+  /** Why an installed plugin may not run at all, whatever its approval says. Asked before it starts and before each call. */
+  refusal?(lineage: PluginLineage): PluginFailure | null;
   environment(directory: string): InstalledBinding["environment"];
   /** Holds Core sends, wakes and scheduled runs until the installed state has been published. */
   holdAdmission(held: boolean): void;
@@ -418,7 +420,8 @@ export class InstalledRuntime implements InstallerHost {
       !version ||
       lineage.approvalHash !== version.sha256 ||
       lineage.desired !== "on" ||
-      !["active", "inactive"].includes(lineage.status)
+      !["active", "inactive"].includes(lineage.status) ||
+      this.#options.refusal?.(lineage)
     )
       return false;
     try {
@@ -445,6 +448,8 @@ export class InstalledRuntime implements InstallerHost {
       try {
         this.#unavailable.delete(lineage.lineage);
         this.#refusals.delete(lineage.lineage);
+        const refusal = this.#options.refusal?.(lineage);
+        if (refusal) this.#refusals.set(lineage.lineage, refusal);
         const verified = await this.#lifecycle.verifyForActivation(lineage.lineage);
         const data = join(this.#options.ledger.profile, "plugins-data");
         mkdirSync(data, { recursive: true, mode: 0o700 });

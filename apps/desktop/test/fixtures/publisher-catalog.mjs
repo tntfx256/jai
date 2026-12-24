@@ -205,8 +205,8 @@ export function publisherCatalog() {
   };
 }
 
-/** The real Marketplace host over a temporary profile. `pinned` is the official signer, or null for none. */
-export async function marketplaceHost(catalog, pinned) {
+/** The real Marketplace host over a temporary profile. `pinned` is the official signer, or null for none; `extra` are options of its own. */
+export async function marketplaceHost(catalog, pinned, extra = {}) {
   const profile = await realpath(await mkdtemp(join(tmpdir(), "jai-official-label-")));
   const ledger = new InstalledLedger(profile, initializeTrust(catalog.root));
   const settingsDb = new DatabaseSync(join(profile, "settings.sqlite"));
@@ -246,6 +246,7 @@ export async function marketplaceHost(catalog, pinned) {
           official: (identity, predecessors) => isOfficialPublisher(config, identity, predecessors),
         }
       : {}),
+    ...extra,
   });
   await runtime.initialize();
   return {

@@ -33,6 +33,7 @@ test("installed Files tool enters the D19 gate before a real file edit; allow on
   let outsideAllowed = true;
   const prompts = [];
   const host = await startReviewedInstalledCore({
+    unsignedJaiNames: true,
     profile: join(directory, "profile"),
     root: generateKeyPairSync("ed25519").publicKey,
     marketplaceOrigin: new URL("https://fixture.example"),

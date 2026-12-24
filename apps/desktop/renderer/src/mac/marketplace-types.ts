@@ -41,6 +41,7 @@ export interface InstalledPlugin {
     | "protocol"
     | "call-failed"
     | "provider-review"
+    | "reserved-name"
     | "not-accepted"
     | null;
   withdrawalReason: string | null;

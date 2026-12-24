@@ -9,6 +9,7 @@ export type PluginFailure =
   | "protocol"
   | "call-failed"
   | "provider-review"
+  | "reserved-name"
   | "not-accepted";
 
 /** A host adapter's refusal that has its own explanation. */

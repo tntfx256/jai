@@ -733,6 +733,7 @@ async function start() {
   if (installedPluginConfig) {
     installedHost = await startInstalledDesktop({
       config: installedPluginConfig,
+      fromSource: !installed,
       profile: userDataPath,
       workspaceRoot: dataPaths.workspaces,
       bootstrap: path.join(import.meta.dirname, "plugin-utility-bootstrap.cjs"),

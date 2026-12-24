@@ -7,12 +7,12 @@ import { marketplaceHost, publisherCatalog, signer } from "./fixtures/publisher-
 const labels = (items) => items.map((item) => item.official);
 
 /** One pack with one plugin, seen on every surface: rows, review sheet and installed list. */
-async function surfaces(t, by, pinned) {
+async function surfaces(t, by, pinned, extra) {
   const catalog = publisherCatalog();
   const plugin = await catalog.plugin(by, "context");
   const pack = catalog.pack(by, "setup", [plugin]);
   catalog.publish([plugin, pack]);
-  const host = await marketplaceHost(catalog, pinned);
+  const host = await marketplaceHost(catalog, pinned, extra);
   t.after(host.close);
   const rows = (await host.marketplace.refresh(true)).catalog;
   const review = await host.prepare(pack);
@@ -62,7 +62,8 @@ for (const [name, by, pin] of [
   ["a host with no official publisher", pinned, null],
 ])
   test(`${name} stays unverified`, async (t) => {
-    const { seen } = await surfaces(t, by, pin);
+    // Only a run from source installs a `jai/` package that is not JAI's own.
+    const { seen } = await surfaces(t, by, pin, { unsignedJaiNames: true });
     assert.deepEqual(seen, every(false));
   });
 
@@ -71,7 +72,7 @@ test("a local copy of an official archive stays unverified", async (t) => {
   const catalog = publisherCatalog();
   const plugin = await catalog.plugin(jai, "context");
   catalog.publish([plugin]);
-  const host = await marketplaceHost(catalog, jai);
+  const host = await marketplaceHost(catalog, jai, { unsignedJaiNames: true });
   t.after(host.close);
   assert.deepEqual(labels((await host.marketplace.refresh(true)).catalog), [true]);
   const archive = join(host.profile, "copy.jaiplugin");

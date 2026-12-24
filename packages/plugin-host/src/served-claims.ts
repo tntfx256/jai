@@ -30,11 +30,16 @@ export function reviewedOrganizer(manifest: JaiPluginManifest): boolean {
   return manifest.operations.length === 2 && read?.effect === "read" && change?.effect === "change";
 }
 
+/** `jai/` names are for plugins with JAI's own signature. The name alone opens the tool and Instructions parts, so it must be true. */
+export const reservedName = (id: string) => id.startsWith("jai/");
+
 /**
  * Why JAI would install this plugin and never use part of it, or null when it can serve all of it.
  * Checked before an install or update is approved, not when an installed profile starts.
  */
 export function unservedReason(manifest: JaiPluginManifest): string | null {
+  if (manifest.kinds.length > 1)
+    return `it declares ${manifest.kinds.length} parts (${manifest.kinds.join(", ")}), and one plugin is one part`;
   if (manifest.kinds.includes("tool") && !familyFor(manifest))
     return "it adds a tool, and only JAI's own tool plugins work today";
   if (manifest.kinds.includes("organizer") && !reviewedOrganizer(manifest))

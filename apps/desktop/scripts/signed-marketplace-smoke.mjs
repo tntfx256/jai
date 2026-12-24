@@ -496,7 +496,7 @@ try {
     { ...revoked, action: "restore", reason: "Synthetic restoration" },
   ]);
   await refresh();
-  let filePlugin = await installed("jai/files");
+  const filePlugin = await installed("jai/files");
   assert.ok(filePlugin.reapprovalRequired);
   await apply("reapprove", filePlugin.lineage);
   record("Withdrawal and explicit same-hash reapproval");
@@ -526,39 +526,65 @@ try {
   assert.ok(signedOffline.packs.some((item) => item.pack.id === starter.id));
   await approve(signedOffline);
   record("Shared pack removal preserves manual Context and verified offline pack reinstalls");
+  // JAI's own name needs JAI's signature: a local copy of its Files plugin is refused, and so is a link to it.
+  const unpack = async (folder, files) => {
+    for (const [name, bytes] of files) {
+      const dest = join(folder, name);
+      await mkdir(resolve(dest, ".."), { recursive: true, mode: 0o700 });
+      await writeFile(dest, bytes, { mode: 0o600 });
+    }
+  };
+  await unpack(join(input, "copied-files"), await readArchive(fixture.bytes(fixture.filesV1)));
+  await setControl({ local: "copied-files" });
+  for (const isLinked of [false, true])
+    await assert.rejects(
+      api("local", { mode: "folder", linked: isLinked }),
+      /only plugins signed by JAI/,
+    );
+  record("An unsigned copy of an official plugin is refused in the packaged app");
   // Local link is a verified snapshot, never a path supplied by renderer or a source to delete.
-  const linked = join(input, "linked-files");
-  await mkdir(linked, { mode: 0o700 });
-  for (const [name, bytes] of await readArchive(fixture.bytes(fixture.filesV1))) {
-    const dest = join(linked, name);
-    await mkdir(resolve(dest, ".."), { recursive: true, mode: 0o700 });
-    await writeFile(dest, bytes, { mode: 0o600 });
-  }
-  await setControl({ local: "linked-files" });
-  const copy = await api("local", { mode: "folder", linked: false });
-  assert.ok(copy.warnings.some((warning) => warning.includes("different source or publisher")));
-  await approve(copy);
-  const copied = await installed("jai/files");
+  const linked = join(input, "linked-context");
+  const files = new Map(await readArchive(fixture.bytes(entry("jai/context"))));
+  const manifest = JSON.parse(files.get("plugin.json").toString("utf8"));
+  Object.assign(manifest.extensions["io.tntfx.jai"], {
+    id: "example/context",
+    publisher: "Example",
+    choices: [{ kind: "context", tag: "example@1" }],
+  });
+  files.set("plugin.json", Buffer.from(JSON.stringify(manifest)));
+  files.set(
+    "io.tntfx.jai/entry.mjs",
+    Buffer.from(`const ok = () => true;
+export const activate = () => ({ version: 1, hostMethods: [], methods: {
+  "context.describe": { args: ok, result: ok, run: () => ({ id: "example", version: 1, label: "Example", hint: "Fixture", retriesRefused: false, records: { share: null, keepLabels: false } }) },
+} });
+`),
+  );
+  await unpack(linked, files);
+  await setControl({ local: "linked-context" });
+  await approve(await api("local", { mode: "folder", linked: false }));
+  const copied = await installed("example/context");
   assert.equal(copied.source, "local-copy");
   const replacement = await api("local", { mode: "folder", linked: true });
   assert.ok(
     replacement.warnings.some((warning) => warning.includes("different source or publisher")),
   );
   await approve(replacement);
-  filePlugin = await installed("jai/files");
-  assert.equal(filePlugin.source, "local-link");
-  assert.notEqual(filePlugin.lineage, copied.lineage);
+  let linkedPlugin = await installed("example/context");
+  assert.equal(linkedPlugin.source, "local-link");
+  assert.equal(linkedPlugin.status, "ready");
+  assert.notEqual(linkedPlugin.lineage, copied.lineage);
   const sourceEntry = join(linked, "io.tntfx.jai/entry.mjs");
   const original = await readFile(sourceEntry);
   const edited = Buffer.concat([original, Buffer.from("\n// fixture edit\n")]);
   await writeFile(sourceEntry, edited);
   await current.stop();
   await launch();
-  filePlugin = await installed("jai/files");
-  assert.notEqual(filePlugin.status, "ready");
-  await apply("refresh-link", filePlugin.lineage);
-  assert.equal((await installed("jai/files")).status, "ready");
-  await apply("remove", filePlugin.lineage);
+  linkedPlugin = await installed("example/context");
+  assert.notEqual(linkedPlugin.status, "ready");
+  await apply("refresh-link", linkedPlugin.lineage);
+  assert.equal((await installed("example/context")).status, "ready");
+  await apply("remove", linkedPlugin.lineage);
   assert.deepEqual(await readFile(sourceEntry), edited);
   record(
     "Default local copy, explicit linked replacement, change reapproval and source-preserving removal",
