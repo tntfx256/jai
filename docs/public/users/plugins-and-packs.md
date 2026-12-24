@@ -43,7 +43,7 @@ A pack is a list of exact plugin versions plus some settings. It holds no code a
 
 ## Review before install
 
-Each install and update shows the package, its publisher, its signing key and the access it asks for. Read it. A plugin runs with your macOS user permissions, so install only what you trust. The network hosts and programs a plugin lists are its author's statement. JAI does not enforce them, and a plugin can reach your files and the network on its own. A verified signature shows where a package came from and that it was not changed. It does not prove the plugin is safe.
+Each install and update shows the package, its publisher, its signing key and the access it asks for. **What it sees** says in one sentence what JAI gives to that kind of plugin: a Logger, for example, gets every message and every tool result. Read it. A plugin runs with your macOS user permissions, so install only what you trust. The network hosts and programs a plugin lists are its author's statement. JAI does not enforce them, and a plugin can reach your files and the network on its own. A verified signature shows where a package came from and that it was not changed. It does not prove the plugin is safe.
 
 ## Updates, rollback and removal
 

@@ -520,6 +520,10 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
   await press("Install");
   assert.equal(f.calls.filter((call) => call[0] === "approve").length, 0);
   assert.ok(popup("Install OpenRouter").textContent.includes("Runs with your access"));
+  assert.match(
+    popup("Install OpenRouter").querySelector("[data-given]").textContent,
+    /What it sees.*everything the model gets/,
+  );
   assert.ok(popup("Install OpenRouter").textContent.includes("fixture.example"));
   await press("Cancel", popup("Install OpenRouter"));
   assert.deepEqual(f.calls.at(-1), ["cancel", "token-1"]);

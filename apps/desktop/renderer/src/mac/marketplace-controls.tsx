@@ -3,7 +3,7 @@ import { Package } from "lucide-react";
 import { Badge } from "@jai/ui/components/ui/badge";
 import { Button } from "@jai/ui/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
-import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import type { JaiPluginManifest, PluginKind } from "@jai/plugin-api/marketplace";
 
 export function Row({
   title,
@@ -122,6 +122,26 @@ export function Notice({
     </div>
   );
 }
+/**
+ * What JAI hands to each kind of part, in JAI's words: the kind decides, never what the plugin says of itself. "JAI gives it", since a
+ * plugin can take more by itself (AccessNotice). plugin-sees.test.mjs holds the calls behind each sentence. JAI installs no other kind.
+ */
+export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, string> = {
+  provider:
+    "JAI gives it everything the model gets: your messages, files and tool results. It can also get the key or sign-in you connect.",
+  context:
+    "JAI gives it the whole conversation, with tool results and the text of attached files. It also gets your instructions, saved facts and list of skills.",
+  memory:
+    "JAI gives it your saved facts and your recent messages. If you turn on Learn from work, it also gets agents’ replies and parts of their tool calls and results.",
+  router: "JAI gives it your messages, and the list of your models with their limits.",
+  instructions:
+    "JAI gives it your instruction files, from your project and your home folder. One made by JAI can also read the files they name, and the settings of Codex, Claude Code and Gemini CLI.",
+  skills: "JAI gives it the names and descriptions of your skills, and where they are.",
+  logs: "JAI gives it every message, every tool call with its result, and what goes to and comes from the model, its thinking included, but no pictures or PDFs. JAI first hides the keys it recognizes.",
+  tool: "JAI gives it what the model asks for, the chat’s folder, and what comes back, such as page text, pictures or command output.",
+  organizer:
+    "JAI gives it your calendar, to-dos and mail from the accounts you connected, and Apple Reminders if you use it.",
+};
 export function Manifest({
   manifest,
   hash,
@@ -149,6 +169,15 @@ export function Manifest({
         </div>
       </div>
       <p className="text-xs">{manifest.line}</p>
+      <div className="rounded-md bg-muted p-3 text-xs" data-given>
+        <strong>What it sees</strong>
+        {manifest.kinds.map((kind) => (
+          <p key={kind} className="mt-1 text-muted-foreground">
+            {GIVEN[kind as keyof typeof GIVEN] ??
+              "JAI can’t use this part, so it gives it nothing."}
+          </p>
+        ))}
+      </div>
       <Group title="Declared access">
         <Row
           title="Operations"
