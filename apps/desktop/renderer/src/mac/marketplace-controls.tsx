@@ -3,7 +3,7 @@ import { Package } from "lucide-react";
 import { Badge } from "@jai/ui/components/ui/badge";
 import { Button } from "@jai/ui/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
-import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import type { JaiPluginManifest, PluginKind } from "@jai/plugin-api/marketplace";
 
 export function Row({
   title,
@@ -122,6 +122,23 @@ export function Notice({
     </div>
   );
 }
+/**
+ * What JAI hands to each kind of part, in JAI's words: the kind decides, never what the plugin says of itself. "JAI gives it", since a
+ * plugin can take more by itself (AccessNotice). plugin-sees.test.mjs holds the calls behind each sentence. JAI installs no other kind.
+ */
+export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, string> = {
+  provider:
+    "JAI gives it everything the model gets: your messages, files and tool results. It also gets the key or account you connect.",
+  context: "JAI gives it the whole conversation, with the text of attached files.",
+  memory: "JAI gives it your saved facts, and your recent messages to find the right ones.",
+  router: "JAI gives it your messages, and the list of your models with their limits.",
+  instructions:
+    "JAI gives it your instruction files. It can also ask for other Markdown files in your project.",
+  skills: "JAI gives it the names and descriptions of your skills, and where they are.",
+  logs: "JAI gives it every message, every tool call with its result, and everything sent to the model. JAI first hides the keys it recognizes.",
+  tool: "JAI gives it what the model asks for, such as a search or a command, and the chat’s folder.",
+  organizer: "JAI gives it your calendar, to-dos and mail, from the accounts you connected.",
+};
 export function Manifest({
   manifest,
   hash,
@@ -149,6 +166,15 @@ export function Manifest({
         </div>
       </div>
       <p className="text-xs">{manifest.line}</p>
+      <div className="rounded-md bg-muted p-3 text-xs" data-given>
+        <strong>What it sees</strong>
+        {manifest.kinds.map((kind) => (
+          <p key={kind} className="mt-1 text-muted-foreground">
+            {GIVEN[kind as keyof typeof GIVEN] ??
+              "JAI can’t use this part, so it gives it nothing."}
+          </p>
+        ))}
+      </div>
       <Group title="Declared access">
         <Row
           title="Operations"

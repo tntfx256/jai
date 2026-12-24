@@ -46,6 +46,7 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
   };
   const text = (value) => typeof value === "string";
   const called = new Map();
+  const given = new Map();
   let slots;
   let watched = false;
   const host = await startInstalledCore({
@@ -79,6 +80,7 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
           const call = lease.call.bind(lease);
           lease.call = (...args) => {
             called.set(id, (called.get(id) ?? new Set()).add(args[0]));
+            given.set(id, (given.get(id) ?? "") + JSON.stringify(args[1]));
             return call(...args);
           };
           return lease;
@@ -141,7 +143,7 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
       await host.marketplace.changeChoice({ lineage, kind, tag });
     }
     called.clear();
-    await host.engine.send(chat.id, "hello");
+    await host.engine.send(chat.id, "a very particular sentence");
     for (const [name, method] of [
       ["context", "context.prepare"],
       ["router", "router.route"],
@@ -149,6 +151,9 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
       ["memory", "memory.lessonBlock"],
     ])
       assert.ok(called.get("example/" + name)?.has(method), `${name} was not asked ${method}`);
+    // The install page says that these get the person's messages (GIVEN in marketplace-controls.tsx).
+    for (const name of ["context", "router", "logger"])
+      assert.match(given.get("example/" + name), /a very particular sentence/, name);
     // Installed versions are read-only on disk, so remove them before the profile is deleted.
     for (const item of host.marketplace.listInstalled().lineages) {
       const review = await host.marketplace.prepareLifecycle("renderer", {
