@@ -60,9 +60,15 @@ async function plugin(t, source, use = async () => {}) {
     transport: launched.transport,
     identity,
     outbound: new Map(
-      ["runtime.ready", "test.fail", "test.args", "test.result", "test.none", "test.wait"].map(
-        (name) => [name, any],
-      ),
+      [
+        "runtime.ready",
+        "test.fail",
+        "test.args",
+        "test.result",
+        "test.none",
+        "test.quiet",
+        "test.wait",
+      ].map((name) => [name, any]),
     ),
     inbound: new Map(),
     onProtocolFault: () => {},
@@ -121,6 +127,7 @@ test("a method's error and a refused value are printed; the wire carries only a 
       "test.args": ${method("() => false", yes, "() => null")},
       "test.result": ${method(yes, "() => false", "() => null")},
       "test.none": ${method(yes, yes, "() => {}")},
+      "test.quiet": ${method(yes, yes, `(_, { signal }) => new Promise((resolve) => signal.addEventListener("abort", () => resolve()))`)},
       "test.wait": ${method(yes, yes, `(_, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => { reject(new Error("was stopped")); setTimeout(() => console.error("END"), 50); }))`)},
     } });`,
     async (peer) => {
@@ -134,10 +141,12 @@ test("a method's error and a refused value are printed; the wire carries only a 
       await assert.rejects(peer.call("test.args", null), code("INVALID_ARGUMENT"));
       await assert.rejects(peer.call("test.result", null), code("INVALID_ARGUMENT"));
       await assert.rejects(peer.call("test.none", null));
-      const stop = new AbortController();
-      const waiting = peer.call("test.wait", null, { signal: stop.signal });
-      setTimeout(() => stop.abort(), 50);
-      await assert.rejects(waiting);
+      for (const name of ["test.quiet", "test.wait"]) {
+        const stop = new AbortController();
+        const waiting = peer.call(name, null, { signal: stop.signal });
+        setTimeout(() => stop.abort(), 50);
+        await assert.rejects(waiting);
+      }
       await new Promise((resolve) => setTimeout(resolve, 200));
     },
   );
@@ -146,5 +155,5 @@ test("a method's error and a refused value are printed; the wire carries only a 
   assert.match(text, /test\.result: result\(\) refused what run\(\) returned/);
   assert.match(text, /test\.none: run\(\) returned undefined/);
   assert.match(text, /END/);
-  assert.doesNotMatch(text, /was stopped/);
+  assert.doesNotMatch(text, /was stopped|test\.quiet/);
 });

@@ -205,6 +205,7 @@ Sources: [desktop preload](../../../apps/desktop/src/preload.cts), [desktop rend
 | `marketplace.intentClosed` | D / Private | (requestId) → boolean | native install links | Acknowledges the exact dismissed or settled intent. |
 | `marketplace.modelSetting` | D / Private | (lineage, setting) → connection or redacted status | provider host | Reads supported connection mode or applies explicit sign-in, key or account settings. Secret input is write-only. |
 | `marketplace.choice` | D / Private | (revision?, lineage, kind, tag) → result | installed Core | Changes the selected approved plugin slot or tool choice. |
+| `marketplace.developerLog` | D / Private | (lineage, clear) → lines or null | installed Core | Reads or clears what a local plugin printed since start. Null for a Marketplace plugin. |
 | `marketplace.toolSetting` | D / Private | (lineage, key, value) → void | protected store | Sets or removes a supported protected tool secret. |
 | `marketplace.discoverySettings` | D / Private | (lineage, hash) → DiscoverySettings | discovery host | Lists live search/read sources and current grants for the consumer. |
 | `marketplace.discoveryChange` | D / Private | (consumer, source, operation, revision, enabled) → DiscoverySettings | discovery host | Updates one explicit consumer/source capability grant and rejects stale revisions. |
