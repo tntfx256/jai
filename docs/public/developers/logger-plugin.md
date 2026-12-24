@@ -10,22 +10,23 @@ What else your plugin can use, such as settings and keys, is on [What every plug
 
 Your plugin must have all of these. For each reply JAI calls `logger.open` once, `logger.write` for each event, then `logger.close`.
 
-| Method              | Arguments                           | Return                                                                              |
-| ------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `logger.open`       | `{ turn, caps }`                    | `true`                                                                              |
-| `logger.write`      | `{ chatId, replyId, kind, fields }` | the day files you wrote to, or `[]`                                                 |
-| `logger.close`      | `{ chatId, replyId }`               | the day files of this reply, or `[]`                                                |
-| `logger.usage`      | `null`                              | `{ bytes, days }`: the size of your log files, and how many days they cover         |
-| `logger.overCaps`   | `{ caps, now }`                     | `{ files, bytes, days }`: what `logger.prune` would remove                          |
-| `logger.prune`      | `{ caps, now }`                     | `{ files, bytes, days }`: what you removed                                          |
-| `logger.chatFolder` | `{ chatId }`                        | the `chatId` if you have a folder for it, else `null`                               |
-| `logger.removeChat` | `{ chatId }`                        | `null`. The person deleted the chat, so delete its logs                             |
-| `logger.writeError` | `null`                              | `null`, or a text when you can't write. JAI then says that the logs are unavailable |
+| Method              | Arguments                           | Return                                                                                |
+| ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `logger.open`       | `{ turn, caps }`                    | `true`                                                                                |
+| `logger.write`      | `{ chatId, replyId, kind, fields }` | the day files you wrote to, or `[]`                                                   |
+| `logger.close`      | `{ chatId, replyId }`               | the day files of this reply, or `[]`                                                  |
+| `logger.usage`      | `null`                              | `{ bytes, days }`: the size of your log files, and how many different dates they have |
+| `logger.overCaps`   | `{ caps, now }`                     | `{ files, bytes, days }`: what `logger.prune` would remove                            |
+| `logger.prune`      | `{ caps, now }`                     | `{ files, bytes }`: what you removed                                                  |
+| `logger.chatFolder` | `{ chatId }`                        | the `chatId` if you have a folder for it, else `null`                                 |
+| `logger.removeChat` | `{ chatId }`                        | `null`. The person deleted the chat, so delete its logs                               |
+| `logger.writeError` | `null`                              | `null`, or a text when you can't write. JAI then says that the logs are unavailable   |
 
 - `turn` is `{ chatId, title, replyId }`.
 - `caps` is what the person allows: `keepDays` (3, 7, 14, 30 or 90), `fileMB` for one file (16, 64 or 256) and `totalMB` for all of them (256, 1024 or 5120).
+- One MB is 1024 × 1024 bytes. Days are local dates, and today is the first of `keepDays`.
 - `now` is a time in milliseconds, and can be left out. Then use the time now.
-- A day file is a path in the `logs` folder of your plugin's own folder: `<chatId>/2026-12-24.jsonl`. JAI lets the person open these. If you keep your logs elsewhere or send them away, return `[]`.
+- A day file is a path in the `logs` folder of your plugin's own folder: `<chatId>/2026-12-24.jsonl`. Other names are refused. JAI lets the person open these files. `chatId` is a safe folder name: letters, digits, `_` and `-`. If you keep your logs elsewhere or send them away, return `[]`.
 
 ## Events
 
@@ -51,15 +52,18 @@ JAI hides the keys and tokens it recognizes, and replaces pictures and PDFs with
 
 - **Be quick.** Each call may take 5 seconds; `logger.usage`, `logger.overCaps`, `logger.chatFolder` and `logger.writeError` may take 30. JAI does not wait for your log before it shows the reply, but it keeps only 64 events waiting and drops the rest.
 - **Don't fail.** If one `logger.write` throws or is too slow, JAI stops writing to you until the next reply.
-- **Keep replies apart.** Two replies can run at once, also in one chat. `replyId` tells them apart.
-- **Respect the caps** and `logger.removeChat`. The person expects a deleted chat to be gone.
+- **Keep replies apart.** Calls for one reply come one at a time and in order. Two replies can run at once, also in one chat, and their calls mix. `replyId` tells them apart.
+- **Keep the size of a file while you write.** Use `fileMB` from `logger.open`. When a day's file is full, write one line that says so and skip the rest of that day. Most of the size is `wire`, so JAI's own Logger stops those events a little earlier and still has room for errors.
+- **Remove old files only in `logger.prune`.** JAI calls it when it starts, about once a day, and when the person lowers a limit. First remove the days that are older than `keepDays`, then the oldest days until the rest fits `totalMB`. Leave the files of a reply that is still open.
+- **Forget a deleted chat.** After `logger.removeChat`, don't write for that chat again, also when a reply is still open.
+- **Work without a needed setting.** If your key is missing, keep the local log and skip only what needs the key.
 
 ## Example
 
 This one keeps a short line for each event, with a name from its settings:
 
 ```js
-import { appendFileSync, mkdirSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 
 const yes = () => true;
 const method = (run) => ({ args: yes, result: yes, run });
@@ -69,6 +73,7 @@ const dayFile = (chatId) => {
   return `${chatId}/${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.jsonl`;
 };
 const files = new Map(); // Each reply's day files.
+const deleted = new Set(); // Chats that must not come back.
 
 export const activate = () => ({
   version: 1,
@@ -80,6 +85,7 @@ export const activate = () => ({
     }),
     "logger.write": method(async ({ chatId, replyId, kind }, { host }) => {
       const { team } = await host.call("settings.get", null);
+      if (deleted.has(chatId)) return [];
       const file = dayFile(chatId);
       mkdirSync(`logs/${chatId}`, { recursive: true });
       appendFileSync(
@@ -95,15 +101,16 @@ export const activate = () => ({
       return written;
     }),
     "logger.removeChat": method(({ chatId }) => {
+      deleted.add(chatId);
       rmSync(`logs/${chatId}`, { recursive: true, force: true });
       return null;
     }),
-    "logger.chatFolder": method(() => null),
+    "logger.chatFolder": method(({ chatId }) => (existsSync(`logs/${chatId}`) ? chatId : null)),
     "logger.writeError": method(() => null),
     // A real Logger counts and removes its files here.
     "logger.usage": method(() => ({ bytes: 0, days: 0 })),
     "logger.overCaps": method(() => ({ files: 0, bytes: 0, days: 0 })),
-    "logger.prune": method(() => ({ files: 0, bytes: 0, days: 0 })),
+    "logger.prune": method(() => ({ files: 0, bytes: 0 })),
   },
 });
 ```

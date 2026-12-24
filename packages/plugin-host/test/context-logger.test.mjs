@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, realpath, rm, readFile } from "node:fs/promises";
+import { mkdtemp, realpath, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -229,6 +229,17 @@ test("verified Logger writes ordered redacted events in its own data directory a
   );
   assert.equal(lines[1].authorization, "[redacted]");
   assert.ok((await logger.usage("/outside")).bytes > 0);
+  const old = join(dir, "logs", "chat-1", "2020-01-01.jsonl");
+  await writeFile(old, "{}\n");
+  assert.deepEqual(await logger.overCaps("/outside", LOG_DEFAULTS), {
+    files: 1,
+    bytes: 3,
+    days: 1,
+  });
+  const pruned = await logger.prune("/outside", LOG_DEFAULTS);
+  assert.deepEqual([pruned.files, pruned.bytes], [1, 3]);
+  await assert.rejects(readFile(old), { code: "ENOENT" });
+  assert.equal(supervisor.failure(binding.id), null);
   assert.equal(await logger.chatFolder("/outside", "chat-1"), join(dir, "logs", "chat-1"));
   await assert.rejects(logger.chatFolder("/outside", "../outside"));
   await logger.removeChat("/outside", "chat-1");

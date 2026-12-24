@@ -72,7 +72,6 @@ test("the Logger in the docs has every method and logs a reply", async (t) => {
     { root: "/not-used", caps: LOG_DEFAULTS },
   );
   await Promise.all([reply.write("start", { text: "Hello" }), reply.write("end", {})]);
-  await reply.close();
   assert.equal(reply.paths.length, 1);
   const read = async () =>
     (await readFile(reply.paths[0], "utf8"))
@@ -87,7 +86,7 @@ test("the Logger in the docs has every method and logs a reply", async (t) => {
     ],
   );
   assert.deepEqual(await logger.usage("/not-used"), { bytes: 0, days: 0 });
-  assert.deepEqual(await logger.prune("/not-used", LOG_DEFAULTS), { files: 0, bytes: 0, days: 0 });
+  assert.deepEqual(await logger.prune("/not-used", LOG_DEFAULTS), { files: 0, bytes: 0 });
   assert.deepEqual(await logger.overCaps("/not-used", LOG_DEFAULTS), {
     files: 0,
     bytes: 0,
@@ -95,5 +94,7 @@ test("the Logger in the docs has every method and logs a reply", async (t) => {
   });
   assert.equal(await logger.writeError(), null);
   await logger.removeChat("/not-used", "chat-1");
+  await reply.write("steer", {});
+  await reply.close();
   await assert.rejects(read(), { code: "ENOENT" });
 });

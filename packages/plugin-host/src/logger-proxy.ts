@@ -18,6 +18,7 @@ import {
   logSweep,
   logUsage,
   logPrune,
+  logPruned,
 } from "@jai/plugin-api/logger-wire";
 import type { Method } from "./rpc.ts";
 import type { Authority, InstalledBinding, PluginSupervisor } from "./supervisor.ts";
@@ -28,7 +29,7 @@ export const loggerMethods = new Map<string, Method>([
   ["logger.close", { args: logSession, result: logPaths, mutates: true, timeoutMs: 5000 }],
   ["logger.usage", { args: (v) => v === null, result: logUsage }],
   ["logger.overCaps", { args: logSweep, result: logPrune }],
-  ["logger.prune", { args: logSweep, result: logPrune, mutates: true, timeoutMs: 5000 }],
+  ["logger.prune", { args: logSweep, result: logPruned, mutates: true, timeoutMs: 5000 }],
   ["logger.chatFolder", { args: logChat, result: (v) => v === null || id(v) }],
   [
     "logger.removeChat",

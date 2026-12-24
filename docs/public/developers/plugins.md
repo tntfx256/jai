@@ -38,7 +38,7 @@ JAI does not enforce `hosts`, `programs` and `things`: they tell the person what
 
 ### The entry
 
-The ESM entry exports a named `activate` function. Use [`definePlugin`](../../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional bounded deadlines and the host methods required by the package. The host validates each message independently. Runtime values are bounded JSON; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
+The ESM entry exports a named `activate` function. Use [`definePlugin`](../../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional time limits of at most 20 minutes and the host methods required by the package. The host validates each message independently. Runtime values are JSON of at most 8 MB, 32 levels deep, with at most 100,000 values; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
 
 ### Operation permissions
 
