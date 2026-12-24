@@ -46,6 +46,10 @@ export interface ReviewedInstalledCoreOptions extends Omit<
   "policy" | "prepare" | "withdraw" | "deleteLineageData"
 > {
   secrets: PluginSecretStore;
+  /** Where an older JAI kept a key of this plugin. It is moved to the plugin's own address. */
+  oldKeys?(
+    owner: Pick<InstalledBinding, "id" | "principal">,
+  ): Parameters<PluginStorage["moveKeys"]>[0];
   models: ModelsOptions;
   planner?: PlannerOptions;
   deleteLineageHostData?(target: { lineage: string; id: string }): Promise<void>;
@@ -91,13 +95,19 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       storage = new PluginStorage(
         engine.db,
         {
-          allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
-          ownsChat: (chatId, ownerChatId) =>
-            providers.ownsHostScope(chatId, ownerChatId) ||
-            (ownerChatId === chatId && Boolean(engine.agentIdentity(chatId))) ||
-            engine.agentIdentity(chatId)?.parent === ownerChatId,
+          current,
+          // Plugins get only the calls in `base`. Keys that belong to one chat, and storage.*, are not connected.
+          allowed: () => false,
+          ownsChat: () => false,
         },
         options.secrets,
+      );
+      void storage.moveKeys(
+        ledger
+          .read()
+          .lineages.flatMap(
+            ({ id, lineage }) => options.oldKeys?.({ id, principal: lineage }) ?? [],
+          ),
       );
       native = options.models.native?.({
         allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
@@ -137,6 +147,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
               : []),
           ]);
         },
+        base: () => storage.base(),
         onStatus(binding, status) {
           if (
             status === "off" ||
@@ -192,6 +203,10 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
   });
   return {
     ...host,
+    key: (binding: InstalledBinding, name: string, check: () => void) =>
+      storage.key(binding, name, check),
+    setKey: (binding: InstalledBinding, name: string, value: string | null, check: () => void) =>
+      storage.setKey(binding, name, value, check),
     async modelSettings(lineage: string, setting: ProviderSetting) {
       const perform = async () => {
         const binding = bindings.get(lineage);

@@ -32,6 +32,7 @@ function fixture(db, backend) {
   const storage = new PluginStorage(
     db,
     {
+      current: (binding) => valid.has(binding.sha256),
       allowed: (binding) => valid.has(binding.sha256),
       ownsChat: (chat, id) => (chat === "child" && id === "owner") || chat === id,
     },
@@ -217,4 +218,96 @@ test("interrupted protected-store mutation reports unknown and keeps enough host
   } finally {
     db.close();
   }
+});
+
+test("a plugin's own keys need no chat and no permission; any other plugin and any other scope gets nothing", async () => {
+  const db = new DatabaseSync(":memory:");
+  const backend = secure();
+  const { storage, call } = fixture(db, backend);
+  const settings = { chatId: "", ownerChatId: "", turnId: "settings", permissions: new Set() };
+  assert.deepEqual([...storage.base().keys()], ["secrets.get", "secrets.set", "secrets.delete"]);
+  await call("secrets.set", { key: "api-key", value: "mine" }, original, settings);
+  assert.equal(
+    await call("secrets.get", { scope: "plugin", key: "api-key" }, original, settings),
+    "mine",
+  );
+  for (const other of [{ principal: "lineage-2" }, { id: "vendor/other" }])
+    assert.equal(
+      await call("secrets.get", { key: "api-key" }, { ...original, ...other }, settings),
+      null,
+    );
+  await assert.rejects(call("secrets.get", { scope: "chat", key: "api-key" }, original, settings), {
+    code: "PERMISSION_DENIED",
+  });
+  await assert.rejects(call("secrets.get", { key: "api-key", chat: "owner" }, original, settings), {
+    code: "INVALID_ARGUMENT",
+  });
+  // The person's form and the plugin use the same key.
+  assert.equal(await storage.key(original, "api-key", () => {}), "mine");
+  await storage.setKey(original, "api-key", "typed", () => {});
+  assert.equal(await call("secrets.get", { key: "api-key" }, original, settings), "typed");
+  await storage.setKey(original, "api-key", null, () => {});
+  assert.equal(backend.values.size, 0);
+  await storage.deleteLineage(original.id, original.principal);
+  await assert.rejects(call("secrets.set", { key: "api-key", value: "x" }, original, settings), {
+    code: "PERMISSION_DENIED",
+  });
+  db.close();
+});
+
+test("a key an older JAI kept elsewhere is moved once, and a stop at any point loses nothing", async () => {
+  const from = "jai.plugin." + "0".repeat(64);
+  const keys = [{ owner: original, name: "api-key", from }];
+  // Every step of the store fails once, in turn, as if JAI stopped there. The next start finishes the move.
+  for (let stopAt = 1; ; stopAt++) {
+    const db = new DatabaseSync(":memory:");
+    const backend = secure();
+    backend.values.set(from, "old key");
+    let step = 0;
+    const stopping = Object.fromEntries(
+      ["get", "set", "delete"].map((name) => [
+        name,
+        async (...args) => {
+          if (++step >= stopAt) throw new Error("old key: stopped");
+          return backend[name](...args);
+        },
+      ]),
+    );
+    await fixture(db, stopping).storage.moveKeys(keys);
+    assert.ok([...backend.values.values()].includes("old key"), `lost at step ${stopAt}`);
+    const finished = step < stopAt;
+    const { storage } = fixture(db, backend);
+    // Asked for at once: the move goes first.
+    void storage.moveKeys(keys);
+    assert.equal(await storage.key(original, "api-key", () => {}), "old key", `step ${stopAt}`);
+    assert.equal(backend.values.has(from), false);
+    assert.equal(backend.values.size, 1);
+    db.close();
+    if (finished) {
+      assert.equal(stopAt, 6);
+      break;
+    }
+  }
+});
+
+test("a key typed after a failed move wins, and Delete Data finds the old one too", async () => {
+  const from = "jai.plugin." + "0".repeat(64);
+  const keys = [{ owner: original, name: "api-key", from }];
+  const locked = { ...secure(), get: async () => Promise.reject(new Error("locked")) };
+  const backend = secure();
+  const db = new DatabaseSync(":memory:");
+  backend.values.set(from, "old key");
+  await fixture(db, locked).storage.moveKeys(keys);
+  const { storage } = fixture(db, backend);
+  await storage.setKey(original, "api-key", "new key", () => {});
+  await storage.moveKeys(keys);
+  assert.deepEqual([...backend.values.values()], ["new key"]);
+
+  const other = new DatabaseSync(":memory:");
+  backend.values.set(from, "old key");
+  await fixture(other, locked).storage.moveKeys(keys);
+  await fixture(other, backend).storage.deleteLineage(original.id, original.principal);
+  assert.equal(backend.values.has(from), false);
+  db.close();
+  other.close();
 });

@@ -23,13 +23,17 @@ export interface PluginSecretStore {
   delete(key: string, check: () => void): Promise<void>;
 }
 export interface StoragePolicy {
-  /** Use verified store hash/lineage plus current process/grant/turn state. The supervisor imposes its own generation fence. */
+  /** The plugin's own keys need only this: it is still the installed, approved one. */
+  current(binding: InstalledBinding): boolean;
+  /** For everything else. Use verified store hash/lineage plus current process/grant/turn state. The supervisor imposes its own generation fence. */
   allowed(binding: InstalledBinding, authority: Authority, permission: Permission): boolean;
   /** Look up actual host ownership; a plugin cannot choose either the chat or the owner. */
   ownsChat(chatId: string, ownerChatId: string): boolean;
 }
+type Owner = Pick<InstalledBinding, "id" | "principal">;
 interface Address {
-  scope: StorageScope;
+  /** "plugin" when it is left out. */
+  scope?: StorageScope;
   key: string;
 }
 type RecordValue = { [key: string]: Value };
@@ -39,10 +43,9 @@ function record(value: Value): value is RecordValue {
 function address(value: Value, writes: boolean, secret: boolean): value is RecordValue & Address {
   if (
     !record(value) ||
-    Object.keys(value).length !== (writes ? 3 : 2) ||
-    !Object.hasOwn(value, "scope") ||
+    Object.keys(value).length !== (writes ? 2 : 1) + (Object.hasOwn(value, "scope") ? 1 : 0) ||
     !Object.hasOwn(value, "key") ||
-    (value.scope !== "plugin" && value.scope !== "chat") ||
+    (Object.hasOwn(value, "scope") && value.scope !== "plugin" && value.scope !== "chat") ||
     typeof value.key !== "string" ||
     !KEY.test(value.key)
   )
@@ -57,7 +60,7 @@ const denied = () => new PluginRpcError("PERMISSION_DENIED");
 const unavailable = () => new PluginRpcError("CAPABILITY_UNAVAILABLE");
 const unknown = () => new PluginRpcError("OUTCOME_UNKNOWN");
 
-/** Storage database belongs to this profile and is opened only by the host. Plugin code receives these six narrow RPC methods. */
+/** Storage database belongs to this profile and is opened only by the host. Plugins get only the calls in `base()`. */
 export class PluginStorage {
   readonly #db: DatabaseSync;
   readonly #policy: StoragePolicy;
@@ -78,6 +81,7 @@ export class PluginStorage {
       );
       CREATE TABLE IF NOT EXISTS plugin_deleted_chats (chat TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS plugin_deleted_lineages (plugin TEXT NOT NULL, principal TEXT NOT NULL, PRIMARY KEY(plugin, principal));
+      CREATE TABLE IF NOT EXISTS plugin_moved_keys (key TEXT PRIMARY KEY);
     `);
   }
   #check(
@@ -86,10 +90,13 @@ export class PluginStorage {
     permission: Permission,
     scope: StorageScope,
   ): string {
+    if (!binding.id || !binding.principal || !binding.sha256) throw denied();
+    if (scope === "plugin" && permission.startsWith("secrets.")) {
+      if (!this.#policy.current(binding)) throw denied();
+      this.#present(binding);
+      return "";
+    }
     if (
-      !binding.id ||
-      !binding.principal ||
-      !binding.sha256 ||
       !authority.permissions.has(permission) ||
       !this.#policy.allowed(binding, authority, permission)
     )
@@ -101,13 +108,20 @@ export class PluginStorage {
       !this.#policy.ownsChat(authority.chatId, authority.ownerChatId) ||
       this.#db
         .prepare("SELECT 1 FROM plugin_deleted_chats WHERE chat IN (?, ?)")
-        .get(authority.chatId, authority.ownerChatId) ||
-      this.#db
-        .prepare("SELECT 1 FROM plugin_deleted_lineages WHERE plugin=? AND principal=?")
-        .get(binding.id, binding.principal)
+        .get(authority.chatId, authority.ownerChatId)
     )
       throw denied();
+    this.#present(binding);
     return scope === "chat" ? authority.ownerChatId : "";
+  }
+  /** Nothing comes back after Delete Data. */
+  #present({ id, principal }: Owner): void {
+    if (
+      this.#db
+        .prepare("SELECT 1 FROM plugin_deleted_lineages WHERE plugin=? AND principal=?")
+        .get(id, principal)
+    )
+      throw denied();
   }
   #scope(
     args: RecordValue & Address,
@@ -117,9 +131,9 @@ export class PluginStorage {
     invocation: ServiceInvocation,
   ): string {
     invocation.check();
-    return this.#check(binding, authority, permission, args.scope);
+    return this.#check(binding, authority, permission, args.scope ?? "plugin");
   }
-  #secureKey(binding: InstalledBinding, chat: string, key: string): string {
+  #secureKey(binding: Owner, chat: string, key: string): string {
     // Stable across verified rotations/restarts but not lineage or local/catalog replacements. Raw key names are not indexed.
     return `jai.plugin.${createHash("sha256")
       .update(JSON.stringify([binding.id, binding.principal, chat, key]))
@@ -153,7 +167,12 @@ export class PluginStorage {
             allowed: (binding, authority, args) => {
               if (!valid(args)) return false;
               try {
-                this.#check(binding, authority, permission, (args as RecordValue & Address).scope);
+                this.#check(
+                  binding,
+                  authority,
+                  permission,
+                  (args as RecordValue & Address).scope ?? "plugin",
+                );
                 return true;
               } catch {
                 return false;
@@ -187,55 +206,132 @@ export class PluginStorage {
                     .run(...fields);
                 return null;
               }
-              return this.#serial(async () => {
-                const chat = check();
-                const backend = this.#secrets;
-                if (!backend) throw unavailable();
-                const key = this.#secureKey(binding, chat, args.key);
-                // Register before sending a write to the secure backend. If the reply is interrupted, a later host purge can still find it.
-                if (writes)
-                  this.#db
-                    .prepare("INSERT OR IGNORE INTO plugin_protected_keys VALUES (?, ?, ?, ?)")
-                    .run(binding.id, binding.principal, chat, key);
-                let began = false;
-                const boundary = () => {
-                  check();
-                  began = true;
-                };
-                try {
-                  if (reads) {
-                    const value = await backend.get(key, boundary);
-                    if (
-                      !began ||
-                      !(
-                        value === null ||
-                        (typeof value === "string" && Buffer.byteLength(value) <= MAX_SECRET_BYTES)
-                      )
-                    )
-                      throw unavailable();
-                    check();
-                    return value;
-                  }
-                  if (writes) await backend.set(key, String(args.value), boundary);
-                  else await backend.delete(key, boundary);
-                  if (!began) throw unavailable();
-                  // Loss of authority during a started mutation can leave an effect; never replay or claim success.
-                  check();
-                  if (!writes)
-                    this.#db.prepare("DELETE FROM plugin_protected_keys WHERE key=?").run(key);
-                  return null;
-                } catch (error) {
-                  if (!reads && began) throw unknown();
-                  if (error instanceof PluginRpcError && error.code === "PERMISSION_DENIED")
-                    throw denied();
-                  throw unavailable(); // Backend errors can contain the raw credential; never return/log them.
-                }
-              });
+              const operation = reads ? "get" : writes ? { set: String(args.value) } : "delete";
+              return this.#secret(binding, args.key, operation, check);
             },
           },
         ];
       }),
     );
+  }
+  /** What every kind of plugin may call: its own keys. */
+  base(): ReadonlyMap<string, Service> {
+    return new Map([...this.services()].filter(([name]) => name.startsWith("secrets.")));
+  }
+  /** The same key the plugin reads, for the host: the person types it, and some host code uses it. `check` guards each step. */
+  key(binding: InstalledBinding, name: string, check: () => void): Promise<string | null> {
+    return this.#hostSecret(binding, name, "get", check);
+  }
+  async setKey(
+    binding: InstalledBinding,
+    name: string,
+    value: string | null,
+    check: () => void,
+  ): Promise<void> {
+    await this.#hostSecret(binding, name, value === null ? "delete" : { set: value }, check);
+  }
+  #hostSecret(
+    binding: InstalledBinding,
+    name: string,
+    operation: "get" | "delete" | { set: string },
+    check: () => void,
+  ): Promise<string | null> {
+    if (
+      !KEY.test(name) ||
+      (typeof operation === "object" && Buffer.byteLength(operation.set) > MAX_SECRET_BYTES)
+    )
+      return Promise.reject(new PluginRpcError("INVALID_ARGUMENT"));
+    return this.#secret(binding, name, operation, () => {
+      check();
+      if (!this.#policy.current(binding)) throw denied();
+      this.#present(binding);
+      return "";
+    });
+  }
+  /** `check` returns the chat the key belongs to, "" for none. It is asked again right before and after the store is used. */
+  #secret(
+    binding: InstalledBinding,
+    name: string,
+    operation: "get" | "delete" | { set: string },
+    check: () => string,
+  ): Promise<string | null> {
+    return this.#serial(async () => {
+      const chat = check();
+      const backend = this.#secrets;
+      if (!backend) throw unavailable();
+      const key = this.#secureKey(binding, chat, name);
+      const reads = operation === "get";
+      // Register before sending a write to the secure backend. If the reply is interrupted, a later host purge can still find it.
+      if (typeof operation === "object") this.#register(binding, chat, key);
+      let began = false;
+      const boundary = () => {
+        check();
+        began = true;
+      };
+      try {
+        if (reads) {
+          const value = await backend.get(key, boundary);
+          if (
+            !began ||
+            !(
+              value === null ||
+              (typeof value === "string" && Buffer.byteLength(value) <= MAX_SECRET_BYTES)
+            )
+          )
+            throw unavailable();
+          check();
+          return value;
+        }
+        if (typeof operation === "object") await backend.set(key, operation.set, boundary);
+        else await backend.delete(key, boundary);
+        if (!began) throw unavailable();
+        // Loss of authority during a started mutation can leave an effect; never replay or claim success.
+        check();
+        if (operation === "delete") this.#forget(key);
+        return null;
+      } catch (error) {
+        if (!reads && began) throw unknown();
+        if (error instanceof PluginRpcError && error.code === "PERMISSION_DENIED") throw denied();
+        throw unavailable(); // Backend errors can contain the raw credential; never return/log them.
+      }
+    });
+  }
+  #register({ id, principal }: Owner, chat: string, key: string): void {
+    this.#db
+      .prepare("INSERT OR IGNORE INTO plugin_protected_keys VALUES (?, ?, ?, ?)")
+      .run(id, principal, chat, key);
+  }
+  #forget(key: string): void {
+    this.#db.prepare("DELETE FROM plugin_protected_keys WHERE key=?").run(key);
+  }
+
+  /**
+   * Moves keys an older JAI kept at an address of its own to the plugin's: copied, read back, and only then deleted there. Every
+   * other key operation waits for it. One that fails stays where it is, Delete Data still finds it, and the next start tries again.
+   */
+  moveKeys(keys: readonly { owner: Owner; name: string; from: string }[]): Promise<void> {
+    return this.#serial(async () => {
+      const backend = this.#secrets;
+      if (!backend) return;
+      for (const { owner, name, from } of keys) {
+        if (this.#db.prepare("SELECT 1 FROM plugin_moved_keys WHERE key=?").get(from)) continue;
+        this.#register(owner, "", from);
+        try {
+          const nothing = () => {};
+          const old = await backend.get(from, nothing);
+          const to = this.#secureKey(owner, "", name);
+          // A key typed after a move that failed is the newer one.
+          if (old !== null && (await backend.get(to, nothing)) === null) {
+            this.#register(owner, "", to);
+            await backend.set(to, old, nothing);
+            if ((await backend.get(to, nothing)) !== old) continue;
+          }
+          await backend.delete(from, nothing);
+          this.#forget(from);
+          this.#db.prepare("INSERT OR IGNORE INTO plugin_moved_keys VALUES (?)").run(from);
+        } catch {} // The error can hold the key.
+      }
+    });
   }
 
   /** Host calls this after closing chat admission. Owner-scoped values and protected entries are removed across all plugins. */

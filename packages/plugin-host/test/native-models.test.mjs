@@ -506,11 +506,9 @@ for (const name of ["claude", "antigravity"])
       let composition;
       const claims = new ClaimRegistry(engine.db, exact);
       const storage = new PluginStorage(engine.db, {
-        allowed: (candidate, authority, method) =>
-          composition.allowed(candidate, authority, method),
-        ownsChat: (chat, owner) =>
-          composition.ownsHostScope(chat, owner) ||
-          (chat === owner && !!engine.db.prepare("SELECT 1 FROM chats WHERE id=?").get(chat)),
+        current: exact,
+        allowed: () => false,
+        ownsChat: () => false,
       });
       const broker = new NativeModelServices({
         configuration: (candidate) => (exact(candidate) ? config : undefined),

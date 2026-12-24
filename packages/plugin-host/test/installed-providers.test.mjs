@@ -206,11 +206,9 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
     const storage = new PluginStorage(
       engine.db,
       {
-        allowed: (candidate, authority, method) =>
-          composition.allowed(candidate, authority, method),
-        ownsChat: (chat, owner) =>
-          composition.ownsHostScope(chat, owner) ||
-          (chat === owner && !!engine.db.prepare("SELECT 1 FROM chats WHERE id=?").get(chat)),
+        current: exact,
+        allowed: () => false,
+        ownsChat: () => false,
       },
       {
         async get(key, check) {
@@ -278,6 +276,7 @@ for (const name of ["openrouter", "orcarouter", "chatgpt"]) {
         current: exact,
         outbound: (candidate) => composition.outbound(candidate, manifest),
         services: (candidate) => composition.services(candidate, manifest),
+        base: () => storage.base(),
         onStatus() {},
       },
     );

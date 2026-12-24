@@ -11,10 +11,10 @@ import { pickOnlyPolicy } from "./claims.ts";
 import { chatGPTAccountServices, type ChatGPTAccountBackend } from "./chatgpt-account-services.ts";
 import type { NativeModelConfiguration, NativeModelServices } from "./native-model-services.ts";
 import { providerProxy, type ProviderPurpose } from "./provider-proxy.ts";
-import { object, providerMethods } from "./provider-wire.ts";
+import { providerMethods } from "./provider-wire.ts";
 import type { PluginStorage } from "./storage.ts";
 import type { Authority, InstalledBinding, PluginSupervisor, Service } from "./supervisor.ts";
-import { PluginRpcError, type Value } from "./wire.ts";
+import { PluginRpcError } from "./wire.ts";
 
 type Plugin = ProviderPlugin<ModelSession, RetryOptions>;
 type Account = { id: string; identity: string };
@@ -151,11 +151,7 @@ function permissions(prepared: Prepared, purpose: ProviderPurpose): ReadonlySet<
   const kind = prepared.review.kind;
   const reads =
     purpose === "routes" || purpose === "status" || purpose === "open" || purpose === "send";
-  if (kind === "keyed") {
-    if (reads) requested = ["secrets.get"];
-    if (purpose === "saveKey") requested = ["secrets.set"];
-    if (purpose === "removeKey") requested = ["secrets.delete"];
-  } else if (kind === "chatgpt") {
+  if (kind === "chatgpt") {
     if (purpose === "routes" || purpose === "open" || purpose === "send")
       requested = ["chatgpt.list", "chatgpt.token"];
     if (purpose === "status" || purpose === "listAccounts") requested = ["chatgpt.accounts"];
@@ -204,8 +200,8 @@ export class InstalledProviders {
     const review = this.#review(binding, manifest);
     if (!review) return new Map();
     let offered: ReadonlyMap<string, Service>;
-    if (review.kind === "keyed") offered = this.#options.storage.services();
-    else if (review.kind === "chatgpt")
+    // A keyed provider needs only its own key, which every plugin may read.
+    if (review.kind === "chatgpt")
       offered = chatGPTAccountServices({
         backend: (candidate) => this.#options.chatgpt?.(candidate),
         allowed: (candidate, authority, method) => this.allowed(candidate, authority, method),
@@ -216,18 +212,10 @@ export class InstalledProviders {
     const result = new Map<string, Service>();
     for (const [name, service] of offered) {
       if (!manifest.operations.some((op) => op.id === name)) continue;
-      if (
-        review.kind === "keyed" &&
-        !["secrets.get", "secrets.set", "secrets.delete"].includes(name)
-      )
-        continue;
       result.set(name, {
         ...service,
         allowed: (candidate, authority, args) =>
-          this.allowed(candidate, authority, name) &&
-          (review.kind !== "keyed" ||
-            (object(args) && args.scope === "plugin" && args.key === "api-key")) &&
-          service.allowed(candidate, authority, args),
+          this.allowed(candidate, authority, name) && service.allowed(candidate, authority, args),
       });
     }
     return result;
@@ -277,7 +265,7 @@ export class InstalledProviders {
         this.#intent(prepared, invocation, request),
       );
   }
-  /** Storage policy delegates provider-specific grants to this host gate, not to a manifest name or a process request. */
+  /** Provider-specific grants are decided here, not by a manifest name or a process request. */
   allowed(binding: InstalledBinding, authority: Authority, method: string): boolean {
     try {
       const a = this.#admission(binding, authority);
@@ -285,15 +273,6 @@ export class InstalledProviders {
     } catch {
       return false;
     }
-  }
-  ownsHostScope(chatId: string, ownerChatId: string): boolean {
-    return (
-      chatId === ownerChatId &&
-      [...this.#scopes.values()].some(
-        (a) =>
-          a.active && !a.invocation && a.scope.chatId === chatId && !a.controller.signal.aborted,
-      )
-    );
   }
   modelAllowed(binding: InstalledBinding, authority: Authority, model: string): boolean {
     try {
@@ -451,21 +430,11 @@ export class InstalledProviders {
     const { prepared } = a;
     const review = prepared.review;
     if (review.kind === "keyed") {
-      const service = this.#options.storage.services().get("secrets.get")!;
-      const args: Value = { scope: "plugin", key: "api-key" };
-      if (!service.allowed(prepared.binding, a.scope, args)) throw denied();
-      const key = await service.run(
-        args,
-        {
-          ...this.#operation(a),
-          handle: null,
-          emit: async () => {
-            throw denied();
-          },
-        },
-        a.scope,
-        prepared.binding,
-      );
+      const { signal, check } = this.#operation(a);
+      const key = await this.#options.storage.key(prepared.binding, "api-key", () => {
+        signal.throwIfAborted();
+        check();
+      });
       if (key === null) return [];
       if (typeof key !== "string" || !key) throw denied();
       const identity = hash(key);

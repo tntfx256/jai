@@ -96,9 +96,6 @@ const nativeOperations = new Set([
   "chatgpt.signIn",
   "chatgpt.use",
   "chatgpt.signOut",
-  "secrets.get",
-  "secrets.set",
-  "secrets.delete",
   "instructions.read",
   "instructions.size",
   "instructions.subfolderFiles",
@@ -144,8 +141,7 @@ export function operationForCall(
   if (nativeOperations.has(method)) return method;
   if (plannerReads.has(method)) return "planner.read";
   if (method === "planner.approved") return "planner.change";
-  if (/^(native\.|nativeModel\.|chatgpt\.|secrets\.|instructions\.|planner\.)/.test(method))
-    throw denied();
+  if (/^(native\.|nativeModel\.|chatgpt\.|instructions\.|planner\.)/.test(method)) throw denied();
   return null;
 }
 

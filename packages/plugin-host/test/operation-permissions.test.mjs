@@ -159,9 +159,6 @@ test("semantic methods map to declared operations, internal slot protocols keep 
     "chatgpt.signIn",
     "chatgpt.use",
     "chatgpt.signOut",
-    "secrets.get",
-    "secrets.set",
-    "secrets.delete",
     "instructions.read",
     "instructions.size",
     "instructions.subfolderFiles",
@@ -169,7 +166,7 @@ test("semantic methods map to declared operations, internal slot protocols keep 
     "instructions.gitRoot",
   ])
     assert.equal(operationForCall(name, null, "in"), name);
-  for (const name of ["context.modelCall", "context.retrieve", "memory.embed"])
+  for (const name of ["context.modelCall", "context.retrieve", "memory.embed", "secrets.get"])
     assert.equal(operationForCall(name, null, "in"), null);
   assert.throws(() => operationForCall("native.unknown", null, "in"), {
     code: "PERMISSION_DENIED",

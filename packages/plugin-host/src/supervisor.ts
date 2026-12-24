@@ -55,6 +55,11 @@ export interface PluginPolicy {
   /** The host selects allowed methods for the manifest and approved claims. */
   outbound(binding: InstalledBinding): ReadonlyMap<string, Method>;
   services(binding: InstalledBinding): ReadonlyMap<string, Service>;
+  /**
+   * The same few calls for every kind of plugin, each of which reaches only the calling plugin's own data. They need no permission,
+   * neither from the part that called the plugin nor from the person, but like every call they work only while JAI calls the plugin.
+   */
+  base?(binding: InstalledBinding): ReadonlyMap<string, Service>;
   onStatus(binding: InstalledBinding, status: PluginStatus): void;
   /** A recorded failure appeared or cleared without a status change. */
   onFailure?(binding: InstalledBinding): void;
@@ -180,10 +185,12 @@ export class PluginSupervisor {
       const identity = { generation, session: randomUUID() };
       const scopes = new Map<string, CallScope>();
       let outbound: Map<string, Method>;
+      let base: ReadonlyMap<string, Service>;
       let reviewedServices: ReadonlyMap<string, Service>;
       try {
         outbound = new Map(this.#policy.outbound(binding));
-        reviewedServices = this.#policy.services(binding);
+        base = this.#policy.base?.(binding) ?? new Map();
+        reviewedServices = new Map([...this.#policy.services(binding), ...base]);
       } catch (error) {
         this.#failures.set(binding.id, "start-failed");
         this.#set(binding, "unavailable");
@@ -205,7 +212,7 @@ export class PluginSupervisor {
                 scope.controller.signal.aborted ||
                 invocation.signal.aborted ||
                 !this.#usable(active, true) ||
-                !scope.authority.permissions.has(name) ||
+                (!base.has(name) && !scope.authority.permissions.has(name)) ||
                 !service.allowed(binding, scope.authority, args)
               ) {
                 throw new PluginRpcError("PERMISSION_DENIED");
@@ -214,9 +221,10 @@ export class PluginSupervisor {
             check();
             checkScopeGrants(scope!);
             const signal = AbortSignal.any([invocation.signal, scope!.controller.signal]);
-            const operation = this.#policy.authorizeOperation
-              ? operationForCall(name, args, "in")
-              : null;
+            const operation =
+              this.#policy.authorizeOperation && !base.has(name)
+                ? operationForCall(name, args, "in")
+                : null;
             const shared = operation ? scope!.grants.get(operation) : undefined;
             let grant: OperationGrant | undefined;
             let own = false;
