@@ -34,7 +34,7 @@ A new JAI is empty: no plugins, accounts or chats. It opens on **Build your JAI*
 
 The guide stays in the sidebar until you have a chat.
 
-You can add more at any time from the **JAI** menu, **Plugins…**, which holds providers and every other plugin. A pack selects its plugins for you. After installing a single plugin that is not a model or a tool, choose **Manage**, then **Use**, or JAI does not use it.
+You can add more at any time from the **JAI** menu, **Plugins…**, which holds providers and every other plugin. A pack selects its plugins for you. If you install Memory, Skills, Instructions, Logger or Router on its own, choose **Manage**, then **Use**, or JAI does not use it.
 
 - **Starter Pack**, for everyday chat and planning: Context, Instructions, Logger, Memory, Tavily (web search), Planner and Skills.
 - **Pro Pack**, for chat with tools and routing: the Starter Pack plus Files, Images, Browser, Bash and Router.

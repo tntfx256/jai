@@ -13,8 +13,8 @@ export interface MarketplaceReadiness {
   contextReady: boolean;
   requiredReady: boolean;
   settingsRevision?: string;
-  /** The lineages of the plugins that are chosen for something. */
-  inUse?: string[];
+  /** What each plugin is chosen for. */
+  inUse?: { kind: string; lineage: string }[];
 }
 /** A catalogue row as the host returns it. `official` is the host's decision, never read from a name or an ID here. */
 export type ListedEntry = CatalogEntry & { official: boolean };
@@ -223,7 +223,7 @@ const known: Record<string, [string, string, CatalogGroup]> = {
   "jai/context": ["Context", "Keeps long work small enough for the model", "context"],
   "jai/starter-pack": ["Starter Pack", "The basics · includes Context", "pack"],
   "jai/pro-pack": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
-  "jai/memory": ["Memory", "Saves facts from your work and finds them again", "memory"],
+  "jai/memory": ["Memory", "Saves facts you tell JAI and finds them again", "memory"],
   "jai/web": ["Tavily", "Search and read web pages", "tool"],
   "jai/files": ["Files", "Read, edit and search files", "tool"],
   "jai/images": ["Images", "Read images", "tool"],

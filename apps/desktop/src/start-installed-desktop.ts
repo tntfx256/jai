@@ -11,6 +11,7 @@ import {
   NativeModelServices,
   type NativeModelPermission,
 } from "@jai/plugin-host/native-model-services";
+import { choicesInUse } from "./plugin-marketplace-ipc.ts";
 import { providerReviews } from "./provider-reviews.ts";
 import { preparePrivateProfile } from "./installed-profile.ts";
 import type { PathRequest } from "@jai/plugin-host/native-tool-services";
@@ -218,10 +219,7 @@ export async function startInstalledDesktop(options: Options) {
         contextReady,
         requiredReady: modelsConnected && contextReady,
         settingsRevision: settings.revision,
-        // A choice is saved as `lineage:tag`. A plugin with none of its choices saved is installed and does nothing.
-        inUse: Object.entries(settings.values).flatMap(([key, value]) =>
-          key.startsWith("choice:") && typeof value === "string" ? [value.split(":")[0]!] : [],
-        ),
+        inUse: choicesInUse(settings.values),
       };
     },
     lineageForProvider(provider: string) {

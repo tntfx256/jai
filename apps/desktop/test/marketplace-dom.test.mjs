@@ -297,7 +297,7 @@ function fixture({
     },
     choice: async (request) => {
       calls.push(["choice", request]);
-      inUse.push(request.lineage);
+      inUse.push({ kind: request.kind, lineage: request.lineage });
       contextReady ||= request.kind === "context";
     },
   };
@@ -392,7 +392,7 @@ for (const [status, connected, says] of [
     );
   });
 
-test("Memory and Skills say what they are, install from the guide, and work only once used", async (t) => {
+test("Memory and Skills say what they are and are offered in the guide", async (t) => {
   const f = fixture();
   f.api.refresh = async () => ({
     catalog: [entry("jai/memory"), entry("jai/skills")],
@@ -440,6 +440,28 @@ test("an installed Memory is put to use from the guide, on its newest version", 
   await dom.settle();
   assert.match(socket("skills").textContent, /Couldn’t turn on Skills\. Try again\./);
   assert.doesNotMatch(socket("memory").textContent, /Couldn’t/);
+});
+
+test("a plugin that is both Memory and Skills is on only for what it is used for", async (t) => {
+  const f = fixture({ initial: ["jai/memory"] }),
+    list = f.api.list;
+  f.api.list = async () => {
+    const installed = await list();
+    const [plugin] = installed.lineages;
+    const manifest = {
+      ...plugin.manifest,
+      kinds: ["memory", "skills"],
+      choices: [...plugin.manifest.choices, { kind: "skills", tag: "workspace@2" }],
+    };
+    return { ...installed, lineages: [{ ...plugin, manifest }] };
+  };
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  await press("Use Memory");
+  await dom.settle();
+  assert.match(socket("memory").textContent, /Ready.*On/);
+  assert.match(socket("skills").textContent, /Installed, not in use.*Use Skills/);
 });
 
 test("an installed tool fills its socket", async (t) => {

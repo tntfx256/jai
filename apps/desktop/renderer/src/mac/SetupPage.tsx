@@ -293,7 +293,12 @@ export function SetupPage({
     tools = ofKind("tool");
   const connections = useConnections(market, models);
   const connected = Boolean(market.readiness?.modelsConnected);
-  const inUse = market.readiness?.inUse ?? [];
+  const inUse = (plugin: InstalledPlugin, kind: string) =>
+    Boolean(
+      market.readiness?.inUse?.some(
+        (item) => item.kind === kind && item.lineage === plugin.lineage,
+      ),
+    );
   const contextOn = Boolean(market.readiness?.contextReady);
   const unreadable = market.installedError;
   const checking = !unreadable && (!market.settled || !market.installedRead);
@@ -493,9 +498,7 @@ export function SetupPage({
           </Socket>
           {(["memory", "skills"] as const).map((kind) => {
             const plugins = ofKind(kind);
-            const on = plugins.some(
-              (plugin) => pluginReady(plugin) && inUse.includes(plugin.lineage),
-            );
+            const on = plugins.some((plugin) => pluginReady(plugin) && inUse(plugin, kind));
             const { title } = PARTS[kind]!;
             return (
               <Socket
@@ -509,7 +512,7 @@ export function SetupPage({
                 {unread ??
                   (plugins.length
                     ? plugins.map((plugin) =>
-                        inUse.includes(plugin.lineage)
+                        inUse(plugin, kind)
                           ? row(plugin, "On")
                           : row(plugin, "Installed, not in use", useButton(plugin, kind, !on)),
                       )
@@ -555,7 +558,7 @@ export function SetupPage({
                 ? // Which of several is in use, only the plugin's own page says.
                   row(
                     plugin,
-                    contexts.length === 1 || inUse.includes(plugin.lineage) ? "On" : "Installed",
+                    contexts.length === 1 || inUse(plugin, "context") ? "On" : "Installed",
                   )
                 : row(plugin, "Installed, not in use", useButton(plugin, "context", connected)),
             )

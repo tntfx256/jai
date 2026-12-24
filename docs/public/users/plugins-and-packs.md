@@ -23,7 +23,7 @@ In the empty-slate version of JAI, abilities come from plugins that you install.
 
 Claude and Antigravity adapters are not in the public catalog. See [providers](providers.md).
 
-A pack selects its plugins for you. Models and tools work once they are installed and connected. For any other single plugin, choose **Manage**, then **Use**. Until then JAI does not use it.
+A pack selects its plugins for you. If you install Memory, Skills, Instructions, Logger or Router on its own, choose **Manage**, then **Use**. Until then JAI does not use it. The other plugins work once they are installed and, for a model, connected.
 
 ## By JAI and Unverified publisher
 

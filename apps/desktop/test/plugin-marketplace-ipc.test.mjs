@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { InstallIntents } from "../src/plugin-install-intents.ts";
-import { registerMarketplaceIpc } from "../src/plugin-marketplace-ipc.ts";
+import { choicesInUse, registerMarketplaceIpc } from "../src/plugin-marketplace-ipc.ts";
 import { protectIpc } from "../src/trusted-ipc.ts";
 
 test("trusted marketplace IPC binds native selections and cold intents to the real renderer", async () => {
@@ -121,4 +121,21 @@ test("a provider connection that fails answers with a fixed code, never the prov
   assert.deepEqual(await save(), { failed: "TEMPORARY" });
   thrown = Object.assign(new Error("something else"), { code: "UNKNOWN" });
   await assert.rejects(save(), /something else/);
+});
+
+test("a plugin is in use only for the choices saved for it", () => {
+  assert.deepEqual(
+    choicesInUse({
+      "choice:memory": "l1:learned@4",
+      "choice:tool:mac-bash@2": "l2:mac-bash@2",
+      // Turned off or removed: the choice is cleared.
+      "choice:skills": null,
+      "plugin:l1:setting": "l1:value",
+    }),
+    [
+      { kind: "memory", lineage: "l1" },
+      { kind: "tool", lineage: "l2" },
+    ],
+  );
+  assert.deepEqual(choicesInUse({}), []);
 });
