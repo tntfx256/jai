@@ -27,6 +27,7 @@ import {
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
 import { MemorySources } from "./MemorySources";
+import { PluginAccounts } from "./PluginAccounts";
 import { PluginSettings } from "./PluginSettings";
 import { DeveloperLog } from "./DeveloperLog";
 import {
@@ -116,12 +117,17 @@ function showsFailure(plugin: InstalledPlugin) {
   // A linked plugin is also marked changed when it is unavailable for another, recorded reason.
   return !(plugin.linkedChanged && plugin.failure === "start-failed");
 }
+const NEEDS = {
+  "sign-in": "Needs a sign-in",
+  key: "Needs a key",
+  setting: "Needs a setting",
+};
 export function pluginStatus(plugin: InstalledPlugin) {
   if (plugin.status === "revoked") return "Withdrawn by the Marketplace";
   if (plugin.linkedChanged) return "Linked plugin unavailable";
   if (plugin.reapprovalRequired) return "Approval required";
   if (plugin.desired === "off") return "Off";
-  if (needsInput(plugin)) return plugin.needs === "key" ? "Needs a key" : "Needs a setting";
+  if (needsInput(plugin)) return NEEDS[plugin.needs!];
   if (plugin.status === "ready") return plugin.failure ? "Active · A call failed" : "Active";
   if (plugin.status === "starting" || plugin.status === "stopping") return "Updating…";
   return "Unavailable";
@@ -374,6 +380,13 @@ export function PluginDetails({
               api={market.api}
               revision={`${market.installed.revision}:${market.readiness?.settingsRevision ?? ""}`}
               onSaved={market.refreshInstalled}
+            />
+          )}
+          {pluginReady(plugin) && plugin.manifest.signIn && market.api?.account && (
+            <PluginAccounts
+              plugin={plugin}
+              account={market.api.account}
+              onChanged={market.refreshInstalled}
             />
           )}
           <AccessNotice />

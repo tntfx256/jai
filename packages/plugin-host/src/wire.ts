@@ -7,6 +7,8 @@ const MAX_NODES = 100_000;
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 const METHOD = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){1,5}$/;
 const RESERVED = new Set(["__proto__", "constructor", "prototype"]);
+/** A little over the five minutes the browser has for a sign-in, so the plugin can still trade the answer for its pass. */
+export const SIGN_IN_CALL_MS = 360_000;
 export const ERROR_CODES = [
   "INVALID_ARGUMENT",
   "PERMISSION_DENIED",

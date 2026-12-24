@@ -4,6 +4,7 @@ import type { protectIpc } from "./trusted-ipc.ts";
 import type { PluginMarketplace } from "./plugin-marketplace.ts";
 import type { InstallIntents } from "./plugin-install-intents.ts";
 import type { DiscoveryChange, DiscoverySettings } from "@jai/plugin-api/tools";
+import type { AccountRequest } from "./reviewed-installed-core.ts";
 import type { SettingValue } from "@jai/plugin-api/marketplace";
 import type { ProviderSetting } from "@jai/plugin-host/installed-providers";
 
@@ -80,6 +81,7 @@ export function registerMarketplaceIpc(options: {
   modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
   discoverySettings?(lineage: string, hash: string): DiscoverySettings;
   discoveryChange?(input: DiscoveryChange): Promise<DiscoverySettings>;
+  pluginAccount?(lineage: string, request: AccountRequest): Promise<unknown>;
   pluginSetting?(lineage: string, id: string, value: SettingValue | null): Promise<void>;
 }) {
   const { ipc, marketplace, intents } = options;
@@ -192,6 +194,17 @@ export function registerMarketplaceIpc(options: {
     )
       throw new Error("Invalid plugin setting");
     return options.pluginSetting(input.lineage, input.id, input.value);
+  });
+  bind("jai:marketplace-account", (_session, input) => {
+    if (!options.pluginAccount || !object(input) || !uuid(input.lineage))
+      throw new Error("Invalid plugin account request");
+    const { kind, id } = input;
+    if (kind === "list" || kind === "cancel") return options.pluginAccount(input.lineage, { kind });
+    if ((kind === "use" || kind === "signOut") && text(id, 256))
+      return options.pluginAccount(input.lineage, { kind, id });
+    if (kind === "signIn" && (id === null || text(id, 256)))
+      return options.pluginAccount(input.lineage, { kind, id });
+    throw new Error("Invalid plugin account request");
   });
   bind("jai:marketplace-developer-log", (_session, input) => {
     if (!object(input) || !uuid(input.lineage) || typeof input.clear !== "boolean")

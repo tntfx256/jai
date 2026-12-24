@@ -238,6 +238,7 @@ function declarations(item: Extract<Listing, { kind: "plugin" }>): string {
           `${setting.type === "secret" ? "key" : setting.type}${setting.packSettable ? " · pack-settable" : ""}`,
         ),
       ),
+      ...(m.signIn ? [row("Sign-in", m.signIn.title)] : []),
       ...(m.choices.length
         ? [row("Choices", m.choices.map((choice) => `${choice.kind}: ${choice.tag}`).join(", "))]
         : []),

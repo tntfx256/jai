@@ -213,6 +213,7 @@ export function Manifest({
               .join(", ") || "None"
           }
         />
+        {manifest.signIn && <Row title="Sign-in" description={manifest.signIn.title} />}
         <Row
           title="Choices"
           description={

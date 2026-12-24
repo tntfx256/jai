@@ -52,11 +52,23 @@ export type LoopbackRedirect<T> = {
   timeoutMs?: number;
 };
 
-/** Opens the consent page in the browser and waits for its answer on a loopback address, for at most five minutes. */
-export async function loopbackRedirect<T>(options: LoopbackRedirect<T>): Promise<T> {
-  const { redirectHost, path, signal, openExternal } = options;
+/** A listener that waits for the browser. Whoever opens it closes it, whatever happens. */
+export type OpenLoopback<T> = {
+  redirect: string;
+  state: string;
+  verifier: string;
+  challenge: string;
+  /** Runs `open`, which opens the browser, and waits for its answer. */
+  visit(open: () => unknown): Promise<T>;
+  close(): void;
+};
+
+/** Listens on a loopback address for one answer, for at most five minutes from now. */
+export async function openLoopback<T>(
+  options: Omit<LoopbackRedirect<T>, "authorizeUrl" | "openExternal">,
+): Promise<OpenLoopback<T>> {
+  const { redirectHost, path, signal } = options;
   checkAbort(signal);
-  if (typeof openExternal !== "function") throw new Error("Opening the browser is unavailable.");
   const controller = new AbortController();
   const completionSignal = controller.signal;
   const state = random(),
@@ -122,6 +134,13 @@ export async function loopbackRedirect<T>(options: LoopbackRedirect<T>): Promise
     );
   });
   result.catch(() => {});
+  const close = () => {
+    controller.abort();
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+    server.close();
+    server.closeAllConnections?.();
+  };
   try {
     const listening = new Promise<void>((resolve, reject) => {
       server.once("error", reject);
@@ -133,18 +152,34 @@ export async function loopbackRedirect<T>(options: LoopbackRedirect<T>): Promise
     });
     await Promise.race([listening, cancelled]);
     checkAbort(completionSignal);
-    await Promise.race([
-      Promise.resolve(
-        openExternal(options.authorizeUrl({ redirect: redirect(), state, challenge })),
-      ),
-      cancelled,
-    ]);
-    return await Promise.race([result, cancelled]);
+    return {
+      redirect: redirect(),
+      state,
+      verifier,
+      challenge,
+      async visit(open) {
+        checkAbort(completionSignal);
+        await Promise.race([Promise.resolve(open()), cancelled]);
+        return await Promise.race([result, cancelled]);
+      },
+      close,
+    };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+/** Opens the consent page in the browser and waits for its answer on a loopback address, for at most five minutes. */
+export async function loopbackRedirect<T>(options: LoopbackRedirect<T>): Promise<T> {
+  const { openExternal, authorizeUrl } = options;
+  checkAbort(options.signal);
+  if (typeof openExternal !== "function") throw new Error("Opening the browser is unavailable.");
+  const loopback = await openLoopback(options);
+  try {
+    const { redirect, state, challenge } = loopback;
+    return await loopback.visit(() => openExternal(authorizeUrl({ redirect, state, challenge })));
   } finally {
-    controller.abort();
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onAbort);
-    server.close();
-    server.closeAllConnections?.();
+    loopback.close();
   }
 }

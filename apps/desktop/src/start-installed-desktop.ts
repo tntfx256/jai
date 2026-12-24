@@ -7,6 +7,7 @@ import { toolImage } from "@jai/plugin-api/media";
 import { createChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-backend";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
 import type { OperationPrompt } from "@jai/plugin-host/operation-permissions";
+import type { SignInRequest } from "@jai/plugin-host/plugin-accounts";
 import { deletePrivateLineageDirectory } from "@jai/plugin-store/data-backup";
 import {
   NativeModelServices,
@@ -43,6 +44,7 @@ interface Options {
   onChanged?(): void;
   askNativePermission(request: NativeModelPermission): Promise<boolean>;
   askOperationPermission(request: OperationPrompt): Promise<boolean>;
+  confirmSignIn(request: SignInRequest): Promise<boolean>;
   now?: ReviewedInstalledCoreOptions["now"];
   installerFault?: ReviewedInstalledCoreOptions["installerFault"];
 }
@@ -116,6 +118,7 @@ export async function startInstalledDesktop(options: Options) {
     },
     secrets,
     oldKeys,
+    signIn: { confirm: options.confirmSignIn, openExternal: options.openExternal },
     planner: options.planner,
     models: {
       review(binding, version) {

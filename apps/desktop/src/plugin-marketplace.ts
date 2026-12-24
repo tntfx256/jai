@@ -84,6 +84,8 @@ export interface PluginMarketplaceOptions {
   official?: OfficialCheck;
   /** Whether the person saved this key of an installed plugin. */
   hasKey?(binding: InstalledBinding, name: string): Promise<boolean>;
+  /** Whether an installed plugin keeps keys for any account. */
+  hasAccount?(binding: InstalledBinding): boolean;
   /** What local plugins printed since JAI started. */
   developerLog?: DeveloperLog;
   /** Only JAI run from source: contributors test their own unsigned builds of JAI's plugins. */
@@ -405,10 +407,13 @@ export class PluginMarketplace {
   async #needs(item: {
     lineage: string;
     manifest: JaiPluginManifest;
-  }): Promise<"key" | "setting" | null> {
+  }): Promise<"sign-in" | "key" | "setting" | null> {
     const needed = item.manifest.settings.filter((setting) => setting.needed);
-    const binding = needed.length ? this.#options.runtime.bindingFor(item.lineage) : undefined;
+    const signIn = item.manifest.signIn?.needed;
+    const binding =
+      needed.length || signIn ? this.#options.runtime.bindingFor(item.lineage) : undefined;
     if (!binding) return null;
+    if (signIn && this.#options.hasAccount?.(binding) === false) return "sign-in";
     try {
       for (const { id, type } of needed)
         if (type === "secret" && (await this.#options.hasKey?.(binding, id)) === false)
@@ -1311,6 +1316,11 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
     ...compare("Programs", before.programs, after.programs),
     ...compare("Data and capabilities", before.things, after.things),
     ...compare("Settings", before.settings.map(settingLine), after.settings.map(settingLine)),
+    ...compare(
+      "Sign-in",
+      before.signIn ? [before.signIn.title] : [],
+      after.signIn ? [after.signIn.title] : [],
+    ),
     ...compare(
       "Choices",
       before.choices.map((item) => `${item.kind}: ${item.tag}`),

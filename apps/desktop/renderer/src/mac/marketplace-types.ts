@@ -47,7 +47,7 @@ export interface InstalledPlugin {
     | null;
   withdrawalReason: string | null;
   /** What a running plugin still waits for from the person. */
-  needs?: "key" | "setting" | null;
+  needs?: "sign-in" | "key" | "setting" | null;
 }
 export interface InstalledPack {
   official: boolean;
@@ -224,6 +224,14 @@ export interface MarketplaceAPI {
   }): Promise<{ at: number; text: string }[] | null>;
   /** The values of a plugin's form, and which of its keys are saved. A key itself is never sent here. */
   settings(lineage: string): Promise<PluginSettingsState>;
+  /** The accounts of a plugin that has a sign-in. */
+  account?(
+    request: { lineage: string } & (
+      | { kind: "list" | "cancel" }
+      | { kind: "use" | "signOut"; id: string }
+      | { kind: "signIn"; id: string | null }
+    ),
+  ): Promise<unknown>;
   setting(request: { lineage: string; id: string; value: SettingValue | null }): Promise<unknown>;
 }
 

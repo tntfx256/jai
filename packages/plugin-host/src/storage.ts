@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import type { Authority, InstalledBinding, Service, ServiceInvocation } from "./supervisor.ts";
+import { isAccountId } from "./plugin-accounts.ts";
 import { PluginRpcError, type Value, validateValue } from "./wire.ts";
 
 export const MAX_SECRET_BYTES = 16_384;
@@ -35,6 +36,8 @@ interface Address {
   /** "plugin" when it is left out. */
   scope?: StorageScope;
   key: string;
+  /** A key of one signed-in account. JAI deletes it when the person signs that account out. */
+  account?: string;
 }
 type RecordValue = { [key: string]: Value };
 function record(value: Value): value is RecordValue {
@@ -43,7 +46,12 @@ function record(value: Value): value is RecordValue {
 function address(value: Value, writes: boolean, secret: boolean): value is RecordValue & Address {
   if (
     !record(value) ||
-    Object.keys(value).length !== (writes ? 2 : 1) + (Object.hasOwn(value, "scope") ? 1 : 0) ||
+    Object.keys(value).length !==
+      (writes ? 2 : 1) +
+        (Object.hasOwn(value, "scope") ? 1 : 0) +
+        (Object.hasOwn(value, "account") ? 1 : 0) ||
+    (Object.hasOwn(value, "account") &&
+      (!secret || value.scope === "chat" || !isAccountId(value.account))) ||
     !Object.hasOwn(value, "key") ||
     (Object.hasOwn(value, "scope") && value.scope !== "plugin" && value.scope !== "chat") ||
     typeof value.key !== "string" ||
@@ -56,6 +64,9 @@ function address(value: Value, writes: boolean, secret: boolean): value is Recor
     ? typeof value.value === "string" && Buffer.byteLength(value.value) <= MAX_SECRET_BYTES
     : Buffer.byteLength(JSON.stringify(value.value)) <= MAX_VALUE_BYTES;
 }
+/** Where an account's keys are kept, in the place of a chat's ID. The database never holds the ID itself, which can be an address. */
+const accountScope = (account: string) =>
+  `account:${createHash("sha256").update(account).digest("hex")}`;
 const denied = () => new PluginRpcError("PERMISSION_DENIED");
 const unavailable = () => new PluginRpcError("CAPABILITY_UNAVAILABLE");
 const unknown = () => new PluginRpcError("OUTCOME_UNKNOWN");
@@ -133,7 +144,8 @@ export class PluginStorage {
     invocation: ServiceInvocation,
   ): string {
     invocation.check();
-    return this.#check(binding, authority, permission, args.scope ?? "plugin");
+    const chat = this.#check(binding, authority, permission, args.scope ?? "plugin");
+    return args.account === undefined ? chat : accountScope(args.account);
   }
   #secureKey(binding: Owner, chat: string, key: string): string {
     // Stable across verified rotations/restarts but not lineage or local/catalog replacements. Raw key names are not indexed.
@@ -394,7 +406,28 @@ export class PluginStorage {
       .run(plugin, principal);
     return this.#purgeSecrets("plugin=? AND principal=?", [plugin, principal]);
   }
-  #purgeSecrets(where: "chat=?" | "plugin=? AND principal=?", fields: string[]): Promise<void> {
+  /** The person signed this account out: its keys go, whatever the plugin did. */
+  deleteAccount({ id, principal }: Owner, account: string): Promise<void> {
+    return this.#purgeSecrets("plugin=? AND principal=? AND chat=?", [
+      id,
+      principal,
+      accountScope(account),
+    ]);
+  }
+  /** Whether the plugin keeps a key for any account. */
+  hasAccount({ id, principal }: Owner): boolean {
+    return Boolean(
+      this.#db
+        .prepare(
+          "SELECT 1 FROM plugin_protected_keys WHERE plugin=? AND principal=? AND chat LIKE 'account:%'",
+        )
+        .get(id, principal),
+    );
+  }
+  #purgeSecrets(
+    where: "chat=?" | "plugin=? AND principal=?" | "plugin=? AND principal=? AND chat=?",
+    fields: string[],
+  ): Promise<void> {
     return this.#serial(async () => {
       const keys = this.#db
         .prepare(`SELECT key FROM plugin_protected_keys WHERE ${where}`)
