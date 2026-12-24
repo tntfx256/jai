@@ -47,7 +47,7 @@ export const activate = definePlugin({
       run: async (_args, context) => {
         // JAI also calls this by itself, when there is nothing to do.
         if (!existsSync("ask.txt")) return {};
-        const what = readFileSync("ask.txt", "utf8");
+        const { what, number } = JSON.parse(readFileSync("ask.txt", "utf8"));
         unlinkSync("ask.txt");
         let answer;
         try {
@@ -55,7 +55,7 @@ export const activate = definePlugin({
         } catch (error) {
           answer = { error: error.message, code: error.code };
         }
-        appendFileSync("answers.jsonl", JSON.stringify(answer) + "\\n");
+        appendFileSync("answers.jsonl", JSON.stringify({ ...answer, number }) + "\\n");
         return {};
       },
     },
@@ -108,9 +108,11 @@ async function setup(t) {
     if (!existsSync(file)) return [];
     return (await readFile(file, "utf8")).trim().split("\n").map(JSON.parse);
   };
+  let asked = 0;
   /** One chat's call into the plugin. Resolves to what the plugin answered. */
   async function ask(what, { chat = "one", signal } = {}) {
-    await writeFile(join(folder(), "ask.txt"), what);
+    const number = ++asked;
+    await writeFile(join(folder(), "ask.txt"), JSON.stringify({ what, number }));
     const lease = jai.host().runtime.supervisor.acquire("example/chatgpt");
     try {
       await lease.call(
@@ -122,13 +124,19 @@ async function setup(t) {
     } finally {
       lease.release();
     }
-    return (await answers()).at(-1);
+    const { number: _number, ...answer } = (await answers()).find((a) => a.number === number);
+    return answer;
   }
   return {
     ...jai,
     service,
     inputs,
     ask,
+    /** A call that was made has reached the plugin's own code. */
+    async running() {
+      while (existsSync(join(folder(), "ask.txt")))
+        await new Promise((resolve) => setImmediate(resolve));
+    },
     token: async (options) => (await ask("token", options)).value,
     list: () => account({ kind: "list" }),
     signIn: (id = null) => account({ kind: "signIn", id }),
@@ -218,8 +226,7 @@ test("two chats renewing together share one renewal", async (t) => {
   const one = jai.token({ chat: "one" });
   await held.asked;
   const two = jai.token({ chat: "two" });
-  // Time for the second call to reach the plugin and wait there.
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await jai.running();
   held.release();
   const passes = await Promise.all([one, two]);
   assert.equal(jai.service.renewed, 1);
@@ -338,8 +345,24 @@ test("a sign-out during a renewal keeps no key, and a refused renewal takes the 
   assert.deepEqual(await labels(jai), [["ada@fixture.example · 1", true]]);
 });
 
+test("a renewal that answers for another account, or is not signed by OpenAI, is not saved", async (t) => {
+  const jai = await expiring(t);
+  jai.service.identity = (claims) => (claims.sub = "id-bob");
+  assert.match((await jai.ask("token")).error, /different account/);
+  jai.service.identity = null;
+  // The service used up the old renewal, so the account is signed out by the next one, and signs in again.
+  assert.equal((await jai.ask("token")).code, "ACCOUNT_REAUTH_REQUIRED");
+  jai.service.lifetime = 30;
+  await jai.signIn((await jai.list())[0].id);
+  jai.service.forge = true;
+  assert.match((await jai.ask("token")).error, /identity validation failed/);
+});
+
 test("a sign-in that is not OpenAI's, or gives no plan, saves no account", async (t) => {
   const jai = await setup(t);
+  jai.service.forge = true;
+  await assert.rejects(jai.signIn());
+  jai.service.forge = false;
   for (const wrong of [
     (claims) => (claims.iss = "https://elsewhere.example"),
     (claims) => (claims.aud = "another-client"),

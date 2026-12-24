@@ -9,6 +9,7 @@ const id = () => randomBytes(8).toString("hex");
 
 export async function chatGPTService(t) {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const jwk = { ...publicKey.export({ format: "jwk" }), kid: "key", use: "sig", alg: "RS256" };
   const codes = new Map();
   /** Renewal token → the sign-in it renews. Each works once. */
@@ -23,6 +24,8 @@ export async function chatGPTService(t) {
     noPlan: false,
     /** Changes the signed identity before it is signed. */
     identity: null,
+    /** Signs the identity with a key that is not the published one. */
+    forge: false,
     refuse: false,
     /** Passes the model list turns away. */
     rejected: new Set(),
@@ -64,7 +67,7 @@ export async function chatGPTService(t) {
       // Longer than one key may be.
       access_token: `pass-${id()}-${"x".repeat(20_000)}`,
       refresh_token: renewal,
-      id_token: `${signed}.${sign("sha256", Buffer.from(signed), privateKey).toString("base64url")}`,
+      id_token: `${signed}.${sign("sha256", Buffer.from(signed), service.forge ? other.privateKey : privateKey).toString("base64url")}`,
       token_type: "Bearer",
       expires_in: service.lifetime,
       earliest_refresh_at: Math.floor(Date.now() / 1000) + service.earliest,
