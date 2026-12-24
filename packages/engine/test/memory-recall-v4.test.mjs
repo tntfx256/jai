@@ -16,9 +16,9 @@ const memory = (name, scope, text) => ({
 });
 const shared = [
   memory(
-    "job-gemaxiom",
+    "job-quillfern",
     "shared",
-    "Gemaxiom engagement: contract, deploy pipeline, design reviews, console, questions for the client.",
+    "Quillfern engagement: contract, deploy pipeline, design reviews, console, questions for the client.",
   ),
   memory(
     "project-sparrow",
@@ -54,15 +54,15 @@ test("learned@4 recalls a shared memory only when the turn or the chat's folder 
   assert.deepEqual(await names(focus), ["nubex-context"]);
 
   // A word of its name that no other memory's name has, or its singular.
-  assert.ok((await names(["what did Gemaxiom's contract say?"])).includes("job-gemaxiom"));
+  assert.ok((await names(["what did Quillfern's contract say?"])).includes("job-quillfern"));
   assert.ok((await names(["suggest a horror movie for tonight"])).includes("movies-taste-profile"));
   // A word other names share is no subject: `project` names two memories.
   assert.deepEqual(await names(["which project is this?"]), []);
   // The chat's folder names it.
   assert.ok(
     (
-      await names(["draft me a reply"], { folder: "/Users/n/Documents/Engagements/Gemaxiom" })
-    ).includes("job-gemaxiom"),
+      await names(["draft me a reply"], { folder: "/Users/n/Documents/Engagements/Quillfern" })
+    ).includes("job-quillfern"),
   );
   // Named exactly, by name or file.
   assert.ok((await names(["read project-sparrow.md"])).includes("project-sparrow"));

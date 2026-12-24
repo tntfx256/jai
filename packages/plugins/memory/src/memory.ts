@@ -479,7 +479,7 @@ export function createNoMemory(): MemorySystem {
  * Which hand-written memories from outside the chat's own folder a turn recalls: one whose subject the turn names. A shared
  * memory (`~/.agents/memories`, or a folder above the project) is about one part of the user's life, so two common words
  * with the chat say little about whether it applies. Its subject is a word of its name that no other shared memory's name
- * has (`gemaxiom` in job-gemaxiom, `movies` in movies-taste-profile, not `job` or `project`). The turn names it when that
+ * has (`quillfern` in job-quillfern, `movies` in movies-taste-profile, not `job` or `project`). The turn names it when that
  * word, or its singular, is in the turn's focus, or is the chat folder's whole name; or when it names the memory itself.
  * Memories of the chat's own project and folders, and learned ones, keep the scorer's choice. The order of the three slots:
  * a shared memory the turn names exactly, then one the folder names (the folder is about it, as much as about its own
@@ -513,7 +513,7 @@ export function onlyNamedShared(scorer: RecallScorer): RecallScorer {
       tokens(m.name)
         .map(singular)
         .filter((w) => nameCount.get(w) === 1);
-    // The folder's own name, whole: `Gemaxiom` names job-gemaxiom; `agent-reports-memory` names no memory by its parts.
+    // The folder's own name, whole: `Quillfern` names job-quillfern; `agent-reports-memory` names no memory by its parts.
     const base = (context?.folder ?? "").split(/[\\/]/).filter(Boolean).at(-1) ?? "";
     const folderName = singular(fold(base));
     const said = new Set(tokens(Array.isArray(focus) ? focus.join(" ") : focus).map(singular));
