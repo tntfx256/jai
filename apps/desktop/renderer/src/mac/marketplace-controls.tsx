@@ -128,16 +128,18 @@ export function Notice({
  */
 export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, string> = {
   provider:
-    "JAI gives it everything the model gets: your messages, files and tool results. It also gets the key or account you connect.",
-  context: "JAI gives it the whole conversation, with the text of attached files.",
-  memory: "JAI gives it your saved facts, and your recent messages to find the right ones.",
+    "JAI gives it everything the model gets: your messages, files and tool results. It can also get the key or sign-in you connect.",
+  context: "JAI gives it the whole conversation, with tool results and the text of attached files.",
+  memory:
+    "JAI gives it your saved facts and your recent messages. If you turn on Learn from work, it also gets agents’ replies and parts of their tool calls and results.",
   router: "JAI gives it your messages, and the list of your models with their limits.",
   instructions:
-    "JAI gives it your instruction files. It can also ask for other Markdown files in your project.",
+    "JAI gives it your instruction files, from your project and your home folder. One made by JAI can also read the files they name, and the settings of Codex, Claude Code and Gemini CLI.",
   skills: "JAI gives it the names and descriptions of your skills, and where they are.",
-  logs: "JAI gives it every message, every tool call with its result, and everything sent to the model. JAI first hides the keys it recognizes.",
-  tool: "JAI gives it what the model asks for, such as a search or a command, and the chat’s folder.",
-  organizer: "JAI gives it your calendar, to-dos and mail, from the accounts you connected.",
+  logs: "JAI gives it every message, every tool call with its result, and what goes to and comes from the model, its thinking included, but no pictures or PDFs. JAI first hides the keys it recognizes.",
+  tool: "JAI gives it what the model asks for, the chat’s folder, and what comes back, such as page text, pictures or command output.",
+  organizer:
+    "JAI gives it your calendar, to-dos and mail from the accounts you connected, and Apple Reminders if you use it.",
 };
 export function Manifest({
   manifest,

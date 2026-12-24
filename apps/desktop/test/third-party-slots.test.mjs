@@ -47,6 +47,19 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
   const text = (value) => typeof value === "string";
   const called = new Map();
   const given = new Map();
+  const fields = new Map();
+  /** The names of the fields JAI sends, two levels deep. A list counts as its items. */
+  const sent = (method, value) => {
+    const add = (item, prefix, depth) => {
+      if (Array.isArray(item)) return item.forEach((one) => add(one, prefix, depth));
+      if (!item || typeof item !== "object") return;
+      for (const [key, inner] of Object.entries(item)) {
+        fields.set(method, (fields.get(method) ?? new Set()).add(prefix + key));
+        if (depth) add(inner, `${prefix}${key}.`, depth - 1);
+      }
+    };
+    add(value, "", 1);
+  };
   let slots;
   let watched = false;
   const host = await startInstalledCore({
@@ -81,6 +94,7 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
           lease.call = (...args) => {
             called.set(id, (called.get(id) ?? new Set()).add(args[0]));
             given.set(id, (given.get(id) ?? "") + JSON.stringify(args[1]));
+            sent(args[0], args[1]);
             return call(...args);
           };
           return lease;
@@ -154,6 +168,23 @@ test("another author's Context, Router, Logger and Memory plugins are called in 
     // The install page says that these get the person's messages (GIVEN in marketplace-controls.tsx).
     for (const name of ["context", "router", "logger"])
       assert.match(given.get("example/" + name), /a very particular sentence/, name);
+    // When this fails, JAI sends a field more or less: read what it carries, correct the sentence in GIVEN if it is no longer the
+    // whole truth, then change the list. plugin-sees.test.mjs holds the sentences, and the calls this turn does not make.
+    const expected = {
+      "context.prepare":
+        "request request.canPaginatePdf request.chatId request.compactedThrough request.foldRecent request.keepsResults request.lessons request.measured request.messages request.notes request.placed request.roleContext request.route request.routeCapabilities request.summary request.workspace services services.loadToolCalls services.modelCall services.retrieve tag",
+      "router.plan":
+        "facts facts.agent facts.folder facts.image messages messages.content messages.role messages.sender messages.status tag",
+      "router.route":
+        "chat chat.messages chat.role defaults defaults.quick defaults.reasoning effort inFlightMap inFlightMap.fixture:one plan plan.effort plan.profile plan.tier plan.why preferred quotaMap routes routes.efforts routes.id routes.model routes.provider savedRoutes tag",
+      "memory.lessonBlock": "input input.lessons tag",
+      "logger.open":
+        "caps caps.fileMB caps.keepDays caps.totalMB turn turn.chatId turn.replyId turn.title",
+      "logger.write":
+        "chatId fields fields.account fields.attempt fields.effort fields.instructions fields.instructionsScope fields.logger fields.memory fields.metrics fields.model fields.preferred fields.provider fields.role fields.route fields.status fields.text fields.why kind replyId",
+    };
+    for (const [method, names] of Object.entries(expected))
+      assert.deepEqual([...fields.get(method)].sort(), names.split(" "), method);
     // Installed versions are read-only on disk, so remove them before the profile is deleted.
     for (const item of host.marketplace.listInstalled().lineages) {
       const review = await host.marketplace.prepareLifecycle("renderer", {
