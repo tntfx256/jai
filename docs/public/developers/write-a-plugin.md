@@ -151,7 +151,7 @@ In **Plugins…** (the **JAI** menu), choose **Advanced**, then **Import Local P
 
 This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
 
-If the plugin does not work, **Manage** on it says in general terms why it is not working, such as "It failed to start". Below that, **Developer log** shows what your plugin printed since JAI started: `console.log`, `console.error`, the full error when `activate` or a method fails, and which of your checks refused a value. **Copy Log** copies it, and **Clear Log** empties it.
+If the plugin does not work, **Manage** on it says in general terms why it is not working, such as "It failed to start". Below that, **Developer log** shows what your plugin printed since JAI started: `console.log`, `console.error`, the full error when `activate` or a method throws, and which of your checks refused a value. A method that JAI stopped, or that took too long, prints nothing by itself. **Copy Log** copies it, and **Clear Log** empties it.
 
 JAI keeps the last 500 lines, cuts a line at 4,000 characters, and forgets them when it quits. They are never saved, and never go to a chat, to **Activity** or to a Logger plugin. Only local plugins have this log. For a plugin from the Marketplace, JAI throws away everything it prints, so ask a user for the general reason, not for a log.
 

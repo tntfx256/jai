@@ -66,4 +66,6 @@ test("JAI keeps what a plugin from a file prints, and nothing of the same plugin
     }),
   );
   assert.deepEqual(developerLog.read(lineage("example/local")), []);
+  developerLog.add(lineage("example/local"), "from a program it left behind");
+  assert.deepEqual(developerLog.read(lineage("example/local")), []);
 });

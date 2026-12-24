@@ -33,6 +33,9 @@ test("a log keeps the last 500 lines of each plugin and forgets what it is told 
   log.keep(new Set(["b"]));
   assert.deepEqual(log.read("a"), []);
   assert.equal(log.read("b").length, 1);
+  // A program the plugin started can still print after the plugin is gone.
+  log.add("a", "late");
+  assert.deepEqual(log.read("a"), []);
   log.clear("b");
   assert.deepEqual(log.read("b"), []);
 });
@@ -57,10 +60,9 @@ async function plugin(t, source, use = async () => {}) {
     transport: launched.transport,
     identity,
     outbound: new Map(
-      ["runtime.ready", "test.fail", "test.args", "test.result", "test.wait"].map((name) => [
-        name,
-        any,
-      ]),
+      ["runtime.ready", "test.fail", "test.args", "test.result", "test.none", "test.wait"].map(
+        (name) => [name, any],
+      ),
     ),
     inbound: new Map(),
     onProtocolFault: () => {},
@@ -73,7 +75,7 @@ async function plugin(t, source, use = async () => {}) {
       for (let tries = 0; tries < 200 && !pattern.test(lines.join("\n")); tries++)
         await new Promise((resolve) => setTimeout(resolve, 25));
     };
-    await settled(/END|failed|must|could not/);
+    await settled(/END|failed|must|could not|refused/);
     peer.close();
     await launched.stop();
   }
@@ -95,6 +97,19 @@ test("a plugin's own load errors reach its developer, and the host still sees on
   assert.match(shape, /activate\(\) must return \{ version: 1, methods, hostMethods \}/);
   const none = await plugin(t, `export const start = 1;`, notReady);
   assert.match(none, /must export activate\(\)/);
+  const deadline = await plugin(
+    t,
+    `export const activate = () => ({ version: 1, hostMethods: [], methods: {
+      "test.fail": { args: () => true, result: () => true, timeoutMs: 0, run: () => null } } });`,
+    notReady,
+  );
+  assert.match(deadline, /timeoutMs/);
+  const full = await plugin(
+    t,
+    `export function activate() { process.stderr.write("x".repeat(1_000_000) + "\\n"); throw new Error("after much text"); }`,
+    notReady,
+  );
+  assert.match(full, /activate\(\) failed: Error: after much text/);
 });
 
 test("a method's error and a refused value are printed; the wire carries only a fixed code, and a stopped call is not an error", async (t) => {
@@ -105,6 +120,7 @@ test("a method's error and a refused value are printed; the wire carries only a 
       "test.fail": ${method(yes, yes, `() => { throw new Error("secret detail"); }`)},
       "test.args": ${method("() => false", yes, "() => null")},
       "test.result": ${method(yes, "() => false", "() => null")},
+      "test.none": ${method(yes, yes, "() => {}")},
       "test.wait": ${method(yes, yes, `(_, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => { reject(new Error("was stopped")); setTimeout(() => console.error("END"), 50); }))`)},
     } });`,
     async (peer) => {
@@ -117,6 +133,7 @@ test("a method's error and a refused value are printed; the wire carries only a 
       await assert.rejects(peer.call("test.fail", null), code("INTERNAL_ERROR"));
       await assert.rejects(peer.call("test.args", null), code("INVALID_ARGUMENT"));
       await assert.rejects(peer.call("test.result", null), code("INVALID_ARGUMENT"));
+      await assert.rejects(peer.call("test.none", null));
       const stop = new AbortController();
       const waiting = peer.call("test.wait", null, { signal: stop.signal });
       setTimeout(() => stop.abort(), 50);
@@ -127,6 +144,7 @@ test("a method's error and a refused value are printed; the wire carries only a 
   assert.match(text, /test\.fail failed: Error: secret detail/);
   assert.match(text, /test\.args: args\(\) refused what JAI sent/);
   assert.match(text, /test\.result: result\(\) refused what run\(\) returned/);
+  assert.match(text, /test\.none: run\(\) returned undefined/);
   assert.match(text, /END/);
   assert.doesNotMatch(text, /was stopped/);
 });

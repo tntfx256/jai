@@ -11,13 +11,21 @@ const jsonMethod: Method = { args: () => true, result: () => true, mutates: true
 
 /**
  * Prints for the plugin's developer. The host throws it away unless it keeps a developer log for this plugin, and the RPC peer
- * still sends only a fixed code. Written at once, since the process may exit right after.
+ * still sends only a fixed code. It is written at once, since the process may exit right after: a full pipe gets a moment to
+ * empty, and the first line end keeps the report off a line the plugin has not finished.
  */
 function report(what: string, error?: unknown): void {
   try {
     const text =
       error === undefined ? "" : `: ${typeof error === "string" ? error : inspect(error)}`;
-    writeSync(2, `${what}${text}\n`);
+    let rest = Buffer.from(`\n${what}${text}\n`);
+    for (let tries = 0; rest.length && tries < 50; tries++)
+      try {
+        rest = rest.subarray(writeSync(2, rest));
+      } catch (failure) {
+        if ((failure as NodeJS.ErrnoException).code !== "EAGAIN") return;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+      }
   } catch {} // The report must not change what the plugin or the host does.
 }
 function refuse(what: string): never {
@@ -121,7 +129,7 @@ export async function loadPluginRuntime(
       mutates: method.mutates,
       run: async (args, invocation) => {
         try {
-          return await method.run(args, {
+          const value = await method.run(args, {
             signal: invocation.signal,
             emit: invocation.emit,
             host: {
@@ -135,6 +143,9 @@ export async function loadPluginRuntime(
               },
             },
           });
+          if (value === undefined)
+            report(`${name}: run() returned undefined. Return null when there is no result`);
+          return value;
         } catch (error) {
           if (!invocation.signal.aborted) report(`${name} failed`, error);
           throw error;
@@ -142,6 +153,11 @@ export async function loadPluginRuntime(
       },
     });
   }
-  peer = new RpcPeer({ transport, identity, inbound, outbound, onProtocolFault: onFault });
+  try {
+    peer = new RpcPeer({ transport, identity, inbound, outbound, onProtocolFault: onFault });
+  } catch (error) {
+    report("JAI refused what activate() returned, such as a method's timeoutMs", error);
+    throw error;
+  }
   return peer;
 }
