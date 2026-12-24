@@ -291,8 +291,11 @@ test("a plugin that begins several sign-ins at once keeps no listener and opens 
   for (const redirect of JSON.parse(await readFile(join(jai.folder(), "begun.json"), "utf8")))
     await closed(redirect);
   await jai.setting("misuse", "tabs");
-  jai.browse((url) => {
+  jai.browse(async (url) => {
     const { redirect, state } = Object.fromEntries(new URL(url).searchParams);
+    // An answer ends the first visit, so it waits until the second one has been refused.
+    while (!existsSync(join(jai.folder(), "second.txt")))
+      await new Promise((resolve) => setTimeout(resolve, 10));
     return fetch(`${redirect}?state=${state}`);
   });
   await jai.signIn();
