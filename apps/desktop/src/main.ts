@@ -559,23 +559,27 @@ async function start() {
       ? await loadToolProfile!(app.commandLine.getSwitchValue("jai-tool-profile"))
       : {};
   // --jai-file-tools offers read_file, edit_file and search_files beside Bash, for comparing the two tool surfaces.
-  const bashPermissions = createShellPermissions(async ({ kind, command, cwd, signal }) => {
-    if (!window || window.isDestroyed() || signal.aborted) return false;
-    const enable = kind === "enable";
-    const { response } = await dialog.showMessageBox(window, {
-      type: "question",
-      message: enable ? "Enable the Bash tool for this session?" : "Allow this Bash tool call?",
-      detail: enable
-        ? "Approved commands run with your macOS permissions, including access to files and the network. You can revoke Bash access from the Tools menu."
-        : `Working folder: ${cwd}\n\nCommand:\n${command}`,
-      buttons: ["Deny", enable ? "Enable Bash" : "Allow once"],
-      defaultId: 0,
-      cancelId: 0,
-      noLink: true,
-      signal,
-    });
-    return response === 1 && !signal.aborted;
-  });
+  let partsChanged: (() => void) | undefined;
+  const bashPermissions = createShellPermissions(
+    async ({ kind, command, cwd, signal }) => {
+      if (!window || window.isDestroyed() || signal.aborted) return false;
+      const enable = kind === "enable";
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        message: enable ? "Enable the Bash tool for this session?" : "Allow this Bash tool call?",
+        detail: enable
+          ? "Approved commands run with your macOS permissions, including access to files and the network. You can revoke Bash access from the Tools menu."
+          : `Working folder: ${cwd}\n\nCommand:\n${command}`,
+        buttons: ["Deny", enable ? "Enable Bash" : "Allow once"],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+        signal,
+      });
+      return response === 1 && !signal.aborted;
+    },
+    () => partsChanged?.(),
+  );
   const toolRegistry = installedPluginConfig
     ? undefined
     : createMacTools!({
@@ -760,7 +764,10 @@ async function start() {
       },
       planner: installedPlanner?.planner,
       onUnavailable: (id) => console.warn(`Installed plugin unavailable: ${id}`),
-      onChanged: () => publish("jai:marketplace-changed"),
+      onChanged: () => {
+        publish("jai:marketplace-changed");
+        partsChanged?.();
+      },
       askOperationPermission: async (request) => {
         if (signedFixture) return !request.signal.aborted && signedFixture.allow(request.operation);
         if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
@@ -1390,6 +1397,13 @@ async function start() {
   };
   let lastMenu = "";
   let askingBackgroundConsent = false;
+  // A menu for a part that is not there is not drawn. Read when the parts change, since the menu is looked at far more often.
+  const readChatGPT = () =>
+    !installedHost ||
+    installedHost.marketplace
+      .listInstalled()
+      .lineages.some((item) => item.desired === "on" && item.manifest.routes.includes("codex"));
+  let hasChatGPT = readChatGPT();
   // The update notice (update-check.ts): the official app asks GitHub once a day and only says that there is a newer version.
   const version = app.getVersion();
   if (
@@ -1423,6 +1437,8 @@ async function start() {
       ghost,
       updates,
       backgroundConsent: engine.chatGPTBackgroundConsent,
+      bash: bashPermissions.enabled,
+      chatGPT: hasChatGPT,
     });
     if (key === lastMenu) return;
     lastMenu = key;
@@ -1445,7 +1461,8 @@ async function start() {
             sendToWindow("jai:browser-command", command);
           },
           state,
-          revokeBash: bashPermissions.revoke,
+          // Only while there is access to take back.
+          revokeBash: bashPermissions.enabled ? bashPermissions.revoke : undefined,
           help: {
             updates,
             show: () => {
@@ -1470,7 +1487,7 @@ async function start() {
                 ].join("\n"),
               ),
           },
-          chatGPTBackground: {
+          chatGPTBackground: (hasChatGPT || engine.chatGPTBackgroundConsent) && {
             allowed: engine.chatGPTBackgroundConsent,
             toggle: () => {
               if (engine.chatGPTBackgroundConsent) {
@@ -1516,6 +1533,11 @@ async function start() {
         }) as Electron.MenuItemConstructorOptions[],
       ),
     );
+  };
+  partsChanged = () => {
+    if (appQuitting) return;
+    hasChatGPT = readChatGPT();
+    refreshMenu();
   };
   // An agent's navigation in a view shown in the pane takes the keyboard from the composer; the manager hands it back through this. Only
   // while the app is the active one: giving focus to the page of an app in the background would bring its window to the front.

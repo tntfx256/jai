@@ -418,7 +418,12 @@ export function JaiApp() {
   const [resumingQueue, setResumingQueue] = React.useState<string | null>(null);
   const [dialog, setDialog] = React.useState<
     | { kind: "settings"; section?: "permissions" | "accounts" }
-    | { kind: "plugins"; view?: PluginsView; tab?: "installed" | "catalog" }
+    | {
+        kind: "plugins";
+        view?: PluginsView;
+        tab?: "installed" | "catalog";
+        only?: "provider" | "tool";
+      }
     | { kind: "route"; chatId: string; messageId: string }
     | null
   >(null);
@@ -567,9 +572,13 @@ export function JaiApp() {
   }, []);
   const marketplace = useMarketplace(window.jai?.marketplace, refreshRoutes);
   const openPlugins = React.useCallback(
-    (trigger: HTMLElement | null = null, tab?: "installed" | "catalog") => {
+    (
+      trigger: HTMLElement | null = null,
+      tab?: "installed" | "catalog",
+      only?: "provider" | "tool",
+    ) => {
       returnFocus.current = trigger ?? (document.activeElement as HTMLElement | null);
-      setDialog({ kind: "plugins", tab });
+      setDialog({ kind: "plugins", tab, only });
     },
     [returnFocus],
   );
@@ -1056,7 +1065,7 @@ export function JaiApp() {
     return next.id;
   };
   const starting = React.useRef(false);
-  // The setup page's New Chat: one chat however often it is pressed, ready to type in.
+  // The guide's Start: one chat however often it is pressed, ready to type in.
   const startChat = () => {
     if (starting.current) return;
     starting.current = true;
@@ -1282,6 +1291,9 @@ export function JaiApp() {
   }, []);
   // No chat of the person's own: the setup page is what the main area has.
   const noChat = chatsRead && !summaries.some((row) => !row.scheduleId && !row.planner);
+  // A new JAI has no Schedules entry: it comes with the first schedule, which a chat can make.
+  const onSchedules = schedulesView !== null || Boolean(activeSummary?.scheduleId);
+  const showsSchedules = onSchedules || Boolean(schedulesOverview.overview?.schedules.length);
   // The installed app is known from the start, so its page can say it is still checking.
   const onSetup =
     noChat &&
@@ -2379,7 +2391,7 @@ export function JaiApp() {
                                           }}
                                         >
                                           <ListChecks size={16} aria-hidden="true" />
-                                          <span>Set Up JAI</span>
+                                          <span>Guide</span>
                                         </Button>
                                       )}
                                       {capabilities.planner && (
@@ -2391,14 +2403,17 @@ export function JaiApp() {
                                           }}
                                         />
                                       )}
-                                      <SchedulesEntry
-                                        active={
-                                          schedulesView !== null ||
-                                          Boolean(activeSummary?.scheduleId)
-                                        }
-                                        dot={schedulesOverview.overview?.attention}
-                                        onClick={() => setSchedulesView({ kind: "list" })}
-                                      />
+                                      {showsSchedules ? (
+                                        <SchedulesEntry
+                                          active={onSchedules}
+                                          dot={schedulesOverview.overview?.attention}
+                                          onClick={() => setSchedulesView({ kind: "list" })}
+                                        />
+                                      ) : (
+                                        (noChat || capabilities.planner) && (
+                                          <hr className="sc-rule" />
+                                        )
+                                      )}
                                     </div>
                                   }
                                   onRename={async (id, name) => {
@@ -2458,8 +2473,10 @@ export function JaiApp() {
                                     <SetupPage
                                       market={marketplace}
                                       error={error}
-                                      onBrowse={(trigger) => openPlugins(trigger, "catalog")}
-                                      onNewChat={startChat}
+                                      onBrowse={(trigger, only) =>
+                                        openPlugins(trigger, "catalog", only)
+                                      }
+                                      onStart={startChat}
                                     />
                                   ) : (
                                     <SourceSetupPage
@@ -2469,7 +2486,7 @@ export function JaiApp() {
                                         returnFocus.current = trigger;
                                         setDialog({ kind: "plugins", view: "providers" });
                                       }}
-                                      onNewChat={startChat}
+                                      onStart={startChat}
                                     />
                                   )
                                 ) : undefined}
@@ -2519,6 +2536,7 @@ export function JaiApp() {
                                 marketplace={marketplace.enabled ? marketplace : undefined}
                                 onProvidersChanged={refreshRoutes}
                                 initialView={dialog?.kind === "plugins" ? dialog.view : undefined}
+                                only={dialog?.kind === "plugins" ? dialog.only : undefined}
                                 initialTab={
                                   dialog?.kind === "plugins" && dialog.tab
                                     ? dialog.tab

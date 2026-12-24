@@ -428,13 +428,13 @@ test("a dragged folder goes before or after another at the edges of its row and 
   await mounted.unmount();
 });
 
-test("an empty list says how a chat is started, and an empty folder that it has none", async () => {
+test("an empty list and an empty folder say so", async () => {
   let { mounted, page } = await start({
     store: memorySidebarStore({ folders: [], items: {} }),
     chats: [],
     active: "",
   });
-  assert.equal(page.querySelector(".cl-empty").textContent, "No chats yet. ⌘N starts one.");
+  assert.equal(page.querySelector(".cl-empty").textContent, "Nothing here yet");
   await mounted.unmount();
   ({ mounted, page } = await start({
     store: memorySidebarStore(nested()),

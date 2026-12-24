@@ -101,8 +101,10 @@ export function buildMenuTemplate({
   state: MenuState;
   /** Ghost mode (hidden from screenshots, screen sharing and recordings): whether it is on, and what the item does. */
   ghost?: { on: boolean; toggle: () => void };
+  /** Only while there is Bash access to take back. */
   revokeBash?: () => void;
-  chatGPTBackground?: { allowed: boolean; toggle: () => void };
+  /** Only with a plugin it is about. */
+  chatGPTBackground?: { allowed: boolean; toggle: () => void } | false;
   help?: {
     show: () => void;
     copyDiagnostics: () => void;

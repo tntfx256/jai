@@ -1415,7 +1415,7 @@ export function ChatSidebar({
                   })}
                   {!folder.id && layoutReady && !chats.length && !layout.folders.length && (
                     <li className="cl-empty" role="none">
-                      No chats yet. <span className="cl-nowrap">⌘N starts one.</span>
+                      Nothing here yet
                     </li>
                   )}
                   {folder.id &&

@@ -13,6 +13,7 @@ import { Input } from "@jai/ui/components/ui/input";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 import {
   catalogDescription,
+  catalogGroup,
   catalogLabel,
   installedDescription,
   installedLabel,
@@ -68,7 +69,7 @@ export function useContextChoice(market: MarketplaceController) {
   return { busy, error, use };
 }
 /** What can be wrong with the lists: the Marketplace not answering, or what is installed not being readable. */
-export function CatalogNotices({ market }: { market: MarketplaceController }) {
+function CatalogNotices({ market }: { market: MarketplaceController }) {
   return (
     <>
       {market.loading && (
@@ -575,9 +576,12 @@ export function PluginDetails({
 export function MarketplacePanel({
   market,
   initialTab = "installed",
+  only,
 }: {
   market: MarketplaceController;
   initialTab?: "installed" | "catalog";
+  /** The one kind of part the Marketplace shows, until the person asks for all of them. */
+  only?: "provider" | "tool";
 }) {
   const [query, setQuery] = React.useState(""),
     [tab, setTab] = React.useState<"installed" | "catalog" | "activity">(initialTab);
@@ -586,11 +590,14 @@ export function MarketplacePanel({
   const context = useContextChoice(market);
   const [advanced, setAdvanced] = React.useState(false);
   const [activityDetail, setActivityDetail] = React.useState<MarketplaceActivity | null>(null);
-  const catalog = market.catalog.filter((entry) =>
-    [catalogLabel(entry), entry.id, catalogDescription(entry), entry.publisher]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
+  const [shown, setShown] = React.useState(only);
+  const catalog = market.catalog.filter(
+    (entry) =>
+      (!shown || catalogGroup(entry) === shown) &&
+      [catalogLabel(entry), entry.id, catalogDescription(entry), entry.publisher]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
   const installed = market.installed.lineages.filter((plugin) =>
     [installedLabel(plugin), plugin.id, plugin.manifest.publisher]
@@ -850,7 +857,10 @@ export function MarketplacePanel({
           )}
         </>
       ) : tab === "catalog" ? (
-        <Group title="Marketplace">
+        <Group
+          title={shown === "provider" ? "Models" : shown === "tool" ? "Tools" : "Marketplace"}
+          aside={shown && <Action onClick={() => setShown(undefined)}>Show All</Action>}
+        >
           {catalog.map(catalogRow)}
           {!catalog.length && (
             <p className="py-2 text-xs text-muted-foreground">No matching packages.</p>

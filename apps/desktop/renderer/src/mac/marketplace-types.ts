@@ -211,21 +211,22 @@ export interface MarketplaceAPI {
 }
 
 // Friendly labels for the official launch catalogue. These never determine identity, trust or install authorization.
-const known: Record<string, [string, string, "provider" | "context" | "pack" | "plugin"]> = {
-  "jai/chatgpt": ["ChatGPT", "Use your ChatGPT plan in JAI", "provider"],
+type CatalogGroup = "provider" | "context" | "tool" | "pack" | "plugin";
+const known: Record<string, [string, string, CatalogGroup]> = {
+  "jai/chatgpt": ["ChatGPT", "Use your ChatGPT plan", "provider"],
   "jai/openrouter": ["OpenRouter", "Many models with one key", "provider"],
   "jai/orcarouter": ["OrcaRouter", "Models through OrcaRouter", "provider"],
   "jai/claude": ["Claude", "Use the installed CLI", "provider"],
   "jai/antigravity": ["Antigravity", "Use the installed CLI", "provider"],
-  "jai/context": ["Context", "Chooses what JAI sends each turn", "context"],
-  "jai/starter-pack": ["Starter Pack", "Everyday chat · includes Context", "pack"],
+  "jai/context": ["Context", "Keeps long work small enough for the model", "context"],
+  "jai/starter-pack": ["Starter Pack", "The basics · includes Context", "pack"],
   "jai/pro-pack": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
   "jai/memory": ["Memory", "Remembers what JAI learns", "plugin"],
-  "jai/web": ["Tavily", "Search and read web pages", "plugin"],
-  "jai/files": ["Files", "Read, edit and search files", "plugin"],
-  "jai/images": ["Images", "Read images", "plugin"],
-  "jai/browser": ["Browser", "Use pages in the Browser pane", "plugin"],
-  "jai/bash": ["Bash", "Run commands on your Mac", "plugin"],
+  "jai/web": ["Tavily", "Search and read web pages", "tool"],
+  "jai/files": ["Files", "Read, edit and search files", "tool"],
+  "jai/images": ["Images", "Read images", "tool"],
+  "jai/browser": ["Browser", "Use pages in the Browser pane", "tool"],
+  "jai/bash": ["Bash", "Run commands on your Mac", "tool"],
   "jai/planner": ["Planner", "Mail, calendar and to-dos", "plugin"],
   "jai/instructions": ["Instructions", "Read workspace rules", "plugin"],
   "jai/logger": ["Logger", "Write reply logs", "plugin"],

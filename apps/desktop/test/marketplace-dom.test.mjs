@@ -43,10 +43,21 @@ const manifest = (id) => ({
   id,
   version: "1.0.0",
   apiVersion: "^1.0.0",
-  label: { "jai/openrouter": "OpenRouter", "jai/context": "Context", "jai/web": "Web" }[id],
+  label: {
+    "jai/openrouter": "OpenRouter",
+    "jai/chatgpt": "ChatGPT",
+    "jai/context": "Context",
+    "jai/web": "Web",
+  }[id],
   line: "Fixture manifest",
   publisher: "JAI",
-  kinds: [id === "jai/openrouter" ? "provider" : id === "jai/context" ? "context" : "tool"],
+  kinds: [
+    id === "jai/openrouter" || id === "jai/chatgpt"
+      ? "provider"
+      : id === "jai/context"
+        ? "context"
+        : "tool",
+  ],
   choices: id === "jai/context" ? [{ kind: "context", tag: "context@1" }] : [],
   routes: [],
   operations: [{ id: "native.test", effect: "read", default: "ask", overrides: {} }],
@@ -277,7 +288,7 @@ function fixture({
   };
   return { api, calls };
 }
-function Harness({ api, settings = false, chats }) {
+function Harness({ api, settings = false, chats, only }) {
   const market = useMarketplace(api);
   const legacy = { providerStatus: async () => [] };
   return market.enabled
@@ -290,17 +301,100 @@ function Harness({ api, settings = false, chats }) {
               onClose() {},
               api: legacy,
               marketplace: market,
+              initialTab: only && "catalog",
+              only,
               preview: true,
             })
           : h(SetupPage, {
               market,
               onBrowse() {},
-              onNewChat: () => chats?.push("new"),
+              onStart: () => chats?.push("new"),
             }),
         h(MarketplaceReviewDialog, { market }),
       )
     : h("span", null, "Preview");
 }
+
+const socket = (part) => doc.querySelector(`[data-socket="${part}"]`);
+const filled = () =>
+  [...doc.querySelectorAll("[data-socket][data-filled]")].map((item) => item.dataset.socket);
+
+test("the guide says which of two model plugins is connected, and with which account", async (t) => {
+  const f = fixture({ initial: ["jai/openrouter", "jai/chatgpt", "jai/context"], connected: true }),
+    modelSetting = f.api.modelSetting;
+  f.api.modelSetting = async (input) => {
+    if (input.lineage !== "lineage-jai/chatgpt") return modelSetting(input);
+    if (input.setting.kind === "status") return [{ id: "codex", status: "signed-out" }];
+    return [];
+  };
+  const read = f.api.modelSetting;
+  f.api.modelSetting = async (input) =>
+    input.setting.kind === "listAccounts" && input.lineage === "lineage-jai/openrouter"
+      ? [
+          { id: "1", email: "old@example.com", connected: true },
+          { id: "2", email: "used@example.com", connected: true, inUse: true },
+        ]
+      : read(input);
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  const [first, second] = socket("model").querySelectorAll("[data-row]");
+  assert.match(first.textContent, /used@example\.com/);
+  assert.match(second.textContent, /Installed\. Connect it to use it\./);
+  assert.equal(button("Start").disabled, false);
+});
+
+test("See Tools shows the tools first, and everything on request", async (t) => {
+  const view = await dom.mount(h(Harness, { api: fixture().api, settings: true, only: "tool" }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  const list = () => doc.querySelector('[data-slot="dialog-content"]').textContent;
+  assert.match(list(), /Tavily/);
+  assert.doesNotMatch(list(), /OpenRouter|Starter Pack/);
+  await press("Show All");
+  assert.match(list(), /OpenRouter/);
+  assert.match(list(), /Starter Pack/);
+});
+
+test("an installed tool fills its socket", async (t) => {
+  const f = fixture({ initial: ["jai/web"] }),
+    view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.deepEqual(filled(), ["tools"]);
+  assert.match(socket("tools").textContent, /Web/);
+  assert.match(socket("tools").textContent, /Add Another Tool/);
+});
+
+test("offline, the guide offers a file or another try, once", async (t) => {
+  const f = fixture();
+  f.api.refresh = async () => ({ catalog: [], indexError: "offline", updates: [] });
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.equal(doc.querySelectorAll('[data-setup-page] [role="alert"]').length, 1);
+  assert.match(socket("model").textContent, /Can’t reach the Marketplace/);
+  assert.match(socket("context").textContent, /Needs the Marketplace too\./);
+  await press("Install File…");
+  assert.equal(f.calls.find((call) => call[0] === "local")[1].mode, "offline");
+  f.api.refresh = fixture().api.refresh;
+  await press("Try Again");
+  await dom.settle();
+  assert.match(socket("model").textContent, /OpenRouter/);
+});
+
+test("installed plugins that can't be read leave every part unknown", async (t) => {
+  const f = fixture({ initial: ["jai/openrouter", "jai/context"], connected: true });
+  f.api.list = async () => {
+    throw new Error("unreadable");
+  };
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.deepEqual(filled(), []);
+  assert.match(doc.body.textContent, /Couldn’t read your plugins\./);
+  assert.equal(button("Start").disabled, true);
+});
 
 test("first launch reviews exact catalogue pin, cancels safely, connects provider and installs required Context", async (t) => {
   const f = fixture(),
@@ -308,9 +402,12 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
     view = await dom.mount(h(Harness, { api: f.api, chats }));
   t.after(() => view.unmount());
   await dom.settle();
-  assert.ok(doc.body.textContent.includes("Get ready to chat"));
-  assert.ok(doc.body.textContent.includes("Install a provider first."));
-  assert.equal(button("New Chat").disabled, true);
+  assert.ok(doc.body.textContent.includes("Build your JAI"));
+  assert.ok(doc.body.textContent.includes("Needs a model and context."));
+  assert.deepEqual(filled(), []);
+  // JAI is not only for chats: nothing it says itself is about them.
+  assert.doesNotMatch(doc.querySelector("[data-setup-page]").textContent, /chat/i);
+  assert.equal(button("Start").disabled, true);
   await press("Install");
   assert.equal(f.calls.filter((call) => call[0] === "approve").length, 0);
   assert.ok(popup("Install OpenRouter").textContent.includes("Runs with your access"));
@@ -323,7 +420,8 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
     f.calls.find((call) => call[0] === "approve"),
     ["approve", "token-2"],
   );
-  await press("Connect");
+  assert.match(socket("model").textContent, /Installed\. Connect it to use it\./);
+  await press("Connect…");
   const field = doc.querySelector('input[aria-label="OpenRouter API key"]');
   assert.ok(Boolean(field));
   assert.equal(field.type, "password");
@@ -335,18 +433,21 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
     ),
   );
   await press("Close", popup("Manage OpenRouter"));
-  assert.ok(doc.body.textContent.includes("A provider is connected."));
-  assert.equal(button("New Chat").disabled, true);
+  assert.match(socket("model").textContent, /Ready.*OpenRouter.*Connected/);
+  assert.ok(doc.body.textContent.includes("Needs context."));
+  assert.equal(button("Start").disabled, true);
   await press("Install");
   await press("Install", popup("Install Context"));
-  assert.ok(doc.body.textContent.includes("Ready to chat"));
-  assert.ok(doc.body.textContent.includes("Context is on."));
-  assert.equal(button("New Chat").disabled, false);
+  assert.ok(doc.body.textContent.includes("Your JAI is built"));
+  assert.match(socket("context").textContent, /Ready.*Context.*On/);
+  assert.deepEqual(filled(), ["model", "context"]);
+  assert.match(socket("tools").textContent, /None yet\. JAI runs without them\./);
+  assert.equal(button("Start").disabled, false);
   await dom.settle(200);
   // The Install button that opened the review is gone: focus is not left on the page's body.
   assert.notEqual(doc.activeElement, doc.body);
   assert.deepEqual(chats, []);
-  await press("New Chat");
+  await press("Start");
   assert.deepEqual(chats, ["new"]);
 });
 
@@ -364,7 +465,7 @@ test("a key is saved with Return, and a refused one says why without showing it"
   await dom.settle();
   await press("Install");
   await press("Install", popup("Install OpenRouter"));
-  await press("Connect");
+  await press("Connect…");
   const field = doc.querySelector('input[aria-label="OpenRouter API key"]');
   assert.equal(doc.activeElement, field);
   await dom.key(field, "Enter");
@@ -500,7 +601,7 @@ test("shared ownership, delayed update and durable activity use the host's revie
 
 test("Import Plugin selects verified offline files, while Advanced explicitly offers Local import", async (t) => {
   const f = fixture();
-  const view = await dom.mount(h(Harness, { api: f.api }));
+  const view = await dom.mount(h(Harness, { api: f.api, settings: true }));
   t.after(() => view.unmount());
   await dom.settle();
   await press("Import Plugin…");

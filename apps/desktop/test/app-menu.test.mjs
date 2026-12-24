@@ -121,6 +121,19 @@ test("Bash revocation and ChatGPT background consent are distinct menu actions",
   assert.deepEqual([revoked, toggles], [1, 1]);
 });
 
+test("a new JAI has no Tools or Providers menu", () => {
+  const menus = buildMenuTemplate({
+    send() {},
+    state: { paneVisible: false, canGoBack: false, canGoForward: false, loading: false },
+    revokeBash: undefined,
+    chatGPTBackground: false,
+  });
+  assert.deepEqual(
+    menus.map((menu) => menu.label ?? menu.role),
+    ["appMenu", "fileMenu", "editMenu", "View", "Go", "windowMenu"],
+  );
+});
+
 test("Help has the update items only when the app checks: the newer version, and a daily-check box", () => {
   const help = (updates) =>
     buildMenuTemplate({
