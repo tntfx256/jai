@@ -1,6 +1,6 @@
 import { AGENT_PLUGINS_SCHEMA } from "@jai/plugin-api/marketplace";
 
-export const options = { apiVersion: "1.0.0" };
+export const options = { apiVersion: "1.1.0" };
 export const namespace = "io.tntfx.jai";
 export const json = (value) => Buffer.from(JSON.stringify(value));
 export function fixture() {

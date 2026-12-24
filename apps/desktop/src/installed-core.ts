@@ -23,6 +23,7 @@ import { assertKnownArtifact, assertLocalArtifact, initializeTrust } from "@jai/
 import { CorePluginRegistry, type PluginContribution } from "@jai/plugin-host/core-registry";
 import { InstalledRuntime, type InstalledRuntimeOptions } from "@jai/plugin-host/installed-runtime";
 import { InstallSettings } from "@jai/plugin-host/install-settings";
+import { savedSettings, settingsService } from "@jai/plugin-host/plugin-settings";
 import type { Authority, InstalledBinding, PluginSupervisor } from "@jai/plugin-host/supervisor";
 import { prepareDataPaths } from "./data-paths.ts";
 import { ownProfile } from "./profile-ownership.ts";
@@ -94,6 +95,8 @@ export interface InstalledCoreOptions extends Pick<
     transport: Transport,
   ): InstalledRuntimeOptions["policy"];
   onChanged?(): void;
+  /** Whether the person saved this key of an installed plugin. */
+  hasKey?(binding: InstalledBinding, name: string): Promise<boolean>;
   /** Which signed identities the Marketplace labels as official. Without it, none. */
   official?: PluginMarketplaceOptions["official"];
   /** Only JAI run from source: its own plugins may then be unsigned builds. */
@@ -398,6 +401,20 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
             ...policy.services(binding),
             ...(managedTools?.services(binding, manifestFor(binding)) ?? []),
           ]),
+        base: (binding) =>
+          new Map([
+            ...(policy.base?.(binding) ?? []),
+            [
+              "settings.get",
+              settingsService((candidate) =>
+                savedSettings(
+                  manifestFor(candidate),
+                  candidate.principal,
+                  settings.snapshot().values,
+                ),
+              ),
+            ],
+          ]),
         onStatus(binding, status) {
           if (
             status === "off" ||
@@ -479,6 +496,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       official: options.official,
       unsignedJaiNames: options.unsignedJaiNames,
       permissionActivity: () => permissions!.activity(),
+      hasKey: options.hasKey,
       connectedProviders: async () => {
         const providers = new Set(
           (await transport.routes({ includeKeys: true, refresh: true })).map(

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "../../apps/desktop/node_modules/esbuild/lib/main.js";
 import { buildPlugin, inspectPlugin } from "../../packages/plugin-store/src/archive.ts";
+import { PLUGIN_API_VERSION } from "../../packages/plugin-api/src/marketplace.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const names = new Set(["claude", "antigravity"]);
@@ -20,7 +21,7 @@ const shared = new Set([
   "packages/plugin-host/src/provider-runtime.ts",
   "packages/engine/src/rounds.ts",
 ]);
-export async function buildNativeModel(name, admission = { apiVersion: "1.0.0" }) {
+export async function buildNativeModel(name, admission = { apiVersion: PLUGIN_API_VERSION }) {
   if (!names.has(name)) throw new Error("Unknown native model plugin");
   const source = join(root, "plugins/jai", name);
   const result = await build({

@@ -29,6 +29,7 @@ import {
   prepareSuccessfulTurn,
 } from "@jai/plugin-store/planner";
 import { assertKnownArtifact, assertLocalArtifact } from "@jai/plugin-store/trust";
+import { settingAccepts } from "@jai/plugin-api/settings";
 import { InstallSettings } from "./install-settings.ts";
 import { runPluginMigration } from "./migration.ts";
 import {
@@ -395,8 +396,7 @@ export class InstalledRuntime implements InstallerHost {
       const declaration = lineage?.current?.manifest.settings.find(
         (setting) => setting.id === suffix,
       );
-      if (declaration && declaration.type !== "secret" && declaration.type === typeof change.after)
-        return;
+      if (declaration && settingAccepts(declaration, change.after)) return;
     }
     throw new Error("Setting is not declared by an installed plugin");
   }

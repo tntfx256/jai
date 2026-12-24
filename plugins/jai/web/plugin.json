@@ -6,7 +6,7 @@
     "io.tntfx.jai": {
       "id": "jai/web",
       "version": "1.0.0",
-      "apiVersion": "^1.0.0",
+      "apiVersion": "^1.1.0",
       "label": "Tavily",
       "line": "Search and read web pages",
       "publisher": "JAI",
@@ -56,7 +56,10 @@
         {
           "id": "tavily",
           "type": "secret",
-          "packSettable": false
+          "packSettable": false,
+          "title": "Tavily key",
+          "help": "Tavily does the searches and reads the pages. Get a key at tavily.com.",
+          "needed": true
         }
       ],
       "where": "mac",

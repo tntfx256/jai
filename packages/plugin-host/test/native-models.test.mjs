@@ -23,7 +23,7 @@ import { providerProxy } from "../src/provider-proxy.ts";
 import { NativeModelServices } from "../src/native-model-services.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const cliFixture = String.raw`
 import assert from "node:assert/strict";
 import { readFileSync, appendFileSync, realpathSync } from "node:fs";

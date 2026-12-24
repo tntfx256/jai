@@ -27,6 +27,57 @@ export const activate = () => ({
 
 `context.host` works only until `run` finishes or JAI stops the call. `activate` has no `host`, so read a key when you are called, not while you load.
 
+## Settings
+
+Declare what you need under `settings` in the manifest, and set `apiVersion` to `"^1.1.0"`. JAI draws the form, on **Manage**:
+
+```json
+"settings": [
+  {
+    "id": "token",
+    "type": "secret",
+    "packSettable": false,
+    "title": "API key",
+    "help": "From your account page.",
+    "needed": true
+  },
+  {
+    "id": "region",
+    "type": "string",
+    "packSettable": true,
+    "title": "Region",
+    "choices": [
+      { "value": "eu", "label": "Europe" },
+      { "value": "us", "label": "United States" }
+    ],
+    "default": "eu"
+  }
+]
+```
+
+| Field          | Meaning                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`           | The name you read it by                                                                                                |
+| `type`         | `string`, `number`, `boolean` for a switch, or `secret` for a key                                                      |
+| `packSettable` | Whether a pack may set it. Never for a `secret`                                                                        |
+| `title`        | The label, 60 characters at most. Without it the form shows the `id`                                                   |
+| `help`         | One line under the label, 300 characters at most                                                                       |
+| `choices`      | The only values a `string` or `number` can have, 64 at most, shown as a list                                           |
+| `default`      | What you get until the person chooses. Not for a `secret`                                                              |
+| `needed`       | You can't work without it. JAI says "Needs a key" or "Needs a setting". Not for a `boolean` or together with `default` |
+
+`settings.get` takes `null` and gives every value except the keys, such as `{ "region": "eu" }`. A value the person did not set is its `default`, `false` for a switch, or `null`. A value your new version no longer allows counts as not set. Read a key with `secrets.get` and the setting's `id`:
+
+```js
+const { region } = await host.call("settings.get", null);
+const token = await host.call("secrets.get", { key: "token" });
+```
+
+- A change counts from your next call. JAI does not restart the plugin.
+- A needed setting can still be empty when JAI calls you. Answer without it, or throw.
+- The values stay through restarts and updates. **Delete Data** removes them.
+- The key of a model plugin is not in the form. It is under **Connect**, with the account.
+
 ## Keys
 
 | Call             | Arguments        | Answer               |

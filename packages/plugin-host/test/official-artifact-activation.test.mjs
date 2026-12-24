@@ -19,7 +19,7 @@ import { nodeLauncher } from "../src/node-launcher.ts";
 import { signedFixtureCatalog } from "./signed-fixture.mjs";
 
 const bootstrap = fileURLToPath(new URL("../src/node-bootstrap.ts", import.meta.url));
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const processIds = (entry) =>
   execFileSync("ps", ["-axww", "-o", "pid=,command="], { encoding: "utf8" })
     .split("\n")

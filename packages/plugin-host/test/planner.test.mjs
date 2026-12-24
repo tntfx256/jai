@@ -15,7 +15,7 @@ import {
   plannerProxy,
   plannerReadBlock,
 } from "../src/planner-proxy.ts";
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const bootstrap = fileURLToPath(new URL("../src/node-bootstrap.ts", import.meta.url));
 const account = {
   id: "google:fixture@example.test",

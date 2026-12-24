@@ -36,7 +36,7 @@ async function setup(t, family, configure = () => ({})) {
   const configured = configure({ root, workspaceRoot, folder });
   const artifact = await buildNativeTool(family);
   assert.deepEqual(artifact.bytes, (await buildNativeTool(family)).bytes);
-  const staged = await stagePlugin(artifact.bytes, { apiVersion: "1.0.0" }, root);
+  const staged = await stagePlugin(artifact.bytes, { apiVersion: "1.1.0" }, root);
   const binding = {
     id: staged.manifest.id,
     version: staged.manifest.version,

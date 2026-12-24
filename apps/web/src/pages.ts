@@ -233,7 +233,10 @@ function declarations(item: Extract<Listing, { kind: "plugin" }>): string {
       row("Programs", m.programs.join(", ") || "None declared"),
       row("Settings", m.settings.length ? "" : "None declared"),
       ...m.settings.map((setting) =>
-        row(setting.id, `${setting.type}${setting.packSettable ? " · pack-settable" : ""}`),
+        row(
+          setting.title ?? setting.id,
+          `${setting.type === "secret" ? "key" : setting.type}${setting.packSettable ? " · pack-settable" : ""}`,
+        ),
       ),
       ...(m.choices.length
         ? [row("Choices", m.choices.map((choice) => `${choice.kind}: ${choice.tag}`).join(", "))]

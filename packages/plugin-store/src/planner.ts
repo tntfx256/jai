@@ -6,6 +6,7 @@ import type {
   OfflineMarketplaceProof,
   PluginPack,
 } from "@jai/plugin-api/marketplace";
+import { settingAccepts } from "@jai/plugin-api/settings";
 import { ARCHIVE_LIMIT, buildPlugin, inspectPlugin, readPluginFolder } from "./archive.ts";
 import { digest } from "./json.ts";
 import {
@@ -420,7 +421,7 @@ export async function prepareInstallation(
       const declaration = lineage.current!.manifest.settings.find(
         (item) => item.id === setting.setting,
       );
-      if (!declaration?.packSettable || declaration.type !== typeof setting.value) {
+      if (!declaration?.packSettable || !settingAccepts(declaration, setting.value)) {
         changed = true;
         continue;
       }

@@ -113,7 +113,7 @@ The entry must export `activate` and may import only `node:` modules. To use the
 From the repository root:
 
 ```sh
-node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.0.0
+node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.1.0
 ```
 
 The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason.
@@ -209,7 +209,7 @@ node scripts/plugin-pack.mjs publisher /absolute/path/entry.json /absolute/path/
 
 ## Next
 
-- [What every plugin gets](every-plugin.md): keys, files and calls to JAI.
+- [What every plugin gets](every-plugin.md): settings, keys, files and calls to JAI.
 - [Plugin packages](plugins.md) for permissions, host calls, settings and data migrations.
 - The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind JAI can use. There is none for `listener`, `channel` or `ui`, which it cannot use yet.
 - To have a plugin or a fix included in JAI, discuss it first and follow [CONTRIBUTING.md](../../../CONTRIBUTING.md).

@@ -57,16 +57,19 @@ export function Action({
   disabled = false,
   primary = false,
   destructive = false,
+  submit = false,
 }: {
   children: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  /** Sends the form it is in. */
+  submit?: boolean;
   disabled?: boolean;
   primary?: boolean;
   destructive?: boolean;
 }) {
   return (
     <Button
-      type="button"
+      type={submit ? "submit" : "button"}
       size="sm"
       variant={destructive ? "destructive" : primary ? "default" : "outline"}
       className={
@@ -202,8 +205,12 @@ export function Manifest({
         <Row
           title="Settings"
           description={
-            manifest.settings.map((setting) => `${setting.id} (${setting.type})`).join(", ") ||
-            "None"
+            manifest.settings
+              .map(
+                ({ id, title, type, needed }) =>
+                  `${title ?? id} (${type === "secret" ? "key" : type}${needed ? ", needed" : ""})`,
+              )
+              .join(", ") || "None"
           }
         />
         <Row

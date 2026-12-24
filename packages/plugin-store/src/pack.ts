@@ -5,6 +5,7 @@ import type {
   PluginPack,
   PublisherIdentity,
 } from "@jai/plugin-api/marketplace";
+import { settingAccepts } from "@jai/plugin-api/settings";
 import { digest, fields, list, oneOf, parseJson, sha256, string, unique } from "./json.ts";
 import { identifier, label, pluginId, tag, version } from "./manifest.ts";
 
@@ -148,7 +149,7 @@ export function validatePackMembers(
   for (const setting of pack.settings) {
     const member = members.find(({ entry }) => entry.id === setting.member)!;
     const declared = member.manifest.settings.find(({ id }) => id === setting.setting);
-    if (!declared?.packSettable || declared.type !== typeof setting.value)
+    if (!declared?.packSettable || !settingAccepts(declared, setting.value))
       throw new Error("Pack setting is not allowed by member");
   }
 }

@@ -3,6 +3,8 @@ import { lstat, readFile } from "node:fs/promises";
 import type {
   CatalogEntry,
   JaiPluginManifest,
+  SettingDeclaration,
+  SettingValue,
   OfflineMarketplaceProof,
   PluginPack,
   PublisherIdentity,
@@ -44,6 +46,8 @@ import {
   resolveOperationDecision,
   type PermissionActivity,
 } from "@jai/plugin-host/operation-permissions";
+import { savedSettings } from "@jai/plugin-host/plugin-settings";
+import type { InstalledBinding } from "@jai/plugin-host/supervisor";
 import type { DeveloperLog, DeveloperLogLine } from "@jai/plugin-host/developer-log";
 import type { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import {
@@ -78,6 +82,8 @@ export interface PluginMarketplaceOptions {
   connectedProviders?: () => Promise<readonly ConnectedProvider[]>;
   /** Whether a signed identity is the pinned official publisher: the label the renderer shows, and who may use a `jai/` name. */
   official?: OfficialCheck;
+  /** Whether the person saved this key of an installed plugin. */
+  hasKey?(binding: InstalledBinding, name: string): Promise<boolean>;
   /** What local plugins printed since JAI started. */
   developerLog?: DeveloperLog;
   /** Only JAI run from source: contributors test their own unsigned builds of JAI's plugins. */
@@ -389,6 +395,32 @@ export class PluginMarketplace {
   }
   /** The renderer sees verified migration rollback availability. Internal callers may use the synchronous snapshot. */
   async listInstalledForReview() {
+    const list = await this.#listWithRollback();
+    const lineages = await Promise.all(
+      list.lineages.map(async (item) => ({ ...item, needs: await this.#needs(item) })),
+    );
+    return { ...list, lineages };
+  }
+  /** What a running plugin still waits for from the person. */
+  async #needs(item: {
+    lineage: string;
+    manifest: JaiPluginManifest;
+  }): Promise<"key" | "setting" | null> {
+    const needed = item.manifest.settings.filter((setting) => setting.needed);
+    const binding = needed.length ? this.#options.runtime.bindingFor(item.lineage) : undefined;
+    if (!binding) return null;
+    try {
+      for (const { id, type } of needed)
+        if (type === "secret" && (await this.#options.hasKey?.(binding, id)) === false)
+          return "key";
+    } catch {} // Secure storage can't be read now, which does not mean that the key is missing.
+    const { values } = this.#options.runtime.settingsSnapshot();
+    const saved = savedSettings(item.manifest, item.lineage, values);
+    return needed.some(({ id, type }) => type !== "secret" && saved[id] === null)
+      ? "setting"
+      : null;
+  }
+  async #listWithRollback() {
     const snapshot = this.listInstalled();
     if (!snapshot.rollbackAvailable || !this.#options.ledger.read().rollback?.migrations?.length)
       return snapshot;
@@ -693,6 +725,33 @@ export class PluginMarketplace {
       before: settings.values[key] ?? null,
       after: request.tag === null ? null : `${request.lineage}:${request.tag}`,
     });
+  }
+  /** The form's values and which keys are saved. A key itself never leaves the host. */
+  async pluginSettings(lineage: string) {
+    const { binding, manifest } = this.#configurable(lineage);
+    const keys: Record<string, boolean> = {};
+    for (const { id, type } of manifest.settings)
+      if (type === "secret") keys[id] = Boolean(await this.#options.hasKey?.(binding, id));
+    const { values } = this.#options.runtime.settingsSnapshot();
+    return { values: savedSettings(manifest, lineage, values), keys };
+  }
+  /** Saves one value that is not a key. Null goes back to the default. */
+  async changePluginSetting(lineage: string, id: string, value: SettingValue | null) {
+    this.#configurable(lineage);
+    const settings = await this.#options.runtime.settings();
+    const key = `plugin:${lineage}:${id}`;
+    const before = settings.values[key] ?? null;
+    // An empty text is no value, so a needed one still counts as missing.
+    const after = value === "" ? null : value;
+    if (before !== after)
+      await this.#options.runtime.changeSetting(settings.revision, { key, before, after });
+  }
+  #configurable(lineage: string) {
+    const binding = this.#options.runtime.bindingFor(lineage);
+    const manifest = this.#options.ledger.read().lineages.find((item) => item.lineage === lineage)
+      ?.current?.manifest;
+    if (!binding || !manifest) throw new Error("Turn the plugin on to change its settings");
+    return { binding, manifest };
   }
   async prepareLifecycle(
     renderer: string,
@@ -1202,6 +1261,13 @@ function settingLabel(value: unknown, lineages: readonly PluginLineage[]): strin
     : String(value);
 }
 
+const settingLine = (item: SettingDeclaration) =>
+  `${item.title ?? item.id} (${[
+    item.type === "secret" ? "key" : item.type,
+    ...(item.needed ? ["needed"] : []),
+    ...(item.choices ? [item.choices.map((choice) => choice.label).join(" / ")] : []),
+    ...(item.packSettable ? ["pack settable"] : []),
+  ].join(", ")})`;
 export function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
   if (!before || !after) return [];
   const display = (values: readonly string[]) => values.join(", ") || "None";
@@ -1244,15 +1310,7 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
     ...compare("Network hosts", before.hosts, after.hosts),
     ...compare("Programs", before.programs, after.programs),
     ...compare("Data and capabilities", before.things, after.things),
-    ...compare(
-      "Settings",
-      before.settings.map(
-        (item) => `${item.id} (${item.type}${item.packSettable ? ", pack settable" : ""})`,
-      ),
-      after.settings.map(
-        (item) => `${item.id} (${item.type}${item.packSettable ? ", pack settable" : ""})`,
-      ),
-    ),
+    ...compare("Settings", before.settings.map(settingLine), after.settings.map(settingLine)),
     ...compare(
       "Choices",
       before.choices.map((item) => `${item.kind}: ${item.tag}`),

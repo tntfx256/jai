@@ -6,7 +6,7 @@ JAI's installed-plugin desktop starts with a fresh profile and supports a locall
 
 Use Node.js and pnpm versions from the [development guide](development.md). A plugin directory contains `plugin.json`, a standalone ESM entry, and any declared assets. The `io.tntfx.jai` extension of the [Agent Plugins manifest](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) describes the JAI interface. For examples, read [`plugins/jai/context/plugin.json`](../../../plugins/jai/context/plugin.json) and [`plugins/jai/web/entry.ts`](../../../plugins/jai/web/entry.ts).
 
-The manifest identifies the plugin as `publisher/name`, declares the package version, compatible API range, kinds, versioned choices, provider account and route claims, things, host names, executable programs, operations, settings, supported platforms, entry, assets and reversible migration requirements. Use the declarations for what your package actually needs. A choice such as `workspace@2` is a versioned interface selection. An operation describes an effect, its default decision and supported overrides. A protected secret setting is never pack-settable. The display publisher is bound by signed catalog verification. A plugin declares exactly one kind. An ID that starts with `jai/` needs JAI's own publisher signature, checked at install, at every start and before each call; only JAI run from source accepts unsigned builds of it. `hosts` and `programs` are shown in the install review, `things` only when an update changes it, and none of the three is enforced; `operations` are checked only for calls made through JAI.
+The manifest identifies the plugin as `publisher/name`, declares the package version, compatible API range, kinds, versioned choices, provider account and route claims, things, host names, executable programs, operations, settings, supported platforms, entry, assets and reversible migration requirements. Use the declarations for what your package actually needs. A choice such as `workspace@2` is a versioned interface selection. An operation describes an effect, its default decision and supported overrides. A protected secret setting is never pack-settable. JAI draws a form from the settings, see [What every plugin gets](every-plugin.md#settings). The display publisher is bound by signed catalog verification. A plugin declares exactly one kind. An ID that starts with `jai/` needs JAI's own publisher signature, checked at install, at every start and before each call; only JAI run from source accepts unsigned builds of it. `hosts` and `programs` are shown in the install review, `things` only when an update changes it, and none of the three is enforced; `operations` are checked only for calls made through JAI.
 
 The ESM entry exports a named `activate` function. Use [`definePlugin`](../../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional bounded deadlines and the host methods required by the package. The host validates each message independently. Runtime values are bounded JSON; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
 
@@ -21,7 +21,7 @@ The host's scope checks, account and billing rules, file access boundaries, brow
 Build and inspect an unsigned archive in a new output directory:
 
 ```sh
-node scripts/plugin-pack.mjs plugin /absolute/path/staged-plugin /absolute/path/output 1.0.0
+node scripts/plugin-pack.mjs plugin /absolute/path/staged-plugin /absolute/path/output 1.1.0
 ```
 
 The packager validates paths, manifest compatibility, allowed file types and the ESM entry, and emits an inventory with the immutable package and manifest digests. Use the same bytes for testing and publisher signing. Include your redistribution license and required notices in the archive. Keep credentials, machine-specific state and vendor executables out of it.
@@ -29,8 +29,8 @@ The packager validates paths, manifest compatibility, allowed file types and the
 To build JAI's official packages locally:
 
 ```sh
-node scripts/plugin-pack.mjs official public /absolute/path/public-packages 1.0.0
-node scripts/plugin-pack.mjs official local-models /absolute/path/local-model-packages 1.0.0
+node scripts/plugin-pack.mjs official public /absolute/path/public-packages 1.1.0
+node scripts/plugin-pack.mjs official local-models /absolute/path/local-model-packages 1.1.0
 ```
 
 The public build produces 15 archives. The separate local-model build produces Claude and Antigravity adapters, whose public availability is conditional on provider admission and verification. See [native model adapters](../../../plugins/jai/NATIVE-MODELS.md). Both commands produce an inventory and never publish files.

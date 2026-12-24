@@ -14,7 +14,7 @@ import { isOfficialPublisher } from "../src/marketplace-config.ts";
 import { publisherCatalog, signer } from "./fixtures/publisher-catalog.mjs";
 
 // A `jai/` name opens JAI's own tool parts, so it needs JAI's signature: at install, at every start, and after Go Back.
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const refused = /only plugins signed by JAI can have a name that starts with "jai\/"/;
 
 /** `keyIds`: the publisher keys this JAI knows. */

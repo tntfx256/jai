@@ -819,7 +819,7 @@ async function start() {
       sessionFor: () => rendererSession,
       readiness: () => installedHost!.readiness(),
       modelSetting: (lineage, setting) => installedHost!.modelSettings(lineage, setting),
-      toolSetting: (lineage, key, value) => installedHost!.toolSetting(lineage, key, value),
+      pluginSetting: (lineage, id, value) => installedHost!.setPluginSetting(lineage, id, value),
       discoverySettings: (lineage, hash) => installedHost!.discovery.settings(lineage, hash),
       discoveryChange: (input) => installedHost!.changeDiscovery(input),
       pickLocal: async (mode) => {
@@ -2000,8 +2000,9 @@ async function start() {
     };
     const toolKeys = {
       getKey: host.toolKey,
-      setKey: async (key: string, value: string) => host.toolSetting(toolLineage(key), key, value),
-      removeKey: async (key: string) => host.toolSetting(toolLineage(key), key, null),
+      setKey: async (key: string, value: string) =>
+        host.setPluginSetting(toolLineage(key), key, value),
+      removeKey: async (key: string) => host.setPluginSetting(toolLineage(key), key, null),
     };
     ipcMain.handle("jai:tool-plugins", () => toolPluginsView(engine, toolKeys));
     ipcMain.handle("jai:tool-plugin-choose", (_event, _family, tag) => {

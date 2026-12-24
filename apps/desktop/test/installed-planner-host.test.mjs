@@ -20,7 +20,7 @@ import { registerPlanner } from "../src/planner-ipc.ts";
 import { G, M, gEvent, mEvent, provider, zone } from "./fixtures/planner-provider.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 
 test("verified installed Planner uses real host accounts, native writes and the exact Core Apply/Undo gate", async (t) => {
   const profile = await realpath(await mkdtemp(join(tmpdir(), "jai-installed-planner-")));

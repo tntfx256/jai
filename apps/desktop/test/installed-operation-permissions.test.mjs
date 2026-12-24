@@ -20,7 +20,7 @@ const route = {
   efforts: ["low"],
   contextWindow: 65536,
 };
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 
 test("installed Files tool enters the D19 gate before a real file edit; allow once, revoke, and deny", async (t) => {
   const directory = await realpath(

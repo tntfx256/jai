@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../apps/desktop/node_modules/esbuild/lib/main.js";
 import { buildPlugin, inspectPlugin } from "../../packages/plugin-store/src/archive.ts";
+import { PLUGIN_API_VERSION } from "../../packages/plugin-api/src/marketplace.ts";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const approvedSources = new Set([
   "packages/accounts/src/planner.ts",
@@ -20,7 +21,7 @@ const approvedSources = new Set([
   "packages/engine/src/tools/planner.ts",
   "packages/engine/src/tools/arguments.ts",
 ]);
-export async function buildPlanner(admission = { apiVersion: "1.0.0" }) {
+export async function buildPlanner(admission = { apiVersion: PLUGIN_API_VERSION }) {
   const source = join(root, "plugins/jai/planner");
   const result = await build({
     absWorkingDir: root,

@@ -13,7 +13,7 @@ import { RemoteMutationJournal } from "../src/mutation-journal.ts";
 import { MemoryEmbeddingServices, memoryMethods, memoryProxy } from "../src/memory-proxy.ts";
 import { memoryReflectionOperationId } from "@jai/plugin-api/memory";
 
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const bootstrap = fileURLToPath(new URL("../src/node-bootstrap.ts", import.meta.url));
 const authority = {
   chatId: "chat-fixture",

@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../apps/desktop/node_modules/esbuild/lib/main.js";
 import { buildPlugin, inspectPlugin } from "../../packages/plugin-store/src/archive.ts";
+import { PLUGIN_API_VERSION } from "../../packages/plugin-api/src/marketplace.ts";
 const root = fileURLToPath(new URL("../../", import.meta.url));
-export async function buildContextLogger(name, admission = { apiVersion: "1.0.0" }) {
+export async function buildContextLogger(name, admission = { apiVersion: PLUGIN_API_VERSION }) {
   if (!["context", "logger"].includes(name)) throw new Error("Unknown native adapter");
   const source = join(root, "plugins/jai", name);
   const result = await build({

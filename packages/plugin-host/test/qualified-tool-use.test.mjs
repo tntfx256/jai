@@ -49,7 +49,7 @@ export const activate = () => ({ version:1, hostMethods:["native.webKey","native
 
 test("qualified use is recorded only after host semantic verification, current grants and live turn checks", async (t) => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-qualified-tool-")));
-  const admission = { apiVersion: "1.0.0" };
+  const admission = { apiVersion: "1.1.0" };
   const bytes = await buildPlugin(
     new Map([
       ["plugin.json", await readFile(manifest)],

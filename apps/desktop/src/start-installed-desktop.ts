@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { createNativeShellRunner } from "@jai/native-shell/bash-jobs";
+import { PLUGIN_API_VERSION } from "@jai/plugin-api/marketplace";
 import { toolImage } from "@jai/plugin-api/media";
 import { createChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-backend";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
@@ -96,7 +97,7 @@ export async function startInstalledDesktop(options: Options) {
     installerFault: options.installerFault,
     engine: options.engine,
     launcher: utilityPluginLauncher(options.bootstrap),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: PLUGIN_API_VERSION },
     authorizeJournal() {},
     onUnavailable: options.onUnavailable,
     onChanged: options.onChanged,
@@ -232,23 +233,6 @@ export async function startInstalledDesktop(options: Options) {
         .listInstalled()
         .lineages.find((item) => item.status === "ready" && item.manifest.routes.includes(provider))
         ?.lineage;
-    },
-    async toolSetting(lineage: string, key: string, value: string | null) {
-      const binding = host.runtime.bindingFor(lineage);
-      const declaration = host.ledger
-        .read()
-        .lineages.find((item) => item.lineage === lineage)
-        ?.current?.manifest.settings.find(
-          (setting) => setting.id === key && setting.type === "secret",
-        );
-      if (!binding || !declaration || binding.id !== "jai/web" || key !== "tavily")
-        throw new Error("Protected plugin setting is unavailable");
-      const finish = host.discovery.beginKeyChange(binding);
-      try {
-        await host.setKey(binding, key, value, () => check(binding));
-      } finally {
-        finish();
-      }
     },
     async toolKey(id: string) {
       const item = host.marketplace

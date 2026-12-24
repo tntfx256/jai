@@ -21,7 +21,7 @@ import {
 } from "../../../packages/plugin-store/test/fixtures.mjs";
 import { startInstalledCore } from "../src/installed-core.ts";
 
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 
 /** JAI's own slot code under another author's ID, so only the identity differs. */
 async function asThirdParty({ bytes }) {

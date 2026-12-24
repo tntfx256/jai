@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +13,7 @@ import { pluginSecretStore } from "../src/plugin-secret-store.ts";
 import { startReviewedInstalledCore } from "../src/reviewed-installed-core.ts";
 
 // Another author's Skills and Logger plugins, in the real host with real processes: each keeps a key of its own.
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const kinds = {
   skills: {
     method: "skills.describe",
@@ -40,11 +41,12 @@ async function work({ host }) {
   kept = host;
   const result = await call.call(name === "later" ? "secrets.get" : name, args)
     .then((value) => ({ value }), (error) => ({ code: error.code }));
+  writeFileSync("process.json", String(process.pid));
   writeFileSync("done.json", JSON.stringify(result));
 }
 export const activate = () => ({
   version: 1,
-  hostMethods: ["secrets.get", "secrets.set", "secrets.delete", "storage.get"],
+  hostMethods: ["settings.get", "secrets.get", "secrets.set", "secrets.delete", "storage.get"],
   methods: {
     ${JSON.stringify(method)}: { args: yes, result: yes, run: async (_, context) => {
       await work(context);
@@ -52,7 +54,7 @@ export const activate = () => ({
     } },
   },
 });`;
-async function plugin(kind, version = "1.0.0") {
+async function plugin(kind, version = "1.0.0", settings = []) {
   const manifest = fixture();
   Object.assign(manifest, { name: kind, version });
   Object.assign(manifest.extensions[namespace], {
@@ -61,6 +63,7 @@ async function plugin(kind, version = "1.0.0") {
     kinds: [kind],
     choices: [{ kind, tag: kinds[kind].tag }],
     operations: [],
+    settings,
   });
   const files = fixtureFiles(manifest);
   files.set(`${namespace}/entry.mjs`, Buffer.from(entry(kinds[kind])));
@@ -127,6 +130,9 @@ async function setup(t) {
       await writeFile(file, bytes);
       await approve(host.marketplace.prepareLocalSelection("test", file, false, reuse));
     },
+    /** The process that answered last. */
+    starts: (kind) =>
+      readFileSync(join(profile, "plugins-data", lineage(kind), "process.json"), "utf8"),
     /** Has JAI call the plugin, which makes one call of its own. */
     async ask(kind, ...todo) {
       const folder = join(profile, "plugins-data", lineage(kind));
@@ -197,4 +203,78 @@ test("a key an older JAI kept elsewhere is the plugin's after a start", async (t
     (await jai.keyFiles()).filter((name) => name === from),
     [],
   );
+});
+
+test("the form's values reach the plugin on its next call, and stay through a restart and an update", async (t) => {
+  const jai = await setup(t);
+  await jai.open();
+  const settings = [
+    { id: "token", type: "secret", packSettable: false, needed: true },
+    { id: "team", type: "string", packSettable: false, needed: true },
+    {
+      id: "region",
+      type: "string",
+      packSettable: false,
+      choices: ["eu", "us"].map((value) => ({ value, label: value.toUpperCase() })),
+      default: "eu",
+    },
+    { id: "loud", type: "boolean", packSettable: false },
+    { id: "limit", type: "number", packSettable: false },
+  ];
+  for (const kind of ["skills", "logs"]) await jai.install(await plugin(kind, "1.0.0", settings));
+  const host = () => jai.host();
+  const needs = async () =>
+    Object.fromEntries(
+      (await host().marketplace.listInstalledForReview()).lineages.map(({ id, needs }) => [
+        id.split("/")[1],
+        needs,
+      ]),
+    );
+  const set = (id, value) => host().setPluginSetting(jai.lineage("skills"), id, value);
+  const empty = { team: null, region: "eu", loud: false, limit: null };
+  assert.deepEqual(await jai.ask("skills", "settings.get", null), { value: empty });
+  assert.deepEqual(await needs(), { skills: "key", logs: "key" });
+  const process = jai.starts("skills");
+  await set("token", "form-canary");
+  assert.deepEqual(await needs(), { skills: "setting", logs: "key" });
+  await set("team", "blue");
+  await set("region", "us");
+  await set("loud", true);
+  await set("limit", 2.5);
+  assert.deepEqual(await needs(), { skills: null, logs: "key" });
+  const saved = { team: "blue", region: "us", loud: true, limit: 2.5 };
+  assert.deepEqual(await jai.ask("skills", "settings.get", null), { value: saved });
+  assert.deepEqual(await jai.ask("skills", "secrets.get", { key: "token" }), {
+    value: "form-canary",
+  });
+  assert.equal(jai.starts("skills"), process, "a changed setting must not restart the plugin");
+  // The other plugin has the same names, and nothing in them. The form never gets a key back.
+  assert.deepEqual(await jai.ask("logs", "settings.get", null), { value: empty });
+  assert.deepEqual(await host().marketplace.pluginSettings(jai.lineage("skills")), {
+    values: saved,
+    keys: { token: true },
+  });
+  for (const [id, value] of [
+    ["region", "asia"],
+    ["limit", "2"],
+    ["loud", "yes"],
+    ["token", 5],
+    ["unknown", "x"],
+  ])
+    await assert.rejects(set(id, value), undefined, id);
+
+  await jai.open();
+  assert.deepEqual(await jai.ask("skills", "settings.get", null), { value: saved });
+  // The new version no longer has the chosen region, so its default counts again.
+  const [token, team, region, loud, limit] = settings;
+  const next = [token, team, { ...region, choices: [region.choices[0]] }, loud, limit];
+  await jai.install(await plugin("skills", "1.1.0", next), jai.lineage("skills"));
+  assert.deepEqual(await jai.ask("skills", "settings.get", null), {
+    value: { ...saved, region: "eu" },
+  });
+  assert.deepEqual(await needs(), { skills: null, logs: "key" });
+  await set("team", "");
+  await set("token", null);
+  assert.deepEqual(await needs(), { skills: "key", logs: "key" });
+  assert.deepEqual((await jai.ask("skills", "settings.get", null)).value.team, null);
 });

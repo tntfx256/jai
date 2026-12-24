@@ -4,7 +4,9 @@ import {
   type AgentPluginManifest,
   type JaiPluginManifest,
   type PluginKind,
+  type SettingDeclaration,
 } from "@jai/plugin-api/marketplace";
+import { settingAccepts } from "@jai/plugin-api/settings";
 import semver from "semver";
 import { fields, list, object, oneOf, parseJson, string, unique } from "./json.ts";
 import { archivePath, pathKey } from "./paths.ts";
@@ -53,6 +55,18 @@ export function label(value: unknown): string {
   const text = string(value, 30);
   if (!/^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u.test(text) || text.normalize("NFC") !== text)
     throw new Error("Invalid label");
+  return text;
+}
+
+/** One line of free text for a form. Hidden and direction characters are refused, except the joiner Persian words need. */
+function phrase(value: unknown, max: number): string {
+  const text = string(value, max);
+  if (
+    /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u.test(text.replaceAll("\u200c", "")) ||
+    text.trim() !== text ||
+    text.normalize("NFC") !== text
+  )
+    throw new Error("Invalid setting text");
   return text;
 }
 
@@ -193,11 +207,55 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
   );
   const settings = unique(
     list(data.settings, (item) => {
-      const setting = fields(item, ["id", "type", "packSettable"]);
+      const setting = fields(
+        item,
+        ["id", "type", "packSettable"],
+        ["title", "help", "choices", "default", "needed"],
+      );
       const type = oneOf(setting.type, ["string", "number", "boolean", "secret"] as const);
       if (typeof setting.packSettable !== "boolean" || (type === "secret" && setting.packSettable))
         throw new Error("Invalid pack-setting declaration");
-      return { id: identifier(setting.id), type, packSettable: setting.packSettable };
+      const declared: SettingDeclaration = {
+        id: identifier(setting.id),
+        type,
+        packSettable: setting.packSettable,
+      };
+      if (setting.title !== undefined) declared.title = phrase(setting.title, 60);
+      if (setting.help !== undefined) declared.help = phrase(setting.help, 300);
+      if (setting.choices !== undefined) {
+        if (type !== "string" && type !== "number")
+          throw new Error("Only a text or number setting can have choices");
+        declared.choices = unique(
+          list(
+            setting.choices,
+            (item) => {
+              const choice = fields(item, ["value", "label"]);
+              if (
+                !settingAccepts({ ...declared, choices: undefined }, choice.value) ||
+                choice.value === ""
+              )
+                throw new Error("Invalid setting choice");
+              return { value: choice.value as string | number, label: phrase(choice.label, 60) };
+            },
+            64,
+          ),
+          (choice) => String(choice.value),
+        );
+        if (!declared.choices.length) throw new Error("Empty setting choices");
+      }
+      if (setting.default !== undefined) {
+        if (!settingAccepts(declared, setting.default) || setting.default === "")
+          throw new Error("Invalid setting default");
+        declared.default = setting.default;
+      }
+      if (setting.needed !== undefined) {
+        if (typeof setting.needed !== "boolean") throw new Error("Invalid needed setting");
+        // A switch and a default always have a value, so nothing could be missing.
+        if (setting.needed && (type === "boolean" || declared.default !== undefined))
+          throw new Error("A needed setting can't be a switch or have a default");
+        declared.needed = setting.needed;
+      }
+      return declared;
     }),
     (setting) => setting.id,
   );

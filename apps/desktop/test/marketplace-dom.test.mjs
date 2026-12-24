@@ -146,6 +146,7 @@ function fixture({
     retained = [];
   let contextReady = initial.includes("jai/context"),
     modelReady = connected;
+  let keySaved = false;
   const inUse = [];
   const calls = [],
     catalog = [
@@ -292,8 +293,10 @@ function fixture({
       if (setting.kind === "listAccounts") return [];
       if (setting.kind === "saveKey") modelReady = true;
     },
-    toolSetting: async (request) => {
+    settings: async () => ({ values: {}, keys: { tavily: keySaved } }),
+    setting: async (request) => {
       calls.push(["secret", request]);
+      keySaved = request.value !== null;
     },
     choice: async (request) => {
       calls.push(["choice", request]);
@@ -474,6 +477,29 @@ test("an installed tool fills its socket", async (t) => {
   assert.match(socket("tools").textContent, /Add Another Tool/);
 });
 
+test("the guide and the list say when a plugin still needs a key, and Manage has the place for it", async (t) => {
+  const f = fixture({ initial: ["jai/web", "jai/memory"] });
+  const { list } = f.api;
+  let needs = "key";
+  f.api.list = async () => {
+    const all = await list();
+    return { ...all, lineages: all.lineages.map((plugin) => ({ ...plugin, needs })) };
+  };
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.match(socket("tools").textContent, /Needs a key/);
+  assert.match(socket("memory").textContent, /Needs a key/);
+  assert.doesNotMatch(socket("memory").textContent, /Ready|Use Memory/);
+  await press("Manage…", socket("tools"));
+  assert.match(popup("Web").textContent, /Needs a key/);
+  assert.ok(popup("Web").querySelector('[aria-label="Settings"] input[type="password"]'));
+  needs = null;
+  await dom.type(popup("Web").querySelector('input[type="password"]'), "fixture-key");
+  await press("Save Key", popup("Web"));
+  assert.doesNotMatch(socket("tools").textContent, /Needs a key/);
+});
+
 test("offline, the guide offers a file or another try, once", async (t) => {
   const f = fixture();
   f.api.refresh = async () => ({ catalog: [], indexError: "offline", updates: [] });
@@ -623,8 +649,8 @@ test("the Plugins dialog exposes protected tool secret and explicit lifecycle re
   await dom.settle();
   assert.ok(doc.body.textContent.includes("Installed plugins"));
   await press("Manage");
-  const field = doc.querySelector('input[aria-label="tavily key"]');
-  assert.ok(Boolean(field));
+  const field = popup("Web").querySelector('input[type="password"]');
+  assert.equal(doc.querySelector(`label[for="${field.id}"]`).textContent, "tavily");
   assert.equal(field.value, "");
   await dom.type(field, "fixture-tavily");
   await press("Save Key", popup("Web"));

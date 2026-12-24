@@ -169,7 +169,7 @@ test("managed Bash package: late job events, owner-only history, fresh runner on
   await mkdir(workspaceRoot);
   await mkdir(folder);
   const artifact = await buildNativeTool("bash");
-  const staged = await stagePlugin(artifact.bytes, { apiVersion: "1.0.0" }, root);
+  const staged = await stagePlugin(artifact.bytes, { apiVersion: "1.1.0" }, root);
   const binding = {
     id: staged.manifest.id,
     version: staged.manifest.version,

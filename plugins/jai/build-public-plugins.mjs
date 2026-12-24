@@ -4,9 +4,10 @@ import { buildNativeTool } from "./build-native-tool.mjs";
 import { buildContextLogger } from "./build-context-logger.mjs";
 import { buildMemory } from "./build-memory.mjs";
 import { buildPlanner } from "./build-planner.mjs";
+import { PLUGIN_API_VERSION } from "../../packages/plugin-api/src/marketplace.ts";
 
 /** Build the exact launch catalogue's unsigned archives from reviewed source. */
-export async function buildPublicPlugins(admission = { apiVersion: "1.0.0" }) {
+export async function buildPublicPlugins(admission = { apiVersion: PLUGIN_API_VERSION }) {
   const artifacts = [];
   for (const name of ["chatgpt", "openrouter", "orcarouter"])
     artifacts.push(await buildProvider(name, admission));
