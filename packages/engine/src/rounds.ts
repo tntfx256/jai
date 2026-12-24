@@ -5,15 +5,11 @@
  */
 import type {
   ImagePart,
-  MaskObservationsResult,
-  OutputLimitContinuation,
   RunRequest,
-  SessionMediaPolicy,
   SpillMeta,
   ToolCall,
   ToolHost,
   ToolResult,
-  Usage,
   WireEvent,
 } from "@jai/plugin-api/contracts";
 import type { ContextReplyBudget } from "@jai/plugin-api/context";

@@ -160,7 +160,8 @@ run: async ({ id }, { host }) => {
 - JAI does not see the tokens. Trade the code yourself, check whose account it is, and renew the tokens when you need them.
 - Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. From then on `secrets.set` for that account answers `PERMISSION_DENIED`, until the next `account.signIn` saves one. If the person signs in again while an old renewal still runs, that renewal could replace the new key. So before you save a renewed key, read the saved one and check that it is still the one you renewed. `secrets.get` and `secrets.delete` take `account` too.
 - Save the keys last in `account.signIn`. A key you saved stays, even if the person cancels after that.
-- One key holds 16 KB. Save a longer text in several keys.
+- One key holds 16 KB. Save a longer text in several keys: write them under new names, then change one small key that points to them, then delete the old ones. So a stop never leaves half of it.
+- A call can be stopped after the service has already changed the pass. Renew in one place for each account, keep the new pass in memory until it is saved, and save it on your next call.
 - JAI says "Needs a sign-in" while a needed sign-in has no key saved with `account`.
 
 ## Files
