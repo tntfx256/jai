@@ -7,6 +7,7 @@ Start with [Development](development.md) to build JAI from source.
 | [Architecture](architecture.md) | see how the parts fit together |
 | [Write a plugin](write-a-plugin.md) | build, install, sign and share a first plugin |
 | [What every plugin gets](every-plugin.md) | have settings, keep keys and files, and call JAI |
+| [Write a Logger](logger-plugin.md) | keep a record of what happens in a chat |
 | [Plugin packages](plugins.md) | look up the manifest, permissions, packs, signing and recovery |
 | [Rotate the Marketplace key](rotate-catalog-key.md) | replace the catalog signing key before it expires (operator) |
 | [Benchmarking](benchmarking.md) | measure what JAI sends to a model |

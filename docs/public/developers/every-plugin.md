@@ -1,6 +1,6 @@
 # What every plugin gets
 
-These work the same for every kind of plugin. What a kind adds is on [Write a plugin](write-a-plugin.md) and [Plugin packages](plugins.md).
+These work the same for every kind of plugin. What a kind adds is on [Write a plugin](write-a-plugin.md), [Write a Logger](logger-plugin.md) and [Plugin packages](plugins.md).
 
 ## Calls to JAI
 
@@ -24,6 +24,8 @@ export const activate = () => ({
   },
 });
 ```
+
+JAI stops a method after 30 seconds, unless its interface sets another limit. If yours needs more than 30 seconds, also set `timeoutMs` beside `run`: the shorter of the two counts.
 
 `context.host` works only until `run` finishes or JAI stops the call. `activate` has no `host`, so read a key when you are called, not while you load.
 
@@ -57,7 +59,7 @@ Declare what you need under `settings` in the manifest, and set `apiVersion` to 
 
 | Field          | Meaning                                                                                                                |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `id`           | The name you read it by                                                                                                |
+| `id`           | The name you read it by: up to 128 letters, digits and `. _ -`, starting with a letter or digit                        |
 | `type`         | `string`, `number`, `boolean` for a switch, or `secret` for a key                                                      |
 | `packSettable` | Whether a pack may set it. Never for a `secret`                                                                        |
 | `title`        | The label, 60 characters at most. Without it the form shows the `id`                                                   |
@@ -66,7 +68,7 @@ Declare what you need under `settings` in the manifest, and set `apiVersion` to 
 | `default`      | What you get until the person chooses. Not for a `secret`                                                              |
 | `needed`       | You can't work without it. JAI says "Needs a key" or "Needs a setting". Not for a `boolean` or together with `default` |
 
-`settings.get` takes `null` and gives every value except the keys, such as `{ "region": "eu" }`. A value the person did not set is its `default`, `false` for a switch, or `null`. A value your new version no longer allows counts as not set. Read a key with `secrets.get` and the setting's `id`:
+`settings.get` takes `null` and gives every value except the keys, such as `{ "region": "eu" }`. A value the person did not set, or cleared, is its `default`, `false` for a switch, or `null`. A value your new version no longer allows counts as not set. Read a key with `secrets.get` and the setting's `id`:
 
 ```js
 const { region } = await host.call("settings.get", null);
@@ -93,14 +95,14 @@ const token = await host.call("secrets.get", { key: "token" });
 - Keys stay through restarts, updates and turning the plugin off. **Delete Data** removes them. The same plugin from another publisher, or from a file, starts without them.
 - JAI does not hide a key from your own process, so do not print it: it would show in the [developer log](write-a-plugin.md#if-it-does-not-work).
 
-A failed call throws an error with a `code`:
+A failed call, also `settings.get`, throws an error with a `code`:
 
 | `code`                   | Meaning                                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `INVALID_ARGUMENT`       | A call that is not in `hostMethods`, a wrong name, or a value that is too long                                           |
 | `CANCELLED`              | You called after `run` had finished or JAI had stopped it                                                                |
 | `PERMISSION_DENIED`      | The plugin has no such call, or it was turned off, changed or withdrawn                                                  |
-| `CAPABILITY_UNAVAILABLE` | Secure storage can't be used now                                                                                         |
+| `CAPABILITY_UNAVAILABLE` | Secure storage can't be used now, or JAI is stopping the plugin                                                          |
 | `OUTCOME_UNKNOWN`        | The call was cut off before JAI's answer came, so a key may or may not be saved or deleted. Read it before you try again |
 | `BUSY`                   | More than 64 calls are open at once                                                                                      |
 

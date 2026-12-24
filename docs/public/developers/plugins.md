@@ -6,7 +6,37 @@ JAI's installed-plugin desktop starts with a fresh profile and supports a locall
 
 Use Node.js and pnpm versions from the [development guide](development.md). A plugin directory contains `plugin.json`, a standalone ESM entry, and any declared assets. The `io.tntfx.jai` extension of the [Agent Plugins manifest](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) describes the JAI interface. For examples, read [`plugins/jai/context/plugin.json`](../../../plugins/jai/context/plugin.json) and [`plugins/jai/web/entry.ts`](../../../plugins/jai/web/entry.ts).
 
-The manifest identifies the plugin as `publisher/name`, declares the package version, compatible API range, kinds, versioned choices, provider account and route claims, things, host names, executable programs, operations, settings, supported platforms, entry, assets and reversible migration requirements. Use the declarations for what your package actually needs. A choice such as `workspace@2` is a versioned interface selection. An operation describes an effect, its default decision and supported overrides. A protected secret setting is never pack-settable. JAI draws a form from the settings, see [What every plugin gets](every-plugin.md#settings). The display publisher is bound by signed catalog verification. A plugin declares exactly one kind. An ID that starts with `jai/` needs JAI's own publisher signature, checked at install, at every start and before each call; only JAI run from source accepts unsigned builds of it. `hosts` and `programs` are shown in the install review, `things` only when an update changes it, and none of the three is enforced; `operations` are checked only for calls made through JAI.
+Declare only what your plugin needs. A plugin declares exactly one kind. An ID that starts with `jai/` needs JAI's own publisher signature, checked at install, at every start and before each call; only JAI run from source accepts unsigned builds of it.
+
+### Manifest fields
+
+All of these are required, except `signIn`. Use `[]` for a list you don't need. An unknown field is refused.
+
+| Field | Value |
+|---|---|
+| `id` | `publisher/name`. Each part has up to 64 small letters, digits, `.` and `-`. The second part must be the same as `name` at the top of the file |
+| `version` | Such as `1.0.0`, the same as `version` at the top of the file |
+| `apiVersion` | The plugin API you need. `^1.0.0`, or `^1.1.0` if you use the setting fields `title`, `help`, `choices`, `default` and `needed`, or `signIn` |
+| `label` | The name people see. Up to 30 letters, digits and single spaces, nothing else |
+| `line` | What it does, with the same limits as `label` |
+| `publisher` | Your name, up to 128 characters. For a Marketplace plugin, the signed catalog must agree |
+| `kinds` | One of `provider`, `organizer`, `context`, `memory`, `router`, `instructions`, `skills` or `logs` |
+| `choices` | The interface you implement, such as `[{ "kind": "logs", "tag": "file@1" }]`. The tags are in [Write a plugin](write-a-plugin.md#what-a-plugin-can-do) |
+| `routes`, `accountPrefix` | For a `provider`: the model routes it serves, and what its account IDs start with. Else `[]` and `null` |
+| `things` | Names of what the plugin works with. Shown when an update changes them |
+| `hosts` | The sites it reaches, such as `api.example.com` or `*.example.com:8443`. Shown before the install |
+| `programs` | The programs it starts, up to 512 characters each. Shown before the install |
+| `operations` | What it asks JAI to do, see [Operation permissions](#operation-permissions). `[]` if it asks for nothing |
+| `settings` | Its form, see [Settings](every-plugin.md#settings) |
+| `signIn` | Its accounts, see [Sign-in](every-plugin.md#sign-in) |
+| `where` | `mac`, or `both` for the Mac and phones |
+| `entry` | The JavaScript file, such as `io.tntfx.jai/entry.mjs` |
+| `assets` | Every other file in `io.tntfx.jai/` that the plugin reads |
+| `migrations` | The older versions whose data this version changes, see [Local execution and recovery](#local-execution-and-recovery) |
+
+JAI does not enforce `hosts`, `programs` and `things`: they tell the person what to expect. `operations` are checked only for calls made through JAI.
+
+### The entry
 
 The ESM entry exports a named `activate` function. Use [`definePlugin`](../../../packages/plugin-api/src/runtime.ts) to declare method input and result validators, optional bounded deadlines and the host methods required by the package. The host validates each message independently. Runtime values are bounded JSON; callbacks, database connections and other native objects remain with their owner. Use the host methods for scoped resources. For a Context adapter, see the [Context wire contract](../../../packages/plugin-api/src/context-wire.ts). For tool discovery, a tool can announce structured `search` and `read` capabilities, and a user must enable each capability for the consumer. A search permission alone does not allow a consumer to read the underlying result.
 

@@ -105,10 +105,7 @@ async function renewed(host) {
 
 export const activate = () => ({
   version: 1,
-  hostMethods: [
-    ...["settings.get", "secrets.get", "secrets.set", "secrets.delete"],
-    ...["signIn.begin", "signIn.finish"],
-  ],
+  hostMethods: "settings.get secrets.get secrets.set signIn.begin signIn.finish".split(" "),
   methods: {
     "account.list": {
       args: yes,
