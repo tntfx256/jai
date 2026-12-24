@@ -293,7 +293,7 @@ function fixture({
       if (setting.kind === "listAccounts") return [];
       if (setting.kind === "saveKey") modelReady = true;
     },
-    settings: async () => ({ values: {}, keys: { tavily: keySaved } }),
+    settings: async () => ({ values: {}, keys: { tavily: keySaved ? "saved" : "missing" } }),
     setting: async (request) => {
       calls.push(["secret", request]);
       keySaved = request.value !== null;

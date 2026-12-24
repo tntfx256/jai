@@ -9,6 +9,7 @@ import test from "node:test";
 import { nodeLauncher } from "@jai/plugin-host/node-launcher";
 import { buildPlugin } from "@jai/plugin-store/archive";
 import { fixture, fixtureFiles, namespace } from "../../../packages/plugin-store/test/fixtures.mjs";
+import { declarationChanges } from "../src/plugin-marketplace.ts";
 import { pluginSecretStore } from "../src/plugin-secret-store.ts";
 import { startReviewedInstalledCore } from "../src/reviewed-installed-core.ts";
 
@@ -237,8 +238,8 @@ test("the form's values reach the plugin on its next call, and stay through a re
   const process = jai.starts("skills");
   await set("token", "form-canary");
   assert.deepEqual(await needs(), { skills: "setting", logs: "key" });
-  await set("team", "blue");
-  await set("region", "us");
+  // Two at once: neither may push the other out.
+  await Promise.all([set("team", "blue"), set("region", "us")]);
   await set("loud", true);
   await set("limit", 2.5);
   assert.deepEqual(await needs(), { skills: null, logs: "key" });
@@ -252,7 +253,7 @@ test("the form's values reach the plugin on its next call, and stay through a re
   assert.deepEqual(await jai.ask("logs", "settings.get", null), { value: empty });
   assert.deepEqual(await host().marketplace.pluginSettings(jai.lineage("skills")), {
     values: saved,
-    keys: { token: true },
+    keys: { token: "saved" },
   });
   for (const [id, value] of [
     ["region", "asia"],
@@ -262,6 +263,18 @@ test("the form's values reach the plugin on its next call, and stay through a re
     ["unknown", "x"],
   ])
     await assert.rejects(set(id, value), undefined, id);
+
+  // A key that can't be read, as after a Keychain reset, leaves the rest of the form and can be removed.
+  const [file] = await jai.keyFiles();
+  const path = join(jai.profile, "plugin-secrets", file);
+  const good = await readFile(path);
+  await writeFile(path, "?".repeat(300_000));
+  assert.deepEqual(await host().marketplace.pluginSettings(jai.lineage("skills")), {
+    values: saved,
+    keys: { token: "unreadable" },
+  });
+  assert.deepEqual(await needs(), { skills: null, logs: "key" });
+  await writeFile(path, good);
 
   await jai.open();
   assert.deepEqual(await jai.ask("skills", "settings.get", null), { value: saved });
@@ -277,4 +290,27 @@ test("the form's values reach the plugin on its next call, and stay through a re
   await set("token", null);
   assert.deepEqual(await needs(), { skills: "key", logs: "key" });
   assert.deepEqual((await jai.ask("skills", "settings.get", null)).value.team, null);
+});
+
+test("an update's review shows a new default, new help and a new ID, and calls only a new setting more access", () => {
+  const share = {
+    id: "share",
+    type: "boolean",
+    packSettable: false,
+    title: "Share usage",
+    help: "Off keeps everything on this Mac.",
+    default: false,
+  };
+  const manifest = (...settings) => ({
+    ...fixture().extensions[namespace],
+    settings,
+  });
+  const changes = (next) => declarationChanges(manifest(share), manifest(...next));
+  assert.deepEqual(changes([share]), []);
+  const [turned] = changes([{ ...share, default: true, help: "Sends your chats." }]);
+  assert.match(turned.before, /default false.*Off keeps everything/);
+  assert.match(turned.after, /default true.*Sends your chats/);
+  assert.equal(turned.widened, false);
+  assert.match(changes([{ ...share, id: "share2" }])[0].after, /\[share2\]/);
+  assert.equal(changes([share, { ...share, id: "token", type: "secret" }])[0].widened, true);
 });

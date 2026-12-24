@@ -182,7 +182,7 @@ export interface MarketplaceIntent {
 }
 export interface PluginSettingsState {
   values: Record<string, SettingValue | null>;
-  keys: Record<string, boolean>;
+  keys: Record<string, "saved" | "missing" | "unreadable">;
 }
 export interface MarketplaceAPI {
   readiness(): Promise<MarketplaceReadiness>;

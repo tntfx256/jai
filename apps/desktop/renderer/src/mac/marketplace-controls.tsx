@@ -3,7 +3,11 @@ import { Package } from "lucide-react";
 import { Badge } from "@jai/ui/components/ui/badge";
 import { Button } from "@jai/ui/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@jai/ui/components/ui/card";
-import type { JaiPluginManifest, PluginKind } from "@jai/plugin-api/marketplace";
+import type {
+  JaiPluginManifest,
+  PluginKind,
+  SettingDeclaration,
+} from "@jai/plugin-api/marketplace";
 
 export function Row({
   title,
@@ -145,6 +149,26 @@ export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, s
   organizer:
     "JAI gives it your calendar, to-dos and mail from the accounts you connected, and Apple Reminders if you use it.",
 };
+/** One declared setting in full: a plugin's title alone can hide what its ID, its default or its choices say. */
+function settingWords({
+  id,
+  type,
+  title,
+  help,
+  choices,
+  needed,
+  packSettable,
+  ...setting
+}: SettingDeclaration) {
+  const facts = [
+    type === "secret" ? "key" : type,
+    needed && "needed",
+    choices && `one of ${choices.map(({ label, value }) => `${label} (${value})`).join(", ")}`,
+    setting.default !== undefined && `default ${setting.default}`,
+    packSettable && "a pack may set it",
+  ].filter(Boolean);
+  return `${title ? `“${title}” (${id})` : id}: ${facts.join("; ")}${help ? `. “${help}”` : ""}`;
+}
 export function Manifest({
   manifest,
   hash,
@@ -205,12 +229,13 @@ export function Manifest({
         <Row
           title="Settings"
           description={
-            manifest.settings
-              .map(
-                ({ id, title, type, needed }) =>
-                  `${title ?? id} (${type === "secret" ? "key" : type}${needed ? ", needed" : ""})`,
-              )
-              .join(", ") || "None"
+            manifest.settings.length
+              ? manifest.settings.map((setting) => (
+                  <span key={setting.id} className="mt-1 block first:mt-0" data-setting>
+                    {settingWords(setting)}
+                  </span>
+                ))
+              : "None"
           }
         />
         <Row

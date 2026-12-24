@@ -142,6 +142,7 @@ export class PluginMarketplace {
   #catalogMetadata?: Omit<OfflineMarketplaceProof, "publisherProof">;
   #catalogTrustRevision?: string;
   #generation = 0;
+  #settingTail: Promise<void> = Promise.resolve();
   #preparingRenderer: string | undefined;
   #preparation: AbortController | undefined;
   #pending?: {
@@ -729,14 +730,25 @@ export class PluginMarketplace {
   /** The form's values and which keys are saved. A key itself never leaves the host. */
   async pluginSettings(lineage: string) {
     const { binding, manifest } = this.#configurable(lineage);
-    const keys: Record<string, boolean> = {};
+    const keys: Record<string, "saved" | "missing" | "unreadable"> = {};
     for (const { id, type } of manifest.settings)
-      if (type === "secret") keys[id] = Boolean(await this.#options.hasKey?.(binding, id));
+      if (type === "secret")
+        // One that can't be read is still shown, so the person can replace or remove it.
+        keys[id] = await Promise.resolve(this.#options.hasKey?.(binding, id)).then(
+          (saved) => (saved ? "saved" : "missing"),
+          () => "unreadable",
+        );
     const { values } = this.#options.runtime.settingsSnapshot();
     return { values: savedSettings(manifest, lineage, values), keys };
   }
   /** Saves one value that is not a key. Null goes back to the default. */
-  async changePluginSetting(lineage: string, id: string, value: SettingValue | null) {
+  changePluginSetting(lineage: string, id: string, value: SettingValue | null): Promise<void> {
+    // One after the other: each reads the revision that the one before it left.
+    const change = this.#settingTail.then(() => this.#changeSetting(lineage, id, value));
+    this.#settingTail = change.catch(() => {});
+    return change;
+  }
+  async #changeSetting(lineage: string, id: string, value: SettingValue | null) {
     this.#configurable(lineage);
     const settings = await this.#options.runtime.settings();
     const key = `plugin:${lineage}:${id}`;
@@ -1261,12 +1273,17 @@ function settingLabel(value: unknown, lineages: readonly PluginLineage[]): strin
     : String(value);
 }
 
+/** Everything a setting declares: a new default counts for everyone who never touched it, and a new help text can change its meaning. */
 const settingLine = (item: SettingDeclaration) =>
-  `${item.title ?? item.id} (${[
+  `${item.title ? `${item.title} [${item.id}]` : item.id} (${[
     item.type === "secret" ? "key" : item.type,
     ...(item.needed ? ["needed"] : []),
-    ...(item.choices ? [item.choices.map((choice) => choice.label).join(" / ")] : []),
+    ...(item.choices
+      ? [item.choices.map((choice) => `${choice.label} [${choice.value}]`).join(" / ")]
+      : []),
+    ...(item.default === undefined ? [] : [`default ${item.default}`]),
     ...(item.packSettable ? ["pack settable"] : []),
+    ...(item.help ? [`help: ${item.help}`] : []),
   ].join(", ")})`;
 export function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
   if (!before || !after) return [];
@@ -1310,7 +1327,13 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
     ...compare("Network hosts", before.hosts, after.hosts),
     ...compare("Programs", before.programs, after.programs),
     ...compare("Data and capabilities", before.things, after.things),
-    ...compare("Settings", before.settings.map(settingLine), after.settings.map(settingLine)),
+    ...compare(
+      "Settings",
+      before.settings.map(settingLine),
+      after.settings.map(settingLine),
+      // New words or a new default are worth reading, and are no more access.
+      after.settings.some(({ id }) => !before.settings.some((old) => old.id === id)),
+    ),
     ...compare(
       "Choices",
       before.choices.map((item) => `${item.kind}: ${item.tag}`),

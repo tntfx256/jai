@@ -75,7 +75,9 @@ const token = await host.call("secrets.get", { key: "token" });
 
 - A change counts from your next call. JAI does not restart the plugin.
 - A needed setting can still be empty when JAI calls you. Answer without it, or throw.
-- The values stay through restarts and updates. **Delete Data** removes them.
+- The values stay through restarts, updates and **Go Back**. **Delete Data** removes them.
+- JAI writes above the form that the words in it are your plugin's, and shows every setting with its help before the install and again when an update changes it.
+- Titles, help and labels are plain text on one line. JAI refuses hidden characters and double spaces.
 - The key of a model plugin is not in the form. It is under **Connect**, with the account.
 
 ## Keys

@@ -6,18 +6,28 @@ import { Switch } from "@jai/ui/components/ui/switch";
 import { Action } from "./marketplace-controls";
 import type { InstalledPlugin, MarketplaceAPI, PluginSettingsState } from "./marketplace-types";
 
+/** The words of a form are the plugin's, and must not pass for JAI's. */
+export function WrittenBy({ plugin }: { plugin: InstalledPlugin }) {
+  if (plugin.official) return null;
+  return (
+    <p className="text-xs text-muted-foreground">
+      Written by the plugin {plugin.id}, not by JAI. What you type here goes to this plugin.
+    </p>
+  );
+}
+
 type Save = (value: SettingValue | null) => Promise<void>;
 
 function Setting({
   setting,
   value,
-  saved,
+  stored,
   save,
 }: {
   setting: SettingDeclaration;
   value: SettingValue | null;
-  /** Whether a key is saved. JAI never shows the key itself. */
-  saved: boolean;
+  /** What JAI knows of a key. It never shows the key itself. */
+  stored: PluginSettingsState["keys"][string];
   save: Save;
 }) {
   const id = React.useId();
@@ -26,8 +36,10 @@ function Setting({
   const [busy, setBusy] = React.useState(false);
   const [status, setStatus] = React.useState<{ text: string; failed?: boolean }>();
   const secret = setting.type === "secret";
+  const saved = stored === "saved";
+  const unreadable = secret && stored === "unreadable";
   const title = setting.title ?? setting.id;
-  const missing = setting.needed && (secret ? !saved : value === null);
+  const missing = setting.needed && (secret ? stored === "missing" : value === null);
   const text = draft ?? (secret ? "" : shown);
   const change = async (next: SettingValue | null, done: string) => {
     if (busy) return;
@@ -41,6 +53,10 @@ function Setting({
       setStatus({ text: "Couldn’t save it. Try again.", failed: true });
     } finally {
       setBusy(false);
+      // The button that was pressed can be gone or off now. The keyboard goes back to the field.
+      setTimeout(() => {
+        if (document.activeElement === document.body) document.getElementById(id)?.focus();
+      });
     }
   };
   const submit = (event: React.FormEvent) => {
@@ -59,12 +75,14 @@ function Setting({
       void change(typed ? number : null, "Saved");
     } else void change(typed || null, "Saved");
   };
-  const described = [setting.help && `${id}-help`, status && `${id}-status`]
+  const mark = missing ? "Needed" : unreadable ? "Can’t be read" : secret && saved ? "Saved" : null;
+  const described = [mark && `${id}-mark`, setting.help && `${id}-help`, status && `${id}-status`]
     .filter(Boolean)
     .join(" ");
   const field = {
     id,
-    disabled: busy,
+    // Not disabled while it saves, which would take the keyboard away.
+    "aria-busy": busy || undefined,
     "aria-describedby": described || undefined,
     "aria-invalid": status?.failed || undefined,
   };
@@ -73,8 +91,10 @@ function Setting({
       <label htmlFor={id} className="text-sm font-medium break-words">
         {title}
       </label>
-      {(missing || (secret && saved)) && (
-        <span className="ml-2 text-xs text-muted-foreground">{missing ? "Needed" : "Saved"}</span>
+      {mark && (
+        <span id={`${id}-mark`} className="ml-2 text-xs text-muted-foreground">
+          {mark}
+        </span>
       )}
       {setting.help && (
         <p id={`${id}-help`} className="text-[13px] break-words text-muted-foreground">
@@ -143,19 +163,25 @@ function Setting({
           autoComplete="off"
           spellCheck={false}
           dir="auto"
-          placeholder={secret ? (saved ? "Paste a new key" : "Paste a key") : undefined}
+          placeholder={
+            secret ? (stored === "missing" ? "Paste a key" : "Paste a new key") : undefined
+          }
+          readOnly={busy}
           value={text}
           onChange={(event) => setDraft(event.target.value)}
         />
         <Action submit disabled={busy || (secret ? !text.trim() : text.trim() === shown)}>
           {secret ? "Save Key" : "Save"}
         </Action>
-        {secret && saved && (
+        {secret && stored !== "missing" && (
           <Action disabled={busy} onClick={() => void change(null, "Key removed")}>
             Remove Key
           </Action>
         )}
       </div>
+      {unreadable && (
+        <p className="text-xs">JAI can’t read the saved key. Paste it again, or remove it.</p>
+      )}
       {note}
     </form>
   );
@@ -194,6 +220,7 @@ export function PluginSettings({
   return (
     <section aria-label="Settings">
       <h3 className="text-sm font-semibold">Settings</h3>
+      <WrittenBy plugin={plugin} />
       {failed && (
         <div role="alert" className="flex items-center justify-between gap-2 py-1 text-sm">
           Couldn’t read the settings.
@@ -207,7 +234,7 @@ export function PluginSettings({
               key={setting.id}
               setting={setting}
               value={state.values[setting.id] ?? null}
-              saved={state.keys[setting.id] === true}
+              stored={state.keys[setting.id] ?? "missing"}
               save={async (value) => {
                 await api.setting({ lineage, id: setting.id, value });
                 await read();
