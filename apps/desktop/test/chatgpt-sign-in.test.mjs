@@ -553,6 +553,30 @@ test("a first sign-in stopped before any write leaves no account and, after the 
   assert.equal((await jai.list()).length, 1);
 });
 
+test("signing in again, stopped before any write, keeps the account and its pass", async (t) => {
+  const jai = await setup(t);
+  await jai.signIn();
+  const hold = await jai.slowStore();
+  const [before] = await jai.list();
+  let stops = 0;
+  for (let write = 1; ; write++) {
+    const held = hold(write);
+    const signingIn = jai.signIn(before.id);
+    const at = await Promise.race([held.arrived.then(() => "held"), signingIn.then(() => "done")]);
+    if (at === "done") break;
+    jai.host().cancelSignIn();
+    assert.deepEqual(await signingIn, { signedIn: false });
+    held.release();
+    stops++;
+    assert.deepEqual(await jai.list(), [before], `write ${write}`);
+    assert.equal(typeof (await jai.token()), "string", `write ${write}`);
+    assert.equal(await jai.needs(), null, `write ${write}`);
+  }
+  // Two parts and the pointer at least.
+  assert.ok(stops >= 3, `${stops} stops`);
+  assert.deepEqual(await jai.list(), [before]);
+});
+
 test("a clean-up stopped before any write is finished by a later call", async (t) => {
   const jai = await setup(t);
   const hold = await jai.slowStore();

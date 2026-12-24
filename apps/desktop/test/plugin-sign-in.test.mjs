@@ -284,24 +284,28 @@ test("the time also runs while the question is open, and its end is no cancel", 
   assert.deepEqual(jai.opened, []);
 });
 
-test("a plugin that begins several sign-ins at once keeps no listener and opens one page", async (t) => {
-  const jai = await setup(t, "plain");
-  await jai.setting("misuse", "begins");
-  await jai.signIn();
-  for (const redirect of JSON.parse(await readFile(join(jai.folder(), "begun.json"), "utf8")))
-    await closed(redirect);
-  await jai.setting("misuse", "tabs");
-  jai.browse(async (url) => {
-    const { redirect, state } = Object.fromEntries(new URL(url).searchParams);
-    // An answer ends the first visit, so it waits until the second one has been refused.
-    while (!existsSync(join(jai.folder(), "second.txt")))
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    return fetch(`${redirect}?state=${state}`);
-  });
-  await jai.signIn();
-  assert.equal(await readFile(join(jai.folder(), "second.txt"), "utf8"), "BUSY");
-  assert.equal(jai.opened.length, 1);
-});
+test(
+  "a plugin that begins several sign-ins at once keeps no listener and opens one page",
+  { timeout: 60_000 },
+  async (t) => {
+    const jai = await setup(t, "plain");
+    await jai.setting("misuse", "begins");
+    await jai.signIn();
+    for (const redirect of JSON.parse(await readFile(join(jai.folder(), "begun.json"), "utf8")))
+      await closed(redirect);
+    await jai.setting("misuse", "tabs");
+    jai.browse(async (url) => {
+      const { redirect, state } = Object.fromEntries(new URL(url).searchParams);
+      // An answer ends the first visit, so it waits until the second one has been refused.
+      while (!existsSync(join(jai.folder(), "second.txt")))
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      return fetch(`${redirect}?state=${state}`);
+    });
+    await jai.signIn();
+    assert.equal(await readFile(join(jai.folder(), "second.txt"), "utf8"), "BUSY");
+    assert.equal(jai.opened.length, 1);
+  },
+);
 
 test("a renewal that ends after the sign-out does not bring the keys back, and a new sign-in does", async (t) => {
   const jai = await setup(t, "plain");
