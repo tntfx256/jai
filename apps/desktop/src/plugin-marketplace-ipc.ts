@@ -65,6 +65,7 @@ export function registerMarketplaceIpc(options: {
     contextReady: boolean;
     requiredReady: boolean;
     settingsRevision: string;
+    inUse: string[];
   }>;
   modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
   discoverySettings?(lineage: string, hash: string): DiscoverySettings;

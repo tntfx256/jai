@@ -48,17 +48,29 @@ const manifest = (id) => ({
     "jai/chatgpt": "ChatGPT",
     "jai/context": "Context",
     "jai/web": "Web",
+    "jai/memory": "Memory",
+    "jai/skills": "Skills",
   }[id],
   line: "Fixture manifest",
   publisher: "JAI",
   kinds: [
-    id === "jai/openrouter" || id === "jai/chatgpt"
-      ? "provider"
-      : id === "jai/context"
-        ? "context"
-        : "tool",
+    {
+      "jai/openrouter": "provider",
+      "jai/chatgpt": "provider",
+      "jai/context": "context",
+      "jai/memory": "memory",
+      "jai/skills": "skills",
+    }[id] ?? "tool",
   ],
-  choices: id === "jai/context" ? [{ kind: "context", tag: "context@1" }] : [],
+  choices:
+    {
+      "jai/context": [{ kind: "context", tag: "context@1" }],
+      "jai/memory": [
+        { kind: "memory", tag: "learned@1" },
+        { kind: "memory", tag: "learned@4" },
+      ],
+      "jai/skills": [{ kind: "skills", tag: "workspace@2" }],
+    }[id] ?? [],
   routes: [],
   operations: [{ id: "native.test", effect: "read", default: "ask", overrides: {} }],
   hosts: ["fixture.example"],
@@ -134,6 +146,7 @@ function fixture({
     retained = [];
   let contextReady = initial.includes("jai/context"),
     modelReady = connected;
+  const inUse = [];
   const calls = [],
     catalog = [
       entry("jai/openrouter"),
@@ -147,6 +160,7 @@ function fixture({
       contextReady,
       requiredReady: modelReady && contextReady,
       settingsRevision: "settings-1",
+      inUse,
     }),
     list: async () => ({
       revision: 1,
@@ -283,7 +297,8 @@ function fixture({
     },
     choice: async (request) => {
       calls.push(["choice", request]);
-      contextReady = true;
+      inUse.push(request.lineage);
+      contextReady ||= request.kind === "context";
     },
   };
   return { api, calls };
@@ -377,6 +392,56 @@ for (const [status, connected, says] of [
     );
   });
 
+test("Memory and Skills say what they are, install from the guide, and work only once used", async (t) => {
+  const f = fixture();
+  f.api.refresh = async () => ({
+    catalog: [entry("jai/memory"), entry("jai/skills")],
+    indexError: null,
+    updates: [],
+  });
+  const view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.match(socket("memory").textContent, /What to know\..*We use pnpm, not npm/);
+  assert.match(socket("skills").textContent, /How to do a job\..*How we write release notes/);
+  assert.match(socket("memory").textContent, /Memory.*Install/);
+  assert.match(socket("skills").textContent, /Skills.*Install/);
+  assert.deepEqual(filled(), []);
+});
+
+test("an installed Memory is put to use from the guide, on its newest version", async (t) => {
+  const f = fixture({ initial: ["jai/memory", "jai/skills"] }),
+    view = await dom.mount(h(Harness, { api: f.api }));
+  t.after(() => view.unmount());
+  await dom.settle();
+  assert.match(socket("memory").textContent, /Installed, not in use/);
+  await press("Use Memory");
+  await dom.settle();
+  assert.deepEqual(
+    f.calls.filter((call) => call[0] === "choice"),
+    [
+      [
+        "choice",
+        {
+          lineage: "lineage-jai/memory",
+          kind: "memory",
+          tag: "learned@4",
+          revision: "settings-1",
+        },
+      ],
+    ],
+  );
+  assert.match(socket("memory").textContent, /Ready.*On/);
+  assert.match(socket("skills").textContent, /Installed, not in use/);
+  f.api.choice = async () => {
+    throw new Error("refused");
+  };
+  await press("Use Skills");
+  await dom.settle();
+  assert.match(socket("skills").textContent, /Couldn’t turn on Skills\. Try again\./);
+  assert.doesNotMatch(socket("memory").textContent, /Couldn’t/);
+});
+
 test("an installed tool fills its socket", async (t) => {
   const f = fixture({ initial: ["jai/web"] }),
     view = await dom.mount(h(Harness, { api: f.api }));
@@ -463,7 +528,7 @@ test("first launch reviews exact catalogue pin, cancels safely, connects provide
   assert.ok(doc.body.textContent.includes("Your JAI is built"));
   assert.match(socket("context").textContent, /Ready.*Context.*On/);
   assert.deepEqual(filled(), ["model", "context"]);
-  assert.match(socket("tools").textContent, /None yet\. JAI runs without them\./);
+  assert.match(socket("tools").textContent, /None yet\./);
   assert.equal(button("Start").disabled, false);
   await dom.settle(200);
   // The Install button that opened the review is gone: focus is not left on the page's body.

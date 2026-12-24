@@ -1,5 +1,11 @@
 # Memory, skills and instructions
 
+| Part         | What it is                                         | Who writes it                           | Example                         |
+| ------------ | -------------------------------------------------- | --------------------------------------- | ------------------------------- |
+| Memory       | Facts JAI finds again when they matter             | JAI, from what you tell it              | "We use pnpm, not npm"          |
+| Skills       | The steps for one kind of job, in a file           | You, or JAI writes it and you save it   | "How we write release notes"    |
+| Instructions | Rules that go with every message                   | You                                     | "Answer in short sentences"     |
+
 Where you change these depends on your version:
 
 - **Empty-slate app:** **JAI** menu, **Plugins…**, then **Manage** on the plugin. Choose **Use** to select it. **Search and read sources**, below, is here.
@@ -20,7 +26,7 @@ With the JAI style, `~/.agents/AGENTS.md` comes first, then each folder's `AGENT
 
 ## Memory
 
-Memory stores what JAI learned. In the development version, **Learn from work** and **Use lessons** are off by default: in JAI's own test, lessons did not raise scores and added cost.
+Memory keeps facts, preferences and decisions you tell JAI. JAI saves them during a chat, and finds them again when they matter. In the development version, **Learn from work** and **Use lessons** are off by default: in JAI's own test, lessons did not raise scores and added cost.
 
 **Search and read sources** lets you pick which tools Memory can use. Each needs your approval. An enabled search tool receives the search query.
 

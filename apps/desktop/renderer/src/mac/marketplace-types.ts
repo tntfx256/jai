@@ -13,6 +13,8 @@ export interface MarketplaceReadiness {
   contextReady: boolean;
   requiredReady: boolean;
   settingsRevision?: string;
+  /** The lineages of the plugins that are chosen for something. */
+  inUse?: string[];
 }
 /** A catalogue row as the host returns it. `official` is the host's decision, never read from a name or an ID here. */
 export type ListedEntry = CatalogEntry & { official: boolean };
@@ -211,7 +213,7 @@ export interface MarketplaceAPI {
 }
 
 // Friendly labels for the official launch catalogue. These never determine identity, trust or install authorization.
-type CatalogGroup = "provider" | "context" | "tool" | "pack" | "plugin";
+type CatalogGroup = "provider" | "context" | "tool" | "memory" | "skills" | "pack" | "plugin";
 const known: Record<string, [string, string, CatalogGroup]> = {
   "jai/chatgpt": ["ChatGPT", "Use your ChatGPT plan", "provider"],
   "jai/openrouter": ["OpenRouter", "Many models with one key", "provider"],
@@ -221,7 +223,7 @@ const known: Record<string, [string, string, CatalogGroup]> = {
   "jai/context": ["Context", "Keeps long work small enough for the model", "context"],
   "jai/starter-pack": ["Starter Pack", "The basics · includes Context", "pack"],
   "jai/pro-pack": ["Pro Pack", "Files, browser and more · includes Context", "pack"],
-  "jai/memory": ["Memory", "Remembers what JAI learns", "plugin"],
+  "jai/memory": ["Memory", "Saves facts from your work and finds them again", "memory"],
   "jai/web": ["Tavily", "Search and read web pages", "tool"],
   "jai/files": ["Files", "Read, edit and search files", "tool"],
   "jai/images": ["Images", "Read images", "tool"],
@@ -230,7 +232,7 @@ const known: Record<string, [string, string, CatalogGroup]> = {
   "jai/planner": ["Planner", "Mail, calendar and to-dos", "plugin"],
   "jai/instructions": ["Instructions", "Read workspace rules", "plugin"],
   "jai/logger": ["Logger", "Write reply logs", "plugin"],
-  "jai/skills": ["Skills", "Read skill files", "plugin"],
+  "jai/skills": ["Skills", "Finds the right skill file and follows it", "skills"],
   "jai/router": ["Router", "Select a model", "plugin"],
 };
 export function catalogLabel(entry: CatalogEntry) {

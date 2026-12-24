@@ -212,11 +212,16 @@ export async function startInstalledDesktop(options: Options) {
         host.transport.hasProviders() &&
         (await host.transport.routes({ includeKeys: true })).length > 0;
       const contextReady = Boolean(host.engine.contextStatus().system);
+      const settings = await host.runtime.settings();
       return {
         modelsConnected,
         contextReady,
         requiredReady: modelsConnected && contextReady,
-        settingsRevision: (await host.runtime.settings()).revision,
+        settingsRevision: settings.revision,
+        // A choice is saved as `lineage:tag`. A plugin with none of its choices saved is installed and does nothing.
+        inUse: Object.entries(settings.values).flatMap(([key, value]) =>
+          key.startsWith("choice:") && typeof value === "string" ? [value.split(":")[0]!] : [],
+        ),
       };
     },
     lineageForProvider(provider: string) {

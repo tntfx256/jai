@@ -10,8 +10,8 @@ In the empty-slate version of JAI, abilities come from plugins that you install.
 | OpenRouter, OrcaRouter | Use your own API key |
 | Context | Keeps long chats within the model's limit. Required to chat |
 | Instructions | Reads instruction files from your folders |
-| Memory | Learned memories and lessons |
-| Skills | Reusable step-by-step guides |
+| Memory | Saves facts you tell JAI and finds them again |
+| Skills | Follows files with the steps for a job |
 | Files | Reads, edits and searches files |
 | Images | Looks at pictures |
 | Bash | Runs commands on your Mac |
@@ -23,7 +23,7 @@ In the empty-slate version of JAI, abilities come from plugins that you install.
 
 Claude and Antigravity adapters are not in the public catalog. See [providers](providers.md).
 
-A pack selects its plugins for you. After installing a single plugin, choose **Manage**, then **Use**. Until then JAI does not use it.
+A pack selects its plugins for you. Models and tools work once they are installed and connected. For any other single plugin, choose **Manage**, then **Use**. Until then JAI does not use it.
 
 ## By JAI and Unverified publisher
 
