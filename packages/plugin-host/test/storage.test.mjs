@@ -256,8 +256,7 @@ test("a plugin's own keys need no chat and no permission; any other plugin and a
 });
 
 test("a key an older JAI kept elsewhere is moved once, and a stop at any point loses nothing", async () => {
-  const from = "jai.plugin." + "0".repeat(64);
-  const keys = [{ owner: original, name: "api-key", from }];
+  const keys = oldKeys;
   // Every step of the store fails once, in turn, as if JAI stopped there. The next start finishes the move.
   for (let stopAt = 1; ; stopAt++) {
     const db = new DatabaseSync(":memory:");
@@ -284,30 +283,70 @@ test("a key an older JAI kept elsewhere is moved once, and a stop at any point l
     assert.equal(backend.values.size, 1);
     db.close();
     if (finished) {
-      assert.equal(stopAt, 6);
+      assert.equal(stopAt, 5);
       break;
     }
   }
 });
 
-test("a key typed after a failed move wins, and Delete Data finds the old one too", async () => {
-  const from = "jai.plugin." + "0".repeat(64);
-  const keys = [{ owner: original, name: "api-key", from }];
-  const locked = { ...secure(), get: async () => Promise.reject(new Error("locked")) };
-  const backend = secure();
-  const db = new DatabaseSync(":memory:");
-  backend.values.set(from, "old key");
-  await fixture(db, locked).storage.moveKeys(keys);
-  const { storage } = fixture(db, backend);
-  await storage.setKey(original, "api-key", "new key", () => {});
-  await storage.moveKeys(keys);
-  assert.deepEqual([...backend.values.values()], ["new key"]);
+const from = "jai.plugin." + "0".repeat(64);
+const oldKeys = [{ owner: original, name: "api-key", from }];
+/** The store refuses these steps, as a locked Keychain or a full disk does. */
+const refusing = (backend, ...steps) => ({
+  ...backend,
+  ...Object.fromEntries(
+    steps.map((name) => [
+      name,
+      async (key, ...rest) => {
+        if (key === from) throw new Error("old key: refused");
+        return backend[name](key, ...rest);
+      },
+    ]),
+  ),
+});
 
-  const other = new DatabaseSync(":memory:");
+test("a key typed or removed after a move that failed is not undone by the next start", async () => {
+  // The old key can't be read, or it is copied and can't be deleted. Then the person changes the key, in the same session.
+  for (const step of ["get", "delete"])
+    for (const typed of ["new key", null]) {
+      const db = new DatabaseSync(":memory:");
+      const backend = secure();
+      backend.values.set(from, "old key");
+      const first = fixture(db, refusing(backend, step)).storage;
+      await first.moveKeys(oldKeys);
+      await first.setKey(original, "api-key", "new key", () => {});
+      if (!typed) await first.setKey(original, "api-key", null, () => {});
+      const { storage } = fixture(db, backend);
+      await storage.moveKeys(oldKeys);
+      const label = `${step}, ${typed}`;
+      assert.equal(await storage.key(original, "api-key", () => {}), typed, label);
+      assert.deepEqual([...backend.values.values()], typed ? [typed] : [], label);
+      db.close();
+    }
+});
+
+test("a copy that reads back wrong is dropped, and the good key stays until a copy is right", async () => {
+  const db = new DatabaseSync(":memory:");
+  const backend = secure();
   backend.values.set(from, "old key");
-  await fixture(other, locked).storage.moveKeys(keys);
-  await fixture(other, backend).storage.deleteLineage(original.id, original.principal);
-  assert.equal(backend.values.has(from), false);
+  const garbling = { ...backend, set: (key, _value, check) => backend.set(key, "garbled", check) };
+  await fixture(db, garbling).storage.moveKeys(oldKeys);
+  assert.deepEqual([...backend.values.values()], ["old key"]);
+  const { storage } = fixture(db, backend);
+  await storage.moveKeys(oldKeys);
+  assert.equal(await storage.key(original, "api-key", () => {}), "old key");
+  assert.equal(backend.values.size, 1);
   db.close();
-  other.close();
+});
+
+test("Delete Data finds an old key that could not be moved, or not be deleted after its move", async () => {
+  for (const step of ["get", "delete"]) {
+    const db = new DatabaseSync(":memory:");
+    const backend = secure();
+    backend.values.set(from, "old key");
+    await fixture(db, refusing(backend, step)).storage.moveKeys(oldKeys);
+    await fixture(db, backend).storage.deleteLineage(original.id, original.principal);
+    assert.equal(backend.values.size, 0, step);
+    db.close();
+  }
 });

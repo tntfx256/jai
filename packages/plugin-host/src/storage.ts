@@ -67,6 +67,8 @@ export class PluginStorage {
   readonly #secrets?: PluginSecretStore;
   // Serializing protected-store operations also orders deletion and prevents concurrent set/delete bookkeeping races.
   #secretTail: Promise<unknown> = Promise.resolve();
+  /** Keys whose move has not worked yet: the plugin's address, and the old one. */
+  readonly #unmoved = new Map<string, string>();
   constructor(db: DatabaseSync, policy: StoragePolicy, secrets?: PluginSecretStore) {
     this.#db = db;
     this.#policy = policy;
@@ -263,9 +265,12 @@ export class PluginStorage {
       const reads = operation === "get";
       // Register before sending a write to the secure backend. If the reply is interrupted, a later host purge can still find it.
       if (typeof operation === "object") this.#register(binding, chat, key);
+      // What the person or the plugin writes now replaces a key that could not be moved, which must not come back.
+      const old = reads ? undefined : this.#unmoved.get(key);
       let began = false;
       const boundary = () => {
         check();
+        if (old) this.#settle(old);
         began = true;
       };
       try {
@@ -285,6 +290,10 @@ export class PluginStorage {
         if (typeof operation === "object") await backend.set(key, operation.set, boundary);
         else await backend.delete(key, boundary);
         if (!began) throw unavailable();
+        if (old) {
+          this.#unmoved.delete(key);
+          await this.#dropOld(old).catch(() => {});
+        }
         // Loss of authority during a started mutation can leave an effect; never replay or claim success.
         check();
         if (operation === "delete") this.#forget(key);
@@ -308,30 +317,49 @@ export class PluginStorage {
   /**
    * Moves keys an older JAI kept at an address of its own to the plugin's: copied, read back, and only then deleted there. Every
    * other key operation waits for it. One that fails stays where it is, Delete Data still finds it, and the next start tries again.
+   * `plugin_moved_keys` holds the old addresses that are settled: copied, or replaced or removed by the person before that worked.
+   * So a key that is still at an address without a row was never touched since, and is the one to use.
    */
   moveKeys(keys: readonly { owner: Owner; name: string; from: string }[]): Promise<void> {
+    for (const { owner, name, from } of keys)
+      if (!this.#settled(from)) this.#unmoved.set(this.#secureKey(owner, "", name), from);
     return this.#serial(async () => {
       const backend = this.#secrets;
       if (!backend) return;
+      const nothing = () => {};
       for (const { owner, name, from } of keys) {
-        if (this.#db.prepare("SELECT 1 FROM plugin_moved_keys WHERE key=?").get(from)) continue;
-        this.#register(owner, "", from);
+        const to = this.#secureKey(owner, "", name);
         try {
-          const nothing = () => {};
-          const old = await backend.get(from, nothing);
-          const to = this.#secureKey(owner, "", name);
-          // A key typed after a move that failed is the newer one.
-          if (old !== null && (await backend.get(to, nothing)) === null) {
-            this.#register(owner, "", to);
-            await backend.set(to, old, nothing);
-            if ((await backend.get(to, nothing)) !== old) continue;
+          if (!this.#settled(from)) {
+            this.#register(owner, "", from);
+            const old = await backend.get(from, nothing);
+            if (old !== null) {
+              this.#register(owner, "", to);
+              await backend.set(to, old, nothing);
+              if ((await backend.get(to, nothing)) !== old) {
+                await backend.delete(to, nothing);
+                continue;
+              }
+            }
+            this.#settle(from);
+            this.#unmoved.delete(to);
           }
-          await backend.delete(from, nothing);
-          this.#forget(from);
-          this.#db.prepare("INSERT OR IGNORE INTO plugin_moved_keys VALUES (?)").run(from);
+          await this.#dropOld(from);
         } catch {} // The error can hold the key.
       }
     });
+  }
+  #settled(from: string): boolean {
+    return Boolean(this.#db.prepare("SELECT 1 FROM plugin_moved_keys WHERE key=?").get(from));
+  }
+  #settle(from: string): void {
+    this.#db.prepare("INSERT OR IGNORE INTO plugin_moved_keys VALUES (?)").run(from);
+  }
+  /** Deletes a settled old address, which stays registered until that worked. */
+  async #dropOld(from: string): Promise<void> {
+    if (!this.#db.prepare("SELECT 1 FROM plugin_protected_keys WHERE key=?").get(from)) return;
+    await this.#secrets!.delete(from, () => {});
+    this.#forget(from);
   }
 
   /** Host calls this after closing chat admission. Owner-scoped values and protected entries are removed across all plugins. */

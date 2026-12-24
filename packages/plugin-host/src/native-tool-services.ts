@@ -70,7 +70,7 @@ export interface NativeToolHost {
   workspaceRoot: string;
   /** Host's current, authoritative path grant. Required even for a relative path. */
   allowPath(request: PathRequest): boolean | Promise<boolean>;
-  /** Host-owned Tavily key; never sent to the plugin. */
+  /** The plugin's Tavily key, which JAI adds to each request itself. */
   tavilyKey?(): string | undefined | Promise<string | undefined>;
   fetch?: typeof fetch;
   /** Exact user-approved discovery scope; the trusted revision changes on every access/key change or restoration. */

@@ -4,7 +4,7 @@ These work the same for every kind of plugin. What a kind adds is on [Write a pl
 
 ## Calls to JAI
 
-JAI calls your methods with `run(args, context)`. `context.host.call(name, args)` calls JAI back. Name each call you use in `hostMethods`, or it is refused:
+JAI calls your methods with `run(args, context)`. `context.host.call(name, args)` calls JAI back. Name each call you use in `hostMethods`, or JAI answers `INVALID_ARGUMENT`:
 
 ```js
 export const activate = () => ({
@@ -42,13 +42,14 @@ export const activate = () => ({
 
 A failed call throws an error with a `code`:
 
-| `code`                   | Meaning                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `INVALID_ARGUMENT`       | A wrong name, or a value that is too long                                           |
-| `CANCELLED`              | The call it belongs to has ended                                                    |
-| `PERMISSION_DENIED`      | The call is not one of yours, or the plugin was turned off, changed or withdrawn    |
-| `CAPABILITY_UNAVAILABLE` | Secure storage can't be used now                                                    |
-| `OUTCOME_UNKNOWN`        | JAI can't say whether the key was saved or deleted. Read it before you try it again |
+| `code`                   | Meaning                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `INVALID_ARGUMENT`       | A call that is not in `hostMethods`, a wrong name, or a value that is too long                                           |
+| `CANCELLED`              | You called after `run` had finished or JAI had stopped it                                                                |
+| `PERMISSION_DENIED`      | The plugin has no such call, or it was turned off, changed or withdrawn                                                  |
+| `CAPABILITY_UNAVAILABLE` | Secure storage can't be used now                                                                                         |
+| `OUTCOME_UNKNOWN`        | The call was cut off before JAI's answer came, so a key may or may not be saved or deleted. Read it before you try again |
+| `BUSY`                   | More than 64 calls are open at once                                                                                      |
 
 ## Files
 
