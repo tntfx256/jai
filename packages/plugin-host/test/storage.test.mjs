@@ -325,6 +325,40 @@ test("a key typed or removed after a move that failed is not undone by the next 
     }
 });
 
+test("a new key that could not be saved after a move that failed leaves the old one", async () => {
+  // The store asks first, as the real one does, and stops before, or right after, it has written.
+  for (const written of [false, true]) {
+    const db = new DatabaseSync(":memory:");
+    const backend = secure();
+    backend.values.set(from, "old key");
+    const failing = {
+      ...refusing(backend, "get"),
+      set: async (key, value, check) => {
+        check();
+        if (written) backend.values.set(key, value);
+        throw new Error("no encryption");
+      },
+    };
+    const first = fixture(db, failing).storage;
+    await first.moveKeys(oldKeys);
+    await assert.rejects(
+      first.setKey(original, "api-key", "new key", () => {}),
+      { code: "OUTCOME_UNKNOWN" },
+    );
+    const { storage } = fixture(db, backend);
+    await storage.moveKeys(oldKeys);
+    const kept = written ? "new key" : "old key";
+    assert.equal(await storage.key(original, "api-key", () => {}), kept);
+    assert.deepEqual([...backend.values.values()], [kept]);
+    // Removed later, it stays removed.
+    await storage.setKey(original, "api-key", null, () => {});
+    const next = fixture(db, backend).storage;
+    await next.moveKeys(oldKeys);
+    assert.equal(await next.key(original, "api-key", () => {}), null);
+    db.close();
+  }
+});
+
 test("a copy that reads back wrong is dropped, and the good key stays until a copy is right", async () => {
   const db = new DatabaseSync(":memory:");
   const backend = secure();

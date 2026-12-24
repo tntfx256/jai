@@ -83,7 +83,7 @@ export class PluginStorage {
       );
       CREATE TABLE IF NOT EXISTS plugin_deleted_chats (chat TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS plugin_deleted_lineages (plugin TEXT NOT NULL, principal TEXT NOT NULL, PRIMARY KEY(plugin, principal));
-      CREATE TABLE IF NOT EXISTS plugin_moved_keys (key TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS plugin_moved_keys (key TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(state IN ('replacing','settled')));
     `);
   }
   #check(
@@ -270,7 +270,9 @@ export class PluginStorage {
       let began = false;
       const boundary = () => {
         check();
-        if (old) this.#settle(old);
+        // A removal settles it before the store is used, so it can't come back. A new key does it only once it is saved.
+        if (old && operation === "delete") this.#settle(old);
+        else if (old) this.#replacing(old);
         began = true;
       };
       try {
@@ -291,6 +293,7 @@ export class PluginStorage {
         else await backend.delete(key, boundary);
         if (!began) throw unavailable();
         if (old) {
+          this.#settle(old);
           this.#unmoved.delete(key);
           await this.#dropOld(old).catch(() => {});
         }
@@ -317,8 +320,10 @@ export class PluginStorage {
   /**
    * Moves keys an older JAI kept at an address of its own to the plugin's: copied, read back, and only then deleted there. Every
    * other key operation waits for it. One that fails stays where it is, Delete Data still finds it, and the next start tries again.
-   * `plugin_moved_keys` holds the old addresses that are settled: copied, or replaced or removed by the person before that worked.
-   * So a key that is still at an address without a row was never touched since, and is the one to use.
+   * `plugin_moved_keys` says what happened to an old address since:
+   * - no row: nothing, so the key there is the one to use, whatever a stopped copy left at the plugin's address;
+   * - replacing: a new key was being saved. It is the one to use if it is there, else the old one;
+   * - settled: copied, replaced or removed. The old one only has to go.
    */
   moveKeys(keys: readonly { owner: Owner; name: string; from: string }[]): Promise<void> {
     for (const { owner, name, from } of keys)
@@ -332,7 +337,9 @@ export class PluginStorage {
         try {
           if (!this.#settled(from)) {
             this.#register(owner, "", from);
-            const old = await backend.get(from, nothing);
+            const newer =
+              this.#state(from) === "replacing" && (await backend.get(to, nothing)) !== null;
+            const old = newer ? null : await backend.get(from, nothing);
             if (old !== null) {
               this.#register(owner, "", to);
               await backend.set(to, old, nothing);
@@ -350,10 +357,17 @@ export class PluginStorage {
     });
   }
   #settled(from: string): boolean {
-    return Boolean(this.#db.prepare("SELECT 1 FROM plugin_moved_keys WHERE key=?").get(from));
+    return this.#state(from) === "settled";
   }
   #settle(from: string): void {
-    this.#db.prepare("INSERT OR IGNORE INTO plugin_moved_keys VALUES (?)").run(from);
+    this.#db.prepare("INSERT OR REPLACE INTO plugin_moved_keys VALUES (?, 'settled')").run(from);
+  }
+  /** Never undoes "settled". */
+  #replacing(from: string): void {
+    this.#db.prepare("INSERT OR IGNORE INTO plugin_moved_keys VALUES (?, 'replacing')").run(from);
+  }
+  #state(from: string): unknown {
+    return this.#db.prepare("SELECT state FROM plugin_moved_keys WHERE key=?").get(from)?.state;
   }
   /** Deletes a settled old address, which stays registered until that worked. */
   async #dropOld(from: string): Promise<void> {
