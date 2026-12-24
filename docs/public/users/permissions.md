@@ -4,7 +4,7 @@
 
 Each plugin declares what it can do, and whether each action is allowed, asked or denied. JAI shows a prompt when it must ask. An approval covers that one action.
 
-Sending a message is your permission to send it to the model and to get the reply, so it does not prompt, even when the reply takes several steps. Actions that ask for something else still prompt. A schedule, a sub-agent or anything else you did not send gets no such permission: if it needs one and cannot ask you, it is refused.
+Sending a message, or answering a question in a chat, is your permission to send it to the model and to get the reply, so it does not prompt, even when the reply takes several steps. Actions that ask for something else still prompt, and so does a reply that **Resume** continues without a message of yours. A schedule or a sub-agent gets no such permission: if it needs one and cannot ask you, it is refused.
 
 JAI checks these only for actions a plugin does through JAI. The network hosts and programs a plugin lists are its author's statement. JAI does not enforce them, and a plugin can reach your files and the network on its own.
 

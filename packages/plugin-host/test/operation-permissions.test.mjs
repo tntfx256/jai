@@ -322,7 +322,7 @@ test("sending a message is permission for its reply's model requests, and for no
     },
   });
   t.after(() => gate.close());
-  const sent = { ...context, userTurn: true };
+  const sent = { ...context, userSent: true };
   const grant = await gate.authorize(binding, "provider.send", sent, signal);
   grant.finish(true);
   assert.deepEqual(prompts, []);

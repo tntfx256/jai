@@ -17,7 +17,7 @@ export interface PermissionContext {
   planner: boolean;
   present: boolean;
   /** The turn answers a message the person sent in this chat. Sending it is their permission for the model requests it needs. */
-  userTurn?: boolean;
+  userSent?: boolean;
   /** These identifiers originate only in trusted Core call scopes. */
   callId?: string;
   turnId?: string;
@@ -334,7 +334,7 @@ export class OperationPermissions {
       update("denied", declaration ? "Plugin declaration denied" : "Undeclared operation");
       throw denied();
     }
-    const sent = decision === "ask" && operation === "provider.send" && context.userTurn === true;
+    const sent = decision === "ask" && operation === "provider.send" && context.userSent === true;
     const approval = sent ? "Sent by the user" : "Approved once";
     if (decision === "ask" && !sent) {
       if (!context.present || !this.#prompt) {

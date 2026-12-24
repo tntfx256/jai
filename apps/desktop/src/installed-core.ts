@@ -254,8 +254,8 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         present:
           authority.userPresent === true ||
           Boolean(scope?.userTurn && scope.chatId === authority.chatId),
-        userTurn: Boolean(
-          scope?.purpose === "turn" && scope.userTurn && scope.chatId === authority.chatId,
+        userSent: Boolean(
+          scope?.purpose === "turn" && scope.userSent && scope.chatId === authority.chatId,
         ),
       };
     };

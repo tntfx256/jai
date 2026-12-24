@@ -311,6 +311,8 @@ export interface PluginInvocation {
   signal: AbortSignal;
   purpose: "turn" | "reflection" | "work-check" | "loop-check";
   userTurn: boolean;
+  /** The turn answers a message the person sent: typed, or an answer to a question. Resume alone is not one. */
+  userSent?: boolean;
   preferred: string;
 }
 
@@ -6837,11 +6839,13 @@ export class ChatEngine extends EventEmitter {
     const signal = deadline ? AbortSignal.any([controller.signal, deadline]) : controller.signal;
     // Whether the person asked for this turn. The invocation reads it live: a turn that was to answer a waiting message but
     // claimed none (it was edited, paused or removed meanwhile) takes it back before any request.
+    const personal = chat.role !== "agent" && !this.isScheduleRunContext(id);
     const asked = {
       userTurn:
-        chat.role !== "agent" &&
-        (input.text !== null || input.userResume === true || input.userMessage === true) &&
-        !this.isScheduleRunContext(id),
+        personal &&
+        (input.text !== null || input.userResume === true || input.userMessage === true),
+      // Set once the turn has stored or claimed what the person sent.
+      userSent: false,
     };
     return this.withPluginInvocation(
       {
@@ -6853,9 +6857,13 @@ export class ChatEngine extends EventEmitter {
         get userTurn() {
           return asked.userTurn;
         },
+        get userSent() {
+          return asked.userSent;
+        },
         preferred: input.preferred ?? "automatic",
       },
-      () => this.runTurnScoped(id, input, controller, responseId, signal, deadline, asked),
+      () =>
+        this.runTurnScoped(id, input, controller, responseId, signal, deadline, asked, personal),
     );
   }
   private async runTurnScoped(
@@ -6874,7 +6882,8 @@ export class ChatEngine extends EventEmitter {
     responseId: string,
     signal: AbortSignal,
     deadline: AbortSignal | null,
-    asked: { userTurn: boolean },
+    asked: { userTurn: boolean; userSent: boolean },
+    personal: boolean,
   ) {
     this.assertTurnPlugins();
     const { preferredEffort: savedEffort, role, parentChatId, originMessageId } = this.getChat(id);
@@ -6887,7 +6896,7 @@ export class ChatEngine extends EventEmitter {
       (agentRole ||
         this.isScheduleRunContext(id) ||
         (text === null && !userResume && !userMessage));
-    const allowBackgroundPlan = this.planBackgroundAllowed(id);
+    let allowBackgroundPlan = this.planBackgroundAllowed(id);
     const eligibleBackgroundRoute = (route: Route) =>
       this.backgroundRouteAllowed(route, allowBackgroundPlan);
     // originText: the user's message that led to this turn.
@@ -7498,16 +7507,19 @@ export class ChatEngine extends EventEmitter {
           typedMediaTokens,
           claimMediaTokens,
         );
-        if (
-          userMessage &&
-          text === null &&
-          !userResume &&
-          !this.db
+        // An older message that a retry claims again is not sent again.
+        const claimedMessage = Boolean(
+          batchId &&
+          this.db
             .prepare("SELECT 1 FROM events WHERE batch_id=? AND sender='user' AND claimed_at=?")
-            .get(batchId, now)
-        ) {
+            .get(batchId, now),
+        );
+        asked.userSent = personal && (text !== null || claimedMessage);
+        if (userMessage && text === null && !userResume && !claimedMessage) {
           asked.userTurn = false;
           restrictRoutes = this.restrictBackgroundPlanUsage;
+          // Read again: consent may have been taken back while the turn was starting.
+          allowBackgroundPlan = this.planBackgroundAllowed(id);
           if (restrictRoutes && allowBackgroundPlan) this.#backgroundPlanRuns.add(controller);
         }
         Object.assign(turn, {

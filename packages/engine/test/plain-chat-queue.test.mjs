@@ -792,16 +792,20 @@ test("a waiting message's turn that fails on a limit is not run again and again:
 
 // Hosts read `userTurn` to decide what a turn may do without asking (operation-permissions.ts), and a request a plan can serve.
 const plan = { ...route, id: "codex:plan:a", provider: "codex" };
-function asking(t, fail) {
-  const turns = [];
+function asking(t, fail, options = {}) {
+  const turns = [],
+    sent = [];
   let engine;
   const made = setup(t, {
     routes: [plan],
     restrictBackgroundPlanUsage: true,
     pluginInvocationStorage: new AsyncLocalStorage(),
+    ...options,
     transport: {
       run(request) {
-        turns.push(engine.currentPluginInvocation()?.userTurn);
+        const scope = engine.currentPluginInvocation();
+        turns.push(scope?.userTurn);
+        sent.push(scope?.userSent);
         if (fail) throw new Error(fail);
         const held = turns.length === 1;
         return runRounds(
@@ -824,11 +828,11 @@ function asking(t, fail) {
     },
   });
   engine = made.engine;
-  return { ...made, turns };
+  return { ...made, turns, sent };
 }
 
 test("a message that waited for its turn is still the person's turn", async (t) => {
-  const { engine, entered, release, turns } = asking(t);
+  const { engine, entered, release, turns, sent } = asking(t);
   const chat = engine.createChat("Plain");
   const first = engine.send(chat.id, "Start", plan.id);
   await entered.promise;
@@ -837,7 +841,23 @@ test("a message that waited for its turn is still the person's turn", async (t) 
   await first;
   await engine.whenIdle();
   assert.deepEqual(turns, [true, true]);
+  assert.deepEqual(sent, [true, true]);
   assert.equal(engine.getChat(chat.id).messages.at(-1).content, "done");
+});
+
+test("Resume of an agent's report is the person's turn, and not a message they sent", async (t) => {
+  const { engine, release, turns, sent } = asking(t);
+  release.resolve();
+  const chat = engine.createChat("Plain");
+  engine.insertEvent(chat.id, {
+    kind: "job_ended",
+    sender: "engine",
+    payload: { content: "A job ended." },
+  });
+  await engine.wake(chat.id, { userResume: true, preferred: plan.id });
+  await engine.whenIdle();
+  assert.deepEqual(turns, [true]);
+  assert.deepEqual(sent, [false]);
 });
 
 test("a turn that claims no message of the person is not theirs", async (t) => {
