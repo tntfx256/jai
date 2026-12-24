@@ -35,10 +35,12 @@ export function readLines(stream: Readable | null, output: PluginOutput): void {
 export class DeveloperLog {
   readonly #lines = new Map<string, DeveloperLogLine[]>();
   readonly #now: () => number;
+  #kept?: ReadonlySet<string>;
   constructor(now: () => number = Date.now) {
     this.#now = now;
   }
   add(lineage: string, text: string): void {
+    if (this.#kept && !this.#kept.has(lineage)) return;
     const lines = this.#lines.get(lineage) ?? [];
     lines.push({ at: this.#now(), text });
     if (lines.length > MAX_LINES) lines.splice(0, lines.length - MAX_LINES);
@@ -50,8 +52,9 @@ export class DeveloperLog {
   clear(lineage: string): void {
     this.#lines.delete(lineage);
   }
-  /** Forgets every plugin that is not in the list. */
+  /** Forgets every plugin that is not in the list, for good: a program it started can outlive it and still print. */
   keep(lineages: ReadonlySet<string>): void {
+    this.#kept = lineages;
     for (const lineage of this.#lines.keys())
       if (!lineages.has(lineage)) this.#lines.delete(lineage);
   }
