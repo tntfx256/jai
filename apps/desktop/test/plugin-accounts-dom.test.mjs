@@ -21,7 +21,7 @@ async function mounted(t, accounts, answers = {}) {
   const manifest = { signIn: { title: "Example account", help: "For your team.", needed: true } };
   const view = await dom.mount(
     React.createElement(PluginAccounts, {
-      plugin: { lineage: "one", manifest },
+      plugin: { id: "example/one", lineage: "one", manifest },
       account,
       onChanged: async () => void changed++,
     }),
@@ -44,7 +44,10 @@ test("the person signs in, sees that the browser is next, and can cancel", async
     signIn: () => new Promise((resolve) => (finish = resolve)),
     cancel: () => finish({ signedIn: false }),
   });
-  assert.match(text(), /Example account.*Needed.*For your team\./);
+  assert.match(
+    text(),
+    /Example account.*Needed.*Written by the plugin example\/one, not by JAI.*For your team\./,
+  );
   await press("Sign In…");
   assert.match(text(), /Finish in the browser\./);
   assert.equal(button("Sign In…").disabled, true);

@@ -2,9 +2,9 @@ import type { SettingDeclaration, SettingValue } from "./marketplace.ts";
 
 export const MAX_SETTING_BYTES = 16_384;
 
-/** Whether a plugin's setting may have this value. A key is never one: it goes to the protected store. */
+/** Whether a plugin's setting may have this value. Empty text is no value. A key is never one: it goes to the protected store. */
 export function settingAccepts(setting: SettingDeclaration, value: unknown): value is SettingValue {
-  if (setting.type === "secret" || typeof value !== setting.type) return false;
+  if (setting.type === "secret" || typeof value !== setting.type || value === "") return false;
   if (typeof value === "number" && !Number.isFinite(value)) return false;
   if (typeof value === "string" && new TextEncoder().encode(value).length > MAX_SETTING_BYTES)
     return false;

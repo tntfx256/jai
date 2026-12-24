@@ -59,16 +59,29 @@ export function label(value: unknown): string {
   return text;
 }
 
-/** One line of free text for a form. Hidden and direction characters are refused, except the joiner Persian words need. */
+/**
+ * One line of free text for a form: something to read, and nothing hidden. Refused are hidden, direction, unassigned and
+ * blank-looking characters and any space but single ones. A joiner between two letters is allowed: Persian words need it.
+ */
 function phrase(value: unknown, max: number): string {
   const text = string(value, max);
+  const plain = text.replace(/(?<=\p{L})\u200c(?=\p{L})/gu, "");
   if (
-    /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u.test(text.replaceAll("\u200c", "")) ||
+    !/[\p{L}\p{N}]/u.test(plain) ||
+    /[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u.test(plain) ||
+    /(?! )\p{Zs}|  /u.test(plain) ||
     text.trim() !== text ||
     text.normalize("NFC") !== text
   )
     throw new Error("Invalid setting text");
   return text;
+}
+
+/** The plugin gets its values in one object, so an ID can't be a name that every object has. */
+function settingId(value: unknown): string {
+  const id = identifier(value);
+  if (["__proto__", "constructor", "prototype"].includes(id)) throw new Error("Invalid setting ID");
+  return id;
 }
 
 export function tag(value: unknown): string {
@@ -221,7 +234,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
       if (typeof setting.packSettable !== "boolean" || (type === "secret" && setting.packSettable))
         throw new Error("Invalid pack-setting declaration");
       const declared: SettingDeclaration = {
-        id: identifier(setting.id),
+        id: settingId(setting.id),
         type,
         packSettable: setting.packSettable,
       };
@@ -235,10 +248,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
             setting.choices,
             (item) => {
               const choice = fields(item, ["value", "label"]);
-              if (
-                !settingAccepts({ ...declared, choices: undefined }, choice.value) ||
-                choice.value === ""
-              )
+              if (!settingAccepts({ ...declared, choices: undefined }, choice.value))
                 throw new Error("Invalid setting choice");
               return { value: choice.value as string | number, label: phrase(choice.label, 60) };
             },
@@ -249,8 +259,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
         if (!declared.choices.length) throw new Error("Empty setting choices");
       }
       if (setting.default !== undefined) {
-        if (!settingAccepts(declared, setting.default) || setting.default === "")
-          throw new Error("Invalid setting default");
+        if (!settingAccepts(declared, setting.default)) throw new Error("Invalid setting default");
         declared.default = setting.default;
       }
       if (setting.needed !== undefined) {

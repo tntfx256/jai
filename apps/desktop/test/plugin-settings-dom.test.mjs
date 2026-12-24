@@ -21,10 +21,13 @@ const declared = [
   { id: "loud", type: "boolean", title: "Loud" },
   { id: "limit", type: "number" },
 ];
-async function mounted(t, { settings = declared, kinds = ["skills"], refuse = false } = {}) {
+async function mounted(
+  t,
+  { settings = declared, kinds = ["skills"], refuse = false, stored = "missing" } = {},
+) {
   const calls = [];
   const values = { team: null, region: "eu", tier: null, loud: false, limit: null };
-  const keys = { token: false };
+  const keys = { token: stored };
   const api = {
     settings: async (lineage) => {
       assert.equal(lineage, "one");
@@ -34,14 +37,14 @@ async function mounted(t, { settings = declared, kinds = ["skills"], refuse = fa
       assert.equal(lineage, "one");
       calls.push([id, value]);
       if (refuse) throw new Error("typed-secret");
-      if (id === "token") keys.token = value !== null;
+      if (id === "token") keys.token = value === null ? "missing" : "saved";
       else values[id] = value;
     },
   };
   let refreshed = 0;
   const view = await dom.mount(
     React.createElement(PluginSettings, {
-      plugin: { lineage: "one", manifest: { kinds, settings } },
+      plugin: { id: "example/one", lineage: "one", manifest: { kinds, settings } },
       api,
       revision: "1",
       onSaved: async () => void refreshed++,
@@ -61,9 +64,10 @@ const press = async (title, name) => {
 test("each kind of setting has its own control, a label, and a word when it is still needed", async (t) => {
   const { calls, refreshed } = await mounted(t);
   assert.equal(field("API key").type, "password");
-  assert.match(
-    doc.getElementById(field("API key").getAttribute("aria-describedby")).textContent,
-    /From your account page/,
+  const described = field("API key").getAttribute("aria-describedby").split(" ");
+  assert.deepEqual(
+    described.map((id) => doc.getElementById(id).textContent),
+    ["Needed", "From your account page."],
   );
   assert.match(row("API key").textContent, /Needed/);
   await dom.type(field("API key"), " typed-key ");
@@ -127,6 +131,20 @@ test("a setting that can't be saved says so, without the host's words", async (t
   assert.doesNotMatch(doc.body.textContent, /typed-secret/);
   // What was typed stays, to try again.
   assert.equal(field("API key").value, "typed-secret");
+});
+
+test("a key that can't be read keeps its place in the form, to replace or remove it", async (t) => {
+  const { calls } = await mounted(t, { stored: "unreadable" });
+  assert.match(row("API key").textContent, /Can’t be read.*JAI can’t read the saved key/);
+  assert.ok(field("Team"));
+  await press("API key", "Remove Key");
+  assert.match(row("API key").textContent, /Needed/);
+  assert.deepEqual(calls, [["token", null]]);
+});
+
+test("the form says whose words it has", async (t) => {
+  await mounted(t);
+  assert.match(doc.body.textContent, /Written by the plugin example\/one, not by JAI/);
 });
 
 test("a model's key stays under Connect, and a plugin without settings has no form", async (t) => {

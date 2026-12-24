@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Action, Row } from "./marketplace-controls";
+import { WrittenBy } from "./PluginSettings";
 import type { InstalledPlugin, MarketplaceAPI } from "./marketplace-types";
 
 type Account = { id: string; label: string; inUse: boolean };
@@ -77,6 +78,7 @@ export function PluginAccounts({
           <span className="ml-2 text-xs font-normal text-muted-foreground">Needed</span>
         )}
       </h3>
+      <WrittenBy plugin={plugin} />
       {help && <p className="text-[13px] break-words text-muted-foreground">{help}</p>}
       <div className="divide-y divide-border">
         {accounts?.map(({ id, label, inUse }) => (
