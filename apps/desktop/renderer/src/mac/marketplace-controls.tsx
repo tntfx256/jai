@@ -129,7 +129,8 @@ export function Notice({
 export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, string> = {
   provider:
     "JAI gives it everything the model gets: your messages, files and tool results. It can also get the key or sign-in you connect.",
-  context: "JAI gives it the whole conversation, with tool results and the text of attached files.",
+  context:
+    "JAI gives it the whole conversation, with tool results and the text of attached files. It also gets your instructions, saved facts and list of skills.",
   memory:
     "JAI gives it your saved facts and your recent messages. If you turn on Learn from work, it also gets agents’ replies and parts of their tool calls and results.",
   router: "JAI gives it your messages, and the list of your models with their limits.",

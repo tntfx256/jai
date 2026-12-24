@@ -8,17 +8,10 @@ import test, { after } from "node:test";
 import { stop } from "esbuild";
 import dom from "./fixtures/dom.mjs";
 import { load } from "./fixtures/renderer-load.mjs";
-import {
-  ContextHostServices,
-  contextMethods,
-} from "../../../packages/plugin-host/src/context-proxy.ts";
+import { contextMethods } from "../../../packages/plugin-host/src/context-proxy.ts";
 import { chatGPTAccountServices } from "../../../packages/plugin-host/src/chatgpt-account-services.ts";
 import { loggerMethods } from "../../../packages/plugin-host/src/logger-proxy.ts";
-import {
-  MemoryEmbeddingServices,
-  memoryMethods,
-} from "../../../packages/plugin-host/src/memory-proxy.ts";
-import { INSTRUCTION_SERVICES } from "../../../packages/plugin-host/src/instruction-scopes.ts";
+import { memoryMethods } from "../../../packages/plugin-host/src/memory-proxy.ts";
 import { NativeModelServices } from "../../../packages/plugin-host/src/native-model-services.ts";
 import { NativeToolScopes } from "../../../packages/plugin-host/src/native-tool-services.ts";
 import {
@@ -31,6 +24,7 @@ import {
   ROUTER_METHODS,
   SKILLS_METHODS,
 } from "../../../packages/plugin-host/src/slot-proxies.ts";
+import { StandardSlots } from "../../../packages/plugin-host/src/standard-slots.ts";
 import { PluginStorage } from "../../../packages/plugin-host/src/storage.ts";
 import { TOOL_METHODS } from "../../../packages/plugin-host/src/tool-proxy.ts";
 
@@ -41,6 +35,8 @@ after(() => dom.close());
 const names = (...maps) => maps.flatMap((map) => [...map.keys()]).sort();
 // Only the names of the services are read, so none needs a working host.
 const host = {};
+const slots = new StandardSlots({ db: new DatabaseSync(":memory:") });
+const slot = (kind) => names(slots.services({ kinds: [kind] }));
 /** What JAI calls in the plugin, and what the plugin may call in JAI, whose answers it sees too. */
 const calls = {
   provider: {
@@ -51,12 +47,12 @@ const calls = {
       new PluginStorage(new DatabaseSync(":memory:"), host).services(),
     ),
   },
-  context: { asked: names(contextMethods), asks: names(new ContextHostServices().services()) },
-  memory: { asked: names(memoryMethods), asks: names(new MemoryEmbeddingServices().services()) },
-  router: { asked: names(ROUTER_METHODS), asks: [] },
-  instructions: { asked: names(INSTRUCTIONS_METHODS), asks: [...INSTRUCTION_SERVICES].sort() },
-  skills: { asked: names(SKILLS_METHODS), asks: [] },
-  logs: { asked: names(loggerMethods), asks: [] },
+  context: { asked: names(contextMethods), asks: slot("context") },
+  memory: { asked: names(memoryMethods), asks: slot("memory") },
+  router: { asked: names(ROUTER_METHODS), asks: slot("router") },
+  instructions: { asked: names(INSTRUCTIONS_METHODS), asks: slot("instructions") },
+  skills: { asked: names(SKILLS_METHODS), asks: slot("skills") },
+  logs: { asked: names(loggerMethods), asks: slot("logs") },
   tool: { asked: names(TOOL_METHODS), asks: names(new NativeToolScopes(host).services()) },
   organizer: {
     asked: names(plannerMethods),
@@ -112,7 +108,7 @@ const EXPECTED = {
   },
   context: {
     sentence:
-      "JAI gives it the whole conversation, with tool results and the text of attached files.",
+      "JAI gives it the whole conversation, with tool results and the text of attached files. It also gets your instructions, saved facts and list of skills.",
     asked: [
       "context.budget",
       "context.describe",
