@@ -9,7 +9,7 @@
     "typecheck": "tsc -b",
     "test": "node --test test/*.test.mjs",
     "build:site": "node src/site.ts",
-    "build:production": "rm -rf release && node src/site.ts release catalog release catalog/root-public.pem 1.1.0 --official-publisher official-publisher.json"
+    "build:production": "rm -rf release && node src/site.ts release catalog release catalog/root-public.pem 1.2.0 --official-publisher official-publisher.json"
   },
   "dependencies": {
     "@jai/plugin-api": "workspace:*",

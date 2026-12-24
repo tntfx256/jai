@@ -2,8 +2,8 @@
 export const AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 export const JAI_PLUGIN_NAMESPACE = "io.tntfx.jai";
 export const MARKETPLACE_FORMAT = 1;
-/** The plugin API this JAI offers. A manifest's `apiVersion` range is checked against it. 1.1.0 added settings and keys for every plugin. */
-export const PLUGIN_API_VERSION = "1.1.0";
+/** The plugin API this JAI offers. A manifest's `apiVersion` range is checked against it. 1.1.0 added settings and keys for every plugin, 1.2.0 `model`. */
+export const PLUGIN_API_VERSION = "1.2.0";
 
 export type SettingValue = string | number | boolean;
 export type PluginKind =
@@ -49,6 +49,11 @@ export interface SignInDeclaration {
   /** The plugin can't do its work without one, so JAI says "Needs a sign-in". */
   needed?: boolean;
 }
+/** What a model plugin says about itself. JAI shows it to the person as the plugin's own words; it never opens anything. */
+export interface ModelDeclaration {
+  /** Who pays for a reply: a plan the person has, a key that is billed, or nobody. */
+  pays: "plan" | "key" | "free";
+}
 export interface ChoiceDeclaration {
   kind: SlotKind | "tool";
   tag: string;
@@ -62,8 +67,12 @@ export interface JaiPluginManifest {
   publisher: string;
   kinds: PluginKind[];
   choices: ChoiceDeclaration[];
+  /** Empty when left out, as it is for a plugin with `model`. */
   routes: string[];
+  /** Null when left out, as it is for a plugin with `model`. */
   accountPrefix: string | null;
+  /** Only a plugin of kind `provider` can have it. It needs API 1.2.0. */
+  model?: ModelDeclaration;
   things: string[];
   hosts: string[];
   programs: string[];

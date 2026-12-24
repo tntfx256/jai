@@ -53,3 +53,46 @@ test("a refused manifest names the field that is wrong", () => {
   ])
     assert.equal(refusal(change), message);
 });
+
+test("`model` is for a model plugin, which leaves out the names JAI makes", () => {
+  const read = (change) => {
+    const manifest = JSON.parse(example);
+    const jai = manifest.extensions["io.tntfx.jai"];
+    Object.assign(jai, { kinds: ["provider"], choices: [], model: { pays: "plan" } });
+    delete jai.routes;
+    delete jai.accountPrefix;
+    change(jai);
+    return admitManifest(Buffer.from(JSON.stringify(manifest)), { apiVersion: "1.2.0" });
+  };
+  for (const pays of ["plan", "key", "free"]) {
+    const { manifest } = read((jai) => (jai.model = { pays }));
+    assert.deepEqual(manifest.model, { pays });
+    assert.deepEqual([manifest.routes, manifest.accountPrefix], [[], null]);
+  }
+  // Written out and empty is the same as left out, and an old package keeps its names.
+  read((jai) => Object.assign(jai, { routes: [], accountPrefix: null }));
+  const old = read((jai) => {
+    delete jai.model;
+    Object.assign(jai, { routes: ["codex"], accountPrefix: "codex" });
+  }).manifest;
+  assert.deepEqual([old.routes, old.accountPrefix, "model" in old], [["codex"], "codex", false]);
+  // Offering models without `model` is refused where packages are installed, not by the reader.
+  read((jai) => delete jai.model);
+  for (const [change, message] of [
+    [(jai) => (jai.kinds = ["tool"]), "model: Only a model plugin can have it"],
+    [(jai) => (jai.model = "plan"), "model: Expected object"],
+    [(jai) => (jai.model = {}), "model: Missing required field pays"],
+    [(jai) => (jai.model = { pays: "free", trusted: true }), 'model: Unknown field "trusted"'],
+    [
+      (jai) => (jai.model = { pays: "see evil.example" }),
+      "model: pays: Must be one of plan, key, free",
+    ],
+    [(jai) => (jai.routes = ["codex"]), "routes: Leave it out when the plugin has model"],
+    [
+      (jai) => (jai.accountPrefix = "codex"),
+      "accountPrefix: Leave it out when the plugin has model",
+    ],
+    [(jai) => (jai.routes = null), "routes: Must be a list of at most 1000 items"],
+  ])
+    assert.throws(() => read(change), { message });
+});

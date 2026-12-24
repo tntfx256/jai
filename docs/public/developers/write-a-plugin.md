@@ -115,7 +115,7 @@ What each field means, and its limits, is in [Manifest fields](plugins.md#manife
 From the repository root:
 
 ```sh
-node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.1.0
+node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.2.0
 ```
 
 The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason, with the field that is wrong.

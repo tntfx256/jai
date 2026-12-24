@@ -3,7 +3,7 @@
 `build:site` pre-renders the website from a verified, signed catalog. It copies the exact artifact and metadata bytes used by the desktop installer. It needs no signing key or live service. The output includes local fonts, theme styles, browser-side search, static host header rules and a robots policy.
 
 ```sh
-pnpm --filter @jai/web build:site fixture <signed-input> <new-output> <root-public-key.pem> 1.1.0
+pnpm --filter @jai/web build:site fixture <signed-input> <new-output> <root-public-key.pem> 1.2.0
 ```
 
 The signed input directory contains the `/store/v1/` metadata, detached signatures, archives and publisher proofs. Supply an unused output directory. The build fails before generating the site if a signed package, proof or pack member fails verification. Fixture builds use `noindex` and `nofollow` in the header rules and HTML.
@@ -13,13 +13,13 @@ A listing is labelled **By JAI** only when its verified publisher identity match
 The file holds public values only. Keep it in step with `officialPublisher` in the app's Marketplace configuration, which is kept outside this repository. Change it before publishing packages signed with a new publisher key: the website does not accept predecessor keys, although the app does, so until then those packages show Unverified publisher here.
 
 ```sh
-pnpm --filter @jai/web build:site fixture <signed-input> <new-output> <root-public-key.pem> 1.1.0 --official-publisher <publisher.json>
+pnpm --filter @jai/web build:site fixture <signed-input> <new-output> <root-public-key.pem> 1.2.0 --official-publisher <publisher.json>
 ```
 
 Use `release` with the approved signed catalog after the release admission checks. Native Claude and Antigravity providers require their explicit cleared IDs when included. Legal pages are marked as drafts pending review. To build a release site with a downloadable macOS release, supply the final, versioned ZIP from the notarized release command, its adjacent `.json` and `.sha256` files, and the exact public Marketplace configuration used by that command:
 
 ```sh
-pnpm --filter @jai/web build:site release <signed-input> <new-output> <root-public-key.pem> 1.1.0 --official-publisher official-publisher.json --download /absolute/path/JAI-v0.1.0-preview.1-mac-arm64.zip /absolute/path/marketplace.json
+pnpm --filter @jai/web build:site release <signed-input> <new-output> <root-public-key.pem> 1.2.0 --official-publisher official-publisher.json --download /absolute/path/JAI-v0.1.0-preview.1-mac-arm64.zip /absolute/path/marketplace.json
 ```
 
 The site checks the ZIP digest against the release checksum and binds the release configuration to the catalog root and JAI publisher. It links to the matching immutable GitHub Release assets, so upload both the ZIP and checksum when publishing. The release ZIP stays outside the static site. Omit `--download` for a release-preparation notice.
