@@ -25,6 +25,8 @@ import {
   SKILLS_METHODS,
 } from "../../../packages/plugin-host/src/slot-proxies.ts";
 import { StandardSlots } from "../../../packages/plugin-host/src/standard-slots.ts";
+import { PluginAccounts } from "../../../packages/plugin-host/src/plugin-accounts.ts";
+import { settingsService } from "../../../packages/plugin-host/src/plugin-settings.ts";
 import { PluginStorage } from "../../../packages/plugin-host/src/storage.ts";
 import { TOOL_METHODS } from "../../../packages/plugin-host/src/tool-proxy.ts";
 
@@ -226,13 +228,20 @@ const EXPECTED = {
   },
 };
 
-// Every kind has these. They reach only the plugin's own data, so no sentence names them.
-test("the calls every plugin has are the ones for its own keys", () => {
-  assert.deepEqual(names(new PluginStorage(new DatabaseSync(":memory:"), host).base()), [
-    "secrets.delete",
-    "secrets.get",
-    "secrets.set",
-  ]);
+// Every kind has these. They reach only the plugin's own data and accounts, so no sentence names them.
+test("the calls every plugin has are for its own settings, keys and accounts", () => {
+  const settings = new Map([["settings.get", settingsService(() => ({}))]]);
+  assert.deepEqual(
+    names(
+      new PluginStorage(new DatabaseSync(":memory:"), host).base(),
+      new PluginAccounts(host).services(),
+      settings,
+    ),
+    [
+      ...["secrets.delete", "secrets.get", "secrets.set"],
+      ...["settings.get", "signIn.begin", "signIn.finish"],
+    ],
+  );
 });
 
 test("each “What it sees” sentence still stands beside the calls it was written for", () => {

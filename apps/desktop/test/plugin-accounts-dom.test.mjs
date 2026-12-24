@@ -96,7 +96,7 @@ test("accounts are used, signed in again and signed out, and a sign-out the plug
   assert.match(text(), /remove its access on the service’s own page too/);
   assert.deepEqual(calls, [
     ["use", "b"],
-    ["signIn", "a"],
+    ["signIn", "b"],
     ["signOut", "a"],
     ["signOut", "b"],
   ]);

@@ -100,9 +100,11 @@ export function PluginAccounts({
                 Use
               </Action>
             )}
-            <Action disabled={busy !== null} onClick={() => signIn(id)}>
-              Sign In Again
-            </Action>
+            {inUse && (
+              <Action disabled={busy !== null} onClick={() => signIn(id)}>
+                Sign In Again
+              </Action>
+            )}
             <Action
               disabled={busy !== null}
               onClick={() =>

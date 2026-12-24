@@ -104,6 +104,60 @@ A failed call throws an error with a `code`:
 | `OUTCOME_UNKNOWN`        | The call was cut off before JAI's answer came, so a key may or may not be saved or deleted. Read it before you try again |
 | `BUSY`                   | More than 64 calls are open at once                                                                                      |
 
+## Sign-in
+
+If your service has accounts, declare a sign-in in the manifest:
+
+```json
+"signIn": { "title": "Example account", "help": "The one your team uses.", "needed": true }
+```
+
+`help` and `needed` can be left out. JAI then shows the accounts on **Manage**, with buttons to sign in, use another account and sign out. For each button it calls one of these methods, so your plugin must have all four:
+
+| Method            | Arguments | Return                                                                                        |
+| ----------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `account.list`    | `null`    | `[{ id, label, inUse }]`, 32 at most. `label` is what the person sees, 120 characters at most |
+| `account.signIn`  | `{ id }`  | `null` when it is done. `id` is `null` for a new account, or the one to sign in again         |
+| `account.use`     | `{ id }`  | `null`. Use this account from now on                                                          |
+| `account.signOut` | `{ id }`  | `null`. Tell the service, and forget the account                                              |
+
+Inside `account.signIn`, and nowhere else, you can use the browser:
+
+| Call            | Arguments                  | Answer                                      |
+| --------------- | -------------------------- | ------------------------------------------- |
+| `signIn.begin`  | `null` or `{ host, path }` | `{ redirect, state, verifier, challenge }`  |
+| `signIn.finish` | `{ url }`                  | what the service sent back, without `state` |
+
+```js
+run: async ({ id }, { host }) => {
+  const { redirect, state, verifier, challenge } = await host.call("signIn.begin", null);
+  const query = new URLSearchParams({
+    client_id: "your-client",
+    response_type: "code",
+    redirect_uri: redirect,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    state,
+  });
+  const answer = await host.call("signIn.finish", {
+    url: `https://login.example.com/authorize?${query}`,
+  });
+  if (answer.error) throw new Error(`The service said ${answer.error}`);
+  const tokens = await trade(answer.code, verifier, redirect); // Your own code.
+  await host.call("secrets.set", { account: tokens.user, key: "tokens", value: tokens.text });
+  return null;
+};
+```
+
+- `signIn.begin` listens on this Mac. `redirect` is `http://127.0.0.1:<port>`. With `{ "host": "localhost", "path": "/callback" }` it is `http://localhost:<port>/callback`. The port changes each time.
+- `signIn.finish` asks the person, with your plugin's name and the site, then opens the browser and waits. The address must be https and hold the `state` from `signIn.begin`, or JAI answers `INVALID_ARGUMENT`. JAI checks the `state` that comes back.
+- The person has five minutes from `signIn.begin`. After that you get `TIMED_OUT`, and `CANCELLED` when they cancel. Let the error through: JAI says the right thing.
+- For a second consent, call both again. JAI does not ask again for the same site.
+- JAI does not see the tokens. Trade the code yourself, check whose account it is, and renew the tokens when you need them.
+- Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. `secrets.get` and `secrets.delete` take `account` too.
+- One key holds 16 KB. Save a longer text in several keys.
+- JAI says "Needs a sign-in" while a needed sign-in has no key saved with `account`.
+
 ## Files
 
 The plugin starts in a folder of its own, which is also its `HOME`. Keep your files there: use a relative path, or `process.cwd()`. **Delete Data** removes the folder. **Go Back** restores it only when the newer version declared that it changes the data, under `migrations` in the manifest.
