@@ -52,6 +52,15 @@ async function connectionChange(change: Promise<unknown>) {
   }
 }
 
+/** What each plugin is chosen for. A choice is saved as `lineage:tag`; a plugin with none of its choices saved is installed only. */
+export function choicesInUse(values: Readonly<Record<string, unknown>>) {
+  return Object.entries(values).flatMap(([key, value]) =>
+    key.startsWith("choice:") && typeof value === "string"
+      ? [{ kind: key.split(":")[1]!, lineage: value.split(":")[0]! }]
+      : [],
+  );
+}
+
 /** The renderer sees verified catalog IDs and opaque review tokens. File selection and session identity belong to main. */
 export function registerMarketplaceIpc(options: {
   ipc: Pick<ReturnType<typeof protectIpc>, "handle" | "removeHandler">;
@@ -65,6 +74,7 @@ export function registerMarketplaceIpc(options: {
     contextReady: boolean;
     requiredReady: boolean;
     settingsRevision: string;
+    inUse: { kind: string; lineage: string }[];
   }>;
   modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
   discoverySettings?(lineage: string, hash: string): DiscoverySettings;

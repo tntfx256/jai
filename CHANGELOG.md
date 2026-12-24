@@ -11,7 +11,7 @@
 - The official app checks once a day for a newer release and says so in the Help menu. It downloads nothing, and you can turn it off.
 - An install, update and removal guide.
 - Sending a message no longer prompts for permission to reach its model, a refused permission is explained in words, and a new chat with one subscription provider starts on a model.
-- A new JAI starts empty, with one guide that shows its parts: Model, Context and Tools. Schedules and the Tools and Providers menus appear only when there is something in them.
+- A new JAI starts empty, with one guide that shows its parts: Model, Context, Tools, Memory and Skills. Schedules and the Tools and Providers menus appear only when there is something in them.
 - Updates Electron to 45.8.2, which fixes a critical bug where malformed JSON could crash the app or run code (CVE-2026-143945).
 - Session-specific Bash approval and revocation, native consent for interactive Terminal sessions, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages.

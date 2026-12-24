@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Check, RefreshCw } from "lucide-react";
 import { Button } from "@jai/ui/components/ui/button";
-import { PluginDetails, pluginStatus, ProviderConnection, useContextChoice } from "./Marketplace";
+import { PluginDetails, pluginStatus, ProviderConnection, useSlotChoice } from "./Marketplace";
 import { Action, PublisherLabel, Row } from "./marketplace-controls";
 import {
   catalogDescription,
@@ -17,14 +17,21 @@ import {
 import type { MarketplaceController } from "./useMarketplace";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 
-/** The parts a harness is made of, in JAI's own words. */
-const PARTS = {
+/** The parts a harness is made of, in JAI's own words, with an example where the name alone does not say it. */
+const PARTS: Record<string, { title: string; line: string; example?: string }> = {
   model: { title: "Model", line: "The brain. It thinks, and decides what to do next." },
-  context: {
-    title: "Context",
-    line: "What the brain knows right now: your rules, your files and the work so far.",
-  },
+  context: { title: "Context", line: "The desk. What the brain has in front of it right now." },
   tools: { title: "Tools", line: "The hands. They read files, search the web and run commands." },
+  memory: {
+    title: "Memory",
+    line: "What to know. JAI saves facts you tell it and uses them in later work.",
+    example: "“We use pnpm, not npm.”",
+  },
+  skills: {
+    title: "Skills",
+    line: "How to do a job. A skill is a file with the steps, and JAI follows them.",
+    example: "“How we write release notes.”",
+  },
 };
 
 /** A place for one kind of part: dashed while it is empty, solid once a part is in it. */
@@ -35,28 +42,32 @@ function Socket({
   ready = false,
   children,
 }: {
-  part: keyof typeof PARTS;
+  part: "model" | "context" | "tools" | "memory" | "skills";
   optional?: boolean;
   filled?: boolean;
   ready?: boolean;
   children: React.ReactNode;
 }) {
   const id = React.useId();
-  const { title, line } = PARTS[part];
+  const Heading = optional ? "h4" : "h3";
+  const { title, line, example } = PARTS[part]!;
   return (
     <section aria-labelledby={id} data-socket={part} data-filled={filled || undefined}>
       <div className="flex items-baseline gap-2">
-        <h3 id={id} className="text-[15px] font-semibold">
+        <Heading id={id} className="text-[15px] font-semibold">
           {title}
-        </h3>
-        <span className="text-xs text-muted-foreground">{optional ? "Optional" : "Needed"}</span>
+        </Heading>
+        {!optional && <span className="text-xs text-muted-foreground">Needed</span>}
         {ready && (
           <span className="ml-auto flex items-center gap-1 text-xs font-semibold text-[var(--t-green)]">
             <Check size={13} aria-hidden="true" /> Ready
           </span>
         )}
       </div>
-      <p className="mb-2 text-[13px] text-[var(--t-muted)]">{line}</p>
+      <p className="mb-2 text-[13px] text-[var(--t-muted)]">
+        {line}
+        {example && <span className="block">For example: {example}</span>}
+      </p>
       <div
         className={
           filled
@@ -107,6 +118,7 @@ function Page({
   waiting,
   error,
   onStart,
+  extras,
   children,
 }: {
   ready: boolean;
@@ -114,6 +126,8 @@ function Page({
   waiting: string;
   error?: string;
   onStart: () => void;
+  /** The parts JAI runs without, below Start. */
+  extras: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -141,6 +155,15 @@ function Page({
             Start
           </Action>
         </div>
+        <div className="flex flex-col gap-[22px] border-t border-border pt-5">
+          <header>
+            <h3 className="text-[17px] leading-tight font-semibold">Make it better</h3>
+            <p className="text-[13px] text-[var(--t-muted)]">
+              JAI runs without these. Add them now or later.
+            </p>
+          </header>
+          {extras}
+        </div>
       </div>
     </div>
   );
@@ -159,7 +182,17 @@ export function SourceSetupPage({
   onStart: () => void;
 }) {
   return (
-    <Page ready={connected} waiting="Needs a model." error={error} onStart={onStart}>
+    <Page
+      ready={connected}
+      waiting="Needs a model."
+      error={error}
+      onStart={onStart}
+      extras={(["tools", "memory", "skills"] as const).map((part) => (
+        <Socket key={part} part={part} optional filled>
+          <Line>Built into this version</Line>
+        </Socket>
+      ))}
+    >
       <Socket part="model" filled={connected} ready={connected}>
         <Line
           action={
@@ -177,9 +210,6 @@ export function SourceSetupPage({
         </Line>
       </Socket>
       <Socket part="context" filled ready>
-        <Line>Built into this version</Line>
-      </Socket>
-      <Socket part="tools" optional filled>
         <Line>Built into this version</Line>
       </Socket>
     </Page>
@@ -248,7 +278,7 @@ export function SetupPage({
 }) {
   const [manage, setManage] = React.useState<string | null>(null),
     [connect, setConnect] = React.useState<string | null>(null);
-  const context = useContextChoice(market);
+  const choice = useSlotChoice(market);
   // The installed list otherwise waits for the Marketplace to answer, which can take long offline.
   const { refreshInstalled, installedRead } = market;
   React.useEffect(() => {
@@ -263,6 +293,12 @@ export function SetupPage({
     tools = ofKind("tool");
   const connections = useConnections(market, models);
   const connected = Boolean(market.readiness?.modelsConnected);
+  const inUse = (plugin: InstalledPlugin, kind: string) =>
+    Boolean(
+      market.readiness?.inUse?.some(
+        (item) => item.kind === kind && item.lineage === plugin.lineage,
+      ),
+    );
   const contextOn = Boolean(market.readiness?.contextReady);
   const unreadable = market.installedError;
   const checking = !unreadable && (!market.settled || !market.installedRead);
@@ -278,7 +314,8 @@ export function SetupPage({
       {text}
     </div>
   );
-  const offers = (group: "provider" | "context", primary: boolean) =>
+  type Offered = "provider" | "context" | "memory" | "skills";
+  const offers = (group: Offered, primary: boolean) =>
     market.catalog
       .filter((entry: ListedEntry) => catalogGroup(entry) === group)
       .filter((entry) => !installed.some((plugin) => plugin.id === entry.id))
@@ -320,7 +357,7 @@ export function SetupPage({
     </Row>
   );
   /** What an empty socket offers: the Marketplace's parts, or why it has none to show. `first` is the socket that explains it. */
-  const empty = (group: "provider" | "context", first: boolean, primary: boolean) => {
+  const empty = (group: Offered, first: boolean, primary: boolean) => {
     const rows = offers(group, primary);
     return (
       <>
@@ -352,13 +389,31 @@ export function SetupPage({
         {!rows.length &&
           !market.catalogError &&
           (market.loading ? (
-            wait(group === "provider" ? "Looking for models…" : "Looking for context…")
+            wait("Looking in the Marketplace…")
           ) : (
             <Line>The Marketplace has none right now.</Line>
           ))}
       </>
     );
   };
+  const failure = (title: string) => (
+    <p role="alert" className="py-2 text-[13px] text-destructive">
+      Couldn’t turn on {title}. Try again.
+    </p>
+  );
+  const useButton = (
+    plugin: InstalledPlugin,
+    kind: "context" | "memory" | "skills",
+    primary: boolean,
+  ) => (
+    <Action
+      primary={primary}
+      disabled={disabled || choice.busy}
+      onClick={() => choice.use(plugin, kind)}
+    >
+      Use {PARTS[kind]!.title}
+    </Action>
+  );
   const unread = unreadable ? (
     <Line>JAI can’t tell until it reads your plugins.</Line>
   ) : checking ? (
@@ -415,6 +470,58 @@ export function SetupPage({
       }
       error={error}
       onStart={onStart}
+      extras={
+        <>
+          <Socket part="tools" optional filled={known && tools.length > 0}>
+            {unread ??
+              (tools.length ? (
+                <>
+                  {tools.map((plugin) => row(plugin, installedDescription(plugin)))}
+                  <More onClick={(trigger) => onBrowse(trigger, "tool")}>Add Another Tool…</More>
+                </>
+              ) : (
+                <Line
+                  action={
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={(event) => onBrowse(event.currentTarget, "tool")}
+                    >
+                      See Tools…
+                    </Button>
+                  }
+                >
+                  None yet.
+                </Line>
+              ))}
+          </Socket>
+          {(["memory", "skills"] as const).map((kind) => {
+            const plugins = ofKind(kind);
+            const on = plugins.some((plugin) => pluginReady(plugin) && inUse(plugin, kind));
+            const { title } = PARTS[kind]!;
+            return (
+              <Socket
+                key={kind}
+                part={kind}
+                optional
+                filled={known && plugins.length > 0}
+                ready={known && on}
+              >
+                {choice.failed === kind && failure(title)}
+                {unread ??
+                  (plugins.length
+                    ? plugins.map((plugin) =>
+                        inUse(plugin, kind)
+                          ? row(plugin, "On")
+                          : row(plugin, "Installed, not in use", useButton(plugin, kind, !on)),
+                      )
+                    : empty(kind, false, false))}
+              </Socket>
+            );
+          })}
+        </>
+      }
     >
       {unreadable && (
         <div role="alert" className="flex items-center justify-between gap-2 text-sm">
@@ -443,57 +550,22 @@ export function SetupPage({
         filled={known && (contextOn || contexts.length > 0)}
         ready={contextReady}
       >
-        {context.error && (
-          <p role="alert" className="py-2 text-[13px] text-destructive">
-            Couldn’t turn on Context. Try again.
-          </p>
-        )}
+        {choice.failed === "context" && failure("Context")}
         {unread ??
           (contexts.length ? (
             contexts.map((plugin) =>
               contextOn
                 ? // Which of several is in use, only the plugin's own page says.
-                  row(plugin, contexts.length === 1 ? "On" : "Installed")
-                : row(
+                  row(
                     plugin,
-                    "Installed, not in use",
-                    <Action
-                      primary={connected}
-                      disabled={disabled || context.busy}
-                      onClick={() => context.use(plugin)}
-                    >
-                      Use Context
-                    </Action>,
-                  ),
+                    contexts.length === 1 || inUse(plugin, "context") ? "On" : "Installed",
+                  )
+                : row(plugin, "Installed, not in use", useButton(plugin, "context", connected)),
             )
           ) : contextOn ? (
             <Line>On</Line>
           ) : (
             empty("context", !needsModel, connected)
-          ))}
-      </Socket>
-      <Socket part="tools" optional filled={known && tools.length > 0}>
-        {unread ??
-          (tools.length ? (
-            <>
-              {tools.map((plugin) => row(plugin, installedDescription(plugin)))}
-              <More onClick={(trigger) => onBrowse(trigger, "tool")}>Add Another Tool…</More>
-            </>
-          ) : (
-            <Line
-              action={
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={(event) => onBrowse(event.currentTarget, "tool")}
-                >
-                  See Tools…
-                </Button>
-              }
-            >
-              None yet. JAI runs without them.
-            </Line>
           ))}
       </Socket>
       {details && (

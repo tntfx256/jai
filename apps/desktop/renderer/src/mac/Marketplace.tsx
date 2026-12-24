@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@jai/ui/components/ui/dialog";
 import { Input } from "@jai/ui/components/ui/input";
+import type { SlotKind } from "@jai/plugin-api/marketplace";
 import type { ProviderAccountSummary, ProviderStatusSummary } from "@jai/plugin-api/contracts";
 import {
   catalogDescription,
@@ -46,27 +47,29 @@ const FAILURES: Record<NonNullable<InstalledPlugin["failure"]>, string> = {
   "provider-review": "JAI has no developer review for this provider, so it does not load it.",
   "not-accepted": "JAI could not load it.",
 };
-/** Making an installed Context the one in use. */
-export function useContextChoice(market: MarketplaceController) {
+/** Making an installed Context, Memory or Skills the one in use. */
+export function useSlotChoice(market: MarketplaceController) {
   const [busy, setBusy] = React.useState(false),
-    [error, setError] = React.useState(false);
-  const use = (plugin: InstalledPlugin) => {
-    const choice = plugin.manifest.choices.find((choice) => choice.kind === "context")!;
+    [failed, setFailed] = React.useState<SlotKind | null>(null);
+  const use = (plugin: InstalledPlugin, kind: SlotKind) => {
+    const choices = plugin.manifest.choices.filter((choice) => choice.kind === kind);
+    // JAI's own Memory and Skills list their versions oldest first. A Context lists its styles, its main one first.
+    const choice = kind === "context" ? choices[0]! : choices.at(-1)!;
     setBusy(true);
-    setError(false);
+    setFailed(null);
     void market
       .api!.choice({
         lineage: plugin.lineage,
-        kind: choice.kind,
+        kind,
         tag: choice.tag,
         revision: market.readiness?.settingsRevision,
       })
       .then(market.refreshInstalled)
       .then(market.restoreFocus)
-      .catch(() => setError(true))
+      .catch(() => setFailed(kind))
       .finally(() => setBusy(false));
   };
-  return { busy, error, use };
+  return { busy, failed, use };
 }
 /** What can be wrong with the lists: the Marketplace not answering, or what is installed not being readable. */
 function CatalogNotices({ market }: { market: MarketplaceController }) {
@@ -587,7 +590,7 @@ export function MarketplacePanel({
     [tab, setTab] = React.useState<"installed" | "catalog" | "activity">(initialTab);
   const [manage, setManage] = React.useState<string | null>(null),
     [connect, setConnect] = React.useState<string | null>(null);
-  const context = useContextChoice(market);
+  const context = useSlotChoice(market);
   const [advanced, setAdvanced] = React.useState(false);
   const [activityDetail, setActivityDetail] = React.useState<MarketplaceActivity | null>(null);
   const [shown, setShown] = React.useState(only);
@@ -677,7 +680,11 @@ export function MarketplacePanel({
       {!contextReady &&
         pluginReady(plugin) &&
         plugin.manifest.choices.some((choice) => choice.kind === "context") && (
-          <Action primary disabled={disabled || context.busy} onClick={() => context.use(plugin)}>
+          <Action
+            primary
+            disabled={disabled || context.busy}
+            onClick={() => context.use(plugin, "context")}
+          >
             Use Context
           </Action>
         )}
@@ -780,7 +787,7 @@ export function MarketplacePanel({
         </div>
       )}
       <CatalogNotices market={market} />
-      {context.error && (
+      {context.failed && (
         <p role="alert" className="text-sm text-destructive">
           Couldn’t select Context. Refresh and try again.
         </p>

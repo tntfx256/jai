@@ -17,21 +17,24 @@ The first run downloads Electron, so you need a network connection.
 
 ## 2. Set up the empty app
 
-A new JAI is empty: no plugins, accounts or chats. It opens on **Build your JAI**, the guide. It shows the three parts JAI is built from:
+A new JAI is empty: no plugins, accounts or chats. It opens on **Build your JAI**, the guide. It shows the parts JAI is built from. A model and context are needed. JAI runs without the others:
 
-| Part    | What it does                                                                | Needed |
-| ------- | --------------------------------------------------------------------------- | ------ |
-| Model   | The brain. It thinks, and decides what to do next.                          | Yes    |
-| Context | What the brain knows right now: your rules, your files and the work so far. | Yes    |
-| Tools   | The hands. They read files, search the web and run commands.                | No     |
+| Part    | What it is                                                                                        | Needed |
+| ------- | ------------------------------------------------------------------------------------------------- | ------ |
+| Model   | The brain. It thinks, and decides what to do next.                                                | Yes    |
+| Context | The desk. What the brain has in front of it right now.                                            | Yes    |
+| Tools   | The hands. They read files, search the web and run commands.                                      | No     |
+| Memory  | What to know. JAI saves facts you tell it, such as "We use pnpm, not npm", and uses them later.   | No     |
+| Skills  | How to do a job. A skill is a file with the steps, and JAI follows them.                         | No     |
 
 1. Under **Model**, install ChatGPT, OpenRouter or OrcaRouter. Then press **Connect…** to sign in or paste your API key.
 2. Under **Context**, install **Context**. If it says "Installed, not in use", press **Use Context**.
 3. Press **Start**.
+4. Add tools, Memory or Skills now or later. Memory and Skills do nothing until you press **Use Memory** or **Use Skills**.
 
 The guide stays in the sidebar until you have a chat.
 
-You can add more at any time from the **JAI** menu, **Plugins…**, which holds providers and every other plugin. A pack selects its plugins for you. After installing a single plugin, choose **Manage**, then **Use**, or JAI does not use it.
+You can add more at any time from the **JAI** menu, **Plugins…**, which holds providers and every other plugin. A pack selects its plugins for you. If you install Memory, Skills, Instructions, Logger or Router on its own, choose **Manage**, then **Use**, or JAI does not use it.
 
 - **Starter Pack**, for everyday chat and planning: Context, Instructions, Logger, Memory, Tavily (web search), Planner and Skills.
 - **Pro Pack**, for chat with tools and routing: the Starter Pack plus Files, Images, Browser, Bash and Router.

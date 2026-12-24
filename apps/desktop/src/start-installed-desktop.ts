@@ -11,6 +11,7 @@ import {
   NativeModelServices,
   type NativeModelPermission,
 } from "@jai/plugin-host/native-model-services";
+import { choicesInUse } from "./plugin-marketplace-ipc.ts";
 import { providerReviews } from "./provider-reviews.ts";
 import { preparePrivateProfile } from "./installed-profile.ts";
 import type { PathRequest } from "@jai/plugin-host/native-tool-services";
@@ -212,11 +213,13 @@ export async function startInstalledDesktop(options: Options) {
         host.transport.hasProviders() &&
         (await host.transport.routes({ includeKeys: true })).length > 0;
       const contextReady = Boolean(host.engine.contextStatus().system);
+      const settings = await host.runtime.settings();
       return {
         modelsConnected,
         contextReady,
         requiredReady: modelsConnected && contextReady,
-        settingsRevision: (await host.runtime.settings()).revision,
+        settingsRevision: settings.revision,
+        inUse: choicesInUse(settings.values),
       };
     },
     lineageForProvider(provider: string) {
