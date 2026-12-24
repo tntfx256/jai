@@ -181,6 +181,11 @@ export function registerMarketplaceIpc(options: {
       throw new Error("Invalid tool setting");
     return options.toolSetting(input.lineage, input.key, input.value);
   });
+  bind("jai:marketplace-developer-log", (_session, input) => {
+    if (!object(input) || !uuid(input.lineage) || typeof input.clear !== "boolean")
+      throw new Error("Invalid developer log request");
+    return marketplace.readDeveloperLog(input.lineage, input.clear);
+  });
   bind("jai:marketplace-list", () => marketplace.listInstalledForReview());
   bind("jai:marketplace-refresh", (_session, input) => {
     if (input !== undefined && typeof input !== "boolean")

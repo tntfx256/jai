@@ -4,7 +4,7 @@ import { loadPluginRuntime } from "./runtime.ts";
 import { isAbsolute } from "node:path";
 
 // The parent selected the verified entry, working directory and process generation.
-// No plugin is loaded into the parent. A bootstrap fault exits without printing untrusted exception text.
+// No plugin is loaded into the parent. A load error is printed for the plugin's developer. The parent throws the text away unless it keeps a developer log.
 // A lost parent must not leave an installed Node plugin or migration process running.
 process.once("disconnect", () => process.exit(0));
 try {

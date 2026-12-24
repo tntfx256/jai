@@ -1,5 +1,7 @@
 import { utilityProcess } from "electron";
 import { isAbsolute } from "node:path";
+import type { Readable } from "node:stream";
+import { readLines } from "@jai/plugin-host/developer-log";
 import {
   pluginEnvironment,
   type LaunchedPlugin,
@@ -20,6 +22,7 @@ export function utilityPluginLauncher(bootstrap: string, terminateMs = 2000): Pl
     launch(plugin): LaunchedPlugin {
       if (!isAbsolute(plugin.entry) || !isAbsolute(plugin.cwd))
         throw new Error("Plugin paths must be absolute");
+      const { output } = plugin;
       const child = utilityProcess.fork(
         bootstrap,
         [JSON.stringify({ entry: plugin.entry, identity: plugin.identity })],
@@ -27,11 +30,15 @@ export function utilityPluginLauncher(bootstrap: string, terminateMs = 2000): Pl
           cwd: plugin.cwd,
           env: pluginEnvironment(plugin.environment),
           execArgv: [],
-          stdio: "ignore",
+          stdio: output ? ["ignore", "pipe", "pipe"] : "ignore",
           serviceName: `JAI Plugin ${plugin.serviceName ?? plugin.identity.generation}`,
           allowLoadingUnsignedLibraries: false,
         },
       );
+      if (output) {
+        readLines(child.stdout as Readable | null, output);
+        readLines(child.stderr as Readable | null, output);
+      }
       let ended = false;
       let resolveExit!: () => void;
       const exited = new Promise<void>((resolve) => {

@@ -19,6 +19,12 @@ test(
     assert.equal(result.error, undefined, result.error);
     assert.equal(result.result, "complete");
     assert.deepEqual(result.events, ["read:hello"]);
-    assert.deepEqual(result.states, ["starting", "ready", "stopping", "off"]);
+    assert.deepEqual(result.states, [
+      ...["starting", "ready", "stopping", "off"],
+      ...["starting", "quarantined"],
+    ]);
+    assert.ok(result.printed.includes("printed hello"), String(result.printed));
+    assert.ok(result.printed.includes("printed as an error"));
+    assert.match(result.printed.join("\n"), /The plugin could not be loaded: .*missing\.mjs/);
   },
 );

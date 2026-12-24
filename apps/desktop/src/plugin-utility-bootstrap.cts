@@ -1,7 +1,7 @@
 import { isAbsolute } from "node:path";
 import type { Transport } from "@jai/plugin-host/rpc";
 
-/** Entry point of the signed utility process. Plugin exceptions do not reach the app's logs. */
+/** Entry point of the signed utility process. What a plugin prints, its errors included, never reaches the app's logs: the app throws it away, or keeps it in memory for the developer of a local plugin. */
 void (async () => {
   const parent = process.parentPort;
   if (!parent) throw new Error("Plugin requires utility process IPC");

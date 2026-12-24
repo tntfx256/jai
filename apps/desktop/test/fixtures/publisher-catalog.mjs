@@ -124,6 +124,8 @@ export function publisherCatalog() {
         publisher = "JAI",
         kind = "context",
         hosts = [],
+        choices = kind === "context" ? [{ kind, tag: "example@1" }] : [],
+        code = "export function activate() {return {version:1,hostMethods:[],methods:{}}}",
       } = settings;
       const manifest = fixture();
       manifest.name = name;
@@ -135,14 +137,11 @@ export function publisherCatalog() {
         line,
         publisher,
         kinds: [kind],
-        choices: kind === "context" ? [{ kind, tag: "example@1" }] : [],
+        choices,
         hosts,
       });
       const content = fixtureFiles(manifest);
-      content.set(
-        `${namespace}/entry.mjs`,
-        Buffer.from("export function activate() {return {version:1,hostMethods:[],methods:{}}}"),
-      );
+      content.set(`${namespace}/entry.mjs`, Buffer.from(code));
       const bytes = await buildPlugin(content, options);
       const inspected = await inspectPlugin(bytes, options);
       return {
@@ -226,6 +225,7 @@ export async function marketplaceHost(catalog, pinned, extra = {}) {
     withdraw: () => {},
     authorizeJournal: () => {},
     onUnavailable: () => {},
+    ...(extra.developerLog ? { developerLog: extra.developerLog } : {}),
   });
   const config = pinned && {
     officialPublisher: {

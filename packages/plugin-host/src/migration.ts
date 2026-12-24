@@ -1,5 +1,6 @@
 import type { PluginMigrationRequest } from "@jai/plugin-store/lifecycle";
 import { PluginSupervisor, type InstalledBinding } from "./supervisor.ts";
+import type { PluginOutput } from "./developer-log.ts";
 import type { PluginLauncher } from "./node-launcher.ts";
 import type { Method } from "./rpc.ts";
 
@@ -7,6 +8,7 @@ import type { Method } from "./rpc.ts";
 export async function runPluginMigration(
   launcher: PluginLauncher,
   request: PluginMigrationRequest,
+  output?: PluginOutput,
 ): Promise<void> {
   const binding: InstalledBinding = {
     id: request.id,
@@ -16,6 +18,7 @@ export async function runPluginMigration(
     entry: request.entry,
     cwd: request.workingDirectory,
     environment: { HOME: request.workingDirectory, TMPDIR: request.workingDirectory },
+    output,
   };
   const method: Method = {
     args: (value) =>

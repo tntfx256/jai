@@ -44,6 +44,7 @@ import {
   resolveOperationDecision,
   type PermissionActivity,
 } from "@jai/plugin-host/operation-permissions";
+import type { DeveloperLog, DeveloperLogLine } from "@jai/plugin-host/developer-log";
 import type { InstalledRuntime } from "@jai/plugin-host/installed-runtime";
 import {
   readOfflineMarketplaceFiles,
@@ -77,6 +78,8 @@ export interface PluginMarketplaceOptions {
   connectedProviders?: () => Promise<readonly ConnectedProvider[]>;
   /** Whether a signed identity is the pinned official publisher: the label the renderer shows, and who may use a `jai/` name. */
   official?: OfficialCheck;
+  /** What local plugins printed since JAI started. */
+  developerLog?: DeveloperLog;
   /** Only JAI run from source: contributors test their own unsigned builds of JAI's plugins. */
   unsignedJaiNames?: boolean;
 }
@@ -375,6 +378,14 @@ export class PluginMarketplace {
         };
       }),
     };
+  }
+  /** What a plugin that is not from the Marketplace printed since JAI started, or null when JAI keeps nothing for it. */
+  readDeveloperLog(lineage: string, clear = false): DeveloperLogLine[] | null {
+    const log = this.#options.developerLog;
+    const plugin = this.#options.ledger.read().lineages.find((item) => item.lineage === lineage);
+    if (!log || !plugin?.current || plugin.current.source === "marketplace") return null;
+    if (clear) log.clear(lineage);
+    return log.read(lineage);
   }
   /** The renderer sees verified migration rollback availability. Internal callers may use the synchronous snapshot. */
   async listInstalledForReview() {

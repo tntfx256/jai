@@ -14,6 +14,7 @@
 - A new JAI starts empty, with one guide that shows its parts: Model, Context, Tools, Memory and Skills. Schedules and the Tools and Providers menus appear only when there is something in them.
 - Only plugins signed by JAI can use a name that starts with `jai/`, and one plugin is one part.
 - The install page and **Manage** say in one sentence what JAI gives to each kind of plugin.
+- **Manage** shows a developer log for local plugins: what the plugin printed, with its own errors. It is kept in memory only.
 - Updates Electron to 45.8.2, which fixes a critical bug where malformed JSON could crash the app or run code (CVE-2026-143945).
 - Session-specific Bash approval and revocation, native consent for interactive Terminal sessions, encrypted desktop ChatGPT account storage, trusted main-window IPC, and separate background-plan consent.
 - In-development iOS and Android mobile source (`apps/mobile`) sharing Core, engine and state packages.

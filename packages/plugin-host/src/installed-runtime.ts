@@ -1,5 +1,6 @@
 import { lstatSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import type { DeveloperLog, PluginOutput } from "./developer-log.ts";
 import type { PluginFailure } from "./plugin-failure.ts";
 import type {
   InstalledLedger,
@@ -49,6 +50,8 @@ export interface InstalledRuntimeOptions {
   /** Why an installed plugin may not run at all, whatever its approval says. Asked before it starts and before each call. */
   refusal?(lineage: PluginLineage): PluginFailure | null;
   environment(directory: string): InstalledBinding["environment"];
+  /** Keeps what plugins print, except those from the Marketplace. Without it nothing is kept. */
+  developerLog?: DeveloperLog;
   /** Holds Core sends, wakes and scheduled runs until the installed state has been published. */
   holdAdmission(held: boolean): void;
   /** Called once with a coherent ready registry. Consumers do not see a partially installed pack. */
@@ -215,7 +218,16 @@ export class InstalledRuntime implements InstallerHost {
     await this.#options.deleteLineageData(lineage);
   }
   async migrateData(request: PluginMigrationRequest): Promise<void> {
-    await runPluginMigration(this.#options.launcher, request);
+    const next = this.#options.ledger
+      .journal()
+      ?.next.lineages.find((item) => item.lineage === request.lineage);
+    await runPluginMigration(this.#options.launcher, request, next && this.#output(next));
+  }
+  /** A plugin from the Marketplace gets none: its user is not its developer, and what it prints can hold secrets. */
+  #output({ lineage, current }: PluginLineage): PluginOutput | undefined {
+    const log = this.#options.developerLog;
+    if (!log || !current || current.source === "marketplace") return undefined;
+    return (line) => log.add(lineage, line);
   }
   rollbackStatus(): { available: boolean; reason: string | null } {
     const installed = this.#options.ledger.read();
@@ -437,6 +449,14 @@ export class InstalledRuntime implements InstallerHost {
   }
   async #activateInstalled(): Promise<void> {
     await this.reconcileTrust();
+    this.#options.developerLog?.keep(
+      new Set(
+        this.#options.ledger
+          .read()
+          .lineages.filter(({ current }) => current && current.source !== "marketplace")
+          .map(({ lineage }) => lineage),
+      ),
+    );
     for (const lineage of this.#options.ledger.read().lineages) {
       if (
         !lineage.current ||
@@ -469,7 +489,9 @@ export class InstalledRuntime implements InstallerHost {
           entry: join(verified.path, verified.manifest.entry),
           cwd,
           environment: this.#options.environment(cwd),
+          output: this.#output(lineage),
         };
+        binding.output?.(`— Starting ${binding.version} —`);
         await this.supervisor.activate(binding);
         this.#active.set(lineage.lineage, binding);
       } catch {

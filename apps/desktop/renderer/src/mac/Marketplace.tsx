@@ -26,6 +26,7 @@ import {
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
 import { MemorySources } from "./MemorySources";
+import { DeveloperLog } from "./DeveloperLog";
 import {
   AccessNotice,
   Action,
@@ -37,7 +38,7 @@ import {
 } from "./marketplace-controls";
 export { MarketplaceReviewDialog } from "./MarketplaceReview";
 
-/** JAI's own words for each failure. A plugin's error text is never shown. */
+/** JAI's own words for each failure. A plugin's own error text is shown only in the developer log of a local plugin. */
 const FAILURES: Record<NonNullable<InstalledPlugin["failure"]>, string> = {
   "start-failed": "It failed to start.",
   "start-timeout": "It did not start within 10 seconds.",
@@ -502,6 +503,9 @@ export function PluginDetails({
                 </Action>
               </Row>
             ))}
+          {plugin.source !== "marketplace" && market.api && (
+            <DeveloperLog plugin={plugin} api={market.api} />
+          )}
         </div>
         <DialogFooter>
           {plugin.manifest.kinds.includes("provider") && pluginReady(plugin) && (

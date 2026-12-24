@@ -36,6 +36,7 @@ test("trusted marketplace IPC binds native selections and cold intents to the re
       return { token };
     },
     approve: (sender, value) => calls.push({ sender, value }),
+    readDeveloperLog: (...input) => calls.push(input),
   };
   let selected = async () => "/native/dialog-approved.jaiplugin";
   const dispose = registerMarketplaceIpc({
@@ -92,6 +93,10 @@ test("trusted marketplace IPC binds native selections and cold intents to the re
   session = "renderer-2";
   invoke("approve", token);
   assert.deepEqual(calls.at(-1), { sender: "renderer-2", value: token });
+  invoke("developer-log", { lineage: token, clear: false });
+  assert.deepEqual(calls.at(-1), [token, false]);
+  for (const wrong of [undefined, { lineage: "../x", clear: false }, { lineage: token }])
+    assert.throws(() => invoke("developer-log", wrong), /Invalid developer log request/);
   dispose();
   assert.equal(handlers.size, 0);
 });

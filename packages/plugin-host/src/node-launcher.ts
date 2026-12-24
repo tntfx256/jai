@@ -1,5 +1,6 @@
 import { fork, type ChildProcess } from "node:child_process";
 import { isAbsolute, delimiter } from "node:path";
+import { type PluginOutput, readLines } from "./developer-log.ts";
 import type { Identity } from "./wire.ts";
 import type { Frame } from "./wire.ts";
 import type { Transport } from "./rpc.ts";
@@ -13,6 +14,8 @@ export interface LaunchPlugin {
   serviceName?: string;
   /** Values chosen by the host. No inherited environment or plugin-supplied variables. */
   environment: Environment;
+  /** Receives what the process prints. Without it, everything the process prints is thrown away. */
+  output?: PluginOutput;
 }
 export interface LaunchedPlugin {
   transport: Transport;
@@ -52,6 +55,8 @@ export function nodeLauncher(bootstrap: string, terminateMs = 2000): PluginLaunc
     launch(plugin) {
       if (!isAbsolute(plugin.entry) || !isAbsolute(plugin.cwd))
         throw new Error("Plugin entry and working directory must be absolute");
+      const { output } = plugin;
+      const printed = output ? "pipe" : "ignore";
       const child = fork(
         bootstrap,
         [JSON.stringify({ entry: plugin.entry, identity: plugin.identity })],
@@ -60,10 +65,14 @@ export function nodeLauncher(bootstrap: string, terminateMs = 2000): PluginLaunc
           env: pluginEnvironment(plugin.environment),
           execArgv: [],
           serialization: "json",
-          stdio: ["ignore", "ignore", "ignore", "ipc"],
+          stdio: ["ignore", printed, printed, "ipc"],
           detached: process.platform !== "win32",
         },
       );
+      if (output) {
+        readLines(child.stdout, output);
+        readLines(child.stderr, output);
+      }
       return superviseChild(child, terminateMs);
     },
   };

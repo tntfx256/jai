@@ -11,6 +11,7 @@ app.whenReady().then(async () => {
   const text = (value) => typeof value === "string";
   const method = { args: text, result: text, event: text };
   const states = [];
+  const printed = [];
   const supervisor = new PluginSupervisor(
     utilityPluginLauncher(path.join(__dirname, "bootstrap.cjs")),
     {
@@ -42,6 +43,7 @@ app.whenReady().then(async () => {
       entry: path.join(process.env.JAI_FIXTURES, "utility-plugin-fixture.mjs"),
       cwd,
       environment: { HOME: cwd, TMPDIR: cwd },
+      output: (line) => printed.push(line),
     };
     await supervisor.activate(binding);
     const lease = supervisor.acquire(binding.id);
@@ -59,7 +61,12 @@ app.whenReady().then(async () => {
     );
     lease.release();
     await supervisor.stop(binding.id, 0);
-    console.log("RESULT " + JSON.stringify({ result, events, states }));
+    // One that cannot start: its process exits at once, and its error must still arrive.
+    const broken = { ...binding, id: "test/broken", entry: path.join(cwd, "missing.mjs") };
+    await supervisor.activate(broken).catch(() => {});
+    for (let tries = 0; tries < 200 && !printed.some((line) => /loaded/.test(line)); tries++)
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    console.log("RESULT " + JSON.stringify({ result, events, states, printed }));
   } catch (error) {
     console.log("RESULT " + JSON.stringify({ error: String(error.stack ?? error) }));
     app.exit(1);
