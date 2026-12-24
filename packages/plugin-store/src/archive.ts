@@ -116,6 +116,15 @@ async function checkLocalHeader(zip: ZipFile, entry: Entry) {
   return [entry.relativeOffsetOfLocalHeader, header.fileDataStart + entry.compressedSize] as const;
 }
 
+/** The reader's own errors repeat a file's name, and the name is a stranger's words. */
+async function* entriesOf(zip: ZipFile) {
+  try {
+    yield* zip.eachEntry();
+  } catch {
+    throw new Error("Archive has an unsafe path or is damaged");
+  }
+}
+
 /** Read and check the entire bounded archive before any content is written. */
 export async function readArchive(bytes: Uint8Array): Promise<Inventory> {
   if (bytes.length > ARCHIVE_LIMIT) throw new Error("Archive exceeds size limit");
@@ -131,7 +140,7 @@ export async function readArchive(bytes: Uint8Array): Promise<Inventory> {
   let compressed = 0;
   try {
     if (zip.entryCount > ENTRY_LIMIT) throw new Error("Archive has too many entries");
-    for await (const entry of zip.eachEntry()) {
+    for await (const entry of entriesOf(zip)) {
       const directory = entry.fileName.endsWith("/");
       const path = directory ? entry.fileName.slice(0, -1) : entry.fileName;
       paths.add(path, directory);

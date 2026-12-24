@@ -37,6 +37,17 @@ export const loggerMethods = new Map<string, Method>([
   ],
   ["logger.writeError", { args: (v) => v === null, result: (v) => v === null || text(v) }],
 ]);
+/** One log of the plugin's. The engine can open the same one twice at once: a reply's reflection starts before the reply's log closes. */
+interface Session {
+  users: number;
+  ready: Promise<unknown>;
+  /** Set by the last close. */
+  ending?: Promise<void>;
+  paths: string[];
+  tail: Promise<unknown>;
+  pending: number;
+  unhealthy: boolean;
+}
 /** The host chooses chat/turn authority before opening a session; file paths never cross as input. */
 export function loggerProxy(options: {
   supervisor: PluginSupervisor;
@@ -46,6 +57,7 @@ export function loggerProxy(options: {
 }): Logger {
   const { supervisor, binding, hostAuthority, authorityFor } = options;
   const root = join(binding.cwd, "logs");
+  const sessions = new Map<string, Session>();
   const call = async (method: string, args: Value, authority = hostAuthority) => {
     const lease = supervisor.acquire(binding.id, binding);
     try {
@@ -63,24 +75,38 @@ export function loggerProxy(options: {
       if (!env.root) return null;
       const authority = authorityFor(turn.chatId, turn.replyId);
       if (authority.chatId !== turn.chatId) throw new PluginRpcError("PERMISSION_DENIED");
-      const lease = supervisor.acquire(binding.id, binding);
       const session = { chatId: turn.chatId, replyId: turn.replyId };
+      const key = JSON.stringify([turn.chatId, turn.replyId]);
+      // The plugin sees one open and one close at a time for each log.
+      while (sessions.get(key)?.ending) await sessions.get(key)!.ending;
+      const lease = supervisor.acquire(binding.id, binding);
+      let shared = sessions.get(key)!;
+      if (shared) shared.users++;
+      else {
+        shared = {
+          users: 1,
+          ready: lease.call(
+            "logger.open",
+            toWire({ turn: { ...turn, title: redact(turn.title) }, caps: env.caps }),
+            authority,
+          ),
+          paths: [],
+          tail: Promise.resolve(),
+          pending: 0,
+          unhealthy: false,
+        };
+        sessions.set(key, shared);
+      }
       try {
-        await lease.call(
-          "logger.open",
-          toWire({ turn: { ...turn, title: redact(turn.title) }, caps: env.caps }),
-          authority,
-        );
+        await shared.ready;
       } catch (error) {
+        if (sessions.get(key) === shared) sessions.delete(key);
         lease.release();
         throw error;
       }
-      const paths: string[] = [];
-      let tail: Promise<unknown> = Promise.resolve();
+      const { paths } = shared;
       let closed = false;
       let closing: Promise<void> | undefined;
-      let pending = 0;
-      let unhealthy = false;
       const update = (value: Value) => {
         if (!logPaths(value) || !Array.isArray(value)) return;
         for (const path of value as string[])
@@ -90,29 +116,29 @@ export function loggerProxy(options: {
           }
       };
       const serial = (work: () => Promise<unknown>) => {
-        const next = tail.catch(() => {}).then(work);
-        tail = next;
+        const next = shared.tail.catch(() => {}).then(work);
+        shared.tail = next;
         return next;
       };
       return {
         paths,
         write(kind, fields = {}) {
           // Logging must not block token delivery, and a failed/slow plugin cannot create an unbounded queue.
-          if (closed || unhealthy || pending >= 64) return;
+          if (closed || shared.unhealthy || shared.pending >= 64) return;
           let payload: Value;
           try {
             payload = toWire({ ...session, kind, fields: redact(fields) });
           } catch {
             return;
           }
-          pending++;
+          shared.pending++;
           return serial(async () => {
             try {
-              if (!unhealthy) update(await lease.call("logger.write", payload, authority));
+              if (!shared.unhealthy) update(await lease.call("logger.write", payload, authority));
             } catch {
-              unhealthy = true;
+              shared.unhealthy = true;
             } finally {
-              pending--;
+              shared.pending--;
             }
           }).then(
             () => {},
@@ -122,8 +148,10 @@ export function loggerProxy(options: {
         close() {
           if (closing) return closing;
           closed = true;
+          const last = --shared.users === 0;
           closing = serial(async () => {
             try {
+              if (!last) return;
               const result = await lease.call("logger.close", session, authority);
               update(result);
               if (
@@ -133,12 +161,14 @@ export function loggerProxy(options: {
               )
                 supervisor.recordUse(binding, authority, "logger.close", result);
             } finally {
+              if (last) sessions.delete(key);
               lease.release();
             }
           }).then(
             () => {},
             () => {},
           );
+          if (last) shared.ending = closing;
           return closing;
         },
       };

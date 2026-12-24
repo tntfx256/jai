@@ -246,6 +246,57 @@ test("verified Logger writes ordered redacted events in its own data directory a
   assert.equal(await logger.chatFolder("/outside", "chat-1"), null);
 });
 
+test("a log that is opened twice at once is one log for the plugin, and can be opened again after it", async (t) => {
+  const { binding, supervisor } = await setup(t, "logger");
+  const called = [];
+  const seen = {
+    acquire: (...args) => {
+      const lease = supervisor.acquire(...args);
+      return {
+        call: (method, value, ...rest) => {
+          called.push(method === "logger.write" ? value.kind : method);
+          return lease.call(method, value, ...rest);
+        },
+        release: () => lease.release(),
+      };
+    },
+    recordUse: (...args) => supervisor.recordUse(...args),
+  };
+  const logger = loggerProxy({
+    supervisor: seen,
+    binding,
+    hostAuthority,
+    authorityFor: (chatId) => ({ ...authority, chatId }),
+  });
+  const open = () =>
+    logger.open(
+      { chatId: "chat-1", replyId: "reply-1", title: "" },
+      { root: "/outside-not-used", caps: LOG_DEFAULTS },
+    );
+  // As the engine does: the reflection opens the reply's log while the reply still writes to it.
+  const [reply, reflection] = await Promise.all([open(), open()]);
+  await reflection.write("reflection_start");
+  await reply.write("end");
+  await reply.close();
+  await reflection.write("reflection_end");
+  const closing = reflection.close();
+  const again = await open();
+  await closing;
+  await again.write("later");
+  await again.close();
+  assert.equal(
+    called.join(" "),
+    "logger.open reflection_start end reflection_end logger.close logger.open later logger.close",
+  );
+  const lines = (await readFile(reply.paths[0], "utf8")).trim().split("\n");
+  assert.deepEqual(
+    lines.map((line) => JSON.parse(line).kind),
+    ["file", "reflection_start", "end", "reflection_end", "later"],
+  );
+  assert.deepEqual([reflection.paths, again.paths], [reply.paths, reply.paths]);
+  assert.equal(supervisor.failure(binding.id), null);
+});
+
 test("revoking an installed Context aborts the host-owned compaction request", async (t) => {
   const { binding, supervisor, services } = await setup(t, "context");
   const proxy = await contextProxy({

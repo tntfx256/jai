@@ -10,7 +10,7 @@ What else your plugin can use, such as settings and keys, is on [What every plug
 
 Your plugin must have all of these. A log is one `logger.open`, a `logger.write` for each event, then one `logger.close`. `chatId` and `replyId` together name it:
 
-- Most logs are of one reply. JAI can open the same one again later, for example when the memory learns from the reply. Then add to it.
+- Most logs are of one reply. JAI can open the same one again after it was closed, for example when the memory learns from the reply. Then add to it.
 - When an agent starts, JAI opens a short log in the chat that started it, with the agent's `replyId`, while the agent's own log is open.
 - A `replyId` that starts with `loop-check-` or `work-check-` is a check of JAI's own. It has no `start` and no `end`.
 
@@ -63,7 +63,7 @@ JAI hides the keys and tokens it recognizes, and replaces pictures and PDFs with
 
 - **Be quick.** Each call may take 5 seconds; `logger.usage`, `logger.overCaps`, `logger.chatFolder` and `logger.writeError` may take 30. JAI waits for `logger.open` before the reply starts, and for `logger.close` before the next message. It does not wait for `logger.write`, but it keeps only 64 events waiting and drops the rest.
 - **Don't fail.** If one `logger.write` throws or is too slow, JAI writes no more to that log.
-- **Keep logs apart.** Calls for one log come one at a time and in order. Several logs can be open at once, also in one chat, and their calls mix. Use `chatId` and `replyId` together to tell them apart.
+- **Keep logs apart.** Calls for one log come one at a time and in order, and JAI closes a log before it opens it again. Several logs can be open at once, also in one chat, and their calls mix. Use `chatId` and `replyId` together to tell them apart.
 - **Keep the size of a file while you write.** Use `fileMB` from `logger.open`. When a day's file is full, write one line that says so and skip the rest of that day. Most of the size is `wire`, so JAI's own Logger stops those events a little earlier and still has room for errors.
 - **Remove old files only in `logger.prune`.** JAI calls it when it starts and about once a day. First remove the days that are older than `keepDays`, then the oldest days until the rest fits `totalMB`. Leave the files of a log that is still open.
 - **Forget a deleted chat.** After `logger.removeChat`, don't write for that chat again, also when a log is still open.

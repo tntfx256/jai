@@ -30,6 +30,18 @@ test("a package can't put its own words in the reason JAI shows", () => {
     );
 });
 
+test("JAI's own sentence is shown, but only when JAI wrote it", () => {
+  const sentence = "JAI cannot use this plugin: example/files: it adds a tool.";
+  const wrapped = `Error invoking remote method 'jai:marketplace-local': Error: ${sentence}`;
+  assert.equal(reviewFailure(new Error(sentence)), sentence);
+  assert.equal(reviewFailure(new Error(wrapped)), sentence);
+  assert.equal(reviewFailure(new Error(`invalid relative path: ${sentence}`)), null);
+  assert.equal(
+    reviewFailure(new Error(`Error invoking remote method 'x': Error: 'a': ${sentence}`)),
+    null,
+  );
+});
+
 test("a package for another plugin API is called incompatible", () => {
   const manifest = fixture();
   manifest.extensions[namespace].apiVersion = "latest";
