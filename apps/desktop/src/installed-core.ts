@@ -97,6 +97,8 @@ export interface InstalledCoreOptions extends Pick<
   onChanged?(): void;
   /** Whether the person saved this key of an installed plugin. */
   hasKey?(binding: InstalledBinding, name: string): Promise<boolean>;
+  /** Whether an installed plugin keeps keys for any account. */
+  hasAccount?(binding: InstalledBinding): boolean;
   /** Which signed identities the Marketplace labels as official. Without it, none. */
   official?: PluginMarketplaceOptions["official"];
   /** Only JAI run from source: its own plugins may then be unsigned builds. */
@@ -497,6 +499,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       unsignedJaiNames: options.unsignedJaiNames,
       permissionActivity: () => permissions!.activity(),
       hasKey: options.hasKey,
+      hasAccount: options.hasAccount,
       connectedProviders: async () => {
         const providers = new Set(
           (await transport.routes({ includeKeys: true, refresh: true })).map(

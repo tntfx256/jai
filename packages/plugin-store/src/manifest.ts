@@ -5,6 +5,7 @@ import {
   type JaiPluginManifest,
   type PluginKind,
   type SettingDeclaration,
+  type SignInDeclaration,
 } from "@jai/plugin-api/marketplace";
 import { settingAccepts } from "@jai/plugin-api/settings";
 import semver from "semver";
@@ -153,27 +154,31 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
   const matches = namespaces.filter((name) => Object.hasOwn(standard.extensions, name));
   if (matches.length !== 1) throw new Error("Missing or ambiguous JAI namespace");
   const namespace = matches[0];
-  const data = fields(standard.extensions[namespace], [
-    "id",
-    "version",
-    "apiVersion",
-    "label",
-    "line",
-    "publisher",
-    "kinds",
-    "choices",
-    "routes",
-    "accountPrefix",
-    "things",
-    "hosts",
-    "programs",
-    "operations",
-    "settings",
-    "where",
-    "entry",
-    "assets",
-    "migrations",
-  ]);
+  const data = fields(
+    standard.extensions[namespace],
+    [
+      "id",
+      "version",
+      "apiVersion",
+      "label",
+      "line",
+      "publisher",
+      "kinds",
+      "choices",
+      "routes",
+      "accountPrefix",
+      "things",
+      "hosts",
+      "programs",
+      "operations",
+      "settings",
+      "where",
+      "entry",
+      "assets",
+      "migrations",
+    ],
+    ["signIn"],
+  );
   const id = pluginId(data.id);
   const packageVersion = version(data.version);
   if (id.split("/")[1] !== standard.name || packageVersion !== version(standard.version))
@@ -268,6 +273,17 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     }),
     (setting) => setting.id,
   );
+  let signIn: SignInDeclaration | undefined;
+  if (data.signIn !== undefined) {
+    const raw = fields(data.signIn, ["title"], ["help", "needed"]);
+    if (raw.needed !== undefined && typeof raw.needed !== "boolean")
+      throw new Error("Invalid sign-in declaration");
+    signIn = {
+      title: phrase(raw.title, 60),
+      ...(raw.help === undefined ? {} : { help: phrase(raw.help, 300) }),
+      ...(raw.needed === undefined ? {} : { needed: raw.needed }),
+    };
+  }
   const manifest: JaiPluginManifest = {
     id,
     version: packageVersion,
@@ -291,6 +307,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     programs: unique(list(data.programs, (item) => string(item, 512))),
     operations,
     settings,
+    ...(signIn ? { signIn } : {}),
     where: oneOf(data.where, ["mac", "both"]),
     entry,
     assets,

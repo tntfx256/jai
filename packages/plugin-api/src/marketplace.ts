@@ -42,6 +42,13 @@ export interface SettingDeclaration {
   /** The plugin can't do its work while this is empty, so JAI says "Needs a key" or "Needs a setting". */
   needed?: boolean;
 }
+export interface SignInDeclaration {
+  /** What the person signs in to, such as "Example account". */
+  title: string;
+  help?: string;
+  /** The plugin can't do its work without one, so JAI says "Needs a sign-in". */
+  needed?: boolean;
+}
 export interface ChoiceDeclaration {
   kind: SlotKind | "tool";
   tag: string;
@@ -62,6 +69,8 @@ export interface JaiPluginManifest {
   programs: string[];
   operations: OperationDeclaration[];
   settings: SettingDeclaration[];
+  /** The plugin has accounts. JAI shows them in its form and calls its `account.*` methods. */
+  signIn?: SignInDeclaration;
   where: "mac" | "both";
   entry: string;
   assets: string[];

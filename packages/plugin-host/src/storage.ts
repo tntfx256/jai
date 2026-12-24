@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import type { Authority, InstalledBinding, Service, ServiceInvocation } from "./supervisor.ts";
+import { isAccountId } from "./plugin-accounts.ts";
 import { PluginRpcError, type Value, validateValue } from "./wire.ts";
 
 export const MAX_SECRET_BYTES = 16_384;
@@ -29,12 +30,16 @@ export interface StoragePolicy {
   allowed(binding: InstalledBinding, authority: Authority, permission: Permission): boolean;
   /** Look up actual host ownership; a plugin cannot choose either the chat or the owner. */
   ownsChat(chatId: string, ownerChatId: string): boolean;
+  /** Whether this call is a sign-in the person started. Only that may bring a signed-out account's keys back. */
+  signingIn?(binding: InstalledBinding, authority: Authority): boolean;
 }
 type Owner = Pick<InstalledBinding, "id" | "principal">;
 interface Address {
   /** "plugin" when it is left out. */
   scope?: StorageScope;
   key: string;
+  /** A key of one signed-in account. JAI deletes it when the person signs that account out. */
+  account?: string;
 }
 type RecordValue = { [key: string]: Value };
 function record(value: Value): value is RecordValue {
@@ -43,7 +48,12 @@ function record(value: Value): value is RecordValue {
 function address(value: Value, writes: boolean, secret: boolean): value is RecordValue & Address {
   if (
     !record(value) ||
-    Object.keys(value).length !== (writes ? 2 : 1) + (Object.hasOwn(value, "scope") ? 1 : 0) ||
+    Object.keys(value).length !==
+      (writes ? 2 : 1) +
+        (Object.hasOwn(value, "scope") ? 1 : 0) +
+        (Object.hasOwn(value, "account") ? 1 : 0) ||
+    (Object.hasOwn(value, "account") &&
+      (!secret || value.scope === "chat" || !isAccountId(value.account))) ||
     !Object.hasOwn(value, "key") ||
     (Object.hasOwn(value, "scope") && value.scope !== "plugin" && value.scope !== "chat") ||
     typeof value.key !== "string" ||
@@ -56,6 +66,9 @@ function address(value: Value, writes: boolean, secret: boolean): value is Recor
     ? typeof value.value === "string" && Buffer.byteLength(value.value) <= MAX_SECRET_BYTES
     : Buffer.byteLength(JSON.stringify(value.value)) <= MAX_VALUE_BYTES;
 }
+/** Where an account's keys are kept, in the place of a chat's ID. The database never holds the ID itself, which can be an address. */
+const accountScope = (account: string) =>
+  `account:${createHash("sha256").update(account).digest("hex")}`;
 const denied = () => new PluginRpcError("PERMISSION_DENIED");
 const unavailable = () => new PluginRpcError("CAPABILITY_UNAVAILABLE");
 const unknown = () => new PluginRpcError("OUTCOME_UNKNOWN");
@@ -83,6 +96,7 @@ export class PluginStorage {
       );
       CREATE TABLE IF NOT EXISTS plugin_deleted_chats (chat TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS plugin_deleted_lineages (plugin TEXT NOT NULL, principal TEXT NOT NULL, PRIMARY KEY(plugin, principal));
+      CREATE TABLE IF NOT EXISTS plugin_signed_out (plugin TEXT NOT NULL, principal TEXT NOT NULL, account TEXT NOT NULL, PRIMARY KEY(plugin, principal, account));
       CREATE TABLE IF NOT EXISTS plugin_moved_keys (key TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(state IN ('replacing','settled')));
     `);
   }
@@ -133,7 +147,25 @@ export class PluginStorage {
     invocation: ServiceInvocation,
   ): string {
     invocation.check();
-    return this.#check(binding, authority, permission, args.scope ?? "plugin");
+    const chat = this.#check(binding, authority, permission, args.scope ?? "plugin");
+    if (args.account === undefined) return chat;
+    const account = accountScope(args.account);
+    if (permission === "secrets.set") this.#signedIn(binding, authority, account);
+    return account;
+  }
+  /** A renewal that ends after the person signed the account out must not save its key. A new sign-in may. */
+  #signedIn(binding: InstalledBinding, authority: Authority, account: string): void {
+    const fields = [binding.id, binding.principal, account];
+    if (
+      !this.#db
+        .prepare("SELECT 1 FROM plugin_signed_out WHERE plugin=? AND principal=? AND account=?")
+        .get(...fields)
+    )
+      return;
+    if (!this.#policy.signingIn?.(binding, authority)) throw denied();
+    this.#db
+      .prepare("DELETE FROM plugin_signed_out WHERE plugin=? AND principal=? AND account=?")
+      .run(...fields);
   }
   #secureKey(binding: Owner, chat: string, key: string): string {
     // Stable across verified rotations/restarts but not lineage or local/catalog replacements. Raw key names are not indexed.
@@ -392,9 +424,32 @@ export class PluginStorage {
     this.#db
       .prepare("DELETE FROM plugin_private_values WHERE plugin=? AND principal=?")
       .run(plugin, principal);
+    this.#db
+      .prepare("DELETE FROM plugin_signed_out WHERE plugin=? AND principal=?")
+      .run(plugin, principal);
     return this.#purgeSecrets("plugin=? AND principal=?", [plugin, principal]);
   }
-  #purgeSecrets(where: "chat=?" | "plugin=? AND principal=?", fields: string[]): Promise<void> {
+  /** The person signed this account out: its keys go, whatever the plugin did. */
+  deleteAccount({ id, principal }: Owner, account: string): Promise<void> {
+    const fields = [id, principal, accountScope(account)];
+    // First, so a key that is being saved now is refused or is deleted with the others.
+    this.#db.prepare("INSERT OR IGNORE INTO plugin_signed_out VALUES (?, ?, ?)").run(...fields);
+    return this.#purgeSecrets("plugin=? AND principal=? AND chat=?", fields);
+  }
+  /** Whether the plugin keeps a key for any account. */
+  hasAccount({ id, principal }: Owner): boolean {
+    return Boolean(
+      this.#db
+        .prepare(
+          "SELECT 1 FROM plugin_protected_keys WHERE plugin=? AND principal=? AND chat LIKE 'account:%'",
+        )
+        .get(id, principal),
+    );
+  }
+  #purgeSecrets(
+    where: "chat=?" | "plugin=? AND principal=?" | "plugin=? AND principal=? AND chat=?",
+    fields: string[],
+  ): Promise<void> {
     return this.#serial(async () => {
       const keys = this.#db
         .prepare(`SELECT key FROM plugin_protected_keys WHERE ${where}`)

@@ -64,6 +64,7 @@ contextBridge.exposeInMainWorld("jai", {
     developerLog: (request: unknown) =>
       ipcRenderer.invoke("jai:marketplace-developer-log", request),
     settings: (lineage: string) => ipcRenderer.invoke("jai:marketplace-settings", lineage),
+    account: (request: unknown) => ipcRenderer.invoke("jai:marketplace-account", request),
     setting: (request: unknown) => ipcRenderer.invoke("jai:marketplace-setting", request),
     discoverySettings: (request: unknown) =>
       ipcRenderer.invoke("jai:marketplace-discovery-settings", request),

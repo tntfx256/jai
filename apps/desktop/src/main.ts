@@ -784,6 +784,21 @@ async function start() {
         });
         return answer.response === 1 && !request.signal.aborted;
       },
+      confirmSignIn: async ({ label, pluginId, site, signal }) => {
+        if (signedFixture) return !signal.aborted && signedFixture.allow("signIn.finish");
+        if (hiddenInstalledFixture || !window || window.isDestroyed() || signal.aborted)
+          return false;
+        const answer = await dialog.showMessageBox(window, {
+          type: "question",
+          message: `Open ${site} to sign in?`,
+          detail: `${label} (${pluginId}) chose this site, and gets access to the account you use there. JAI doesn’t check the site.`,
+          buttons: ["Cancel", "Open Browser"],
+          defaultId: 0,
+          cancelId: 0,
+          signal,
+        });
+        return answer.response === 1 && !signal.aborted;
+      },
       askNativePermission: async (request) => {
         if (signedFixture) return false;
         if (hiddenInstalledFixture || !window || window.isDestroyed() || request.signal.aborted)
@@ -819,6 +834,7 @@ async function start() {
       sessionFor: () => rendererSession,
       readiness: () => installedHost!.readiness(),
       modelSetting: (lineage, setting) => installedHost!.modelSettings(lineage, setting),
+      pluginAccount: (lineage, request) => installedHost!.pluginAccount(lineage, request),
       pluginSetting: (lineage, id, value) => installedHost!.setPluginSetting(lineage, id, value),
       discoverySettings: (lineage, hash) => installedHost!.discovery.settings(lineage, hash),
       discoveryChange: (input) => installedHost!.changeDiscovery(input),
@@ -856,6 +872,7 @@ async function start() {
       contents.on("did-start-navigation", (_event, _url, _inPlace, isMainFrame) => {
         if (contents !== window?.webContents || !isMainFrame) return;
         installedHost!.marketplace.cancel(rendererSession);
+        installedHost!.cancelSignIn();
         nativeInstallIntents.detach(rendererSession);
         rendererSession = randomUUID();
       });

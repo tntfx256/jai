@@ -62,9 +62,12 @@ export function Action({
   primary = false,
   destructive = false,
   submit = false,
+  label,
 }: {
   children: ReactNode;
   onClick?: () => void;
+  /** Its accessible name, when the same words are on several buttons. It starts with those words. */
+  label?: string;
   /** Sends the form it is in. */
   submit?: boolean;
   disabled?: boolean;
@@ -83,6 +86,7 @@ export function Action({
       }
       disabled={disabled}
       onClick={onClick}
+      aria-label={label}
     >
       {children}
     </Button>
@@ -238,6 +242,12 @@ export function Manifest({
               : "None"
           }
         />
+        {manifest.signIn && (
+          <Row
+            title="Sign-in"
+            description={`“${manifest.signIn.title}”${manifest.signIn.needed ? ": needed" : ""}${manifest.signIn.help ? `. “${manifest.signIn.help}”` : ""}`}
+          />
+        )}
         <Row
           title="Choices"
           description={

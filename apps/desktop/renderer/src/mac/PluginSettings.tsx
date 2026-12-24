@@ -11,7 +11,7 @@ export function WrittenBy({ plugin }: { plugin: InstalledPlugin }) {
   if (plugin.official) return null;
   return (
     <p className="text-xs text-muted-foreground">
-      Written by the plugin {plugin.id}, not by JAI. What you type here goes to this plugin.
+      Written by the plugin {plugin.id}, not by JAI. What you enter goes to this plugin.
     </p>
   );
 }

@@ -188,6 +188,27 @@ test("a setting can say how its form looks, and nothing that contradicts itself 
     assert.throws(() => admit(wrong), undefined, JSON.stringify(wrong));
 });
 
+test("a sign-in is declared by what the person signs in to", () => {
+  const admit = (signIn) => {
+    const raw = fixture();
+    raw.extensions[namespace].signIn = signIn;
+    return admitManifest(json(raw), options).manifest.signIn;
+  };
+  const full = { title: "Example account", help: "The one your team uses.", needed: true };
+  assert.deepEqual(admit(full), full);
+  assert.deepEqual(admit({ title: "Example" }), { title: "Example" });
+  assert.equal(admitManifest(json(fixture()), options).manifest.signIn, undefined);
+  for (const wrong of [
+    true,
+    {},
+    { title: "" },
+    { title: "a\u202eb" },
+    { ...full, needed: 1 },
+    { ...full, url: "x" },
+  ])
+    assert.throws(() => admit(wrong));
+});
+
 test("pack admits only pinned members and declared typed choices and settings", () => {
   const sha256 = "a".repeat(64);
   const identity = {

@@ -13,6 +13,12 @@ import {
 } from "@jai/plugin-host/installed-providers";
 import type { ChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-services";
 import type { NativeModelServices } from "@jai/plugin-host/native-model-services";
+import {
+  ACCOUNT_METHODS,
+  PluginAccounts,
+  type PluginAccountsOptions,
+} from "@jai/plugin-host/plugin-accounts";
+import { PluginRpcError } from "@jai/plugin-host/wire";
 import { StandardSlots } from "@jai/plugin-host/standard-slots";
 import {
   plannerMethods,
@@ -38,14 +44,21 @@ interface ModelsOptions {
     modelAllowed(binding: InstalledBinding, authority: Authority, model: string): boolean;
   }): NativeModelServices;
 }
+export type AccountRequest =
+  | { kind: "list" }
+  | { kind: "cancel" }
+  | { kind: "use" | "signOut"; id: string }
+  | { kind: "signIn"; id: string | null };
 interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approve" | "onProgress"> {
   services: PlannerHostServices;
 }
 export interface ReviewedInstalledCoreOptions extends Omit<
   InstalledCoreOptions,
-  "policy" | "prepare" | "withdraw" | "deleteLineageData" | "hasKey"
+  "policy" | "prepare" | "withdraw" | "deleteLineageData" | "hasKey" | "hasAccount"
 > {
   secrets: PluginSecretStore;
+  /** Asks the person before a plugin's sign-in opens the browser, and opens it. Without both no plugin can sign in. */
+  signIn?: Pick<PluginAccountsOptions, "confirm" | "openExternal" | "timeoutMs">;
   /** Where an older JAI kept a key of this plugin. It is moved to the plugin's own address. */
   oldKeys?(
     owner: Pick<InstalledBinding, "id" | "principal">,
@@ -66,11 +79,13 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
   const organizers = new Map<string, ReturnType<typeof plannerProxy>>();
   let review: InstalledProvidersOptions["review"];
   let storage: PluginStorage;
+  let accounts: PluginAccounts;
   const check = (binding: InstalledBinding) => () => {
     if (!host.runtime.isApproved(binding)) throw new Error("Plugin approval changed");
   };
   const host = await startInstalledCore({
     ...options,
+    hasAccount: (binding) => storage.hasAccount(binding),
     hasKey: async (binding, name) => (await storage.key(binding, name, check(binding))) !== null,
     async deleteLineageData(target) {
       await storage.deleteLineage(target.id, target.lineage);
@@ -103,6 +118,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           // Plugins get only the calls in `base`. Keys that belong to one chat, and storage.*, are not connected.
           allowed: () => false,
           ownsChat: () => false,
+          signingIn: (binding, authority) => accounts.signingIn(binding, authority),
         },
         options.secrets,
       );
@@ -113,6 +129,16 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
             ({ id, lineage }) => options.oldKeys?.({ id, principal: lineage }) ?? [],
           ),
       );
+      accounts = new PluginAccounts({
+        supervisor,
+        label: (binding) => manifestFor(binding).label,
+        confirm: async () => false,
+        openExternal: () => {
+          throw new Error("Opening the browser is unavailable");
+        },
+        ...options.signIn,
+        forget: (binding, account) => storage.deleteAccount(binding, account),
+      });
       native = options.models.native?.({
         allowed: (binding, authority, method) => providers.allowed(binding, authority, method),
         modelAllowed: (binding, authority, model) =>
@@ -138,6 +164,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           return new Map([
             ...slots.outbound(manifest),
             ...providers.outbound(binding, manifest),
+            ...(manifest.signIn ? ACCOUNT_METHODS : []),
             ...(reviewedOrganizer(manifest) && options.planner ? plannerMethods : []),
           ]);
         },
@@ -151,7 +178,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
               : []),
           ]);
         },
-        base: () => storage.base(),
+        base: () => new Map([...storage.base(), ...accounts.services()]),
         onStatus(binding, status) {
           if (
             status === "off" ||
@@ -191,6 +218,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       return standard;
     },
     async withdraw(_engine, affected) {
+      accounts.cancel(affected.map((binding) => binding.principal));
       for (const binding of affected) {
         bindings.delete(binding.principal);
         organizers.delete(binding.principal);
@@ -200,6 +228,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       transport.invalidateRoutes();
     },
     async beforeClose(engine) {
+      accounts?.cancel();
       if (providers) await providers.withdraw([...bindings.values()]);
       await native?.close();
       await options.beforeClose?.(engine);
@@ -228,6 +257,38 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
         await storage.setKey(binding, id, value || null, check(binding));
       } finally {
         finish();
+        options.onChanged?.();
+      }
+    },
+    /** The window that showed the sign-in is gone, so nobody could cancel it. */
+    cancelSignIn: () => accounts.cancel(),
+    /** What the person does with a plugin's accounts in its form. */
+    async pluginAccount(lineage: string, request: AccountRequest) {
+      // Also for a plugin that is stopping, or can't be used any more.
+      if (request.kind === "cancel") return accounts.cancel([lineage]);
+      const binding = host.runtime.bindingFor(lineage);
+      const manifest = host.ledger.read().lineages.find((item) => item.lineage === lineage)
+        ?.current?.manifest;
+      if (!binding || !manifest?.signIn) throw new Error("Plugin accounts are unavailable");
+      if (request.kind === "list") return accounts.list(binding);
+      try {
+        if (request.kind === "use") return await accounts.use(binding, request.id);
+        if (request.kind === "signOut")
+          return { told: await accounts.signOut(binding, request.id) };
+        await accounts.signIn(binding, request.id);
+        return { signedIn: true };
+      } catch (error) {
+        // The person pressed Cancel, here or in the question, which is not a failure.
+        if (
+          request.kind === "signIn" &&
+          error instanceof PluginRpcError &&
+          error.code === "CANCELLED"
+        )
+          return { signedIn: false };
+        if (request.kind === "signIn" && error instanceof PluginRpcError && error.code === "BUSY")
+          return { signedIn: false, busy: true };
+        throw error;
+      } finally {
         options.onChanged?.();
       }
     },

@@ -1,20 +1,14 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { nodeLauncher } from "@jai/plugin-host/node-launcher";
 import { buildPlugin } from "@jai/plugin-store/archive";
 import { fixture, fixtureFiles, namespace } from "../../../packages/plugin-store/test/fixtures.mjs";
 import { declarationChanges } from "../src/plugin-marketplace.ts";
-import { pluginSecretStore } from "../src/plugin-secret-store.ts";
-import { startReviewedInstalledCore } from "../src/reviewed-installed-core.ts";
+import { admission, reviewedHost } from "./fixtures/reviewed-host.mjs";
 
 // Another author's Skills and Logger plugins, in the real host with real processes: each keeps a key of its own.
-const admission = { apiVersion: "1.1.0" };
 const kinds = {
   skills: {
     method: "skills.describe",
@@ -72,74 +66,20 @@ async function plugin(kind, version = "1.0.0", settings = []) {
 }
 
 async function setup(t) {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), "jai-plugin-keys-")));
-  const profile = join(directory, "profile");
-  const root = generateKeyPairSync("ed25519").publicKey;
-  // Turned around, so a key in the clear on disk would be found.
-  const turn = (text) => [...text].reverse().join("");
-  const safeStorage = {
-    isAsyncEncryptionAvailable: async () => true,
-    encryptStringAsync: async (text) => Buffer.from(turn(text)),
-    decryptStringAsync: async (bytes) => ({ result: turn(bytes.toString()) }),
-  };
-  let host;
-  t.after(async () => {
-    for (const { lineage } of host.marketplace.listInstalled().lineages)
-      await approve(host.marketplace.prepareLifecycle("test", { kind: "remove", target: lineage }));
-    await host.close();
-    await rm(directory, { recursive: true, force: true });
-  });
-  const approve = async (review) => host.marketplace.approve("test", (await review).token);
-  const open = async (oldKeys) => {
-    await host?.close();
-    host = await startReviewedInstalledCore({
-      profile,
-      root,
-      marketplaceOrigin: new URL("https://fixture.example"),
-      fetch: async () => assert.fail("No network"),
-      launcher: nodeLauncher(
-        fileURLToPath(
-          new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
-        ),
-      ),
-      admission,
-      authorizeJournal() {},
-      askOperationPermission: async () => assert.fail("a plugin's own key needs no question"),
-      onUnavailable: (id) => assert.fail(`unexpected unavailable ${id}`),
-      secrets: pluginSecretStore(profile, safeStorage),
-      oldKeys,
-      models: {
-        review: () => undefined,
-        consent: () => assert.fail("no model"),
-        settingsAllowed: () => false,
-      },
-    });
-    return host;
-  };
-  const lineage = (kind) =>
-    host.ledger.read().lineages.find((item) => item.current && item.id === `example/${kind}`)
-      ?.lineage;
+  const jai = await reviewedHost(t);
+  const lineage = (kind) => jai.lineage(`example/${kind}`);
+  const folder = (kind) => join(jai.profile, "plugins-data", lineage(kind));
   return {
-    profile,
-    open,
-    approve,
+    ...jai,
+    open: (oldKeys) => jai.open({ oldKeys }),
     lineage,
-    keyFiles: () => readdir(join(profile, "plugin-secrets")),
-    host: () => host,
-    async install(bytes, reuse) {
-      const file = join(directory, "plugin.jaiplugin");
-      await writeFile(file, bytes);
-      await approve(host.marketplace.prepareLocalSelection("test", file, false, reuse));
-    },
     /** The process that answered last. */
-    starts: (kind) =>
-      readFileSync(join(profile, "plugins-data", lineage(kind), "process.json"), "utf8"),
+    starts: (kind) => readFileSync(join(folder(kind), "process.json"), "utf8"),
     /** Has JAI call the plugin, which makes one call of its own. */
     async ask(kind, ...todo) {
-      const folder = join(profile, "plugins-data", lineage(kind));
-      await writeFile(join(folder, "todo.json"), JSON.stringify(todo));
+      await writeFile(join(folder(kind), "todo.json"), JSON.stringify(todo));
       const { method, args } = kinds[kind];
-      const lease = host.runtime.supervisor.acquire(`example/${kind}`);
+      const lease = jai.host().runtime.supervisor.acquire(`example/${kind}`);
       try {
         await lease.call(method, args, {
           chatId: "chat",
@@ -150,7 +90,7 @@ async function setup(t) {
       } finally {
         lease.release();
       }
-      return JSON.parse(await readFile(join(folder, "done.json"), "utf8"));
+      return JSON.parse(await readFile(join(folder(kind), "done.json"), "utf8"));
     },
   };
 }

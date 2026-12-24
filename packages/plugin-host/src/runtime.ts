@@ -3,10 +3,21 @@ import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
 import type { PluginRuntime } from "@jai/plugin-api/runtime";
 import { RpcPeer, type Handler, type Method, type Transport } from "./rpc.ts";
-import { type Identity, type Value, PluginRpcError, validIdentity } from "./wire.ts";
+import {
+  type Identity,
+  type Value,
+  PluginRpcError,
+  SIGN_IN_CALL_MS,
+  validIdentity,
+} from "./wire.ts";
 
 const METHOD = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){1,5}$/;
 const MAX_METHODS = 128;
+/** Calls that wait for a person in the browser. The plugin need not say so itself. */
+const WAITS = new Map([
+  ["account.signIn", SIGN_IN_CALL_MS],
+  ["signIn.finish", SIGN_IN_CALL_MS],
+]);
 const jsonMethod: Method = { args: () => true, result: () => true, mutates: true };
 
 /**
@@ -90,7 +101,7 @@ export async function loadPluginRuntime(
       name.startsWith("runtime.")
     )
       refuse(`hostMethods has a wrong or repeated name: ${String(name)}`);
-    const timeoutMs = typeof declaration === "string" ? undefined : declaration.timeoutMs;
+    const timeoutMs = typeof declaration === "string" ? WAITS.get(name) : declaration.timeoutMs;
     if (
       timeoutMs !== undefined &&
       (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 20 * 60_000)
@@ -125,7 +136,7 @@ export async function loadPluginRuntime(
       event:
         method.event &&
         reported(`${name}: event() refused an event`, (value) => method.event!(value)),
-      timeoutMs: method.timeoutMs,
+      timeoutMs: method.timeoutMs ?? WAITS.get(name),
       mutates: method.mutates,
       run: async (args, invocation) => {
         try {

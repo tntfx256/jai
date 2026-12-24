@@ -209,7 +209,7 @@ node scripts/plugin-pack.mjs publisher /absolute/path/entry.json /absolute/path/
 
 ## Next
 
-- [What every plugin gets](every-plugin.md): settings, keys, files and calls to JAI.
+- [What every plugin gets](every-plugin.md): settings, keys, a sign-in, files and calls to JAI.
 - [Plugin packages](plugins.md) for permissions, host calls, settings and data migrations.
 - The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind JAI can use. There is none for `listener`, `channel` or `ui`, which it cannot use yet.
 - To have a plugin or a fix included in JAI, discuss it first and follow [CONTRIBUTING.md](../../../CONTRIBUTING.md).
