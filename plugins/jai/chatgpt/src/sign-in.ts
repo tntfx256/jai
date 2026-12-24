@@ -52,10 +52,17 @@ interface Saved {
   expiresAt: number;
   earliestRefreshAt?: number;
 }
+/** A first sign-in that has named its account and not finished saving it: what it was about to write. */
+interface Unfinished {
+  id: string;
+  generation: number;
+  parts: number;
+}
 interface Index {
   revision: number;
   active: string | null;
   ids: string[];
+  unfinished: Unfinished[];
 }
 interface Metadata {
   issuer: string;
@@ -81,6 +88,14 @@ const random = () => randomBytes(32).toString("base64url");
 const coded = (message: string, code: string | undefined) =>
   Object.assign(new Error(message), { code });
 const reauthenticate = (message: string) => coded(message, "ACCOUNT_REAUTH_REQUIRED");
+/** A parser's own message can quote what was saved, and errors are logged. */
+function saved<T>(text: string): T {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("JAI could not read the saved ChatGPT sign-in.");
+  }
+}
 const hasTokens = (a: Saved, now: number) =>
   Boolean(a.accessToken && (a.refreshToken || a.expiresAt > now));
 
@@ -101,7 +116,8 @@ function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 export function chatGPTSignIn({
   fetch: request = globalThis.fetch,
   now = Date.now,
-}: { fetch?: typeof globalThis.fetch; now?: () => number } = {}) {
+  deadlineMs = DEADLINE_MS,
+}: { fetch?: typeof globalThis.fetch; now?: () => number; deadlineMs?: number } = {}) {
   let discovery: Metadata | undefined;
   const tails = new Map<string, Promise<unknown>>();
   /** What a renewal returned and no call has saved yet. */
@@ -140,7 +156,7 @@ export function chatGPTSignIn({
   };
   const readJSON = async <T>(context: RuntimeContext, key: string, account?: string) => {
     const text = await read(context, key, account);
-    return text === null ? null : (JSON.parse(text) as T);
+    return text === null ? null : saved<T>(text);
   };
   const partName = (generation: number, part: number) => `sign-in/${generation}/${part}`;
   type Pointer = { generation: number; parts: number };
@@ -153,10 +169,17 @@ export function chatGPTSignIn({
       if (value === null) return null;
       text += value;
     }
-    return JSON.parse(text) as Saved;
+    return saved<Saved>(text);
   }
-  /** New parts under new names, then the pointer, then the old parts go. A stop leaves the old sign-in or the new one, whole. */
-  async function save(context: RuntimeContext, record: Saved): Promise<void> {
+  /**
+   * New parts under new names, then the pointer, then the old parts go. A stop leaves the old sign-in or the new one, whole.
+   * `before` is told what is about to be written, ahead of the first key.
+   */
+  async function save(
+    context: RuntimeContext,
+    record: Saved,
+    before?: (generation: number, parts: number) => Promise<void>,
+  ): Promise<void> {
     const old = await readJSON<Pointer>(context, "sign-in", record.id);
     const generation = (old?.generation ?? 0) + 1;
     // ASCII only, so a character is a byte and no part is over the limit of one key.
@@ -165,6 +188,7 @@ export function chatGPTSignIn({
       (char) => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"),
     );
     const parts = Math.ceil(text.length / PART_BYTES);
+    await before?.(generation, parts);
     for (let part = 0; part < parts; part++)
       await write(
         context,
@@ -180,7 +204,12 @@ export function chatGPTSignIn({
         .catch(() => {});
   }
   const readIndex = async (context: RuntimeContext): Promise<Index> =>
-    (await readJSON<Index>(context, "accounts")) ?? { revision: 0, active: null, ids: [] };
+    (await readJSON<Index>(context, "accounts")) ?? {
+      revision: 0,
+      active: null,
+      ids: [],
+      unfinished: [],
+    };
   const writeIndex = (context: RuntimeContext, index: Index) =>
     write(context, "accounts", JSON.stringify(index));
   /** Saves what a renewal left in memory. Call it inside the account's turn. */
@@ -201,6 +230,31 @@ export function chatGPTSignIn({
   async function flushAll(context: RuntimeContext): Promise<void> {
     for (const id of pending.keys())
       await serial(id, context.signal, () => flush(context, id)).catch(() => {});
+  }
+  /**
+   * Deletes what a stopped first sign-in left. It takes the turn a sign-in writes in, so one that still runs is never touched,
+   * and it forgets the account only after its keys are gone, so a stop here is made good by a later call.
+   */
+  async function cleanUp(context: RuntimeContext): Promise<void> {
+    if (!(await readIndex(context)).unfinished.length) return;
+    await serial("", context.signal, async () => {
+      const index = await readIndex(context);
+      // The sign-in this waited for may have finished.
+      if (!index.unfinished.length) return;
+      for (const { id, generation, parts } of index.unfinished) {
+        const pointer = await readJSON<Pointer>(context, "sign-in", id);
+        const names = [
+          ...Array.from({ length: parts }, (_, part) => partName(generation, part)),
+          ...Array.from({ length: pointer?.parts ?? 0 }, (_, part) =>
+            partName(pointer!.generation, part),
+          ),
+          "sign-in",
+        ];
+        for (const key of new Set(names))
+          await context.host.call("secrets.delete", { key, account: id });
+      }
+      await writeIndex(context, { ...index, unfinished: [] });
+    });
   }
   /**
    * The newest sign-in of an account, saved or not. Call it inside the account's turn. A renewal can end while the keys are read,
@@ -245,7 +299,7 @@ export function chatGPTSignIn({
     fields: Record<string, string>,
     signal: AbortSignal,
   ): Promise<TokenResponse> {
-    const bounded = AbortSignal.any([signal, AbortSignal.timeout(DEADLINE_MS)]);
+    const bounded = AbortSignal.any([signal, AbortSignal.timeout(deadlineMs)]);
     const response = await request((await metadata(bounded)).token_endpoint, {
       method: "POST",
       redirect: "error",
@@ -272,7 +326,7 @@ export function chatGPTSignIn({
         .slice(0, 2)
         .map((part) => JSON.parse(Buffer.from(part, "base64url").toString()));
       if (!["RS256", "ES256"].includes(header.alg) || !header.kid) throw 0;
-      const bounded = AbortSignal.any([signal, AbortSignal.timeout(DEADLINE_MS)]);
+      const bounded = AbortSignal.any([signal, AbortSignal.timeout(deadlineMs)]);
       const response = await request((await metadata(bounded)).jwks_uri, {
         redirect: "error",
         signal: bounded,
@@ -423,7 +477,10 @@ export function chatGPTSignIn({
       // The request can go on with the new pass while it waits to be saved.
       await flush(context, id).catch(() => {});
       if (failure) throw failure;
-      return check(await current(context, id)).accessToken!;
+      const a = check(await current(context, id));
+      // The renewal can count for nothing, and then the old pass may have run out.
+      if (a.expiresAt <= now()) throw reauthenticate("ChatGPT sign-in expired. Connect again.");
+      return a.accessToken!;
     });
   }
 
@@ -432,6 +489,8 @@ export function chatGPTSignIn({
     return {
       async list() {
         await flushAll(context);
+        // What can't be cleaned up now is left for the next call, and is in no list meanwhile.
+        await cleanUp(context).catch(() => {});
         const index = await readIndex(context);
         const found: Saved[] = [];
         for (const id of index.ids) {
@@ -531,7 +590,7 @@ export function chatGPTSignIn({
     });
   }
   async function signIn(context: RuntimeContext, accountId: string | null): Promise<void> {
-    await flushAll(context);
+    // No `flushAll` here: the person's sign-in lifts JAI's block on a signed-out account, so a sign-in writes only its own.
     const before = await readIndex(context);
     const old =
       accountId !== null && before.ids.includes(accountId)
@@ -563,14 +622,30 @@ export function chatGPTSignIn({
         if (previous && previous.subject !== record.subject)
           throw new Error("This registration belongs to a different account.");
         forget(record.id);
-        await save(context, {
+        const next = {
           ...record,
           label:
             previous?.label ?? `${record.email ?? "ChatGPT account"} · ${index.ids.length + 1}`,
           revision: Math.max(previous?.revision ?? 0, index.revision) + 1,
-        });
+        };
+        // A new account is named before its first key, so a stop never leaves a key that nothing knows of.
+        await save(
+          context,
+          next,
+          previous
+            ? undefined
+            : (generation, parts) =>
+                writeIndex(context, {
+                  ...index,
+                  unfinished: [
+                    ...index.unfinished.filter((item) => item.id !== record.id),
+                    { id: record.id, generation, parts },
+                  ],
+                }),
+        );
       });
       await writeIndex(context, {
+        unfinished: index.unfinished.filter((item) => item.id !== record.id),
         revision: index.revision + 1,
         // The account in use changes only when the person says so, unless it can't run any more.
         active: active && hasTokens(active, now()) ? active.id : record.id,
@@ -620,6 +695,7 @@ export function chatGPTSignIn({
         const index = await readIndex(context);
         const ids = index.ids.filter((item) => item !== id);
         await writeIndex(context, {
+          ...index,
           revision: index.revision + 1,
           active: index.active === id ? (ids[0] ?? null) : index.active,
           ids,

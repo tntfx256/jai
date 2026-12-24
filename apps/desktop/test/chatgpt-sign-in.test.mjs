@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -15,25 +15,71 @@ import { chatGPTService } from "./fixtures/chatgpt-service.mjs";
 // plugin so it needs no model review: `skills.describe` is the call that uses the account, as a chat's model request will.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
-async function bundle(origin) {
+async function bundle(origin, options) {
   const { outputFiles, metafile } = await build({
     stdin: {
       contents: `
-import { appendFileSync, existsSync, readFileSync, unlinkSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { definePlugin } from "./packages/plugin-api/src/runtime.ts";
 import { chatGPTSignIn, SIGN_IN_HOST_METHODS } from "./plugins/jai/chatgpt/src/sign-in.ts";
 import { createChatGPT } from "./packages/providers/src/chatgpt.ts";
-const fake = (url, init) => fetch(${JSON.stringify(origin)} + new URL(url).pathname, init);
-const signIn = chatGPTSignIn({ fetch: fake });
+const fake = async (url, init) => {
+  const { pathname } = new URL(url);
+  const response = await fetch(${JSON.stringify(origin)} + pathname, init);
+  if (pathname === "/jwks") {
+    const json = response.json.bind(response);
+    response.json = async () => {
+      const keys = await json();
+      // What follows the keys runs before the plugin reads another message.
+      writeFileSync("keys-read", "");
+      return keys;
+    };
+  }
+  return response;
+};
+const signIn = chatGPTSignIn({ fetch: fake, ...${JSON.stringify(options)} });
 const yes = () => true;
+/** The call's own host, with marks that tell the test how far the plugin has come. */
+function watched(context, state) {
+  return {
+    ...context,
+    host: {
+      call: async (name, value) => {
+        const reading = name === "secrets.get";
+        const reply = context.host.call(name, value);
+        if (reading && value.key === "accounts") writeFileSync("index-asked", "");
+        if (reading && state.renewing && value.key === "sign-in") writeFileSync("loading", "");
+        const result = await reply;
+        // The last part of a sign-in was read for a pass: nothing but this process's own steps is left before the renewal.
+        if (reading && state.renewing && value.key.endsWith("/1"))
+          appendFileSync("reached", "x\\n");
+        return result;
+      },
+    },
+  };
+}
 async function ask(what, context) {
-  const accounts = signIn.accounts(context);
+  const state = { renewing: false };
+  const accounts = signIn.accounts(watched(context, state));
   if (what === "models") {
     const routes = await createChatGPT({ fetch: fake, accounts }).routes({ signal: context.signal });
     return routes.map((route) => route.model);
   }
   const account = (await accounts.list()).find((item) => item.inUse);
   if (!account) return "no account";
+  if (what === "other-subject")
+    return accounts.accessToken(account.id, { ...account, subject: "id-other" }, context.signal);
+  if (what === "old-revision")
+    return accounts.accessToken(
+      account.id,
+      { ...account, revision: account.revision - 1 },
+      context.signal,
+    );
+  if (what === "token-later") {
+    writeFileSync("listed", "");
+    while (!existsSync("go")) await new Promise((resolve) => setImmediate(resolve));
+  }
+  state.renewing = true;
   return accounts.accessToken(account.id, account, context.signal);
 }
 export const activate = definePlugin({
@@ -75,7 +121,7 @@ export const activate = definePlugin({
   return { code: outputFiles[0].contents, inputs: Object.keys(metafile.inputs) };
 }
 
-async function setup(t) {
+async function setup(t, options = {}) {
   const service = await chatGPTService(t);
   const manifest = fixture();
   manifest.name = "chatgpt";
@@ -90,7 +136,7 @@ async function setup(t) {
     signIn: { title: "ChatGPT account", needed: true },
   });
   const files = fixtureFiles(manifest);
-  const { code, inputs } = await bundle(service.origin);
+  const { code, inputs } = await bundle(service.origin, options);
   files.set(`${namespace}/entry.mjs`, code);
   const jai = await reviewedHost(t, {
     signIn: {
@@ -127,11 +173,79 @@ async function setup(t) {
     const { number: _number, ...answer } = (await answers()).find((a) => a.number === number);
     return answer;
   }
+  /** Waits for a mark the plugin writes. */
+  async function mark(name, lines = 0) {
+    const file = join(folder(), name);
+    while (
+      !existsSync(file) ||
+      (lines && (await readFile(file, "utf8")).split("\n").length <= lines)
+    )
+      await new Promise((resolve) => setImmediate(resolve));
+  }
+  /** Every saved key, read with the key store's own turned-around text. */
+  const saved = async () => {
+    const directory = join(jai.profile, "plugin-secrets");
+    const names = await readdir(directory);
+    return Promise.all(
+      names.map(async (name) => ({
+        file: join(directory, name),
+        text: turn(await readFile(join(directory, name), "utf8")),
+      })),
+    );
+  };
   return {
     ...jai,
     service,
     inputs,
     ask,
+    mark,
+    saved,
+    unmark: (name) => rm(join(folder(), name), { force: true }),
+    release: (name) => writeFile(join(folder(), name), ""),
+    needs: async () =>
+      (await jai.host().marketplace.listInstalledForReview()).lineages.find(
+        (item) => item.id === "example/chatgpt",
+      ).needs,
+    /**
+     * Starts JAI again with a key store that can hold one operation. `hold(n)` holds the n-th write from now on, or the n-th read
+     * with `"get"`: `arrived` settles when it is there, and `release` lets it go on.
+     */
+    async slowStore() {
+      const store = pluginSecretStore(jai.profile, {
+        isAsyncEncryptionAvailable: async () => true,
+        encryptStringAsync: async (text) => Buffer.from(turn(text)),
+        decryptStringAsync: async (bytes) => ({ result: turn(bytes.toString()) }),
+      });
+      let held;
+      const wait = async (kind) => {
+        if (held?.kind !== kind || --held.count !== 0) return;
+        const { arrived, gate } = held;
+        arrived.resolve();
+        await gate.promise;
+      };
+      await jai.open({
+        secrets: {
+          async get(key, check) {
+            await wait("get");
+            return store.get(key, check);
+          },
+          async set(key, value, check) {
+            await wait("write");
+            return store.set(key, value, check);
+          },
+          async delete(key, check) {
+            await wait("write");
+            return store.delete(key, check);
+          },
+        },
+      });
+      return (count, kind = "write") => {
+        const arrived = Promise.withResolvers();
+        const gate = Promise.withResolvers();
+        held = { count, kind, arrived, gate };
+        return { arrived: arrived.promise, release: () => gate.resolve() };
+      };
+    },
     /** A call that was made has reached the plugin's own code. */
     async running() {
       while (existsSync(join(folder(), "ask.txt")))
@@ -144,9 +258,11 @@ async function setup(t) {
     signOut: (id) => account({ kind: "signOut", id }),
   };
 }
+const turn = (text) => [...text].reverse().join("");
 /** Signed in with a pass that needs a renewal before the next request. */
-async function expiring(t) {
+async function expiring(t, passLength = 20_000) {
   const jai = await setup(t);
+  jai.service.passLength = passLength;
   jai.service.lifetime = 30;
   jai.service.earliest = -10;
   await jai.signIn();
@@ -226,7 +342,8 @@ test("two chats renewing together share one renewal", async (t) => {
   const one = jai.token({ chat: "one" });
   await held.asked;
   const two = jai.token({ chat: "two" });
-  await jai.running();
+  // Both chats have read the account and reached the one renewal that runs.
+  await jai.mark("reached", 2);
   held.release();
   const passes = await Promise.all([one, two]);
   assert.equal(jai.service.renewed, 1);
@@ -256,65 +373,43 @@ test("a stop between two parts leaves the old sign-in whole, and the new one is 
   jai.service.earliest = -10;
   await jai.signIn();
   const old = jai.service.last.access_token;
-  // The host's own key store, which can hold the second key written after `arm`.
-  let count = Infinity;
-  let held;
-  const turn = (text) => [...text].reverse().join("");
-  const store = pluginSecretStore(jai.profile, {
-    isAsyncEncryptionAvailable: async () => true,
-    encryptStringAsync: async (text) => Buffer.from(turn(text)),
-    decryptStringAsync: async (bytes) => ({ result: turn(bytes.toString()) }),
-  });
-  const secrets = {
-    ...store,
-    async set(key, value, check) {
-      if (++count === 2) {
-        held.arrived.resolve();
-        await held.gate.promise;
-      }
-      return store.set(key, value, check);
-    },
-  };
-  await jai.open({ secrets });
+  const hold = await jai.slowStore();
   /** A forced renewal whose chat is stopped after the first part of the new sign-in is written. */
-  const stopBetweenParts = async () => {
-    held = { arrived: Promise.withResolvers(), gate: Promise.withResolvers() };
-    count = 0;
-    jai.service.rejected.add(old);
+  const stopBetweenParts = async (rejected) => {
+    const held = hold(2);
+    jai.service.rejected.add(rejected);
     const stop = new AbortController();
     const stopped = assert.rejects(jai.ask("models", { signal: stop.signal }));
-    await held.arrived.promise;
+    await held.arrived;
     stop.abort();
     await stopped;
-    held.gate.resolve();
-    count = Infinity;
+    held.release();
   };
 
   // JAI quits before the next call, so what was in memory is gone. The old sign-in is read whole.
-  await stopBetweenParts();
-  await jai.open({ secrets });
+  await stopBetweenParts(old);
+  await jai.slowStore();
   assert.equal(await jai.token(), old);
   assert.equal((await jai.list()).length, 1);
 
   // This time the plugin goes on living: the next call saves what it kept, and no second renewal runs.
+  const holdAgain = await jai.slowStore();
   await jai.signIn((await jai.list())[0].id);
   const again = jai.service.last.access_token;
-  jai.service.rejected.add(again);
   const renewals = jai.service.renewed;
-  held = { arrived: Promise.withResolvers(), gate: Promise.withResolvers() };
-  count = 0;
+  const held = holdAgain(2);
+  jai.service.rejected.add(again);
   const stop = new AbortController();
   const stopped = assert.rejects(jai.ask("models", { signal: stop.signal }));
-  await held.arrived.promise;
+  await held.arrived;
   stop.abort();
   await stopped;
-  held.gate.resolve();
-  count = Infinity;
+  held.release();
   const pass = await jai.token();
   assert.notEqual(pass, again);
   assert.equal(pass, jai.service.last.access_token);
   assert.equal(jai.service.renewed, renewals + 1);
-  await jai.open({ secrets });
+  await jai.open();
   assert.equal(await jai.token(), pass);
 });
 
@@ -385,6 +480,187 @@ test("a sign-in that is not OpenAI's, or gives no plan, saves no account", async
   await assert.rejects(jai.signIn(id));
   assert.equal(await jai.token(), pass);
   assert.deepEqual(await labels(jai), [["ada@fixture.example · 1", true]]);
+});
+
+test("a renewal that outlives a sign-out is not written by the sign-in of another account", async (t) => {
+  // One part, so the chat has read all of it before JAI deletes it.
+  const jai = await expiring(t, 10);
+  const [{ id }] = await jai.list();
+  const hold = await jai.slowStore();
+  const renewal = jai.service.hold();
+  const stop = new AbortController();
+  const chat = assert.rejects(jai.ask("token-later", { signal: stop.signal }));
+  await jai.mark("listed");
+  // The plugin has forgotten the account and reads its list; JAI has not yet deleted the keys.
+  const held = hold(1, "get");
+  const signedOut = jai.signOut(id);
+  await held.arrived;
+  await jai.release("go");
+  await jai.mark("loading");
+  held.release();
+  await signedOut;
+  await renewal.asked;
+  stop.abort();
+  await chat;
+  await jai.unmark("keys-read");
+  renewal.release();
+  await jai.mark("keys-read");
+  jai.service.person = "bob";
+  jai.service.lifetime = 3600;
+  await jai.signIn();
+  assert.deepEqual(await labels(jai), [["bob@fixture.example · 1", true]]);
+  for (const { text } of await jai.saved()) assert.doesNotMatch(text, /ada@fixture|id-ada/);
+});
+
+/** Only the computer's ID and the list of accounts, which names none. */
+async function assertNoAccountKey(jai) {
+  for (const { text } of await jai.saved()) {
+    assert.match(text, /^(urn:uuid:|\{"(revision|unfinished)")/);
+    assert.doesNotMatch(text, /client-/);
+  }
+}
+
+test("a first sign-in stopped before any write leaves no account and, after the next call, no key", async (t) => {
+  const jai = await setup(t);
+  const hold = await jai.slowStore();
+  // The computer's ID is written once, before the browser.
+  const consent = jai.service.holdConsent();
+  const first = jai.signIn();
+  await consent.asked;
+  jai.host().cancelSignIn();
+  await first;
+  consent.release();
+  let stops = 0;
+  for (let write = 1; ; write++) {
+    const held = hold(write);
+    const signingIn = jai.signIn();
+    const at = await Promise.race([held.arrived.then(() => "held"), signingIn.then(() => "done")]);
+    if (at === "done") break;
+    jai.host().cancelSignIn();
+    assert.deepEqual(await signingIn, { signedIn: false });
+    held.release();
+    stops++;
+    assert.deepEqual(await jai.list(), [], `write ${write}`);
+    assert.equal(await jai.needs(), "sign-in", `write ${write}`);
+    await assertNoAccountKey(jai);
+  }
+  // The name, two parts, the pointer and the list.
+  assert.equal(stops, 5);
+  assert.equal((await jai.list()).length, 1);
+});
+
+test("a clean-up stopped before any write is finished by a later call", async (t) => {
+  const jai = await setup(t);
+  const hold = await jai.slowStore();
+  // Stopped before the last write: the whole sign-in is saved, and the account is only named.
+  const last = hold(6);
+  const signingIn = jai.signIn();
+  await last.arrived;
+  jai.host().cancelSignIn();
+  await signingIn;
+  last.release();
+  let stops = 0;
+  for (let write = 1; ; write++) {
+    const held = hold(write);
+    const stop = new AbortController();
+    const call = jai.ask("token", { signal: stop.signal });
+    const at = await Promise.race([held.arrived.then(() => "held"), call.then(() => "done")]);
+    if (at === "done") break;
+    stop.abort();
+    await assert.rejects(call);
+    held.release();
+    stops++;
+  }
+  // Two parts, the pointer and the list.
+  assert.equal(stops, 4);
+  assert.deepEqual(await jai.list(), []);
+  assert.equal(await jai.needs(), "sign-in");
+  await assertNoAccountKey(jai);
+});
+
+test("a call during a sign-in does not clean up what it is writing", async (t) => {
+  const jai = await setup(t);
+  const hold = await jai.slowStore();
+  // The computer's ID, the name and the first part are written; the second part waits.
+  const held = hold(4);
+  const signingIn = jai.signIn();
+  await held.arrived;
+  await jai.unmark("index-asked");
+  const chat = jai.ask("token");
+  await jai.mark("index-asked");
+  held.release();
+  assert.deepEqual(await signingIn, { signedIn: true });
+  await chat;
+  assert.equal((await jai.list()).length, 1);
+  assert.equal(await jai.token(), jai.service.last.access_token);
+});
+
+test("redirects are refused at every address", async (t) => {
+  const jai = await setup(t);
+  for (const path of ["/.well-known/openid-configuration", "/oauth/token", "/jwks"]) {
+    jai.service.redirect = path;
+    await assert.rejects(jai.signIn(), path);
+  }
+  jai.service.redirect = null;
+  assert.deepEqual(await jai.signIn(), { signedIn: true });
+});
+
+test("metadata of another issuer, or with an endpoint elsewhere, is refused", async (t) => {
+  const jai = await setup(t);
+  for (const wrong of [
+    (found) => (found.issuer = "https://elsewhere.example"),
+    (found) => (found.authorization_endpoint = "https://elsewhere.example/api/accounts/authorize"),
+    (found) => (found.token_endpoint = "https://elsewhere.example/oauth/token"),
+    (found) => (found.jwks_uri = "https://elsewhere.example/jwks"),
+    (found) => (found.token_endpoint = "https://a:b@auth.openai.com/oauth/token"),
+  ]) {
+    jai.service.metadata = wrong;
+    await assert.rejects(jai.signIn(), String(wrong));
+  }
+  jai.service.metadata = null;
+  assert.deepEqual(await jai.signIn(), { signedIn: true });
+});
+
+test("a service that does not answer is given up on", { timeout: 40_000 }, async (t) => {
+  const jai = await setup(t, { deadlineMs: 500 });
+  for (const path of ["/.well-known/openid-configuration", "/oauth/token", "/jwks"]) {
+    jai.service.hang = path;
+    await assert.rejects(jai.signIn(), path);
+  }
+  jai.service.hang = null;
+  assert.deepEqual(await jai.signIn(), { signedIn: true });
+});
+
+test("a sign-in that can't be read is no account, and its text reaches no error", async (t) => {
+  const jai = await setup(t);
+  await jai.signIn();
+  const tail = (await jai.saved()).find(({ text }) => !/^(\{|urn:)/.test(text));
+  // The second part is no longer the rest of the first.
+  await writeFile(tail.file, turn('secret-text"'));
+  assert.equal((await jai.ask("token")).error, "JAI could not read the saved ChatGPT sign-in.");
+  await rm(tail.file);
+  assert.deepEqual(await jai.ask("token"), { value: "no account" });
+});
+
+test("a pass is given only for the account and revision that were asked", async (t) => {
+  const jai = await setup(t);
+  await jai.signIn();
+  for (const what of ["other-subject", "old-revision"])
+    assert.equal((await jai.ask(what)).code, "ACCOUNT_REAUTH_REQUIRED", what);
+});
+
+test("a sign-out during a sign-in stops the sign-in", async (t) => {
+  const jai = await setup(t);
+  await jai.signIn();
+  const [{ id }] = await jai.list();
+  const consent = jai.service.holdConsent();
+  jai.service.person = "bob";
+  const signingIn = assert.rejects(jai.signIn());
+  await consent.asked;
+  await jai.signOut(id);
+  consent.release();
+  await signingIn;
+  assert.deepEqual(await jai.list(), []);
 });
 
 test("the new sign-in does not use JAI's ChatGPT account code", async (t) => {

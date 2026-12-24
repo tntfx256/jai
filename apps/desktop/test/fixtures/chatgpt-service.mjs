@@ -27,6 +27,28 @@ export async function chatGPTService(t) {
     /** Signs the identity with a key that is not the published one. */
     forge: false,
     refuse: false,
+    /** Characters each pass is padded to. The default is longer than one key may be. */
+    passLength: 20_000,
+    /** Changes what discovery answers. */
+    metadata: null,
+    /** A path that answers with a redirect to itself elsewhere. */
+    redirect: null,
+    /** A path that never answers. */
+    hang: null,
+    /** Holds the browser at the consent page until the returned function is called. `asked` settles when it is there. */
+    holdConsent() {
+      const arrived = Promise.withResolvers();
+      const gate = Promise.withResolvers();
+      service.consentGate = { arrived: arrived.resolve, open: gate.promise };
+      return {
+        asked: arrived.promise,
+        release() {
+          service.consentGate = null;
+          gate.resolve();
+        },
+      };
+    },
+    consentGate: null,
     /** Passes the model list turns away. */
     rejected: new Set(),
     renewed: 0,
@@ -65,7 +87,7 @@ export async function chatGPTService(t) {
       .join(".");
     service.last = {
       // Longer than one key may be.
-      access_token: `pass-${id()}-${"x".repeat(20_000)}`,
+      access_token: `pass-${id()}-${"x".repeat(service.passLength)}`,
       refresh_token: renewal,
       id_token: `${signed}.${sign("sha256", Buffer.from(signed), service.forge ? other.privateKey : privateKey).toString("base64url")}`,
       token_type: "Bearer",
@@ -83,13 +105,22 @@ export async function chatGPTService(t) {
     try {
       let text = "";
       for await (const chunk of req) text += chunk;
-      if (req.url === "/.well-known/openid-configuration")
-        return reply(200, {
+      if (req.url === service.hang) return;
+      if (req.url === service.redirect) {
+        res.writeHead(307, { location: `/again${req.url}` });
+        return res.end();
+      }
+      req.url = req.url.replace(/^\/again/, "");
+      if (req.url === "/.well-known/openid-configuration") {
+        const metadata = {
           issuer: ISSUER,
           authorization_endpoint: `${ISSUER}/api/accounts/authorize`,
           token_endpoint: `${ISSUER}/oauth/token`,
           jwks_uri: `${ISSUER}/jwks`,
-        });
+        };
+        service.metadata?.(metadata);
+        return reply(200, metadata);
+      }
       if (req.url === "/jwks") return reply(200, { keys: [jwk] });
       if (req.url === "/v1/models") {
         const pass = req.headers.authorization?.slice("Bearer ".length);
@@ -138,6 +169,8 @@ export async function chatGPTService(t) {
     const url = new URL(address);
     const query = url.searchParams;
     service.authorize.push(url);
+    service.consentGate?.arrived();
+    await service.consentGate?.open;
     const fresh = query.get("client_id") === "dynamic_agent_client";
     const client = fresh ? `client-${id()}` : query.get("client_id");
     const code = id();
