@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { CatalogEntry } from "@jai/plugin-api/marketplace";
 import { catalogLabel } from "./marketplace-types";
+import { cleanIpcErrorMessage } from "./attachmentHelpers";
 import { cleanRenderer } from "./InstalledCapabilities";
 import type {
   InstalledMarketplace,
@@ -34,12 +35,9 @@ type ReviewRequest = {
 
 /** Translate known store errors without displaying arbitrary plugin output or local paths. */
 export function reviewFailure(error: unknown): string | null {
-  const full = error instanceof Error ? error.message : "";
-  // The host writes this sentence from a validated plugin ID and choice tag. Only Electron's own words may come before it.
-  const unusable =
-    /^(?:Error invoking remote method '[^']*': (?:Error: )?)?(JAI cannot use this plugin: .*)/s;
-  const sentence = unusable.exec(full)?.[1];
-  if (sentence) return sentence;
+  const full = error instanceof Error ? cleanIpcErrorMessage(error) : "";
+  // The host writes this sentence from a validated plugin ID and choice tag. Nothing may come before it.
+  if (full.startsWith("JAI cannot use this plugin: ")) return full;
   // Words in quotes come from the package.
   const message = full.replace(/"[^"]*"/g, "");
   if (/incompatible|API range/i.test(message))
