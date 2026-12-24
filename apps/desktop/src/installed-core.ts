@@ -14,6 +14,7 @@ import { registerCoreTools } from "@jai/engine/tools/core-tools";
 import { InstalledDiscovery, installedMemorySearch } from "./installed-discovery.ts";
 import type { DiscoveryChange } from "@jai/plugin-api/tools";
 import { ToolRegistry } from "@jai/engine/tools/registry";
+import { DeveloperLog } from "@jai/plugin-host/developer-log";
 import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
 import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
@@ -368,7 +369,9 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       used.set(binding.principal, binding.sha256);
     };
     let skillsChoice = settings.snapshot().values["choice:skills"];
+    const developerLog = new DeveloperLog(options.now);
     const installed = (runtime = new InstalledRuntime({
+      developerLog,
       ledger: store,
       settings,
       launcher: options.launcher,
@@ -465,6 +468,7 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
       },
     }));
     marketplace = new PluginMarketplace({
+      developerLog,
       ledger: store,
       runtime: installed,
       root: options.root,

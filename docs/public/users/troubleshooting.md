@@ -26,7 +26,7 @@ The packaged app ignores the `NODE_EXTRA_CA_CERTS` and `NODE_OPTIONS` environmen
 
 ## A plugin is not working
 
-Open **Plugins…** from the **JAI** menu, then **Manage** on the plugin. JAI says why in general terms, such as "It failed to start" or "A recent call failed or took too long". It does not show the plugin's own error text. If it says to restart JAI, do that. Otherwise turn the plugin off, or update it.
+Open **Plugins…** from the **JAI** menu, then **Manage** on the plugin. JAI says why in general terms, such as "It failed to start" or "A recent call failed or took too long". It shows the plugin's own error text only for a local plugin, one you installed from a file or a folder, under **Developer log**. If it says to restart JAI, do that. Otherwise turn the plugin off, or update it.
 
 ## Get help
 

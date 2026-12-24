@@ -210,6 +210,11 @@ export interface MarketplaceAPI {
   }): Promise<unknown>;
   discoverySettings?(request: { lineage: string; hash: string }): Promise<DiscoverySettings>;
   discoveryChange?(request: DiscoveryChange): Promise<DiscoverySettings>;
+  /** What a local plugin printed since JAI started, or null when JAI keeps nothing for it. */
+  developerLog?(request: {
+    lineage: string;
+    clear: boolean;
+  }): Promise<{ at: number; text: string }[] | null>;
   toolSetting(request: { lineage: string; key: string; value: string | null }): Promise<unknown>;
 }
 
