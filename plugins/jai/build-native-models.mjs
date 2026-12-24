@@ -15,10 +15,13 @@ const shared = new Set([
   "packages/plugin-api/src/media-rules.ts",
   "packages/plugin-api/src/media.ts",
   "packages/plugin-api/src/budget.ts",
+  "packages/plugin-api/src/wire-value.ts",
+  "packages/plugin-api/src/model-session.ts",
+  "packages/plugin-api/src/model-wire.ts",
+  "packages/plugin-api/src/model-runtime.ts",
   "packages/plugin-host/src/wire.ts",
   "packages/plugin-host/src/provider-wire.ts",
   "packages/plugin-host/src/native-model-client.ts",
-  "packages/plugin-host/src/provider-runtime.ts",
   "packages/engine/src/rounds.ts",
 ]);
 export async function buildNativeModel(name, admission = { apiVersion: PLUGIN_API_VERSION }) {

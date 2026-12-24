@@ -11,9 +11,9 @@ import {
   nativeModelHostMethods,
   type NativeDescription,
 } from "../../../../packages/plugin-host/src/native-model-client.ts";
-import { providerRuntime } from "../../../../packages/plugin-host/src/provider-runtime.ts";
-import { dto, object } from "../../../../packages/plugin-host/src/provider-wire.ts";
-import type { Value } from "../../../../packages/plugin-host/src/wire.ts";
+import { providerRuntime } from "../../../../packages/plugin-api/src/model-runtime.ts";
+import { dto, object } from "../../../../packages/plugin-api/src/model-wire.ts";
+import type { Value } from "../../../../packages/plugin-api/src/wire-value.ts";
 
 interface Choice {
   value: string;

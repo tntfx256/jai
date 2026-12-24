@@ -1,7 +1,7 @@
 import { createChatGPT, type ChatGPTOptions } from "../../../../packages/providers/src/chatgpt.ts";
 import type { ChatGPTAccountSummary } from "../../../../packages/providers/src/chatgpt-accounts.ts";
-import { providerRuntime } from "../../../../packages/plugin-host/src/provider-runtime.ts";
-import { object } from "../../../../packages/plugin-host/src/provider-wire.ts";
+import { providerRuntime } from "../../../../packages/plugin-api/src/model-runtime.ts";
+import { object } from "../../../../packages/plugin-api/src/model-wire.ts";
 import type { ProviderAccountSummary } from "../../../../packages/plugin-api/src/contracts.ts";
 
 /** OAuth sign-in and credential storage remain in the host. The installed model process sees only its own authorized account and access token. */

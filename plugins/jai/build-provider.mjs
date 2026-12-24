@@ -34,12 +34,7 @@ export async function buildProvider(name, admission = { apiVersion: PLUGIN_API_V
       "packages/providers/src/native-tools.ts",
     ].includes(input) ||
     input.startsWith(`plugins/jai/${name}/`) ||
-    (name === "orcarouter" && input === "plugins/jai/openrouter/src/keyed.ts") ||
-    [
-      "packages/plugin-host/src/provider-runtime.ts",
-      "packages/plugin-host/src/provider-wire.ts",
-      "packages/plugin-host/src/wire.ts",
-    ].includes(input);
+    (name === "orcarouter" && input === "plugins/jai/openrouter/src/keyed.ts");
   const unexpected = inputs.find((input) => !permitted(input));
   if (unexpected) throw new Error(`Unreviewed provider bundle source: ${unexpected}`);
   if (
