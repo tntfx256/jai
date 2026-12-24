@@ -143,7 +143,7 @@ export async function loadPluginRuntime(
               },
             },
           });
-          if (value === undefined)
+          if (value === undefined && !invocation.signal.aborted)
             report(`${name}: run() returned undefined. Return null when there is no result`);
           return value;
         } catch (error) {
