@@ -41,11 +41,7 @@ const slot = (kind) => names(slots.services({ kinds: [kind] }));
 const calls = {
   provider: {
     asked: names(providerMethods),
-    asks: names(
-      chatGPTAccountServices(host),
-      new NativeModelServices(host).services(),
-      new PluginStorage(new DatabaseSync(":memory:"), host).services(),
-    ),
+    asks: names(chatGPTAccountServices(host), new NativeModelServices(host).services()),
   },
   context: { asked: names(contextMethods), asks: slot("context") },
   memory: { asked: names(memoryMethods), asks: slot("memory") },
@@ -98,12 +94,6 @@ const EXPECTED = {
       "nativeModel.read",
       "nativeModel.start",
       "nativeModel.write",
-      "secrets.delete",
-      "secrets.get",
-      "secrets.set",
-      "storage.delete",
-      "storage.get",
-      "storage.set",
     ],
   },
   context: {
@@ -235,6 +225,15 @@ const EXPECTED = {
     ],
   },
 };
+
+// Every kind has these. They reach only the plugin's own data, so no sentence names them.
+test("the calls every plugin has are the ones for its own keys", () => {
+  assert.deepEqual(names(new PluginStorage(new DatabaseSync(":memory:"), host).base()), [
+    "secrets.delete",
+    "secrets.get",
+    "secrets.set",
+  ]);
+});
 
 test("each “What it sees” sentence still stands beside the calls it was written for", () => {
   const actual = Object.fromEntries(
