@@ -14,6 +14,8 @@ The ESM entry exports a named `activate` function. Use [`definePlugin`](../../..
 
 Each plugin declares the effects of its operations and chooses `allow`, `ask` or `deny`. Use `overrides` to select a different decision for `ask`, `auto`, `bypass` or the Planner context. An unconfigured desktop profile uses Ask. The host evaluates the declaration against the current approved package and invocation, shows any required prompt, and records the result in the private Activity log. An install review is separate from an operation approval.
 
+One ask is answered without a prompt: `provider.send` in a turn that answers a message the person sent in that chat. Sending the message is the approval, and Activity records it as **Sent by the user**. A `deny` still refuses, and scheduled, sub-agent and other turns are not covered.
+
 The host's scope checks, account and billing rules, file access boundaries, browser send approvals and other mandatory protections apply to every operation. An approval is valid only for the authorized invocation. Changing plugin identity, permissions or relevant lifecycle state invalidates outstanding approval. In the installed desktop, an Ask with no available person is refused and recorded. Plugins need to handle refusal and cancellation as normal outcomes. These checks cover requests through JAI's mediated interfaces. Plugins also have the operating-system permissions of the person running the app.
 
 Build and inspect an unsigned archive in a new output directory:

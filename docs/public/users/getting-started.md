@@ -34,7 +34,7 @@ Every installation shows a review first: what the package is, who published it a
 ## 3. Send your first message
 
 1. Use your new chat, or press **⌘N** for another.
-2. Pick a model below the message box. **Automatic** needs the Router plugin when more than one model is available.
+2. Pick a model below the message box. With one provider connected on a subscription, a new chat starts on its first model. **Automatic** needs the Router plugin when more than one model is available.
 3. Choose a **Working folder** if JAI should work on your files. Without one, commands run in a private folder that JAI keeps for that chat.
 4. Type in **Message JAI** and press **Enter**.
 

@@ -4428,3 +4428,60 @@ test("the Planner: a card's Open in Calendar shows that day in the pane, beside 
   await dom.settle(20);
   assert.ok(engine.calls.includes("undelete:b"), "⌘Z took the deletion back");
 });
+
+const codexModels = [
+  {
+    id: "r1",
+    provider: "codex",
+    model: "gpt-6.3-astra",
+    supportsTools: true,
+    contextWindow: 64000,
+  },
+  { id: "r2", provider: "codex", model: "gpt-6.2-sol", supportsTools: true, contextWindow: 64000 },
+];
+/** An installed build with no Router, whose one chat is empty. What the window stores and sends is heard in `taken`. */
+const emptyInstalledChat = (routes, taken = []) => {
+  extras = { c: { messages: [] } };
+  more = {
+    marketplace: emptyMarketplace({
+      readiness: async () => ({ modelsConnected: true, contextReady: true, requiredReady: true }),
+    }),
+    routes: async () => routes,
+    setPreferredRoute: async (id, route) => void taken.push(`model:${id}:${route}`),
+    send: async (id, text, preferred) => (taken.push(`send:${id}:${text}:${preferred}`), {}),
+  };
+};
+
+test("an empty chat with one connected provider starts on its first model, stored with the first message", async () => {
+  const taken = [];
+  emptyInstalledChat(codexModels, taken);
+  const page = await start(["c"]);
+  assert.doesNotMatch(page.textContent, /Choose a model/);
+  assert.match(page.textContent, /GPT 6/i);
+  assert.deepEqual(taken, []);
+  await typeInto(composer(page), "hello");
+  await pressEnter(page);
+  await dom.settle(20);
+  const picked = taken[0].slice("model:c:".length);
+  assert.notEqual(picked, "automatic");
+  assert.deepEqual(taken, [`model:c:${picked}`, `send:c:hello:${picked}`]);
+});
+
+test("an empty chat with a choice of providers, or a model billed to a key, asks for a model", async () => {
+  emptyInstalledChat([
+    ...codexModels,
+    {
+      id: "r3",
+      provider: "claude",
+      model: "claude-sonnet-5-6",
+      pickerVisible: true,
+      contextWindow: 64000,
+    },
+  ]);
+  let page = await start(["c"]);
+  assert.match(page.textContent, /Choose a model to continue/);
+  await mounted.unmount();
+  emptyInstalledChat(codexModels.map((route) => ({ ...route, billing: "key" })));
+  page = await start(["c"]);
+  assert.match(page.textContent, /Choose a model to continue/);
+});

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -787,4 +788,87 @@ test("a waiting message's turn that fails on a limit is not run again and again:
   const n = await turnsAfterAWhile(engine, runs);
   assert.equal(n, 2, `${n} turns`);
   assert.equal(engine.getChat(chat.id).queuePaused, "limited");
+});
+
+// Hosts read `userTurn` to decide what a turn may do without asking (operation-permissions.ts), and a request a plan can serve.
+const plan = { ...route, id: "codex:plan:a", provider: "codex" };
+function asking(t, fail) {
+  const turns = [];
+  let engine;
+  const made = setup(t, {
+    routes: [plan],
+    restrictBackgroundPlanUsage: true,
+    pluginInvocationStorage: new AsyncLocalStorage(),
+    transport: {
+      run(request) {
+        turns.push(engine.currentPluginInvocation()?.userTurn);
+        if (fail) throw new Error(fail);
+        const held = turns.length === 1;
+        return runRounds(
+          {
+            size: 1,
+            contextWindow: request.route.contextWindow,
+            async send({ onText }) {
+              if (held) {
+                made.entered.resolve();
+                await made.release.promise;
+              }
+              onText("done");
+              return { calls: [], chars: 4 };
+            },
+            results() {},
+          },
+          { ...request, retry: { attempts: 0 } },
+        );
+      },
+    },
+  });
+  engine = made.engine;
+  return { ...made, turns };
+}
+
+test("a message that waited for its turn is still the person's turn", async (t) => {
+  const { engine, entered, release, turns } = asking(t);
+  const chat = engine.createChat("Plain");
+  const first = engine.send(chat.id, "Start", plan.id);
+  await entered.promise;
+  await engine.send(chat.id, "Change of plan", plan.id);
+  release.resolve();
+  await first;
+  await engine.whenIdle();
+  assert.deepEqual(turns, [true, true]);
+  assert.equal(engine.getChat(chat.id).messages.at(-1).content, "done");
+});
+
+test("a turn that claims no message of the person is not theirs", async (t) => {
+  const { engine, turns, release } = asking(t);
+  release.resolve();
+  const report = (id) =>
+    engine.insertEvent(id, {
+      kind: "job_ended",
+      sender: "engine",
+      payload: { content: "A job ended." },
+    });
+  const woken = engine.createChat("Woken");
+  report(woken.id);
+  await engine.wake(woken.id)?.catch(() => {});
+  // The message it was to answer was taken back between the wake and the claim.
+  const taken = engine.createChat("Taken back");
+  report(taken.id);
+  await engine
+    .runTurn(taken.id, { text: null, userMessage: true, preferred: plan.id })
+    .catch(() => {});
+  await engine.whenIdle();
+  // Neither may spend a ChatGPT plan: no request is made.
+  assert.deepEqual(turns, []);
+});
+
+test("a refused permission is said in words", async (t) => {
+  const { engine } = asking(t, "PERMISSION_DENIED");
+  const chat = engine.createChat("Plain");
+  await assert.rejects(engine.send(chat.id, "Start", plan.id), { code: "PERMISSION_DENIED" });
+  assert.equal(
+    engine.getChat(chat.id).messages.at(-1).error,
+    "JAI stopped this reply because something it needed was not allowed.",
+  );
 });

@@ -7,6 +7,7 @@ import { automaticRouteAdmission, classifyTask } from "@jai/router-plugin/model-
 import {
   cleanRenderer,
   installedEffortDisplay,
+  firstModel,
   singleModel,
   useInstalledCapabilities,
 } from "./InstalledCapabilities";
@@ -57,7 +58,21 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
   const hasPendingIngest = Boolean(chat && (pendingIngests[chat.id] ?? 0) > 0);
   const hasPendingOrErrorAttachment =
     draftAttachments.some((a) => a.status !== "ready") || hasPendingIngest;
-  const preferred = chat?.preferredRoute || "automatic";
+  const latestRoutes = React.useMemo<Route[]>(() => pickerModelRoutes(routes), [routes]);
+  const stored = chat?.preferredRoute || "automatic";
+  // An empty chat with no Router shows a model the person can send on at once. It is stored with the first message.
+  const offered =
+    installed &&
+    !capabilities.router &&
+    capabilities.requiredReady &&
+    ready &&
+    chat &&
+    !chat.messages?.length &&
+    stored === "automatic" &&
+    !singleModel(latestRoutes)
+      ? firstModel(latestRoutes)
+      : undefined;
+  const preferred = offered ? modelKey(offered) : stored;
   // The model is chosen at once and set back when the engine refuses it.
   const setPreferredForChat = React.useCallback(
     (id: string, route: string) => {
@@ -78,7 +93,6 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
   const coolingPin = cooldowns.some((route) =>
     matchesModelSelection({ ...route, id: route.routeId }, preferred),
   );
-  const latestRoutes = React.useMemo<Route[]>(() => pickerModelRoutes(routes), [routes]);
   const olderPin =
     pinned && !latestRoutes.some((route) => modelKey(route) === modelKey(pinned))
       ? pinned
@@ -297,8 +311,8 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
     if (snapshotAttachments.length) chatStore.setDraftAttachments(id, []);
     // The engine clears the saved refs as it takes the message.
     if (refs.length) setDraftRefs(id, [], { save: false });
-    window.jai
-      .send(
+    const deliver = () =>
+      window.jai.send(
         id,
         text,
         preferred,
@@ -309,33 +323,34 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
               ...(refs.length ? { refs } : {}),
             }
           : undefined,
-      )
-      .catch((e) => {
-        // The user's own Stop of the reply ends the send with the reply's words (the transcript says "Stopped."). The message was taken
-        // and answered: it is not an error, and not a draft to put back.
-        if (cleanIpcErrorMessage(e) === "Stopped.") return;
-        if (!acked.current.has(id)) {
-          if (!chatStore.getDraft(id)) chatStore.setDraft(id, text);
-          if (refs.length && !getDraftRefs(id).length) setDraftRefs(id, refs);
-          if (snapshotAttachments.length) {
-            chatStore.setDraftAttachments(id, snapshotAttachments, true);
-            window.jai
-              .getChat(id)
-              .then((fresh) => chatStore.applyChat(fresh))
-              .catch(() => {});
-          }
-        }
-        // An answer the engine took back puts its refs back in the saved draft; show them again.
-        else if (refs.length)
+      );
+    // A message that waits for its turn runs on the stored model, so the offered one is stored first.
+    (offered ? chatStore.setPreferredRoute(id, preferred).then(deliver) : deliver()).catch((e) => {
+      // The user's own Stop of the reply ends the send with the reply's words (the transcript says "Stopped."). The message was taken
+      // and answered: it is not an error, and not a draft to put back.
+      if (cleanIpcErrorMessage(e) === "Stopped.") return;
+      if (!acked.current.has(id)) {
+        if (!chatStore.getDraft(id)) chatStore.setDraft(id, text);
+        if (refs.length && !getDraftRefs(id).length) setDraftRefs(id, refs);
+        if (snapshotAttachments.length) {
+          chatStore.setDraftAttachments(id, snapshotAttachments, true);
           window.jai
             .getChat(id)
-            .then((fresh) => {
-              if (fresh.draftRefs?.length && !getDraftRefs(id).length)
-                setDraftRefs(id, fresh.draftRefs, { save: false });
-            })
+            .then((fresh) => chatStore.applyChat(fresh))
             .catch(() => {});
-        if (screenChat() === id) setError(cleanIpcErrorMessage(e));
-      });
+        }
+      }
+      // An answer the engine took back puts its refs back in the saved draft; show them again.
+      else if (refs.length)
+        window.jai
+          .getChat(id)
+          .then((fresh) => {
+            if (fresh.draftRefs?.length && !getDraftRefs(id).length)
+              setDraftRefs(id, fresh.draftRefs, { save: false });
+          })
+          .catch(() => {});
+      if (screenChat() === id) setError(cleanIpcErrorMessage(e));
+    });
   };
   const pickerRoutes = React.useMemo(
     () => (olderPin && !hiddenPin ? [...latestRoutes, olderPin] : latestRoutes),
