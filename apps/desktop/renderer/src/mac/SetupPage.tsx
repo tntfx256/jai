@@ -201,7 +201,16 @@ function useConnections(market: MarketplaceController, plugins: InstalledPlugin[
     for (const lineage of lineages.split(" ")) {
       const read = (kind: ModelSetting["kind"]) => api.modelSetting({ lineage, setting: { kind } });
       void Promise.allSettled([read("status"), read("listAccounts")]).then(([status, accounts]) => {
-        if (!live || status.status !== "fulfilled" || !Array.isArray(status.value)) return;
+        if (!live) return;
+        if (status.status !== "fulfilled" || !Array.isArray(status.value)) {
+          // An older answer may no longer be true.
+          setConnections((current) => {
+            const next = { ...current };
+            delete next[lineage];
+            return next;
+          });
+          return;
+        }
         const states = (status.value as ProviderStatusSummary[]).map((item) => item.status);
         const state =
           (["connected", "unavailable"] as const).find((item) => states.includes(item)) ??
@@ -362,7 +371,9 @@ export function SetupPage({
     if (link?.status === "connected")
       // Signed in, and JAI still has no model to use: offline, or the plan's limit is reached.
       return row(plugin, connected ? account : `${account} · Can’t use its models right now`);
-    if (link?.status === "unavailable") return row(plugin, "Can’t reach it right now");
+    // Offline, a key that was taken back, or a Keychain that stays locked: the plugin does not say which.
+    if (link?.status === "unavailable")
+      return row(plugin, "Not working right now. Check its connection.");
     // The plugin has not answered. With only one, a model that is there is its.
     if (connected && !link) return row(plugin, models.length === 1 ? "Connected" : "Installed");
     return row(
@@ -397,7 +408,7 @@ export function SetupPage({
             : modelReady
               ? "Needs context."
               : unreached
-                ? "Can’t reach your model."
+                ? "Your model isn’t working right now."
                 : contextReady
                   ? "Needs a model."
                   : "Needs a model and context."

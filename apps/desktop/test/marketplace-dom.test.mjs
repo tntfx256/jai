@@ -358,7 +358,7 @@ test("See Tools shows the tools first, and everything on request", async (t) => 
 });
 
 for (const [status, connected, says] of [
-  ["unavailable", true, /Can’t reach it right now/],
+  ["unavailable", true, /Not working right now\. Check its connection\./],
   ["connected", false, /Connected · Can’t use its models right now/],
 ])
   test(`a model plugin that is ${status} while models ${connected ? "are" : "are not"} there is not offered to connect`, async (t) => {
@@ -373,7 +373,7 @@ for (const [status, connected, says] of [
     assert.doesNotMatch(socket("model").textContent, /Connect…/);
     assert.match(
       doc.querySelector("[data-setup-page]").textContent,
-      connected ? /Everything it needs is in\./ : /Can’t reach your model\./,
+      connected ? /Everything it needs is in\./ : /Your model isn’t working right now\./,
     );
   });
 
