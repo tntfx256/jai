@@ -158,7 +158,8 @@ run: async ({ id }, { host }) => {
 - The person has five minutes from each `signIn.begin`, also while JAI asks. After that you get `TIMED_OUT`, and `CANCELLED` when they cancel. Let the error through: JAI says the right thing. The whole `account.signIn` may take 11 minutes.
 - For a second consent, call both again, after the first is finished. JAI does not ask again for the same site.
 - JAI does not see the tokens. Trade the code yourself, check whose account it is, and renew the tokens when you need them.
-- Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. From then on `secrets.set` for that account answers `PERMISSION_DENIED`, so a renewal that ends late can't save its key. The next `account.signIn` can save it again. `secrets.get` and `secrets.delete` take `account` too.
+- Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. From then on `secrets.set` for that account answers `PERMISSION_DENIED`, until the next `account.signIn` saves one. If the person signs in again while an old renewal still runs, that renewal could replace the new key. So before you save a renewed key, read the saved one and check that it is still the one you renewed. `secrets.get` and `secrets.delete` take `account` too.
+- Save the keys last in `account.signIn`. A key you saved stays, even if the person cancels after that.
 - One key holds 16 KB. Save a longer text in several keys.
 - JAI says "Needs a sign-in" while a needed sign-in has no key saved with `account`.
 
