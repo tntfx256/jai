@@ -559,6 +559,38 @@ test("a new JAI shows only the guide and makes no chat", async () => {
   );
 });
 
+test("Schedules comes with the first schedule, and stays when the list can't be read", async () => {
+  const shown = (page) =>
+    [...page.querySelectorAll(".sc-entry")].some((item) => item.textContent.trim() === "Schedules");
+  let list = async () => ({ schedules: [], attention: null, notices: {} });
+  const listeners = new Set();
+  more = {
+    schedules: {
+      list: () => list(),
+      onChange: (callback) => {
+        listeners.add(callback);
+        return () => listeners.delete(callback);
+      },
+    },
+  };
+  const page = await start();
+  assert.equal(shown(page), false);
+  list = async () => ({ schedules: [{ id: "s1" }], attention: null, notices: {} });
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), true);
+  list = async () => ({ schedules: [], attention: null, notices: {} });
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), false);
+  list = async () => {
+    throw new Error("unreadable");
+  };
+  await dom.run(async () => listeners.forEach((changed) => changed()));
+  await dom.settle(30);
+  assert.equal(shown(page), true);
+});
+
 test("with no chat, Start makes exactly one and the setup page goes", async () => {
   more = creating();
   const page = await start([]);

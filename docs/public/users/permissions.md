@@ -10,7 +10,7 @@ JAI checks these only for actions a plugin does through JAI. The network hosts a
 
 - **Bash** must be enabled for the session, then each command is approved. **Tools → Revoke Bash Tool Access** turns it off. The **Tools** menu is there only while Bash is enabled.
 - **Terminal** asks before it opens, per chat and folder.
-- **ChatGPT background work** (schedules and other runs without you) needs a separate consent for the session: **Providers → Allow ChatGPT Background Work**. The **Providers** menu is there only when the ChatGPT plugin is on.
+- **ChatGPT background work** (schedules and other runs without you) needs a separate consent for the session: **Providers → Allow ChatGPT Background Work**. The **Providers** menu is there while the ChatGPT plugin is on, and until you take this consent back.
 - An incoming email can never start a request on your ChatGPT plan.
 
 If a permission is needed and nobody is there to answer, the action is refused and recorded.

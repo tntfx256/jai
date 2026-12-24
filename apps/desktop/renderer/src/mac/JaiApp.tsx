@@ -1293,7 +1293,10 @@ export function JaiApp() {
   const noChat = chatsRead && !summaries.some((row) => !row.scheduleId && !row.planner);
   // A new JAI has no Schedules entry: it comes with the first schedule, which a chat can make.
   const onSchedules = schedulesView !== null || Boolean(activeSummary?.scheduleId);
-  const showsSchedules = onSchedules || Boolean(schedulesOverview.overview?.schedules.length);
+  const showsSchedules =
+    onSchedules ||
+    schedulesOverview.failed ||
+    Boolean(schedulesOverview.overview?.schedules.length);
   // The installed app is known from the start, so its page can say it is still checking.
   const onSetup =
     noChat &&

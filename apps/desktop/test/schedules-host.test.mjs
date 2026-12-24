@@ -321,6 +321,15 @@ test("notices: a wake that isn't allowed and Gmail that isn't connected, only wh
   assert.deepEqual((await off.call("jai:schedules")).notices, {});
 });
 
+test("schedules are listed when their accounts can't be read", async (t) => {
+  const google = Promise.reject(new Error("Unable to read the list of saved accounts."));
+  google.catch(() => {});
+  const { call } = setup(t, { google, schedules: [invoices] });
+  const overview = await call("jai:schedules");
+  assert.equal(overview.schedules.length, 1);
+  assert.deepEqual(overview.notices, {});
+});
+
 test("the Gmail notice is about the account each email schedule reads: signed out, without Mail, or gone", async (t) => {
   const google = [
     { address: "nick@example.com", state: "connected", blocks: { mail: true } },

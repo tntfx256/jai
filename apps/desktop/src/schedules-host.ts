@@ -639,7 +639,11 @@ export function createSchedulesHost({
       handle("jai:schedules", async () => ({
         schedules: schedules.list(),
         attention: schedules.attention(),
-        notices: await notices(),
+        // What stops a schedule is an extra: the list is there without it, so a schedule can still be paused or deleted.
+        notices: await notices().catch((error) => {
+          console.error("schedule notices", error);
+          return {};
+        }),
       }));
       handle("jai:schedule", (_e, scheduleId) => schedules.get(id(scheduleId)));
       // The schedule's own chat (docs/design/schedule-chat.md), made the first time its page opens it.

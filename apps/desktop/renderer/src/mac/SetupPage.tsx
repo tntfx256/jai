@@ -186,7 +186,7 @@ export function SourceSetupPage({
   );
 }
 
-type Connection = { connected: boolean; account?: string };
+type Connection = { status: ProviderStatusSummary["status"]; account?: string };
 /** Which model plugins are connected and with which account, read again whenever the installed list is. */
 function useConnections(market: MarketplaceController, plugins: InstalledPlugin[]) {
   const [connections, setConnections] = React.useState<Record<string, Connection>>({});
@@ -202,9 +202,10 @@ function useConnections(market: MarketplaceController, plugins: InstalledPlugin[
       const read = (kind: ModelSetting["kind"]) => api.modelSetting({ lineage, setting: { kind } });
       void Promise.allSettled([read("status"), read("listAccounts")]).then(([status, accounts]) => {
         if (!live || status.status !== "fulfilled" || !Array.isArray(status.value)) return;
-        const connected = (status.value as ProviderStatusSummary[]).some(
-          (item) => item.status === "connected",
-        );
+        const states = (status.value as ProviderStatusSummary[]).map((item) => item.status);
+        const state =
+          (["connected", "unavailable"] as const).find((item) => states.includes(item)) ??
+          "signed-out";
         const list =
           accounts.status === "fulfilled" && Array.isArray(accounts.value)
             ? (accounts.value as ProviderAccountSummary[]).filter((item) => item.connected)
@@ -212,7 +213,7 @@ function useConnections(market: MarketplaceController, plugins: InstalledPlugin[
         const used = list.find((item) => item.inUse) ?? list[0];
         setConnections((current) => ({
           ...current,
-          [lineage]: { connected, account: used?.email || used?.label || undefined },
+          [lineage]: { status: state, account: used?.email || used?.label || undefined },
         }));
       });
     }
@@ -327,7 +328,10 @@ export function SetupPage({
                 <Action disabled={disabled} onClick={() => market.reviewLocal("offline")}>
                   Install File…
                 </Action>
-                <Action primary onClick={() => void market.refreshCatalog(true)}>
+                <Action
+                  primary
+                  onClick={() => void market.refreshCatalog(true).then(market.restoreFocus)}
+                >
                   Try Again
                 </Action>
               </div>
@@ -354,11 +358,13 @@ export function SetupPage({
 
   const modelRow = (plugin: InstalledPlugin, index: number) => {
     const link = connections[plugin.lineage];
-    // One plugin and a connected model: it is this one, also before the plugin has answered.
-    const on = connected && (link?.connected ?? models.length === 1);
-    if (on) return row(plugin, link?.account ?? "Connected");
-    // Which of several plugins is connected is not known yet.
-    if (connected && !link) return row(plugin, "Installed");
+    const account = link?.account ?? "Connected";
+    if (link?.status === "connected")
+      // Signed in, and JAI still has no model to use: offline, or the plan's limit is reached.
+      return row(plugin, connected ? account : `${account} · Can’t use its models right now`);
+    if (link?.status === "unavailable") return row(plugin, "Can’t reach it right now");
+    // The plugin has not answered. With only one, a model that is there is its.
+    if (connected && !link) return row(plugin, models.length === 1 ? "Connected" : "Installed");
     return row(
       plugin,
       "Installed. Connect it to use it.",
@@ -371,6 +377,11 @@ export function SetupPage({
       </Action>,
     );
   };
+  /** A model plugin that is in and signed in, or can't say: what is missing is not another model. */
+  const unreached = models.some(
+    (plugin) =>
+      pluginReady(plugin) && (connections[plugin.lineage]?.status ?? "signed-out") !== "signed-out",
+  );
   const needsModel = !models.length && !connected;
   const details = installed.find((plugin) => plugin.lineage === manage),
     connection = installed.find((plugin) => plugin.lineage === connect);
@@ -385,9 +396,11 @@ export function SetupPage({
             ? "Checking your parts…"
             : modelReady
               ? "Needs context."
-              : contextReady
-                ? "Needs a model."
-                : "Needs a model and context."
+              : unreached
+                ? "Can’t reach your model."
+                : contextReady
+                  ? "Needs a model."
+                  : "Needs a model and context."
       }
       error={error}
       onStart={onStart}

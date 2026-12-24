@@ -591,6 +591,7 @@ export function MarketplacePanel({
   const [advanced, setAdvanced] = React.useState(false);
   const [activityDetail, setActivityDetail] = React.useState<MarketplaceActivity | null>(null);
   const [shown, setShown] = React.useState(only);
+  const search = React.useRef<HTMLInputElement>(null);
   const catalog = market.catalog.filter(
     (entry) =>
       (!shown || catalogGroup(entry) === shown) &&
@@ -764,6 +765,7 @@ export function MarketplacePanel({
         <div className="flex items-center gap-2">
           <Search size={16} className="shrink-0 text-muted-foreground" />
           <Input
+            ref={search}
             aria-label="Search Marketplace"
             placeholder="Search plugins and packs"
             value={query}
@@ -859,7 +861,19 @@ export function MarketplacePanel({
       ) : tab === "catalog" ? (
         <Group
           title={shown === "provider" ? "Models" : shown === "tool" ? "Tools" : "Marketplace"}
-          aside={shown && <Action onClick={() => setShown(undefined)}>Show All</Action>}
+          aside={
+            shown && (
+              <Action
+                onClick={() => {
+                  setShown(undefined);
+                  // The button goes with its press.
+                  search.current?.focus();
+                }}
+              >
+                Show All
+              </Action>
+            )
+          }
         >
           {catalog.map(catalogRow)}
           {!catalog.length && (

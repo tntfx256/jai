@@ -354,7 +354,28 @@ test("See Tools shows the tools first, and everything on request", async (t) => 
   await press("Show All");
   assert.match(list(), /OpenRouter/);
   assert.match(list(), /Starter Pack/);
+  assert.equal(doc.activeElement, doc.querySelector('input[aria-label="Search Marketplace"]'));
 });
+
+for (const [status, connected, says] of [
+  ["unavailable", true, /Can’t reach it right now/],
+  ["connected", false, /Connected · Can’t use its models right now/],
+])
+  test(`a model plugin that is ${status} while models ${connected ? "are" : "are not"} there is not offered to connect`, async (t) => {
+    const f = fixture({ initial: ["jai/openrouter", "jai/context"], connected }),
+      modelSetting = f.api.modelSetting;
+    f.api.modelSetting = async (input) =>
+      input.setting.kind === "status" ? [{ id: "openrouter", status }] : modelSetting(input);
+    const view = await dom.mount(h(Harness, { api: f.api }));
+    t.after(() => view.unmount());
+    await dom.settle();
+    assert.match(socket("model").textContent, says);
+    assert.doesNotMatch(socket("model").textContent, /Connect…/);
+    assert.match(
+      doc.querySelector("[data-setup-page]").textContent,
+      connected ? /Everything it needs is in\./ : /Can’t reach your model\./,
+    );
+  });
 
 test("an installed tool fills its socket", async (t) => {
   const f = fixture({ initial: ["jai/web"] }),
@@ -381,6 +402,7 @@ test("offline, the guide offers a file or another try, once", async (t) => {
   await press("Try Again");
   await dom.settle();
   assert.match(socket("model").textContent, /OpenRouter/);
+  assert.notEqual(doc.activeElement, doc.body);
 });
 
 test("installed plugins that can't be read leave every part unknown", async (t) => {
