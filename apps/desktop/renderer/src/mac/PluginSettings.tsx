@@ -180,7 +180,9 @@ function Setting({
         )}
       </div>
       {unreadable && (
-        <p className="text-xs">JAI can’t read the saved key. Paste it again, or remove it.</p>
+        <p className="text-xs">
+          JAI can’t read its saved keys now. Paste this one again, or remove it.
+        </p>
       )}
       {note}
     </form>

@@ -252,5 +252,7 @@ test("an update's review shows a new default, new help and a new ID, and calls o
   assert.match(turned.after, /default true.*Sends your chats/);
   assert.equal(turned.widened, false);
   assert.match(changes([{ ...share, id: "share2" }])[0].after, /\[share2\]/);
+  assert.equal(changes([{ ...share, type: "secret", default: undefined }])[0].widened, true);
+  assert.equal(changes([{ ...share, packSettable: true }])[0].widened, true);
   assert.equal(changes([share, { ...share, id: "token", type: "secret" }])[0].widened, true);
 });

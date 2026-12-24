@@ -1338,8 +1338,16 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
       "Settings",
       before.settings.map(settingLine),
       after.settings.map(settingLine),
-      // New words or a new default are worth reading, and are no more access.
-      after.settings.some(({ id }) => !before.settings.some((old) => old.id === id)),
+      // New words or a new default are worth reading, and are no more access. A new setting is, and so is one that now takes a key
+      // or that a pack may now set.
+      after.settings.some(({ id, type, packSettable }) => {
+        const old = before.settings.find((item) => item.id === id);
+        return (
+          !old ||
+          (type === "secret" && old.type !== "secret") ||
+          (packSettable && !old.packSettable)
+        );
+      }),
     ),
     ...compare(
       "Sign-in",
