@@ -118,6 +118,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           // Plugins get only the calls in `base`. Keys that belong to one chat, and storage.*, are not connected.
           allowed: () => false,
           ownsChat: () => false,
+          signingIn: (binding, authority) => accounts.signingIn(binding, authority),
         },
         options.secrets,
       );
@@ -217,6 +218,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       return standard;
     },
     async withdraw(_engine, affected) {
+      accounts.cancel(affected.map((binding) => binding.principal));
       for (const binding of affected) {
         bindings.delete(binding.principal);
         organizers.delete(binding.principal);
@@ -226,6 +228,7 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       transport.invalidateRoutes();
     },
     async beforeClose(engine) {
+      accounts?.cancel();
       if (providers) await providers.withdraw([...bindings.values()]);
       await native?.close();
       await options.beforeClose?.(engine);
@@ -257,14 +260,17 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
         options.onChanged?.();
       }
     },
+    /** The window that showed the sign-in is gone, so nobody could cancel it. */
+    cancelSignIn: () => accounts.cancel(),
     /** What the person does with a plugin's accounts in its form. */
     async pluginAccount(lineage: string, request: AccountRequest) {
+      // Also for a plugin that is stopping, or can't be used any more.
+      if (request.kind === "cancel") return accounts.cancel([lineage]);
       const binding = host.runtime.bindingFor(lineage);
       const manifest = host.ledger.read().lineages.find((item) => item.lineage === lineage)
         ?.current?.manifest;
       if (!binding || !manifest?.signIn) throw new Error("Plugin accounts are unavailable");
       if (request.kind === "list") return accounts.list(binding);
-      if (request.kind === "cancel") return accounts.cancel(binding);
       try {
         if (request.kind === "use") return await accounts.use(binding, request.id);
         if (request.kind === "signOut")
@@ -279,6 +285,8 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
           error.code === "CANCELLED"
         )
           return { signedIn: false };
+        if (request.kind === "signIn" && error instanceof PluginRpcError && error.code === "BUSY")
+          return { signedIn: false, busy: true };
         throw error;
       } finally {
         options.onChanged?.();

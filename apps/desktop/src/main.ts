@@ -872,6 +872,7 @@ async function start() {
       contents.on("did-start-navigation", (_event, _url, _inPlace, isMainFrame) => {
         if (contents !== window?.webContents || !isMainFrame) return;
         installedHost!.marketplace.cancel(rendererSession);
+        installedHost!.cancelSignIn();
         nativeInstallIntents.detach(rendererSession);
         rendererSession = randomUUID();
       });

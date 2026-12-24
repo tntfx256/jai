@@ -12,13 +12,23 @@ export interface PluginAccount {
 }
 const MAX_ACCOUNTS = 32;
 const MAX_URL = 32_768;
-/** One line without hidden or direction characters, except the joiner Persian words need. */
-const line = (value: unknown, max: number): value is string =>
+/** The plugin's own name for an account. It is never shown. */
+export const isAccountId = (value: unknown): value is string =>
   typeof value === "string" &&
   value.length > 0 &&
-  value.length <= max &&
-  !/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u.test(value.replaceAll("\u200c", ""));
-export const isAccountId = (value: unknown): value is string => line(value, 256);
+  value.length <= 256 &&
+  !/[\p{Cc}\p{Cs}]/u.test(value);
+/**
+ * An account's name as the form shows it: one line of 120 characters at most, without hidden or direction characters. The name comes
+ * from the service, so nothing in it is the plugin's mistake. The two joiners stay, since Persian words and some emoji need them.
+ */
+export function accountLabel(text: string): string {
+  const plain = text
+    .replace(/[\p{Cc}\p{Z}]+/gu, " ")
+    .replace(/(?!\u200c|\u200d|\ufe0f)[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .trim();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(plain) ? [...plain].slice(0, 120).join("") : "Account";
+}
 const record = (value: Value): value is Record<string, Value> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const nothing = (value: Value) => value === null;
@@ -32,7 +42,7 @@ const accounts = (value: Value) =>
       record(item) &&
       Object.keys(item).length === 3 &&
       isAccountId(item.id) &&
-      line(item.label, 120) &&
+      typeof item.label === "string" &&
       typeof item.inUse === "boolean",
   ) &&
   new Set(value.map((item) => (item as { id: string }).id)).size === value.length;
@@ -68,11 +78,15 @@ const beginResult = (value: Value) =>
 const answer = (value: Value) =>
   record(value) && Object.values(value).every((item) => typeof item === "string");
 
+/** A name or IPv4 address, or an IPv6 one in brackets, and a port. Other characters could make the question say something else. */
+const SITE = /^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::\d{1,5})?$/;
 /** The address a plugin wants to open, if a person may be sent there: https, no name or password in it, and this sign-in's state. */
 function signInAddress(text: Value, state: string): URL | null {
   if (typeof text !== "string" || text.length > MAX_URL) return null;
   const url = URL.parse(text);
   return url?.protocol === "https:" &&
+    url.host.length <= 253 &&
+    SITE.test(url.host) &&
     !url.username &&
     !url.password &&
     url.searchParams.get("state") === state
@@ -104,6 +118,8 @@ interface SignIn {
   turnId: string;
   controller: AbortController;
   sites: Set<string>;
+  /** The browser is open, or JAI asks whether it may be. One at a time. */
+  visiting: boolean;
   loopback?: OpenLoopback<Record<string, string>>;
 }
 const same = (a: InstalledBinding, b: InstalledBinding) =>
@@ -120,7 +136,12 @@ export class PluginAccounts {
     this.#options = options;
   }
   async list(binding: InstalledBinding): Promise<PluginAccount[]> {
-    return (await this.#call(binding, "account.list", null)) as unknown as PluginAccount[];
+    const found = (await this.#call(
+      binding,
+      "account.list",
+      null,
+    )) as unknown as readonly PluginAccount[];
+    return found.map(({ id, label, inUse }) => ({ id, label: accountLabel(label), inUse }));
   }
   async use(binding: InstalledBinding, id: string): Promise<void> {
     await this.#call(binding, "account.use", { id });
@@ -143,6 +164,7 @@ export class PluginAccounts {
       turnId: `sign-in:${randomUUID()}`,
       controller: new AbortController(),
       sites: new Set(),
+      visiting: false,
     };
     this.#signIn = signIn;
     try {
@@ -155,8 +177,14 @@ export class PluginAccounts {
       signIn.loopback?.close();
     }
   }
-  cancel(binding: InstalledBinding): void {
-    if (this.#signIn && same(this.#signIn.binding, binding)) this.#signIn.controller.abort();
+  /** Ends the open sign-in, or only that of these plugins. A plugin that is being turned off has no say in it. */
+  cancel(principals?: readonly string[]): void {
+    if (this.#signIn && (!principals || principals.includes(this.#signIn.binding.principal)))
+      this.#signIn.controller.abort();
+  }
+  /** Whether this call is the sign-in the person started. */
+  signingIn(binding: InstalledBinding, authority: Authority): boolean {
+    return Boolean(this.#current(binding, authority));
   }
   async #call(
     binding: InstalledBinding,
@@ -197,7 +225,7 @@ export class PluginAccounts {
   /** What every plugin may call, but only inside the `account.signIn` that the person started. */
   services(): ReadonlyMap<string, Service> {
     const allowed = (binding: InstalledBinding, authority: Authority) =>
-      Boolean(this.#current(binding, authority));
+      this.signingIn(binding, authority);
     return new Map<string, Service>([
       [
         "signIn.begin",
@@ -213,8 +241,9 @@ export class PluginAccounts {
               path?: string;
             };
             // A service can want a second consent. The listener of the first is over by then.
-            signIn.loopback?.close();
+            const before = signIn.loopback;
             signIn.loopback = undefined;
+            before?.close();
             const loopback = await openLoopback<Record<string, string>>({
               redirectHost: host,
               path,
@@ -239,6 +268,9 @@ export class PluginAccounts {
               loopback.close();
               throw new PluginRpcError("CANCELLED");
             }
+            // Another `begin` can have finished meanwhile. The last one counts.
+            const meanwhile = signIn.loopback as SignIn["loopback"];
+            meanwhile?.close();
             signIn.loopback = loopback;
             const { redirect, state, verifier, challenge } = loopback;
             return { redirect, state, verifier, challenge };
@@ -263,24 +295,30 @@ export class PluginAccounts {
             if (!loopback) throw new PluginRpcError("PERMISSION_DENIED");
             const url = signInAddress((args as { url: string }).url, loopback.state);
             if (!url) throw new PluginRpcError("INVALID_ARGUMENT");
+            if (signIn.visiting) throw new PluginRpcError("BUSY");
+            signIn.visiting = true;
             // Each `begin` is good for one address.
             signIn.loopback = undefined;
             try {
-              if (!signIn.sites.has(url.host)) {
-                const agreed = await this.#options.confirm({
-                  label: this.#options.label(binding),
-                  pluginId: binding.id,
-                  site: url.host,
-                  signal: controller.signal,
-                });
-                if (!agreed) {
-                  controller.abort();
-                  throw new PluginRpcError("CANCELLED");
+              // The time also runs while the question is open.
+              return await loopback.visit(async () => {
+                if (!signIn.sites.has(url.host)) {
+                  const agreed = await this.#options.confirm({
+                    label: this.#options.label(binding),
+                    pluginId: binding.id,
+                    site: url.host,
+                    signal: loopback.signal,
+                  });
+                  if (loopback.signal.aborted) return;
+                  if (!agreed) {
+                    controller.abort();
+                    return;
+                  }
+                  signIn.sites.add(url.host);
                 }
-                signIn.sites.add(url.host);
-              }
-              invocation.check();
-              return await loopback.visit(() => this.#options.openExternal(url.href));
+                invocation.check();
+                await this.#options.openExternal(url.href);
+              });
             } catch (error) {
               if (error instanceof PluginRpcError) throw error;
               if (controller.signal.aborted) throw new PluginRpcError("CANCELLED");
@@ -289,6 +327,7 @@ export class PluginAccounts {
                 throw new PluginRpcError(message);
               throw new PluginRpcError("CAPABILITY_UNAVAILABLE");
             } finally {
+              signIn.visiting = false;
               loopback.close();
             }
           },

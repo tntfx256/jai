@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { buildPlugin } from "@jai/plugin-store/archive";
 import { fixture, fixtureFiles, namespace } from "../../../packages/plugin-store/test/fixtures.mjs";
 import { admission, reviewedHost } from "./fixtures/reviewed-host.mjs";
+import { accountLabel } from "../../../packages/plugin-host/src/plugin-accounts.ts";
 import { signInService } from "./fixtures/sign-in-service.mjs";
 
 // Another author's Skills plugin signs in to a service on this Mac, in the real host with a real process. Nothing here is a real
@@ -73,6 +75,7 @@ async function setup(t, mode, options = {}) {
     signIn: (id = null) => account({ kind: "signIn", id }),
     agree: (value) => (agree = value),
     browse: (value) => (browser = value),
+    folder,
     needs: async () =>
       (await host().marketplace.listInstalledForReview()).lineages.find(
         (item) => item.id === "example/one",
@@ -215,7 +218,7 @@ test("a sign-in that is refused, cancelled, answered wrongly or too late ends, a
   // After all that a good one still works, and only one at a time.
   await jai.setting("misuse", null);
   const signingIn = jai.signIn();
-  await assert.rejects(jai.signIn(), { code: "BUSY" });
+  assert.deepEqual(await jai.signIn(), { signedIn: false, busy: true });
   assert.deepEqual(await signingIn, { signedIn: true });
 });
 
@@ -237,4 +240,94 @@ test("no plugin can start a sign-in by itself, and one without accounts has no b
     /unavailable/,
   );
   assert.equal(jai.asked.length, 1);
+});
+
+test("turning the plugin off, or closing the window, ends a sign-in whose question is open", async (t) => {
+  const jai = await setup(t, "plain");
+  let answer;
+  const question = () => {
+    const asked = Promise.withResolvers();
+    jai.agree(() => {
+      asked.resolve();
+      return new Promise((resolve) => (answer = resolve));
+    });
+    return asked.promise;
+  };
+  let asked = question();
+  let signingIn = jai.signIn();
+  await asked;
+  jai.host().cancelSignIn();
+  assert.deepEqual(await signingIn, { signedIn: false });
+
+  asked = question();
+  signingIn = jai.signIn();
+  await asked;
+  const started = performance.now();
+  await jai.approve(
+    jai
+      .host()
+      .marketplace.prepareLifecycle("test", { kind: "off", target: jai.lineage("example/one") }),
+  );
+  assert.ok(performance.now() - started < 10_000);
+  assert.deepEqual(await signingIn, { signedIn: false });
+  // Nothing is left to cancel, and a late yes opens nothing.
+  await jai.account({ kind: "cancel" });
+  answer(true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(jai.opened, []);
+});
+
+test("the time also runs while the question is open, and its end is no cancel", async (t) => {
+  const jai = await setup(t, "plain", { timeoutMs: 200 });
+  jai.agree(() => new Promise(() => {}));
+  await assert.rejects(jai.signIn(), { code: "TIMED_OUT" });
+  assert.deepEqual(jai.opened, []);
+});
+
+test("a plugin that begins several sign-ins at once keeps no listener and opens one page", async (t) => {
+  const jai = await setup(t, "plain");
+  await jai.setting("misuse", "begins");
+  await jai.signIn();
+  for (const redirect of JSON.parse(await readFile(join(jai.folder(), "begun.json"), "utf8")))
+    await closed(redirect);
+  await jai.setting("misuse", "tabs");
+  jai.browse((url) => {
+    const { redirect, state } = Object.fromEntries(new URL(url).searchParams);
+    return fetch(`${redirect}?state=${state}`);
+  });
+  await jai.signIn();
+  assert.equal(await readFile(join(jai.folder(), "second.txt"), "utf8"), "BUSY");
+  assert.equal(jai.opened.length, 1);
+});
+
+test("a renewal that ends after the sign-out does not bring the keys back, and a new sign-in does", async (t) => {
+  const jai = await setup(t, "plain");
+  await jai.signIn();
+  const slow = join(jai.folder(), "slow.txt");
+  await writeFile(slow, "");
+  const renewal = jai.ask("renew");
+  while (!existsSync(join(jai.folder(), "renewing.txt")))
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  await jai.account({ kind: "signOut", id: ada.id });
+  await rm(slow);
+  assert.equal(await renewal, "refused ada@fixture.example: PERMISSION_DENIED");
+  assert.deepEqual(await jai.keyFiles(), []);
+  assert.equal(await jai.needs(), "sign-in");
+  await jai.signIn();
+  assert.equal(await jai.needs(), null);
+  assert.equal(await jai.ask("renew"), "renewed ada@fixture.example");
+});
+
+test("a name from the service is shown on one line, whatever is in it", async (t) => {
+  assert.equal(accountLabel("Ada 👩\u200d💻"), "Ada 👩\u200d💻");
+  assert.equal(accountLabel("می\u200cخواهم"), "می\u200cخواهم");
+  assert.equal(accountLabel("\u202eAda\u00ad\n\n Lovelace\u200f "), "Ada Lovelace");
+  assert.equal(accountLabel("x".repeat(500)), "x".repeat(120));
+  assert.equal(accountLabel("\u200b\u200d"), "Account");
+  const jai = await setup(t, "plain");
+  await writeFile(
+    join(jai.folder(), "accounts.json"),
+    JSON.stringify([{ id: "a\u00ad", label: "\u202eAda\n", inUse: true }]),
+  );
+  assert.deepEqual(await jai.list(), [{ id: "a\u00ad", label: "Ada", inUse: true }]);
 });

@@ -61,6 +61,22 @@ async function consent(host, { site, mode }, client, more) {
 }
 async function signIn({ id }, { host }) {
   const options = await settings(host);
+  if (options.misuse === "begins") {
+    const begun = await Promise.all([1, 2, 3].map(() => host.call("signIn.begin", null)));
+    writeFileSync("begun.json", JSON.stringify(begun.map(({ redirect }) => redirect)));
+    return null;
+  }
+  if (options.misuse === "tabs") {
+    const address = ({ redirect, state }) => ({
+      url: `${options.site}/authorize?${new URLSearchParams({ redirect, state })}`,
+    });
+    const first = host.call("signIn.finish", address(await host.call("signIn.begin", null)));
+    const second = host.call("signIn.finish", address(await host.call("signIn.begin", null)));
+    const code = await second.catch((error) => error.code);
+    writeFileSync("second.txt", code);
+    await first;
+    return null;
+  }
   if (options.misuse === "http") options.site = options.site.replace("https:", "http:");
   const old = id && known().find((account) => account.id === id);
   let client = options.mode === "registers" ? (old?.client ?? "new-client") : "fixed-client";
@@ -96,6 +112,10 @@ async function renewed(host) {
   if (!tokens) return "no key";
   try {
     const next = await post(server, "/renew", { renewal: tokens.renewal });
+    if (existsSync("slow.txt")) {
+      writeFileSync("renewing.txt", "");
+      while (existsSync("slow.txt")) await new Promise((resolve) => setTimeout(resolve, 10));
+    }
     await keep(host, account.id, { ...tokens, ...next });
     return `renewed ${account.label}`;
   } catch (error) {

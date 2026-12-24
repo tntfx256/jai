@@ -30,6 +30,8 @@ export interface StoragePolicy {
   allowed(binding: InstalledBinding, authority: Authority, permission: Permission): boolean;
   /** Look up actual host ownership; a plugin cannot choose either the chat or the owner. */
   ownsChat(chatId: string, ownerChatId: string): boolean;
+  /** Whether this call is a sign-in the person started. Only that may bring a signed-out account's keys back. */
+  signingIn?(binding: InstalledBinding, authority: Authority): boolean;
 }
 type Owner = Pick<InstalledBinding, "id" | "principal">;
 interface Address {
@@ -94,6 +96,7 @@ export class PluginStorage {
       );
       CREATE TABLE IF NOT EXISTS plugin_deleted_chats (chat TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS plugin_deleted_lineages (plugin TEXT NOT NULL, principal TEXT NOT NULL, PRIMARY KEY(plugin, principal));
+      CREATE TABLE IF NOT EXISTS plugin_signed_out (plugin TEXT NOT NULL, principal TEXT NOT NULL, account TEXT NOT NULL, PRIMARY KEY(plugin, principal, account));
       CREATE TABLE IF NOT EXISTS plugin_moved_keys (key TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(state IN ('replacing','settled')));
     `);
   }
@@ -145,7 +148,24 @@ export class PluginStorage {
   ): string {
     invocation.check();
     const chat = this.#check(binding, authority, permission, args.scope ?? "plugin");
-    return args.account === undefined ? chat : accountScope(args.account);
+    if (args.account === undefined) return chat;
+    const account = accountScope(args.account);
+    if (permission === "secrets.set") this.#signedIn(binding, authority, account);
+    return account;
+  }
+  /** A renewal that ends after the person signed the account out must not save its key. A new sign-in may. */
+  #signedIn(binding: InstalledBinding, authority: Authority, account: string): void {
+    const fields = [binding.id, binding.principal, account];
+    if (
+      !this.#db
+        .prepare("SELECT 1 FROM plugin_signed_out WHERE plugin=? AND principal=? AND account=?")
+        .get(...fields)
+    )
+      return;
+    if (!this.#policy.signingIn?.(binding, authority)) throw denied();
+    this.#db
+      .prepare("DELETE FROM plugin_signed_out WHERE plugin=? AND principal=? AND account=?")
+      .run(...fields);
   }
   #secureKey(binding: Owner, chat: string, key: string): string {
     // Stable across verified rotations/restarts but not lineage or local/catalog replacements. Raw key names are not indexed.
@@ -404,15 +424,17 @@ export class PluginStorage {
     this.#db
       .prepare("DELETE FROM plugin_private_values WHERE plugin=? AND principal=?")
       .run(plugin, principal);
+    this.#db
+      .prepare("DELETE FROM plugin_signed_out WHERE plugin=? AND principal=?")
+      .run(plugin, principal);
     return this.#purgeSecrets("plugin=? AND principal=?", [plugin, principal]);
   }
   /** The person signed this account out: its keys go, whatever the plugin did. */
   deleteAccount({ id, principal }: Owner, account: string): Promise<void> {
-    return this.#purgeSecrets("plugin=? AND principal=? AND chat=?", [
-      id,
-      principal,
-      accountScope(account),
-    ]);
+    const fields = [id, principal, accountScope(account)];
+    // First, so a key that is being saved now is refused or is deleted with the others.
+    this.#db.prepare("INSERT OR IGNORE INTO plugin_signed_out VALUES (?, ?, ?)").run(...fields);
+    return this.#purgeSecrets("plugin=? AND principal=? AND chat=?", fields);
   }
   /** Whether the plugin keeps a key for any account. */
   hasAccount({ id, principal }: Owner): boolean {
