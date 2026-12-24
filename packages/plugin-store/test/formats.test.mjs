@@ -255,3 +255,16 @@ test("pack admits only pinned members and declared typed choices and settings", 
   choose("eu");
   assert.throws(() => choose("asia"), /not allowed/);
 });
+
+test("a refused archive or entry says why without the package's own words", async () => {
+  // yazl refuses such a name, so it is put in the finished archive, where it is written twice.
+  const bytes = await zip([["x-revoked-by-evil.example", "x"]]);
+  for (let at = bytes.indexOf("x-revoked"); at >= 0; at = bytes.indexOf("x-revoked", at))
+    bytes[at] = "/".charCodeAt(0);
+  await assert.rejects(readArchive(bytes), {
+    message: "Archive has an unsafe path or is damaged",
+  });
+  assert.throws(() => checkBundle(Buffer.from("let revoked;\nlet revoked;")), {
+    message: "Bundle is not valid JavaScript, at line 2, column 5",
+  });
+});

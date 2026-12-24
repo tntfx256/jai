@@ -9,7 +9,7 @@ import {
 } from "@jai/plugin-api/marketplace";
 import { settingAccepts } from "@jai/plugin-api/settings";
 import semver from "semver";
-import { fields, list, object, oneOf, parseJson, string, unique } from "./json.ts";
+import { fields, inField, list, object, oneOf, parseJson, string, unique } from "./json.ts";
 import { archivePath, pathKey } from "./paths.ts";
 
 const NAME = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/;
@@ -48,14 +48,14 @@ export function version(value: unknown): string {
     !parsed ||
     parsed.version + (parsed.build.length ? "+" + parsed.build.join(".") : "") !== text
   )
-    throw new Error("Invalid SemVer");
+    throw new Error("Must be a version such as 1.0.0");
   return text;
 }
 
 export function label(value: unknown): string {
   const text = string(value, 30);
   if (!/^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u.test(text) || text.normalize("NFC") !== text)
-    throw new Error("Invalid label");
+    throw new Error("Use only letters, numbers and single spaces");
   return text;
 }
 
@@ -92,7 +92,8 @@ export function tag(value: unknown): string {
 
 export function identifier(value: unknown): string {
   const text = string(value, 128);
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(text)) throw new Error("Invalid identifier");
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(text))
+    throw new Error("Use only letters, numbers and . _ -, and start with a letter or number");
   return text;
 }
 
@@ -108,7 +109,7 @@ export function parseAgentPlugin(
 ) {
   const raw = object(parseJson(bytes, 256 * 1024));
   if (raw.$schema !== AGENT_PLUGINS_SCHEMA) throw new Error("Unsupported Agent Plugins schema");
-  const name = string(raw.name, 64);
+  const name = inField("name", () => string(raw.name, 64));
   if (!NAME.test(name)) throw new Error("Invalid standard name");
   const manifest: AgentPluginManifest = { $schema: AGENT_PLUGINS_SCHEMA, name, extensions: {} };
   for (const key of ["version", "description", "homepage", "repository", "license"] as const) {
@@ -179,108 +180,132 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     ],
     ["signIn"],
   );
-  const id = pluginId(data.id);
-  const packageVersion = version(data.version);
-  if (id.split("/")[1] !== standard.name || packageVersion !== version(standard.version))
-    throw new Error("Standard manifest identity mismatch");
-  const apiVersion = string(data.apiVersion, 128);
+  const id = inField("id", () => pluginId(data.id));
+  const packageVersion = inField("version", () => version(data.version));
+  if (
+    id.split("/")[1] !== standard.name ||
+    packageVersion !== inField("version", () => version(standard.version))
+  )
+    throw new Error("name and version must match the id and version of the JAI part");
+  const apiVersion = inField("apiVersion", () => string(data.apiVersion, 128));
   if (!semver.validRange(apiVersion) || !/[0-9]/.test(apiVersion))
-    throw new Error("Invalid plugin API range");
-  const kinds = unique(list(data.kinds, (item) => oneOf(item, KINDS)));
+    throw new Error("apiVersion: Must be an API range such as ^1.1.0");
+  const kinds = inField("kinds", () => unique(list(data.kinds, (item) => oneOf(item, KINDS))));
   if (!kinds.length) throw new Error("Plugin must declare a kind");
-  const entry = archivePath(string(data.entry));
+  const entry = inField("entry", () => archivePath(string(data.entry)));
   if (!entry.startsWith(namespace + "/") || !entry.endsWith(".mjs"))
     throw new Error("Entry must be a namespace ESM module");
-  const assets = unique(
-    list(data.assets, (item) => archivePath(string(item))),
-    pathKey,
+  const assets = inField("assets", () =>
+    unique(
+      list(data.assets, (item) => archivePath(string(item))),
+      pathKey,
+    ),
   );
   if (
     assets.some((asset) => !asset.startsWith(namespace + "/") || pathKey(asset) === pathKey(entry))
   )
     throw new Error("Asset outside namespace or overlaps entry");
-  const choices = unique(
-    list(data.choices, (item) => {
-      const choice = fields(item, ["kind", "tag"]);
-      return { kind: oneOf(choice.kind, CHOICES), tag: tag(choice.tag) };
-    }),
-    (choice) => choice.kind + ":" + choice.tag,
+  const choices = inField("choices", () =>
+    unique(
+      list(data.choices, (item) => {
+        const choice = fields(item, ["kind", "tag"]);
+        return { kind: oneOf(choice.kind, CHOICES), tag: tag(choice.tag) };
+      }),
+      (choice) => choice.kind + ":" + choice.tag,
+    ),
   );
   if (choices.some((choice) => !kinds.includes(choice.kind)))
     throw new Error("Undeclared choice kind");
-  const operations = unique(
-    list(data.operations, (item) => {
-      const operation = fields(item, ["id", "effect", "default", "overrides"]);
-      const overrides = fields(operation.overrides, [], ["ask", "auto", "bypass", "planner"]);
-      return {
-        id: identifier(operation.id),
-        effect: oneOf(operation.effect, ["read", "change", "delete", "reaches-others"] as const),
-        default: oneOf(operation.default, DECISIONS),
-        overrides: Object.fromEntries(
-          Object.entries(overrides).map(([key, value]) => [key, oneOf(value, DECISIONS)]),
-        ),
-      };
-    }),
-    (operation) => operation.id,
-  );
-  const settings = unique(
-    list(data.settings, (item) => {
-      const setting = fields(
-        item,
-        ["id", "type", "packSettable"],
-        ["title", "help", "choices", "default", "needed"],
-      );
-      const type = oneOf(setting.type, ["string", "number", "boolean", "secret"] as const);
-      if (typeof setting.packSettable !== "boolean" || (type === "secret" && setting.packSettable))
-        throw new Error("Invalid pack-setting declaration");
-      const declared: SettingDeclaration = {
-        id: settingId(setting.id),
-        type,
-        packSettable: setting.packSettable,
-      };
-      if (setting.title !== undefined) declared.title = phrase(setting.title, 60);
-      if (setting.help !== undefined) declared.help = phrase(setting.help, 300);
-      if (setting.choices !== undefined) {
-        if (type !== "string" && type !== "number")
-          throw new Error("Only a text or number setting can have choices");
-        declared.choices = unique(
-          list(
-            setting.choices,
-            (item) => {
-              const choice = fields(item, ["value", "label"]);
-              if (!settingAccepts({ ...declared, choices: undefined }, choice.value))
-                throw new Error("Invalid setting choice");
-              return { value: choice.value as string | number, label: phrase(choice.label, 60) };
-            },
-            64,
+  const operations = inField("operations", () =>
+    unique(
+      list(data.operations, (item) => {
+        const operation = fields(item, ["id", "effect", "default", "overrides"]);
+        const overrides = fields(operation.overrides, [], ["ask", "auto", "bypass", "planner"]);
+        return {
+          id: identifier(operation.id),
+          effect: oneOf(operation.effect, ["read", "change", "delete", "reaches-others"] as const),
+          default: oneOf(operation.default, DECISIONS),
+          overrides: Object.fromEntries(
+            Object.entries(overrides).map(([key, value]) => [key, oneOf(value, DECISIONS)]),
           ),
-          (choice) => String(choice.value),
+        };
+      }),
+      (operation) => operation.id,
+    ),
+  );
+  const settings = inField("settings", () =>
+    unique(
+      list(data.settings, (item) => {
+        const setting = fields(
+          item,
+          ["id", "type", "packSettable"],
+          ["title", "help", "choices", "default", "needed"],
         );
-        if (!declared.choices.length) throw new Error("Empty setting choices");
-      }
-      if (setting.default !== undefined) {
-        if (!settingAccepts(declared, setting.default)) throw new Error("Invalid setting default");
-        declared.default = setting.default;
-      }
-      if (setting.needed !== undefined) {
-        if (typeof setting.needed !== "boolean") throw new Error("Invalid needed setting");
-        // A switch and a default always have a value, so nothing could be missing.
-        if (setting.needed && (type === "boolean" || declared.default !== undefined))
-          throw new Error("A needed setting can't be a switch or have a default");
-        declared.needed = setting.needed;
-      }
-      return declared;
-    }),
-    (setting) => setting.id,
+        const type = oneOf(setting.type, ["string", "number", "boolean", "secret"] as const);
+        if (
+          typeof setting.packSettable !== "boolean" ||
+          (type === "secret" && setting.packSettable)
+        )
+          throw new Error("Invalid pack-setting declaration");
+        const declared: SettingDeclaration = {
+          id: inField("id", () => settingId(setting.id)),
+          type,
+          packSettable: setting.packSettable,
+        };
+        if (setting.title !== undefined)
+          declared.title = inField("title", () => phrase(setting.title, 60));
+        if (setting.help !== undefined)
+          declared.help = inField("help", () => phrase(setting.help, 300));
+        if (setting.choices !== undefined) {
+          if (type !== "string" && type !== "number")
+            throw new Error("Only a text or number setting can have choices");
+          declared.choices = inField("choices", () =>
+            unique(
+              list(
+                setting.choices,
+                (item) => {
+                  const choice = fields(item, ["value", "label"]);
+                  if (!settingAccepts({ ...declared, choices: undefined }, choice.value))
+                    throw new Error("Invalid setting choice");
+                  return {
+                    value: choice.value as string | number,
+                    label: phrase(choice.label, 60),
+                  };
+                },
+                64,
+              ),
+              (choice) => String(choice.value),
+            ),
+          );
+          if (!declared.choices.length) throw new Error("Empty setting choices");
+        }
+        if (setting.default !== undefined) {
+          if (!settingAccepts(declared, setting.default))
+            throw new Error("Invalid setting default");
+          declared.default = setting.default;
+        }
+        if (setting.needed !== undefined) {
+          if (typeof setting.needed !== "boolean") throw new Error("Invalid needed setting");
+          // A switch and a default always have a value, so nothing could be missing.
+          if (setting.needed && (type === "boolean" || declared.default !== undefined))
+            throw new Error("A needed setting can't be a switch or have a default");
+          declared.needed = setting.needed;
+        }
+        return declared;
+      }),
+      (setting) => setting.id,
+    ),
   );
   let signIn: SignInDeclaration | undefined;
   if (data.signIn !== undefined) {
-    const raw = fields(data.signIn, ["title"], ["help", "needed"]);
+    const raw = inField("signIn", () => fields(data.signIn, ["title"], ["help", "needed"]));
     if (raw.needed !== undefined && typeof raw.needed !== "boolean")
       throw new Error("Invalid sign-in declaration");
     signIn = {
-      title: phrase(raw.title, 60),
-      ...(raw.help === undefined ? {} : { help: phrase(raw.help, 300) }),
+      title: inField("signIn title", () => phrase(raw.title, 60)),
+      ...(raw.help === undefined
+        ? {}
+        : { help: inField("signIn help", () => phrase(raw.help, 300)) }),
       ...(raw.needed === undefined ? {} : { needed: raw.needed }),
     };
   }
@@ -288,30 +313,34 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     id,
     version: packageVersion,
     apiVersion,
-    label: label(data.label),
-    line: label(data.line),
-    publisher: string(data.publisher, 128),
+    label: inField("label", () => label(data.label)),
+    line: inField("line", () => label(data.line)),
+    publisher: inField("publisher", () => string(data.publisher, 128)),
     kinds,
     choices,
-    routes: unique(list(data.routes, identifier)),
-    accountPrefix: data.accountPrefix === null ? null : identifier(data.accountPrefix),
-    things: unique(list(data.things, identifier)),
-    hosts: unique(
-      list(data.hosts, (item) => {
-        const host = string(item, 253);
-        if (!/^(?:\*\.)?[a-z0-9.-]+(?::[1-9][0-9]{0,4})?$/.test(host))
-          throw new Error("Invalid host declaration");
-        return host;
-      }),
+    routes: inField("routes", () => unique(list(data.routes, identifier))),
+    accountPrefix: inField("accountPrefix", () =>
+      data.accountPrefix === null ? null : identifier(data.accountPrefix),
     ),
-    programs: unique(list(data.programs, (item) => string(item, 512))),
+    things: inField("things", () => unique(list(data.things, identifier))),
+    hosts: inField("hosts", () =>
+      unique(
+        list(data.hosts, (item) => {
+          const host = string(item, 253);
+          if (!/^(?:\*\.)?[a-z0-9.-]+(?::[1-9][0-9]{0,4})?$/.test(host))
+            throw new Error("Invalid host declaration");
+          return host;
+        }),
+      ),
+    ),
+    programs: inField("programs", () => unique(list(data.programs, (item) => string(item, 512)))),
     operations,
     settings,
     ...(signIn ? { signIn } : {}),
-    where: oneOf(data.where, ["mac", "both"]),
+    where: inField("where", () => oneOf(data.where, ["mac", "both"])),
     entry,
     assets,
-    migrations: unique(list(data.migrations, version)),
+    migrations: inField("migrations", () => unique(list(data.migrations, version))),
   };
   if (manifest.migrations.some((old) => !semver.lt(old, packageVersion)))
     throw new Error("Migration must name an older version");

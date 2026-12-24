@@ -9,6 +9,7 @@ import {
   logSweep,
   logUsage,
   logPrune,
+  logPruned,
 } from "../../../packages/plugin-api/src/logger-wire.ts";
 import { text, toWire, type WireRecord } from "../../../packages/plugin-api/src/context-wire.ts";
 import type { LogCaps, TurnInfo, TurnLog } from "../../../packages/plugin-api/src/logger.ts";
@@ -83,7 +84,7 @@ export const activate = definePlugin({
     },
     "logger.prune": {
       args: logSweep,
-      result: logPrune,
+      result: logPruned,
       async run(input) {
         const v = input as WireRecord;
         return toWire(

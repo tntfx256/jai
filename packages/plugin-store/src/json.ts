@@ -61,31 +61,48 @@ export function fields(
   optional: readonly string[] = [],
 ) {
   const record = object(value);
-  if (required.some((key) => !Object.hasOwn(record, key)))
-    throw new Error("Missing required field");
-  if (Object.keys(record).some((key) => !required.includes(key) && !optional.includes(key)))
-    throw new Error("Unknown field");
+  const missing = required.find((key) => !Object.hasOwn(record, key));
+  if (missing !== undefined) throw new Error(`Missing required field ${missing}`);
+  const unknown = Object.keys(record).find(
+    (key) => !required.includes(key) && !optional.includes(key),
+  );
+  // A stranger's file must not put a sentence of its own in JAI's error, so only a plain name is repeated.
+  if (unknown !== undefined)
+    throw new Error(
+      /^[A-Za-z0-9_-]{1,64}$/.test(unknown) ? `Unknown field "${unknown}"` : "Unknown field",
+    );
   return record;
+}
+
+/** Says which field of a file is wrong, for the person who wrote it. */
+export function inField<T>(name: string, parse: () => T): T {
+  try {
+    return parse();
+  } catch (error) {
+    throw new Error(`${name}: ${error instanceof Error ? error.message : "Invalid"}`);
+  }
 }
 
 export function string(value: unknown, max = 512): string {
   if (typeof value !== "string" || value.length === 0 || value.length > max)
-    throw new Error("Invalid string");
+    throw new Error(`Must be text of 1 to ${max} characters`);
   return value;
 }
 
 export function list<T>(value: unknown, parse: (item: unknown) => T, max = 1000): T[] {
-  if (!Array.isArray(value) || value.length > max) throw new Error("Invalid list");
-  return value.map(parse);
+  if (!Array.isArray(value) || value.length > max)
+    throw new Error(`Must be a list of at most ${max} items`);
+  return value.map((item, index) => inField(`item ${index + 1}`, () => parse(item)));
 }
 
 export function unique<T>(values: T[], key: (value: T) => string = String): T[] {
-  if (new Set(values.map(key)).size !== values.length) throw new Error("Duplicate list item");
+  if (new Set(values.map(key)).size !== values.length)
+    throw new Error("The same item is in the list twice");
   return values;
 }
 
 export function oneOf<T extends string>(value: unknown, values: readonly T[]): T {
-  if (!values.includes(value as T)) throw new Error("Invalid enumerated value");
+  if (!values.includes(value as T)) throw new Error(`Must be one of ${values.join(", ")}`);
   return value as T;
 }
 

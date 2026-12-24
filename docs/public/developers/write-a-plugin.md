@@ -108,6 +108,8 @@ export const activate = () => runtime;
 
 The entry must export `activate` and may import only `node:` modules. To use the helpers in [`@jai/plugin-api`](../../../packages/plugin-api/src/runtime.ts), bundle them into this one file, as [`build-native-tool.mjs`](../../../plugins/jai/build-native-tool.mjs) does.
 
+What each field means, and its limits, is in [Manifest fields](plugins.md#manifest-fields).
+
 ## 2. Pack it
 
 From the repository root:
@@ -116,7 +118,7 @@ From the repository root:
 node scripts/plugin-pack.mjs plugin /absolute/path/tidy-skills /absolute/path/out 1.1.0
 ```
 
-The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason.
+The last argument is the plugin API version. `out` must not exist yet. It receives `example-tidy-skills-1.0.0.jaiplugin` and `inventory.json`. On a problem the packager prints `Packaging failed:` and the reason, with the field that is wrong.
 
 ## 3. Install it locally
 
@@ -209,6 +211,7 @@ node scripts/plugin-pack.mjs publisher /absolute/path/entry.json /absolute/path/
 
 ## Next
 
+- [Write a Logger](logger-plugin.md): its methods, events and an example.
 - [What every plugin gets](every-plugin.md): settings, keys, a sign-in, files and calls to JAI.
 - [Plugin packages](plugins.md) for permissions, host calls, settings and data migrations.
 - The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind JAI can use. There is none for `listener`, `channel` or `ui`, which it cannot use yet.

@@ -51,7 +51,7 @@ export function signedFixtureCatalog(artifacts, { lineageId = "fixture" } = {}) 
       size: artifact.bytes.length,
       publisher: artifact.inspected.manifest.publisher,
       identity: {
-        publisherId: "jai",
+        publisherId: artifact.inspected.manifest.id.split("/")[0],
         lineageId,
         policy: "ed25519",
         keyId: keyId(publisher.publicKey),

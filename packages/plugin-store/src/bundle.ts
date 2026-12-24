@@ -3,10 +3,21 @@ import { parse } from "acorn";
 import { full } from "acorn-walk";
 import { decodeUtf8 } from "./json.ts";
 
+/** The parser's own errors can repeat a name from the file, which is a stranger's words, so only the place is said. */
+function parseModule(source: string) {
+  try {
+    return parse(source, { ecmaVersion: "latest", sourceType: "module" });
+  } catch (error) {
+    const { line, column } = (error as { loc?: { line: number; column: number } }).loc ?? {};
+    throw new Error(
+      `Bundle is not valid JavaScript${line === undefined ? "" : `, at line ${line}, column ${column! + 1}`}`,
+    );
+  }
+}
 /** Package hygiene; this does not restrict the permissions of running JavaScript. */
 export function checkBundle(bytes: Uint8Array): void {
   const source = decodeUtf8(bytes, 16 * 1024 * 1024);
-  const program = parse(source, { ecmaVersion: "latest", sourceType: "module" });
+  const program = parseModule(source);
   function checkImport(node: { type: string; value?: unknown }) {
     if (
       node.type !== "Literal" ||

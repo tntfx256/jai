@@ -32,12 +32,14 @@ export const logSweep = (v: unknown) =>
   Object.keys(v).every((k) => k === "caps" || k === "now");
 export const logUsage = (v: unknown) =>
   exact(v, ["bytes", "days"]) && number(v.bytes) && v.bytes >= 0 && number(v.days) && v.days >= 0;
+const count = (v: unknown) => number(v) && v >= 0;
+/** What `logger.overCaps` finds. */
 export const logPrune = (v: unknown) =>
+  exact(v, ["files", "bytes", "days"]) && count(v.files) && count(v.bytes) && count(v.days);
+/** What `logger.prune` removed. The days are not asked for. */
+export const logPruned = (v: unknown) =>
   record(v) &&
-  number(v.files) &&
-  v.files >= 0 &&
-  number(v.bytes) &&
-  v.bytes >= 0 &&
-  number(v.days) &&
-  v.days >= 0 &&
+  count(v.files) &&
+  count(v.bytes) &&
+  optional(v.days, count) &&
   Object.keys(v).every((k) => ["files", "bytes", "days"].includes(k));
