@@ -22,6 +22,7 @@ export function PluginAccounts({
   const [busy, setBusy] = React.useState<"signIn" | "other" | null>(null);
   const [status, setStatus] = React.useState<{ text: string; failed?: boolean }>();
   const heading = React.useId();
+  const section = React.useRef<HTMLElement>(null);
   const read = React.useCallback(async () => {
     try {
       const next = await account({ lineage, kind: "list" });
@@ -43,13 +44,22 @@ export function PluginAccounts({
     },
     [account, lineage],
   );
+  // The pressed button can be gone or off by now, and then the keyboard has no place.
+  React.useEffect(() => {
+    if (status && !busy && document.activeElement === document.body) section.current?.focus();
+  }, [status, busy]);
   const run = async (kind: "signIn" | "other", work: () => Promise<string>, failed: string) => {
     if (busy) return;
     setBusy(kind);
     setStatus(undefined);
     try {
       const text = await work();
-      if (await read()) setStatus({ text });
+      const seen = await read();
+      setStatus(
+        seen
+          ? { text }
+          : { text: `${text.replace(/\.$/, "")}. Couldn’t read the accounts.`, failed: true },
+      );
     } catch {
       setStatus({ text: failed, failed: true });
       await account({ lineage, kind: "list" }).then(
@@ -65,15 +75,19 @@ export function PluginAccounts({
     void run(
       "signIn",
       async () => {
-        const answer = (await account({ lineage, kind: "signIn", id })) as { signedIn: boolean };
+        const answer = (await account({ lineage, kind: "signIn", id })) as {
+          signedIn: boolean;
+          busy?: boolean;
+        };
+        if (answer.busy) return "Another plugin’s sign-in is open. Finish or cancel it first.";
         return answer.signedIn ? "Signed in" : "Not signed in";
       },
       "Couldn’t sign in. Try again.",
     );
   return (
-    <section aria-labelledby={heading}>
+    <section ref={section} tabIndex={-1} aria-labelledby={heading} className="outline-none">
       <h3 id={heading} className="text-sm font-semibold">
-        {title}
+        {title}{" "}
         {needed && accounts?.length === 0 && (
           <span className="ml-2 text-xs font-normal text-muted-foreground">Needed</span>
         )}
@@ -85,6 +99,7 @@ export function PluginAccounts({
           <Row key={id} title={label} description={inUse ? "In use" : "Signed in"}>
             {!inUse && (
               <Action
+                label={`Use ${label}`}
                 disabled={busy !== null}
                 onClick={() =>
                   void run(
@@ -101,11 +116,16 @@ export function PluginAccounts({
               </Action>
             )}
             {inUse && (
-              <Action disabled={busy !== null} onClick={() => signIn(id)}>
+              <Action
+                label={`Sign In Again: ${label}`}
+                disabled={busy !== null}
+                onClick={() => signIn(id)}
+              >
                 Sign In Again
               </Action>
             )}
             <Action
+              label={`Sign Out ${label}`}
               disabled={busy !== null}
               onClick={() =>
                 void run(

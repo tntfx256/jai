@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loopbackRedirect } from "../src/oauth-loopback.ts";
+import { loopbackRedirect, openLoopback } from "../src/oauth-loopback.ts";
 
 /** A sign-in whose "browser" answers with `answer(state)`: the query of each request it sends to the redirect address. */
 function signIn(answer, options = {}) {
@@ -113,4 +113,35 @@ test("the sign-in deadline aborts an exchange already in progress", async () => 
   await assert.rejects(run.result, /timed out/);
   assert.equal(signal.aborted, true);
   finish();
+});
+
+test("a listener nobody waits for closes when its time is over or it is cancelled", async () => {
+  const listener = (options) =>
+    openLoopback({
+      redirectHost: "127.0.0.1",
+      path: "",
+      mismatch: "mismatch",
+      timedOut: "timed out",
+      donePage: () => "done",
+      failedPage: "failed",
+      complete: async () => true,
+      ...options,
+    });
+  const over = ({ signal }) =>
+    signal.aborted || new Promise((resolve) => signal.addEventListener("abort", resolve));
+  const late = await listener({ timeoutMs: 20 });
+  await over(late);
+  await assert.rejects(fetch(late.redirect));
+  await assert.rejects(
+    late.visit(() => assert.fail("opened")),
+    { message: "timed out" },
+  );
+  const controller = new AbortController();
+  const cancelled = await listener({ signal: controller.signal });
+  controller.abort();
+  await assert.rejects(fetch(cancelled.redirect));
+  await assert.rejects(
+    cancelled.visit(() => assert.fail("opened")),
+    { name: "AbortError" },
+  );
 });

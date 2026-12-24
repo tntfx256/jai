@@ -84,6 +84,7 @@ test("accounts are used, signed in again and signed out, and a sign-out the plug
       return { told };
     },
   });
+  assert.equal(button("Use").getAttribute("aria-label"), "Use Bob");
   await press("Use");
   assert.match(text(), /Using Bob/);
   await press("Sign In Again");
@@ -107,4 +108,23 @@ test("closing the page gives up a sign-in that is still open", async (t) => {
   await press("Sign In…");
   await view.unmount();
   assert.deepEqual(calls.at(-1), ["cancel"]);
+});
+
+test("a sign-out the plugin could not finish is told, also when the accounts can't be read then", async (t) => {
+  const accounts = [{ id: "a", label: "Ada", inUse: true }];
+  await mounted(t, accounts, {
+    signOut: () => {
+      // The list can't be copied any more, so reading it fails.
+      accounts.push(() => {});
+      return { told: false };
+    },
+    signIn: () => ({ signedIn: false, busy: true }),
+  });
+  await press("Add Account…");
+  assert.match(text(), /Another plugin’s sign-in is open/);
+  await press("Sign Out");
+  assert.match(
+    doc.querySelector('[role="alert"]').textContent,
+    /remove its access on the service’s own page too\. Couldn’t read the accounts\./,
+  );
 });

@@ -102,7 +102,7 @@ A failed call throws an error with a `code`:
 | `PERMISSION_DENIED`      | The plugin has no such call, or it was turned off, changed or withdrawn                                                  |
 | `CAPABILITY_UNAVAILABLE` | Secure storage can't be used now                                                                                         |
 | `OUTCOME_UNKNOWN`        | The call was cut off before JAI's answer came, so a key may or may not be saved or deleted. Read it before you try again |
-| `BUSY`                   | More than 64 calls are open at once                                                                                      |
+| `BUSY`                   | More than 64 calls are open at once, or a `signIn.finish` is already waiting                                             |
 
 ## Sign-in
 
@@ -114,12 +114,14 @@ If your service has accounts, declare a sign-in in the manifest:
 
 `help` and `needed` can be left out. JAI then shows the accounts on **Manage**, with buttons to sign in, use another account and sign out. For each button it calls one of these methods, so your plugin must have all four:
 
-| Method            | Arguments | Return                                                                                        |
-| ----------------- | --------- | --------------------------------------------------------------------------------------------- |
-| `account.list`    | `null`    | `[{ id, label, inUse }]`, 32 at most. `label` is what the person sees, 120 characters at most |
-| `account.signIn`  | `{ id }`  | `null` when it is done. `id` is `null` for a new account, or the one to sign in again         |
-| `account.use`     | `{ id }`  | `null`. Use this account from now on                                                          |
-| `account.signOut` | `{ id }`  | `null`. Tell the service, and forget the account                                              |
+| Method            | Arguments | Return                                                                                |
+| ----------------- | --------- | ------------------------------------------------------------------------------------- |
+| `account.list`    | `null`    | `[{ id, label, inUse }]`, 32 at most, each `id` once                                  |
+| `account.signIn`  | `{ id }`  | `null` when it is done. `id` is `null` for a new account, or the one to sign in again |
+| `account.use`     | `{ id }`  | `null`. Use this account from now on                                                  |
+| `account.signOut` | `{ id }`  | `null`. Tell the service, and forget the account                                      |
+
+`id` is up to 256 characters without control characters, and the person never sees it. `label` is what they see, such as the email address. JAI cuts it at 120 characters and leaves out hidden ones. If a method returns something else than this table says, JAI stops the plugin until JAI starts again.
 
 Inside `account.signIn`, and nowhere else, you can use the browser:
 
@@ -150,11 +152,11 @@ run: async ({ id }, { host }) => {
 ```
 
 - `signIn.begin` listens on this Mac. `redirect` is `http://127.0.0.1:<port>`. With `{ "host": "localhost", "path": "/callback" }` it is `http://localhost:<port>/callback`. The port changes each time.
-- `signIn.finish` asks the person, with your plugin's name and the site, then opens the browser and waits. The address must be https and hold the `state` from `signIn.begin`, or JAI answers `INVALID_ARGUMENT`. JAI checks the `state` that comes back.
-- The person has five minutes from `signIn.begin`. After that you get `TIMED_OUT`, and `CANCELLED` when they cancel. Let the error through: JAI says the right thing.
-- For a second consent, call both again. JAI does not ask again for the same site.
+- `signIn.finish` asks the person, with your plugin's name and the site, then opens the browser and waits. The address must be https, have a site name of only letters, digits, `-` and `.`, and hold the `state` from `signIn.begin`, or JAI answers `INVALID_ARGUMENT`. JAI checks the `state` that comes back.
+- The person has five minutes from each `signIn.begin`, also while JAI asks. After that you get `TIMED_OUT`, and `CANCELLED` when they cancel. Let the error through: JAI says the right thing. The whole `account.signIn` may take 11 minutes.
+- For a second consent, call both again, after the first is finished. JAI does not ask again for the same site.
 - JAI does not see the tokens. Trade the code yourself, check whose account it is, and renew the tokens when you need them.
-- Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. `secrets.get` and `secrets.delete` take `account` too.
+- Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. From then on `secrets.set` for that account answers `PERMISSION_DENIED`, so a renewal that ends late can't save its key. The next `account.signIn` can save it again. `secrets.get` and `secrets.delete` take `account` too.
 - One key holds 16 KB. Save a longer text in several keys.
 - JAI says "Needs a sign-in" while a needed sign-in has no key saved with `account`.
 

@@ -237,10 +237,7 @@ test("the calls every plugin has are for its own settings, keys and accounts", (
       new PluginAccounts(host).services(),
       settings,
     ),
-    [
-      ...["secrets.delete", "secrets.get", "secrets.set"],
-      ...["settings.get", "signIn.begin", "signIn.finish"],
-    ],
+    "secrets.delete secrets.get secrets.set settings.get signIn.begin signIn.finish".split(" "),
   );
 });
 

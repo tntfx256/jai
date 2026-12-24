@@ -58,7 +58,9 @@ export type OpenLoopback<T> = {
   state: string;
   verifier: string;
   challenge: string;
-  /** Runs `open`, which opens the browser, and waits for its answer. */
+  /** Over when the listener is: it closed, its time ran out or it was cancelled. */
+  signal: AbortSignal;
+  /** Runs `open`, which opens the browser, and waits for its answer. Fails at once when the listener is over. */
   visit(open: () => unknown): Promise<T>;
   close(): void;
 };
@@ -79,11 +81,16 @@ export async function openLoopback<T>(
     onAbort!: () => void,
     handled = false;
   const redirect = () => `http://${redirectHost}:${(server.address() as AddressInfo).port}${path}`;
-  // The opener and the local listener may be asynchronous. Cancellation must stop the wait even while either is pending.
-  let cancel!: (error: Error) => void;
+  // The opener and the local listener may be asynchronous. The end must stop the wait even while either is pending, and always closes
+  // the listener: whoever opened it may not be waiting.
+  let end!: (error: Error) => void;
   const cancelled = new Promise<never>((_resolve, reject) => {
-    cancel = (error) => {
+    end = (error) => {
       controller.abort();
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      server.close();
+      server.closeAllConnections?.();
       reject(error);
     };
   });
@@ -126,21 +133,15 @@ export async function openLoopback<T>(
       }
     });
     server.on("error", reject);
-    onAbort = () => cancel(abortError());
+    onAbort = () => end(abortError());
     signal?.addEventListener("abort", onAbort, { once: true });
     timer = setTimeout(
-      () => cancel(new Error(options.timedOut)),
+      () => end(new Error(options.timedOut)),
       options.timeoutMs ?? SIGN_IN_TIMEOUT,
     );
   });
   result.catch(() => {});
-  const close = () => {
-    controller.abort();
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onAbort);
-    server.close();
-    server.closeAllConnections?.();
-  };
+  const close = () => end(abortError());
   try {
     const listening = new Promise<void>((resolve, reject) => {
       server.once("error", reject);
@@ -157,8 +158,9 @@ export async function openLoopback<T>(
       state,
       verifier,
       challenge,
+      signal: completionSignal,
       async visit(open) {
-        checkAbort(completionSignal);
+        if (completionSignal.aborted) return await cancelled;
         await Promise.race([Promise.resolve(open()), cancelled]);
         return await Promise.race([result, cancelled]);
       },
