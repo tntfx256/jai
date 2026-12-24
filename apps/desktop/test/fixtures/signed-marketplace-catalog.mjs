@@ -21,7 +21,7 @@ import {
 } from "@jai/plugin-api/marketplace-paths";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const json = (value) => Buffer.from(JSON.stringify(value));
 const publicKey = (key) => key.export({ format: "der", type: "spki" }).toString("base64");
 const dates = (now, lifetime) => ({

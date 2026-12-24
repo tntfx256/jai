@@ -19,7 +19,7 @@ import { providerProxy } from "../src/provider-proxy.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const { build } = createRequire(join(root, "apps/desktop/package.json"))("esbuild");
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const account = {
   id: "fixture-account",
   subject: "fixture-subject",

@@ -73,7 +73,7 @@ async function preparePlugin(profile, token) {
   const { buildPlugin, stagePlugin } =
     await import("../../../packages/plugin-store/src/archive.ts");
   const { downloadArtifact } = await import("../../../packages/plugin-store/src/download.ts");
-  const options = { apiVersion: "1.0.0" };
+  const options = { apiVersion: "1.1.0" };
   const manifest = fixtureManifest();
   const entry = manifest.extensions["io.tntfx.jai"].entry;
   const archive = await buildPlugin(

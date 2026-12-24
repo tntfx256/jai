@@ -9,6 +9,7 @@ import {
   catalogLabel,
   installedDescription,
   installedLabel,
+  needsInput,
   pluginReady,
   type InstalledPlugin,
   type ListedEntry,
@@ -344,10 +345,10 @@ export function SetupPage({
       key={plugin.lineage}
       row={plugin.id}
       title={installedLabel(plugin)}
-      description={pluginReady(plugin) ? description : pluginStatus(plugin)}
+      description={pluginReady(plugin) && !needsInput(plugin) ? description : pluginStatus(plugin)}
       badge={<PublisherLabel official={plugin.official} source={plugin.source} />}
     >
-      {pluginReady(plugin) && action ? (
+      {pluginReady(plugin) && !needsInput(plugin) && action ? (
         action
       ) : (
         <Action disabled={disabled} onClick={() => setManage(plugin.lineage)}>
@@ -498,7 +499,9 @@ export function SetupPage({
           </Socket>
           {(["memory", "skills"] as const).map((kind) => {
             const plugins = ofKind(kind);
-            const on = plugins.some((plugin) => pluginReady(plugin) && inUse(plugin, kind));
+            const on = plugins.some(
+              (plugin) => pluginReady(plugin) && !needsInput(plugin) && inUse(plugin, kind),
+            );
             const { title } = PARTS[kind]!;
             return (
               <Socket

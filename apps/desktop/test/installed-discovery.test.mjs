@@ -47,7 +47,7 @@ test("installed Core Memory uses only explicitly granted Web search/read and per
         return launcher.launch(plugin);
       },
     },
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     authorizeJournal() {},
     onUnavailable: (id) => {
       if (!webUnavailable || id !== "jai/web") assert.fail(`Unexpected unavailable plugin: ${id}`);

@@ -60,7 +60,7 @@ test("all fifteen launch packages and both official packs build a fully signed f
     await write(publisherProofPath(entry), proof);
     return entry;
   };
-  const admission = { apiVersion: "1.0.0" };
+  const admission = { apiVersion: "1.1.0" };
   const artifacts = await buildPublicPlugins(admission);
   const members = [];
   const entries = [];

@@ -4,7 +4,9 @@ import {
   type AgentPluginManifest,
   type JaiPluginManifest,
   type PluginKind,
+  type SettingDeclaration,
 } from "@jai/plugin-api/marketplace";
+import { settingAccepts } from "@jai/plugin-api/settings";
 import semver from "semver";
 import { fields, list, object, oneOf, parseJson, string, unique } from "./json.ts";
 import { archivePath, pathKey } from "./paths.ts";
@@ -54,6 +56,31 @@ export function label(value: unknown): string {
   if (!/^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u.test(text) || text.normalize("NFC") !== text)
     throw new Error("Invalid label");
   return text;
+}
+
+/**
+ * One line of free text for a form: something to read, and nothing hidden. Refused are hidden, direction, unassigned and
+ * blank-looking characters and any space but single ones. A joiner between two letters is allowed: Persian words need it.
+ */
+function phrase(value: unknown, max: number): string {
+  const text = string(value, max);
+  const plain = text.replace(/(?<=\p{L})\u200c(?=\p{L})/gu, "");
+  if (
+    !/[\p{L}\p{N}]/u.test(plain) ||
+    /[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u.test(plain) ||
+    /(?! )\p{Zs}|  /u.test(plain) ||
+    text.trim() !== text ||
+    text.normalize("NFC") !== text
+  )
+    throw new Error("Invalid setting text");
+  return text;
+}
+
+/** The plugin gets its values in one object, so an ID can't be a name that every object has. */
+function settingId(value: unknown): string {
+  const id = identifier(value);
+  if (["__proto__", "constructor", "prototype"].includes(id)) throw new Error("Invalid setting ID");
+  return id;
 }
 
 export function tag(value: unknown): string {
@@ -193,11 +220,51 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
   );
   const settings = unique(
     list(data.settings, (item) => {
-      const setting = fields(item, ["id", "type", "packSettable"]);
+      const setting = fields(
+        item,
+        ["id", "type", "packSettable"],
+        ["title", "help", "choices", "default", "needed"],
+      );
       const type = oneOf(setting.type, ["string", "number", "boolean", "secret"] as const);
       if (typeof setting.packSettable !== "boolean" || (type === "secret" && setting.packSettable))
         throw new Error("Invalid pack-setting declaration");
-      return { id: identifier(setting.id), type, packSettable: setting.packSettable };
+      const declared: SettingDeclaration = {
+        id: settingId(setting.id),
+        type,
+        packSettable: setting.packSettable,
+      };
+      if (setting.title !== undefined) declared.title = phrase(setting.title, 60);
+      if (setting.help !== undefined) declared.help = phrase(setting.help, 300);
+      if (setting.choices !== undefined) {
+        if (type !== "string" && type !== "number")
+          throw new Error("Only a text or number setting can have choices");
+        declared.choices = unique(
+          list(
+            setting.choices,
+            (item) => {
+              const choice = fields(item, ["value", "label"]);
+              if (!settingAccepts({ ...declared, choices: undefined }, choice.value))
+                throw new Error("Invalid setting choice");
+              return { value: choice.value as string | number, label: phrase(choice.label, 60) };
+            },
+            64,
+          ),
+          (choice) => String(choice.value),
+        );
+        if (!declared.choices.length) throw new Error("Empty setting choices");
+      }
+      if (setting.default !== undefined) {
+        if (!settingAccepts(declared, setting.default)) throw new Error("Invalid setting default");
+        declared.default = setting.default;
+      }
+      if (setting.needed !== undefined) {
+        if (typeof setting.needed !== "boolean") throw new Error("Invalid needed setting");
+        // A switch and a default always have a value, so nothing could be missing.
+        if (setting.needed && (type === "boolean" || declared.default !== undefined))
+          throw new Error("A needed setting can't be a switch or have a default");
+        declared.needed = setting.needed;
+      }
+      return declared;
     }),
     (setting) => setting.id,
   );

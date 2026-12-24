@@ -2,6 +2,8 @@
 export const AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 export const JAI_PLUGIN_NAMESPACE = "io.tntfx.jai";
 export const MARKETPLACE_FORMAT = 1;
+/** The plugin API this JAI offers. A manifest's `apiVersion` range is checked against it. 1.1.0 added settings and keys for every plugin. */
+export const PLUGIN_API_VERSION = "1.1.0";
 
 export type SettingValue = string | number | boolean;
 export type PluginKind =
@@ -30,6 +32,15 @@ export interface SettingDeclaration {
   id: string;
   type: "string" | "number" | "boolean" | "secret";
   packSettable: boolean;
+  /** The name and the help text in the form. Without a title the form shows the ID. */
+  title?: string;
+  help?: string;
+  /** The only values a text or number may have, in the order the form shows them. */
+  choices?: { value: string | number; label: string }[];
+  /** What the plugin gets until the person chooses a value. */
+  default?: SettingValue;
+  /** The plugin can't do its work while this is empty, so JAI says "Needs a key" or "Needs a setting". */
+  needed?: boolean;
 }
 export interface ChoiceDeclaration {
   kind: SlotKind | "tool";

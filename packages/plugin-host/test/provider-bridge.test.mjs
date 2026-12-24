@@ -22,7 +22,7 @@ const require = createRequire(join(root, "apps/desktop/package.json"));
 const { build } = require("esbuild");
 const key = "synthetic-key-never-real";
 const identity = createHash("sha256").update(key).digest("hex");
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const model = {
   id: "example/model",
   name: "Fixture Model",

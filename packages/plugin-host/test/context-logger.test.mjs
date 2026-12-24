@@ -13,7 +13,7 @@ import { PluginSupervisor } from "../src/supervisor.ts";
 import { contextMethods, ContextHostServices, contextProxy } from "../src/context-proxy.ts";
 import { loggerMethods, loggerProxy } from "../src/logger-proxy.ts";
 import { LOG_DEFAULTS } from "@jai/plugin-api/logger";
-const admission = { apiVersion: "1.0.0" };
+const admission = { apiVersion: "1.1.0" };
 const bootstrap = fileURLToPath(new URL("../src/node-bootstrap.ts", import.meta.url));
 const authority = {
   chatId: "chat-1",

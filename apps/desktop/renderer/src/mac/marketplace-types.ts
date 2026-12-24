@@ -3,6 +3,7 @@ import type {
   JaiPluginManifest,
   PluginPack,
   PackagePin,
+  SettingValue,
   SlotKind,
 } from "@jai/plugin-api/marketplace";
 import type { DiscoverySettings, DiscoveryChange } from "@jai/plugin-api/tools";
@@ -45,6 +46,8 @@ export interface InstalledPlugin {
     | "not-accepted"
     | null;
   withdrawalReason: string | null;
+  /** What a running plugin still waits for from the person. */
+  needs?: "key" | "setting" | null;
 }
 export interface InstalledPack {
   official: boolean;
@@ -177,6 +180,10 @@ export interface MarketplaceIntent {
   kind: "plugin" | "pack";
   id: string;
 }
+export interface PluginSettingsState {
+  values: Record<string, SettingValue | null>;
+  keys: Record<string, "saved" | "missing" | "unreadable">;
+}
 export interface MarketplaceAPI {
   readiness(): Promise<MarketplaceReadiness>;
   onChange?(callback: (update?: { catalog?: ListedEntry[] }) => void): () => void;
@@ -215,7 +222,9 @@ export interface MarketplaceAPI {
     lineage: string;
     clear: boolean;
   }): Promise<{ at: number; text: string }[] | null>;
-  toolSetting(request: { lineage: string; key: string; value: string | null }): Promise<unknown>;
+  /** The values of a plugin's form, and which of its keys are saved. A key itself is never sent here. */
+  settings(lineage: string): Promise<PluginSettingsState>;
+  setting(request: { lineage: string; id: string; value: SettingValue | null }): Promise<unknown>;
 }
 
 // Friendly labels for the official launch catalogue. These never determine identity, trust or install authorization.
@@ -252,5 +261,7 @@ export function catalogGroup(entry: CatalogEntry) {
 }
 export const pluginReady = (plugin: InstalledPlugin) =>
   plugin.desired === "on" && plugin.status === "ready";
+/** It runs, but can't do its work until the person fills in its settings. */
+export const needsInput = (plugin: InstalledPlugin) => pluginReady(plugin) && Boolean(plugin.needs);
 export const installedLabel = (plugin: InstalledPlugin) => plugin.manifest.label || plugin.id;
 export const installedDescription = (plugin: InstalledPlugin) => plugin.manifest.line || plugin.id;

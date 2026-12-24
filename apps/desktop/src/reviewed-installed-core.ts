@@ -1,5 +1,5 @@
 import type { Transport } from "@jai/engine/provider-transport";
-import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import type { JaiPluginManifest, SettingValue } from "@jai/plugin-api/marketplace";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
 import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { reviewedOrganizer } from "@jai/plugin-host/served-claims";
@@ -43,7 +43,7 @@ interface PlannerOptions extends Pick<PlannerProxyOptions, "authorize" | "approv
 }
 export interface ReviewedInstalledCoreOptions extends Omit<
   InstalledCoreOptions,
-  "policy" | "prepare" | "withdraw" | "deleteLineageData"
+  "policy" | "prepare" | "withdraw" | "deleteLineageData" | "hasKey"
 > {
   secrets: PluginSecretStore;
   /** Where an older JAI kept a key of this plugin. It is moved to the plugin's own address. */
@@ -66,8 +66,12 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
   const organizers = new Map<string, ReturnType<typeof plannerProxy>>();
   let review: InstalledProvidersOptions["review"];
   let storage: PluginStorage;
+  const check = (binding: InstalledBinding) => () => {
+    if (!host.runtime.isApproved(binding)) throw new Error("Plugin approval changed");
+  };
   const host = await startInstalledCore({
     ...options,
+    hasKey: async (binding, name) => (await storage.key(binding, name, check(binding))) !== null,
     async deleteLineageData(target) {
       await storage.deleteLineage(target.id, target.lineage);
       await options.deleteLineageHostData?.(target);
@@ -207,6 +211,26 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
       storage.key(binding, name, check),
     setKey: (binding: InstalledBinding, name: string, value: string | null, check: () => void) =>
       storage.setKey(binding, name, value, check),
+    /** One setting from the plugin's form: a key goes to the protected store, everything else to the saved settings. */
+    async setPluginSetting(lineage: string, id: string, value: SettingValue | null) {
+      const binding = host.runtime.bindingFor(lineage);
+      const manifest = host.ledger.read().lineages.find((item) => item.lineage === lineage)
+        ?.current?.manifest;
+      const declared = manifest?.settings.find((setting) => setting.id === id);
+      if (!binding || !manifest || !declared) throw new Error("Plugin setting is unavailable");
+      if (declared.type !== "secret")
+        return host.marketplace.changePluginSetting(lineage, id, value);
+      // A model's key also changes its account, so it has its own way in: modelSettings.
+      if (manifest.kinds.includes("provider") || (value !== null && typeof value !== "string"))
+        throw new Error("Plugin setting is unavailable");
+      const finish = host.discovery.beginKeyChange(binding);
+      try {
+        await storage.setKey(binding, id, value || null, check(binding));
+      } finally {
+        finish();
+        options.onChanged?.();
+      }
+    },
     async modelSettings(lineage: string, setting: ProviderSetting) {
       const perform = async () => {
         const binding = bindings.get(lineage);

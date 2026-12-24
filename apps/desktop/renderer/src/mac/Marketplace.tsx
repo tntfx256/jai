@@ -18,6 +18,7 @@ import {
   catalogLabel,
   installedDescription,
   installedLabel,
+  needsInput,
   pluginReady,
   type InstalledPlugin,
   type ListedEntry,
@@ -26,6 +27,7 @@ import {
 } from "./marketplace-types";
 import type { MarketplaceController } from "./useMarketplace";
 import { MemorySources } from "./MemorySources";
+import { PluginSettings } from "./PluginSettings";
 import { DeveloperLog } from "./DeveloperLog";
 import {
   AccessNotice,
@@ -119,6 +121,7 @@ export function pluginStatus(plugin: InstalledPlugin) {
   if (plugin.linkedChanged) return "Linked plugin unavailable";
   if (plugin.reapprovalRequired) return "Approval required";
   if (plugin.desired === "off") return "Off";
+  if (needsInput(plugin)) return plugin.needs === "key" ? "Needs a key" : "Needs a setting";
   if (plugin.status === "ready") return plugin.failure ? "Active · A call failed" : "Active";
   if (plugin.status === "starting" || plugin.status === "stopping") return "Updating…";
   return "Unavailable";
@@ -333,64 +336,6 @@ export function ProviderConnection({
   );
 }
 
-function ToolSecret({
-  plugin,
-  setting,
-  market,
-}: {
-  plugin: InstalledPlugin;
-  setting: string;
-  market: MarketplaceController;
-}) {
-  const [value, setValue] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [status, setStatus] = React.useState("");
-  const save = async (next: string | null) => {
-    if (busy) return;
-    setBusy(true);
-    setValue("");
-    setStatus("");
-    try {
-      await market.api!.toolSetting({ lineage: plugin.lineage, key: setting, value: next });
-      setStatus(next === null ? "Key removed" : "Key saved");
-      await market.refreshInstalled();
-    } catch {
-      setStatus("Couldn’t update the key. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="space-y-2">
-      <label className="text-sm">
-        {setting} key
-        <Input
-          aria-label={`${setting} key`}
-          type="password"
-          autoComplete="off"
-          placeholder="Paste a new key"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          disabled={busy}
-        />
-      </label>
-      <div className="flex gap-2">
-        <Action disabled={busy || !value.trim()} onClick={() => void save(value.trim())}>
-          Save Key
-        </Action>
-        <Action disabled={busy} onClick={() => void save(null)}>
-          Remove Key
-        </Action>
-      </div>
-      {status && (
-        <p role="status" className="text-xs">
-          {status}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function PluginDetails({
   plugin,
   market,
@@ -423,6 +368,14 @@ export function PluginDetails({
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 space-y-3 overflow-auto">
+          {pluginReady(plugin) && market.api && (
+            <PluginSettings
+              plugin={plugin}
+              api={market.api}
+              revision={`${market.installed.revision}:${market.readiness?.settingsRevision ?? ""}`}
+              onSaved={market.refreshInstalled}
+            />
+          )}
           <AccessNotice />
           <Manifest
             manifest={plugin.manifest}
@@ -465,13 +418,6 @@ export function PluginDetails({
               Couldn’t change this choice. Refresh and try again.
             </p>
           )}
-          {pluginReady(plugin) &&
-            plugin.id === "jai/web" &&
-            plugin.manifest.settings
-              .filter((setting) => setting.type === "secret")
-              .map((setting) => (
-                <ToolSecret key={setting.id} plugin={plugin} setting={setting.id} market={market} />
-              ))}
           {pluginReady(plugin) && plugin.manifest.kinds.includes("memory") && market.api && (
             <MemorySources
               plugin={plugin}

@@ -130,6 +130,64 @@ test("deterministic builder, inspector and private staged extraction agree", asy
   }
 });
 
+test("a setting can say how its form looks, and nothing that contradicts itself is admitted", () => {
+  const admit = (setting) => {
+    const raw = fixture();
+    raw.extensions[namespace].settings = [{ id: "one", packSettable: false, ...setting }];
+    return admitManifest(json(raw), options).manifest.settings[0];
+  };
+  const region = {
+    id: "one",
+    type: "string",
+    packSettable: true,
+    title: "Region (nearest)",
+    help: "Where your data is kept: “EU” or “US”.",
+    choices: [
+      { value: "eu", label: "Europe" },
+      { value: "us", label: "United States" },
+    ],
+    default: "eu",
+  };
+  assert.deepEqual(admit(region), region);
+  const plain = { id: "one", type: "boolean", packSettable: true };
+  assert.deepEqual(admit(plain), plain);
+  assert.equal(admit({ type: "secret", title: "کلید می\u200cخواهد", needed: true }).needed, true);
+  for (const wrong of [
+    { type: "secret", default: "x" },
+    { type: "secret", choices: [{ value: "x", label: "X" }] },
+    { type: "boolean", choices: [{ value: true, label: "Yes" }] },
+    { type: "boolean", needed: true },
+    { type: "string", default: "x", needed: true },
+    { type: "string", default: "" },
+    { type: "string", default: 1 },
+    { type: "string", needed: "yes" },
+    { type: "string", title: "" },
+    { type: "string", title: " Region" },
+    { type: "string", title: "two\nlines" },
+    ...[
+      "\u200c",
+      "\u3164",
+      "\uffa0",
+      "\u2800",
+      "Re\u034fgion",
+      "Region\ufe0f",
+      "a  b",
+      "a\u00a0b",
+      "…",
+    ].map((title) => ({ type: "secret", title })),
+    { type: "string", id: "constructor" },
+    { type: "string", help: "turned \u202e around" },
+    { type: "string", title: "x".repeat(61) },
+    { type: "string", choices: [] },
+    { ...region, default: "asia" },
+    { ...region, choices: [...region.choices, region.choices[0]] },
+    { ...region, choices: [{ value: "eu", label: "Europe", extra: true }] },
+    { type: "number", choices: [{ value: "1", label: "One" }] },
+    { type: "string", colour: "red" },
+  ])
+    assert.throws(() => admit(wrong), undefined, JSON.stringify(wrong));
+});
+
 test("pack admits only pinned members and declared typed choices and settings", () => {
   const sha256 = "a".repeat(64);
   const identity = {
@@ -162,4 +220,17 @@ test("pack admits only pinned members and declared typed choices and settings", 
       verified,
     ),
   );
+  // Only one of the setting's own choices.
+  const region = { id: "region", type: "string", packSettable: true };
+  const choosing = {
+    ...manifest,
+    settings: [{ ...region, choices: [{ value: "eu", label: "Europe" }] }],
+  };
+  const choose = (value) =>
+    validatePackMembers(
+      parsePack(json({ ...raw, settings: [{ member: pin.id, setting: "region", value }] })),
+      [{ ...verified[0], manifest: choosing }],
+    );
+  choose("eu");
+  assert.throws(() => choose("asia"), /not allowed/);
 });

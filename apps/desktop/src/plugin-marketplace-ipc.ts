@@ -4,6 +4,7 @@ import type { protectIpc } from "./trusted-ipc.ts";
 import type { PluginMarketplace } from "./plugin-marketplace.ts";
 import type { InstallIntents } from "./plugin-install-intents.ts";
 import type { DiscoveryChange, DiscoverySettings } from "@jai/plugin-api/tools";
+import type { SettingValue } from "@jai/plugin-api/marketplace";
 import type { ProviderSetting } from "@jai/plugin-host/installed-providers";
 
 const uuid = (value: unknown): value is string =>
@@ -79,7 +80,7 @@ export function registerMarketplaceIpc(options: {
   modelSetting?(lineage: string, setting: ProviderSetting): Promise<unknown>;
   discoverySettings?(lineage: string, hash: string): DiscoverySettings;
   discoveryChange?(input: DiscoveryChange): Promise<DiscoverySettings>;
-  toolSetting?(lineage: string, key: string, value: string | null): Promise<void>;
+  pluginSetting?(lineage: string, id: string, value: SettingValue | null): Promise<void>;
 }) {
   const { ipc, marketplace, intents } = options;
   const channels: string[] = [];
@@ -170,16 +171,27 @@ export function registerMarketplaceIpc(options: {
       enabled: input.enabled,
     });
   });
-  bind("jai:marketplace-tool-setting", (_session, input) => {
+  bind("jai:marketplace-settings", (_session, input) => {
+    if (!uuid(input)) throw new Error("Invalid plugin settings request");
+    return marketplace.pluginSettings(input);
+  });
+  bind("jai:marketplace-setting", (_session, input) => {
     if (
-      !options.toolSetting ||
+      !options.pluginSetting ||
       !object(input) ||
       !uuid(input.lineage) ||
-      !text(input.key, 128) ||
-      (input.value !== null && (!text(input.value, 16384) || input.value.includes("\0")))
+      !text(input.id, 128) ||
+      !(
+        input.value === null ||
+        typeof input.value === "boolean" ||
+        (typeof input.value === "number" && Number.isFinite(input.value)) ||
+        (typeof input.value === "string" &&
+          input.value.length <= 16384 &&
+          !input.value.includes("\0"))
+      )
     )
-      throw new Error("Invalid tool setting");
-    return options.toolSetting(input.lineage, input.key, input.value);
+      throw new Error("Invalid plugin setting");
+    return options.pluginSetting(input.lineage, input.id, input.value);
   });
   bind("jai:marketplace-developer-log", (_session, input) => {
     if (!object(input) || !uuid(input.lineage) || typeof input.clear !== "boolean")

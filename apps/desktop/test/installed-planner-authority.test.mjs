@@ -18,7 +18,7 @@ const bootstrap = fileURLToPath(
 );
 test("actual installed composition refuses an organizer without declared planner authority and closes stale Apply on lifecycle change", async (t) => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "jai-organizer-authority-")));
-  const admission = { apiVersion: "1.0.0" };
+  const admission = { apiVersion: "1.1.0" };
   let admitted = 0;
   const root = generateKeyPairSync("ed25519").publicKey;
   const host = await startReviewedInstalledCore({

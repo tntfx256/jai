@@ -3,12 +3,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../apps/desktop/node_modules/esbuild/lib/main.js";
 import { buildPlugin, inspectPlugin } from "../../packages/plugin-store/src/archive.ts";
+import { PLUGIN_API_VERSION } from "../../packages/plugin-api/src/marketplace.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const providers = new Set(["chatgpt", "openrouter", "orcarouter"]);
 
 /** Make a reproducible, unsigned package from a reviewed model adapter. Signing is a separate step. */
-export async function buildProvider(name, admission = { apiVersion: "1.0.0" }) {
+export async function buildProvider(name, admission = { apiVersion: PLUGIN_API_VERSION }) {
   if (!providers.has(name)) throw new Error("Unknown public Models package");
   const source = join(root, "plugins/jai", name);
   const result = await build({

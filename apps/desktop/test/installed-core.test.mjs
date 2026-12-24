@@ -27,7 +27,7 @@ test("clean desktop Core owns a separate empty profile and preserves data on reo
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     prepare: async () => assert.fail("no plugin installed"),
     policy: () => ({ outbound: () => new Map(), services: () => new Map(), onStatus() {} }),
     withdraw() {},
@@ -67,7 +67,7 @@ test("the installed composition backs up an older database before it updates it"
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     prepare: async () => assert.fail("no plugin installed"),
     policy: () => ({ outbound: () => new Map(), services: () => new Map(), onStatus() {} }),
     withdraw() {},
@@ -105,7 +105,7 @@ test("a verified plugin with an invalid host contribution stays unavailable and 
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     prepare: async () => {
       throw new Error("invalid Context declaration");
     },
@@ -178,7 +178,7 @@ test("only a completed Core turn retires the previous installed provider version
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     policy: (engine, manifestFor) => {
       slots = new StandardSlots(engine);
       return {
@@ -254,7 +254,7 @@ test("only a completed Core turn retires the previous installed provider version
         `export function activate(){return {version:1,hostMethods:[],methods:{"provider.send":{args:v=>typeof v==="string",result:v=>typeof v==="string",run:v=>${JSON.stringify(version + ": ")}+v}}};}`,
       ),
     );
-    return buildPlugin(files, { apiVersion: "1.0.0" });
+    return buildPlugin(files, { apiVersion: "1.1.0" });
   };
   try {
     await install(join(dir, "context.jaiplugin"), (await buildContextLogger("context")).bytes);
@@ -311,7 +311,7 @@ test("the reviewed desktop composition admits a generic Context but does not tru
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     authorizeJournal() {},
     onUnavailable: (id) => unavailable.push(id),
     secrets: {
@@ -377,7 +377,7 @@ test("profile ownership remains held until a stopped turn's delayed finalizer ac
         new URL("../../../packages/plugin-host/src/node-bootstrap.ts", import.meta.url),
       ),
     ),
-    admission: { apiVersion: "1.0.0" },
+    admission: { apiVersion: "1.1.0" },
     prepare: async () => assert.fail("no installed packages"),
     policy: () => ({ outbound: () => new Map(), services: () => new Map(), onStatus() {} }),
     withdraw() {},
