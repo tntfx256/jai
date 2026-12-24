@@ -49,11 +49,18 @@ const inside = (root: string, target: string) => {
   const rel = relative(root, target);
   return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep));
 };
-const keyFor = (binding: Pick<InstalledBinding, "id" | "principal">, key: string) =>
-  "jai.plugin." +
-  createHash("sha256")
-    .update(JSON.stringify([binding.id, binding.principal, key]))
-    .digest("hex");
+/** Keys JAI once kept at an address of its own, which the plugin could not read. */
+const OLD_KEYS: Record<string, string> = {
+  "jai/web": "tavily",
+  "jai/claude": "native-api-key",
+  "jai/antigravity": "native-api-key",
+};
+const oldKeys = (owner: Pick<InstalledBinding, "id" | "principal">) => {
+  const name = Object.hasOwn(OLD_KEYS, owner.id) && OLD_KEYS[owner.id];
+  if (!name) return [];
+  const address = createHash("sha256").update(JSON.stringify([owner.id, owner.principal, name]));
+  return [{ owner, name, from: `jai.plugin.${address.digest("hex")}` }];
+};
 
 /** Electron host composition used by the installed-plugin desktop entry. */
 export async function startInstalledDesktop(options: Options) {
@@ -65,7 +72,7 @@ export async function startInstalledDesktop(options: Options) {
     if (!host.runtime.isApproved(binding)) throw new Error("Plugin approval changed");
   };
   const reviews = providerReviews(options.profile, (binding) =>
-    secrets.get(keyFor(binding, "native-api-key"), () => check(binding)),
+    host.key(binding, "native-api-key", () => check(binding)),
   );
   const protection = {
     seal: async (plaintext: string) => {
@@ -98,10 +105,7 @@ export async function startInstalledDesktop(options: Options) {
     unsignedJaiNames: options.fromSource,
     askOperationPermission: options.askOperationPermission,
     async deleteLineageHostData(target) {
-      const binding = { id: target.id, principal: target.lineage };
-      // The committed lifecycle supplies this exact lineage, after stopping its process.
-      for (const key of ["native-api-key", "tavily"])
-        await secrets.delete(keyFor(binding, key), () => {});
+      // The committed lifecycle supplies this exact lineage, after stopping its process and deleting its keys.
       await deletePrivateLineageDirectory(
         options.profile,
         ["host-accounts", "chatgpt"],
@@ -110,6 +114,7 @@ export async function startInstalledDesktop(options: Options) {
       await deletePrivateLineageDirectory(options.profile, ["native-models"], target.lineage);
     },
     secrets,
+    oldKeys,
     planner: options.planner,
     models: {
       review(binding, version) {
@@ -153,11 +158,8 @@ export async function startInstalledDesktop(options: Options) {
           configuration: reviews.configuration,
           askPermission: (_binding, _authority, request) => options.askNativePermission(request),
         }),
-      nativeKey: async (binding, value) => {
-        if (value === null)
-          await secrets.delete(keyFor(binding, "native-api-key"), () => check(binding));
-        else await secrets.set(keyFor(binding, "native-api-key"), value, () => check(binding));
-      },
+      nativeKey: (binding, value) =>
+        host.setKey(binding, "native-api-key", value, () => check(binding)),
       chatgptBackend: (binding) =>
         createChatGPTAccountBackend({
           profile: options.profile,
@@ -179,7 +181,7 @@ export async function startInstalledDesktop(options: Options) {
         ...(family === "web"
           ? {
               tavilyKey: async () =>
-                (await secrets.get(keyFor(binding, "tavily"), () => check(binding))) ?? undefined,
+                (await host.key(binding, "tavily", () => check(binding))) ?? undefined,
               fetch: options.fetch,
               webDiscoveryAccess: (operation, scope) =>
                 host?.discovery.webAccess(binding, operation, scope) ?? null,
@@ -243,8 +245,7 @@ export async function startInstalledDesktop(options: Options) {
         throw new Error("Protected plugin setting is unavailable");
       const finish = host.discovery.beginKeyChange(binding);
       try {
-        if (value === null) await secrets.delete(keyFor(binding, key), () => check(binding));
-        else await secrets.set(keyFor(binding, key), value, () => check(binding));
+        await host.setKey(binding, key, value, () => check(binding));
       } finally {
         finish();
       }
@@ -261,7 +262,7 @@ export async function startInstalledDesktop(options: Options) {
             ),
         );
       const binding = item && host.runtime.bindingFor(item.lineage);
-      return binding ? await secrets.get(keyFor(binding, id), () => check(binding)) : null;
+      return binding ? await host.key(binding, id, () => check(binding)) : null;
     },
   };
 }

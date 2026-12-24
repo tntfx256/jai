@@ -27,7 +27,7 @@ Two more rules:
 ### What a plugin can't change yet
 
 - **Tools.** Only JAI's own tool plugins work, including web search and web pages. You can't add a tool or replace one.
-- **Permissions and approvals**, the **interface** and **storage**.
+- **Permissions and approvals**, the **interface** and **how JAI stores chats**.
 - **Apps built on JAI Core.** Plugins run in the Mac app only.
 
 A provider plugin needs a developer review file before JAI loads it, see [Developer-reviewed providers](development.md#developer-reviewed-providers). The lists come from [`slot-wire.ts`](../../../packages/plugin-api/src/slot-wire.ts), [`context-wire.ts`](../../../packages/plugin-api/src/context-wire.ts) and [`memory-wire.ts`](../../../packages/plugin-api/src/memory-wire.ts).
@@ -151,7 +151,9 @@ In **Plugins…** (the **JAI** menu), choose **Advanced**, then **Import Local P
 
 This throwaway catalog has no provider or Context plugin, and a chat needs both, so this setup only proves that the plugin installs. To see it work in a chat, also import a provider and Context, built as in [Plugin packages](plugins.md#build-a-package).
 
-If the plugin does not work, **Manage** on it says in general terms why it is not working, such as "It failed to start". Below that, **Developer log** shows what your plugin printed since JAI started: `console.log`, `console.error`, the full error when `activate` or a method throws, and which of your checks refused a value. A method that JAI stopped, or that took too long, prints nothing by itself. **Copy Log** copies it, and **Clear Log** empties it.
+### If it does not work
+
+**Manage** on the plugin says in general terms why, such as "It failed to start". Below that, **Developer log** shows what your plugin printed since JAI started: `console.log`, `console.error`, the full error when `activate` or a method throws, and which of your checks refused a value. A method that JAI stopped, or that took too long, prints nothing by itself. **Copy Log** copies it, and **Clear Log** empties it.
 
 JAI keeps the last 500 lines, cuts a line at 4,000 characters, and forgets them when it quits. They are never saved, and never go to a chat, to **Activity** or to a Logger plugin. Only local plugins have this log. For a plugin from the Marketplace, JAI throws away everything it prints, so ask a user for the general reason, not for a log.
 
@@ -207,6 +209,7 @@ node scripts/plugin-pack.mjs publisher /absolute/path/entry.json /absolute/path/
 
 ## Next
 
+- [What every plugin gets](every-plugin.md): keys, files and calls to JAI.
 - [Plugin packages](plugins.md) for permissions, host calls, settings and data migrations.
 - The official plugins in [`plugins/jai`](../../../plugins/jai) are working examples of every kind JAI can use. There is none for `listener`, `channel` or `ui`, which it cannot use yet.
 - To have a plugin or a fix included in JAI, discuss it first and follow [CONTRIBUTING.md](../../../CONTRIBUTING.md).

@@ -182,8 +182,9 @@ export function Manifest({
         <Row
           title="Operations"
           description={
-            manifest.operations.length
+            manifest.operations.some(({ id }) => !id.startsWith("secrets."))
               ? manifest.operations
+                  .filter(({ id }) => !id.startsWith("secrets.")) // Its own keys. JAI never asks for them.
                   .map(
                     (operation) =>
                       `${operation.id} (${operation.effect}, ${operation.default}${Object.entries(

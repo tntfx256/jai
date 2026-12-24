@@ -163,7 +163,7 @@ for (const provider of ["openrouter", "orcarouter"])
     const values = new Map();
     const storage = new PluginStorage(
       db,
-      { allowed: live, ownsChat: (chat, owner) => chat === owner },
+      { current: live, allowed: () => false, ownsChat: () => false },
       {
         async get(key, check) {
           check();
@@ -184,7 +184,8 @@ for (const provider of ["openrouter", "orcarouter"])
       {
         current: live,
         outbound: () => providerMethods,
-        services: () => storage.services(),
+        services: () => new Map(),
+        base: () => storage.base(),
         onStatus() {},
       },
     );
@@ -209,7 +210,7 @@ for (const provider of ["openrouter", "orcarouter"])
         chatId: "chat",
         ownerChatId: "chat",
         turnId: "turn",
-        permissions: new Set(["secrets.get", "secrets.set", "secrets.delete"]),
+        permissions: new Set(),
       }),
       accountFor: () => `${provider}-key`,
       reviewRoutes: (routes) => {
