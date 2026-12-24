@@ -399,7 +399,8 @@ test("an .apk installs on the one ready phone with -r and without -g", async () 
     assert.match(r.out, /Pixel_9/);
     const install = box.calls().filter((c) => c.startsWith("adb -s"));
     assert.deepEqual(install, [`adb -s R58M1234ABC install -r ${path}`]);
-    assert.ok(!install[0].includes("-g"));
+    // The whole word: the random folder in the path can hold "-g" too.
+    assert.ok(!install[0].split(" ").includes("-g"));
     assert.ok(r.out.includes(LINK_PLACEHOLDER));
   });
 });
