@@ -166,8 +166,6 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
       "publisher",
       "kinds",
       "choices",
-      "routes",
-      "accountPrefix",
       "things",
       "hosts",
       "programs",
@@ -178,7 +176,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
       "assets",
       "migrations",
     ],
-    ["signIn"],
+    ["signIn", "routes", "accountPrefix", "model"],
   );
   const id = inField("id", () => pluginId(data.id));
   const packageVersion = inField("version", () => version(data.version));
@@ -309,6 +307,26 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
       ...(raw.needed === undefined ? {} : { needed: raw.needed }),
     };
   }
+  const routes =
+    data.routes === undefined ? [] : inField("routes", () => unique(list(data.routes, identifier)));
+  const accountPrefix =
+    data.accountPrefix === undefined || data.accountPrefix === null
+      ? null
+      : inField("accountPrefix", () => identifier(data.accountPrefix));
+  const model =
+    data.model === undefined
+      ? undefined
+      : inField("model", () => {
+          if (!kinds.includes("provider")) throw new Error("Only a model plugin can have it");
+          const raw = fields(data.model, ["pays"]);
+          return {
+            pays: inField("pays", () => oneOf(raw.pays, ["plan", "key", "free"] as const)),
+          };
+        });
+  // JAI makes the names of a plugin with `model`, so it has none of its own.
+  if (model && routes.length) throw new Error("routes: Leave it out when the plugin has model");
+  if (model && accountPrefix !== null)
+    throw new Error("accountPrefix: Leave it out when the plugin has model");
   const manifest: JaiPluginManifest = {
     id,
     version: packageVersion,
@@ -318,10 +336,8 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     publisher: inField("publisher", () => string(data.publisher, 128)),
     kinds,
     choices,
-    routes: inField("routes", () => unique(list(data.routes, identifier))),
-    accountPrefix: inField("accountPrefix", () =>
-      data.accountPrefix === null ? null : identifier(data.accountPrefix),
-    ),
+    routes,
+    accountPrefix,
     things: inField("things", () => unique(list(data.things, identifier))),
     hosts: inField("hosts", () =>
       unique(
@@ -337,6 +353,7 @@ export function admitManifest(bytes: Uint8Array, options: AdmissionOptions): Adm
     operations,
     settings,
     ...(signIn ? { signIn } : {}),
+    ...(model ? { model } : {}),
     where: inField("where", () => oneOf(data.where, ["mac", "both"])),
     entry,
     assets,

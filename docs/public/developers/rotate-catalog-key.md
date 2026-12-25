@@ -25,7 +25,7 @@ The signed delegation says which key may sign the Marketplace index and revocati
 3. Build the site from the new catalog into a new directory:
 
    ```bash
-   pnpm --filter @jai/web build:site release /absolute/path/new-catalog /absolute/path/new-site /absolute/path/new-catalog/root-public.pem 1.1.0
+   pnpm --filter @jai/web build:site release /absolute/path/new-catalog /absolute/path/new-site /absolute/path/new-catalog/root-public.pem 1.2.0
    ```
 
    Then run your weekly renewal tool once with `--offline`, with the new key directory and the new catalog as input and a throwaway output. It must succeed, which shows that the next renewal will work. Discard its output, and take the master key offline again.

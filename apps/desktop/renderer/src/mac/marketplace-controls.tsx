@@ -153,6 +153,10 @@ export const GIVEN: Record<Exclude<PluginKind, "listener" | "channel" | "ui">, s
   organizer:
     "JAI gives it your calendar, to-dos and mail from the accounts you connected, and Apple Reminders if you use it.",
 };
+const PAYS = { plan: "your plan", key: "your key", free: "nothing" } as const;
+/** What a model plugin says about who pays, as its words and never as JAI's finding. */
+export const paysLine = ({ model }: Pick<JaiPluginManifest, "model">) =>
+  model ? `It says you pay with: ${PAYS[model.pays]}` : null;
 /** One declared setting in full: a plugin's title alone can hide what its ID, its default or its choices say. */
 function settingWords({
   id,
@@ -210,6 +214,7 @@ export function Manifest({
         ))}
       </div>
       <Group title="Declared access">
+        {manifest.model && <Row title="Payment" description={paysLine(manifest)} />}
         <Row
           title="Operations"
           description={

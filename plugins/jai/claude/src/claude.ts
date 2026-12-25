@@ -7,7 +7,7 @@ import type {
   ToolDefinition,
   Usage,
 } from "../../../../packages/plugin-api/src/contracts.ts";
-import type { ModelSession } from "../../../../packages/engine/src/rounds.ts";
+import type { ModelSession } from "../../../../packages/plugin-api/src/model-session.ts";
 import {
   trustOf,
   labelled,
@@ -23,8 +23,8 @@ import {
   nativeModelHostMethods,
   type NativeDescription,
 } from "../../../../packages/plugin-host/src/native-model-client.ts";
-import { providerRuntime } from "../../../../packages/plugin-host/src/provider-runtime.ts";
-import { dto, object } from "../../../../packages/plugin-host/src/provider-wire.ts";
+import { providerRuntime } from "../../../../packages/plugin-api/src/model-runtime.ts";
+import { dto, object } from "../../../../packages/plugin-api/src/model-wire.ts";
 
 const models = new Map([
   ["claude-opus-5-5", ["Opus 5.5", 1_000_000]],

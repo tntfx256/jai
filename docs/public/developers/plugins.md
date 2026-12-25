@@ -10,19 +10,20 @@ Declare only what your plugin needs. A plugin declares exactly one kind. An ID t
 
 ### Manifest fields
 
-All of these are required, except `signIn`. Use `[]` for a list you don't need. An unknown field is refused.
+All of these are required, except `signIn`, `model`, `routes` and `accountPrefix`. Use `[]` for a list you don't need. An unknown field is refused.
 
 | Field | Value |
 |---|---|
 | `id` | `publisher/name`. Each part has up to 64 small letters, digits, `.` and `-`, starts and ends with a letter or digit, and has no `--` or `..`. The second part must be the same as `name` at the top of the file |
 | `version` | Such as `1.0.0`, the same as `version` at the top of the file |
-| `apiVersion` | The plugin API you need. `^1.0.0`, or `^1.1.0` if you use the setting fields `title`, `help`, `choices`, `default` and `needed`, or `signIn` |
+| `apiVersion` | The plugin API you need. `^1.0.0`; `^1.1.0` if you use the setting fields `title`, `help`, `choices`, `default` and `needed`, or `signIn`; `^1.2.0` if you use `model`, or leave out `routes` or `accountPrefix` |
 | `label` | The name people see. Up to 30 letters, digits and single spaces, nothing else |
 | `line` | What it does, with the same limits as `label` |
 | `publisher` | Your name, up to 128 characters. For a Marketplace plugin, the signed catalog must agree |
 | `kinds` | A list with one of them, such as `["logs"]`: `provider`, `organizer`, `context`, `memory`, `router`, `instructions`, `skills` or `logs` |
 | `choices` | The interface you implement, such as `[{ "kind": "logs", "tag": "file@1" }]`. The tags are in [Write a plugin](write-a-plugin.md#what-a-plugin-can-do) |
-| `routes`, `accountPrefix` | For a `provider`: the model routes it serves, and what its account IDs start with. Else `[]` and `null` |
+| `model` | Only for a `provider`, see [Model plugins](#model-plugins) |
+| `routes`, `accountPrefix` | The older way for a `provider`: the model routes it serves, and what its account IDs start with. Left out, they are `[]` and `null`. With `model`, leave them out |
 | `things` | Names of what the plugin works with. Shown when an update changes them |
 | `hosts` | The sites it reaches, such as `api.example.com` or `*.example.com:8443`. Shown before the install |
 | `programs` | The programs it starts, up to 512 characters each. Shown before the install |
@@ -35,6 +36,23 @@ All of these are required, except `signIn`. Use `[]` for a list you don't need. 
 | `migrations` | The older versions whose data this version changes, see [Local execution and recovery](#local-execution-and-recovery) |
 
 JAI does not enforce `hosts`, `programs` and `things`: they tell the person what to expect. `operations` are checked only for calls made through JAI.
+
+### Model plugins
+
+`model` says who pays for a reply: `{ "pays": "plan" }` for a plan the person has, `"key"` for a key that is billed, or `"free"`. The install page shows it as what your plugin says: **It says you pay with: your plan / your key / nothing**. It opens nothing.
+
+JAI reads and shows `model` but can't run the models of such a plugin yet. A later version will.
+
+The model side of the API is in `packages/plugin-api`:
+
+| File | What is in it |
+|---|---|
+| [`model-runtime.ts`](../../../packages/plugin-api/src/model-runtime.ts) | `providerRuntime`, the part that runs inside your plugin. Export `definePlugin(providerRuntime(create, hostMethods))` |
+| [`plain-session.ts`](../../../packages/plugin-api/src/plain-session.ts) | `plainSession`, one reply for a service of your own: it counts the sizes and keeps the order of events |
+| [`model-session.ts`](../../../packages/plugin-api/src/model-session.ts) | The session and round types, `ContextExhaustedError` and `OutputLimitError` |
+| [`model-wire.ts`](../../../packages/plugin-api/src/model-wire.ts) | The shape and the check of every call and event |
+
+JAI needs five calls from a model plugin: list models (`provider.routes`), open (`provider.open`), send (`provider.send`), results (`provider.results`) and close (`provider.close`). `providerRuntime` serves them from your `routes` and `openSession`, and the session's `send`, `results` and `close`. The other calls are optional: JAI gets an error from one you don't have. For a session they are `beforeCall`, `maskObservations`, `maskableChars`, `steer` and `commitContinuation`.
 
 ### The entry
 
@@ -51,7 +69,7 @@ The host's scope checks, account and billing rules, file access boundaries, brow
 Build and inspect an unsigned archive in a new output directory:
 
 ```sh
-node scripts/plugin-pack.mjs plugin /absolute/path/staged-plugin /absolute/path/output 1.1.0
+node scripts/plugin-pack.mjs plugin /absolute/path/staged-plugin /absolute/path/output 1.2.0
 ```
 
 The packager validates paths, manifest compatibility, allowed file types and the ESM entry, and emits an inventory with the immutable package and manifest digests. Use the same bytes for testing and publisher signing. Include your redistribution license and required notices in the archive. Keep credentials, machine-specific state and vendor executables out of it.
@@ -59,8 +77,8 @@ The packager validates paths, manifest compatibility, allowed file types and the
 To build JAI's official packages locally:
 
 ```sh
-node scripts/plugin-pack.mjs official public /absolute/path/public-packages 1.1.0
-node scripts/plugin-pack.mjs official local-models /absolute/path/local-model-packages 1.1.0
+node scripts/plugin-pack.mjs official public /absolute/path/public-packages 1.2.0
+node scripts/plugin-pack.mjs official local-models /absolute/path/local-model-packages 1.2.0
 ```
 
 The public build produces 15 archives. The separate local-model build produces Claude and Antigravity adapters, whose public availability is conditional on provider admission and verification. See [native model adapters](../../../plugins/jai/NATIVE-MODELS.md). Both commands produce an inventory and never publish files.

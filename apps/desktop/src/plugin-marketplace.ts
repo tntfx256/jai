@@ -1290,6 +1290,8 @@ const settingLine = (item: SettingDeclaration) =>
     ...(item.packSettable ? ["pack settable"] : []),
     ...(item.help ? [`help: ${item.help}`] : []),
   ].join(", ")})`;
+const paysWith = ({ model }: JaiPluginManifest) =>
+  model ? [{ plan: "your plan", key: "your key", free: "nothing" }[model.pays]] : [];
 const signInLine = ({ signIn }: JaiPluginManifest) =>
   signIn ? [[signIn.title, signIn.needed && "needed", signIn.help].filter(Boolean).join(", ")] : [];
 export function declarationChanges(before?: JaiPluginManifest, after?: JaiPluginManifest) {
@@ -1355,6 +1357,8 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
       signInLine(after),
       !before.signIn && Boolean(after.signIn),
     ),
+    // The plugin's own words, so a new one is worth reading and is no more access.
+    ...compare("It says you pay with", paysWith(before), paysWith(after), false),
     ...compare(
       "Choices",
       before.choices.map((item) => `${item.kind}: ${item.tag}`),

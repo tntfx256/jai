@@ -159,8 +159,11 @@ run: async ({ id }, { host }) => {
 - For a second consent, call both again, after the first is finished. JAI does not ask again for the same site.
 - JAI does not see the tokens. Trade the code yourself, check whose account it is, and renew the tokens when you need them.
 - Save each key with `account`, the `id` you use for that account. When the person signs out, JAI deletes that account's keys, even if your `account.signOut` fails. From then on `secrets.set` for that account answers `PERMISSION_DENIED`, until the next `account.signIn` saves one. If the person signs in again while an old renewal still runs, that renewal could replace the new key. So before you save a renewed key, read the saved one and check that it is still the one you renewed. `secrets.get` and `secrets.delete` take `account` too.
-- Save the keys last in `account.signIn`. A key you saved stays, even if the person cancels after that.
-- One key holds 16 KB. Save a longer text in several keys.
+- Do everything else in `account.signIn` first, and save the keys at the end. A key you saved stays, even if the person cancels after that.
+- Name a new account before saving its keys. Write its `id` in your own list, marked as not finished, then the keys, then take the mark away. On a later call, delete the keys of an account that is still marked, but not one that is signing in right now. Never mark an account that is already saved: when the person signs in to it again and stops, its old keys must stay. A sign-in that is stopped then leaves no key that nothing knows of, which would also stop JAI from saying "Needs a sign-in".
+- In `account.signIn`, write only the keys of the account that signs in. Your sign-in can write for an account the person signed out, so an old renewal saved there would bring its key back.
+- One key holds 16 KB. Save a longer text in several keys: write them under new names, then change one small key that points to them, then delete the old ones. So a stop never leaves half of it.
+- A call can be stopped after the service has already changed the pass. Renew in one place for each account, keep the new pass in memory until it is saved, and save it on your next call.
 - JAI says "Needs a sign-in" while a needed sign-in has no key saved with `account`.
 
 ## Files

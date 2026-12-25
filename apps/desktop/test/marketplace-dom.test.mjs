@@ -760,6 +760,37 @@ test("Import Plugin selects verified offline files, while Advanced explicitly of
   );
 });
 
+test("the install page says who pays, as the plugin's words", async (t) => {
+  for (const [pays, words] of [
+    ["plan", "your plan"],
+    ["key", "your key"],
+    ["free", "nothing"],
+  ]) {
+    const f = fixture();
+    const prepare = f.api.prepare;
+    f.api.prepare = async (selection) => {
+      const review = await prepare(selection);
+      review.plugins[0].current = { ...review.plugins[0].current, model: { pays } };
+      return review;
+    };
+    const view = await dom.mount(h(Harness, { api: f.api }));
+    t.after(() => view.unmount());
+    await dom.settle();
+    await press("Install");
+    const sheet = popup("Install OpenRouter").textContent;
+    assert.ok(sheet.includes(`It says you pay with: ${words}`), sheet);
+    assert.doesNotMatch(sheet, /approved|verified by JAI/i);
+    assert.deepEqual(declarationChanges(manifest("jai/openrouter"), review(pays)), [
+      { label: "It says you pay with", before: "None", after: words, widened: false },
+    ]);
+    await press("Cancel", popup("Install OpenRouter"));
+    await view.unmount();
+  }
+  function review(pays) {
+    return { ...manifest("jai/openrouter"), model: { pays } };
+  }
+});
+
 test("update sheet shows the host-approved before/after access and reset before installation", async (t) => {
   const updated = { ...entry("jai/web"), version: "2.0.0", sha256: "f".repeat(64) };
   const f = fixture({

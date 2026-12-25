@@ -3,7 +3,7 @@ import {
   createKeyedRouters,
   type KeyedRoutersOptions,
 } from "../../../../packages/providers/src/keyed-routers.ts";
-import { providerRuntime } from "../../../../packages/plugin-host/src/provider-runtime.ts";
+import { providerRuntime } from "../../../../packages/plugin-api/src/model-runtime.ts";
 
 const names = { openrouter: "OpenRouter", orcarouter: "OrcaRouter" } as const;
 export type KeyedProvider = keyof typeof names;
