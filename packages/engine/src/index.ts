@@ -6959,6 +6959,12 @@ export class ChatEngine extends EventEmitter {
   ) {
     this.assertTurnPlugins();
     const replacedBefore = this.#replacedSources.length;
+    // Whether the model of this turn, or `pick`, was replaced: the saved pick says so, or its source was marked since the turn began.
+    const mustPickAgain = (pick: string) =>
+      pick === PICK_AGAIN ||
+      this.db.prepare("SELECT preferred_route AS pick FROM chats WHERE id=?").get(id)?.pick ===
+        PICK_AGAIN ||
+      this.#replacedSources.slice(replacedBefore).includes(pick.split(":")[0]);
     const { preferredEffort: savedEffort, role, parentChatId, originMessageId } = this.getChat(id);
     const preferredEffort = savedEffort ?? undefined;
     const identity = this.agentIdentity(id);
@@ -8365,6 +8371,7 @@ export class ChatEngine extends EventEmitter {
                   toolCallId,
                   signal,
                   turn,
+                  mustPickAgain,
                 }),
               questions: ({ toolCallId, signal }) =>
                 this.questionsApi({ chatId: id, toolCallId, signal }),
@@ -8569,13 +8576,7 @@ export class ChatEngine extends EventEmitter {
       while (true) {
         const automatic = preferred === "automatic";
         // Before every discovery, so no caller's older pick, and no retry, reaches whoever holds the name now.
-        if (
-          preferred === PICK_AGAIN ||
-          this.db.prepare("SELECT preferred_route AS pick FROM chats WHERE id=?").get(id)?.pick ===
-            PICK_AGAIN ||
-          this.#replacedSources.slice(replacedBefore).includes(preferred.split(":")[0])
-        )
-          throw pickAgainRequired();
+        if (mustPickAgain(preferred)) throw pickAgainRequired();
         const available = this.routes
           ? typeof this.routes === "function"
             ? await wait(this.routes())
@@ -12909,6 +12910,7 @@ export class ChatEngine extends EventEmitter {
     toolCallId,
     signal,
     turn = {} as AgentTurn,
+    mustPickAgain = () => false,
   }: {
     chatId: string;
     role: string;
@@ -12919,6 +12921,8 @@ export class ChatEngine extends EventEmitter {
     toolCallId?: string;
     signal: AbortSignal;
     turn?: AgentTurn;
+    /** Whether the plugin behind the starter's model, or behind this pick, was replaced since the turn began. */
+    mustPickAgain?: (pick: string) => boolean;
   }) {
     const check = () => {
       signal.throwIfAborted();
@@ -12931,7 +12935,6 @@ export class ChatEngine extends EventEmitter {
           .run(result, new Date().toISOString(), toolCallId);
       return result;
     };
-    void route;
     const starter = () => {
       const row = this.db
         .prepare("SELECT role,title,parent_chat_id AS parent FROM chats WHERE id=?")
@@ -13017,8 +13020,7 @@ export class ChatEngine extends EventEmitter {
         pick = savedAddress(matches[0]);
       } else if (preferred !== "automatic") {
         // Unnamed, an agent runs on the starter's pick, Claude Code included. A pick that is one account's address is shortened too.
-        const own = (await this.agentRoutes(chatId)).find((r) => r.id === preferred);
-        pick = own ? savedAddress(own) : preferred;
+        pick = route.id === preferred ? savedAddress(route) : preferred;
         effort = preferredEffort;
       }
       if (pick === "automatic") taskClass = "reasoning";
@@ -13043,6 +13045,8 @@ export class ChatEngine extends EventEmitter {
           return;
         }
         if (folderError) throw folderError;
+        // The starter's plugin may have been replaced while this reply ran: an agent must not save the old pick.
+        if (mustPickAgain(pick)) throw pickAgainRequired();
         const ordinal = !batch
           ? null
           : turn.typed

@@ -131,8 +131,11 @@ test("a caller's older pick does not run: the new pick has to be saved first", a
   for (const older of [`${source}:large`, "automatic", "other:large", undefined])
     await assert.rejects(engine.send(chat, "Hello", older), PICK_TEXT, String(older));
   assert.equal(ran, 0);
-  engine.setPreferredRoute(chat, "other:large");
-  assert.equal((await engine.send(chat, "Hello", "other:large")).messages.at(-1).content, "Done.");
+  // The new plugin has the same source name, so picking it again must work too, in the same run of the app.
+  for (const next of ["other:large", `${source}:large`]) {
+    engine.setPreferredRoute(chat, next);
+    assert.equal((await engine.send(chat, "Hello", next)).messages.at(-1).content, "Done.");
+  }
 });
 
 // Two accounts of one model: a limit on the first would move the reply to the second.
