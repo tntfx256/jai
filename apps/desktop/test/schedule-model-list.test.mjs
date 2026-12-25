@@ -45,3 +45,9 @@ test("a schedule saved with a model no longer offered keeps it, named, so openin
     label: "OpenRouter · Vendor/model 7 (not offered)",
   });
 });
+
+test("a schedule whose saved model must be picked again says so in plain words", () => {
+  const options = scheduleModelOptions(routes, "pick-again");
+  assert.deepEqual(options.at(-1), { value: "pick-again", label: "Choose a model again" });
+  assert.equal(options.filter((o) => o.value === "pick-again").length, 1);
+});

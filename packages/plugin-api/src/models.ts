@@ -84,6 +84,12 @@ export function modelKey(route: Pick<Route, "provider" | "model" | "displayName"
   return `${route.provider}:${route.model}`;
 }
 
+/**
+ * A saved model pick that no longer holds, because its model plugin was installed again by someone JAI can't tell is the same. It
+ * matches no model and is never Automatic: the person picks again.
+ */
+export const PICK_AGAIN = "pick-again";
+
 // Recognize only real provider IDs so arbitrary exact route IDs retain their meaning.
 export function legacyModelSelection(preferred: string | null | undefined): string | undefined {
   // A Claude route from before Claude accounts (claude:cli:<model>) names the model on any account.

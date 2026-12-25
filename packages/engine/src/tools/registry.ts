@@ -325,7 +325,8 @@ const agentStart: ToolContract = {
       brief: { type: "string", description: startParams.brief, maxLength: 8000 },
       context: { type: "string", description: startParams.context, maxLength: 12000 },
       acceptance: { type: "string", description: startParams.acceptance, maxLength: 2000 },
-      model: { type: "string", description: startParams.model, maxLength: 200 },
+      // A source name (up to 129) and a model ID (up to 256).
+      model: { type: "string", description: startParams.model, maxLength: 400 },
       folder: {
         type: "string",
         description:

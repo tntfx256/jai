@@ -38,7 +38,7 @@ The prototype bundled Core into Node's ESM single executable application (SEA), 
 
 ## Send and stop
 
-`send(chatId, text, preferred?, options?)` preserves the application's current semantics. A queued message resolves with the chat plus `queued: true`. An immediately running turn streams change events before the promise settles, which can take minutes. Subscribe before sending. `stopReply(chatId, replyId)` returns true when it requests an abort of the exact active reply. Observe terminal status through events or `getChat`. A stop does not cancel another queued reply. A transport failure during mutation returns `OUTCOME_UNKNOWN`. Read the current chat or related entity after reconnect. Only a new explicit user action initiates another send. Never replay a mutation automatically.
+`send(chatId, text, preferred?, options?)` preserves the application's current semantics. A queued message resolves with the chat plus `queued: true`. An immediately running turn streams change events before the promise settles, which can take minutes. Subscribe before sending. A chat whose saved route is `pick-again`, because its model plugin was replaced, refuses every turn, whatever `preferred` says: save a new pick with `setPreferredRoute` first. `stopReply(chatId, replyId)` returns true when it requests an abort of the exact active reply. Observe terminal status through events or `getChat`. A stop does not cancel another queued reply. A transport failure during mutation returns `OUTCOME_UNKNOWN`. Read the current chat or related entity after reconnect. Only a new explicit user action initiates another send. Never replay a mutation automatically.
 
 ## Wire protocol
 

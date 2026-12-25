@@ -17,7 +17,7 @@ import { ToolRegistry } from "@jai/engine/tools/registry";
 import { DeveloperLog } from "@jai/plugin-host/developer-log";
 import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { ManagedTools, type ManagedToolsOptions } from "@jai/plugin-host/managed-tools";
-import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import { sourceNames, type JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import { InstalledLedger } from "@jai/plugin-store/ledger";
 import { assertKnownArtifact, assertLocalArtifact, initializeTrust } from "@jai/plugin-store/trust";
 import { CorePluginRegistry, type PluginContribution } from "@jai/plugin-host/core-registry";
@@ -509,8 +509,8 @@ export async function startInstalledCore(options: InstalledCoreOptions) {
         return store.read().lineages.flatMap((lineage) => {
           const binding = installed.bindingFor(lineage.lineage);
           if (!binding || lineage.current?.sha256 !== binding.sha256) return [];
-          return lineage.current.manifest.routes
-            .filter((provider) => providers.has(provider))
+          return sourceNames(lineage.current.manifest)
+            .providers.filter((provider) => providers.has(provider))
             .map((provider) => ({ lineage: lineage.lineage, hash: binding.sha256, provider }));
         });
       },

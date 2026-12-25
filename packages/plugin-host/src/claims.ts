@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { isSourceName } from "@jai/plugin-api/marketplace";
 import { matchesModelKey, pickerModelLabel } from "@jai/plugin-api/models";
 import type { InstalledBinding } from "./supervisor.ts";
 import { PluginRpcError } from "./wire.ts";
@@ -73,7 +74,6 @@ export interface ReviewedClaims {
 }
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,511}$/;
-const PROVIDER = /^[a-z][a-z0-9-]{0,63}$/;
 const HASH = /^[a-f0-9]{64}$/;
 const deny = () => new PluginRpcError("PERMISSION_DENIED");
 const invalid = () => new PluginRpcError("INVALID_ARGUMENT");
@@ -85,7 +85,7 @@ function validBinding(binding: ClaimBinding): boolean {
 }
 function validPolicy(policy: ProviderPolicy): boolean {
   return (
-    PROVIDER.test(policy.provider) &&
+    isSourceName(policy.provider) &&
     ["subscription", "api-key"].includes(policy.billing) &&
     ["never", "consent"].includes(policy.background) &&
     ["account", "route"].includes(policy.quotaScope) &&
@@ -228,9 +228,19 @@ export class ClaimRegistry {
     return JSON.parse(String(row.route)) as ApprovedRoute;
   }
 
-  /** Persist host-reviewed policy for this verified artifact. A new hash needs its own approval. */
-  approve(binding: ClaimBinding, claims: ReviewedClaims): void {
-    this.#check(binding);
+  /**
+   * Persist host-reviewed policy for this verified artifact. A new hash needs its own approval.
+   *
+   * With `moved`, a new install of the plugin ID takes over from an earlier one. The person agreed to it, so the earlier claims,
+   * accounts and addresses are dropped, and `moved` gets the earlier install and its source names. It is one database change: if the
+   * approval or `moved` fails, everything stays as it was.
+   */
+  approve(
+    binding: ClaimBinding,
+    claims: ReviewedClaims,
+    moved?: (earlier: string, sources: readonly string[]) => void,
+  ): void {
+    this.#check(binding, Boolean(moved));
     const declared = new Set(claims.declaredProviders);
     const offered = new Set(claims.providers.map((p) => p.provider));
     if (
@@ -246,6 +256,7 @@ export class ClaimRegistry {
     )
       throw invalid();
     this.#transaction(() => {
+      const earlier = moved && this.#release(binding);
       this.#check(binding);
       this.#reserve("plugin", binding.id, binding, binding.id);
       // An explicit policy revision invalidates published routes. The next discovery must pass the new restrictions.
@@ -291,29 +302,30 @@ export class ClaimRegistry {
           }),
         );
       }
+      if (earlier) moved(earlier.principal, earlier.sources);
     });
   }
 
-  /** Explicit host-reviewed replacement permits the plugin ID, while leaving old provider/account/route/pin reservations intact. */
-  replacePluginClaim(previous: ClaimBinding, next: ClaimBinding): void {
-    this.#check(next, true);
-    if (!validBinding(previous) || previous.id !== next.id || previous.principal === next.principal)
-      throw invalid();
-    this.#transaction(() => {
-      this.#check(next, true);
-      const row = this.#db
-        .prepare("SELECT principal FROM plugin_claims WHERE kind='plugin' AND name=?")
-        .get(previous.id);
-      if (row?.principal !== previous.principal) throw deny();
+  /** Drops the claims an earlier install of this plugin ID holds. Undefined when there is none, or this install holds the ID. */
+  #release(binding: ClaimBinding) {
+    const owner = this.#db
+      .prepare("SELECT principal FROM plugin_claims WHERE kind='plugin' AND name=?")
+      .get(binding.id);
+    if (!owner || owner.principal === binding.principal) return;
+    const sources = this.#db
+      .prepare("SELECT name FROM plugin_claims WHERE kind='provider' AND plugin=?")
+      .all(binding.id)
+      .map((row) => String(row.name));
+    for (const table of [
+      "plugin_claims",
+      "plugin_claim_policies",
+      "plugin_claim_accounts",
+      "plugin_claim_routes",
+    ])
       this.#db
-        .prepare(
-          "UPDATE plugin_claims SET principal=? WHERE kind='plugin' AND name=? AND principal=?",
-        )
-        .run(next.principal, previous.id, previous.principal);
-      this.#db
-        .prepare("UPDATE plugin_claim_routes SET advertised=0 WHERE plugin=? AND principal=?")
-        .run(previous.id, previous.principal);
-    });
+        .prepare(`DELETE FROM ${table} WHERE plugin=? AND principal<>?`)
+        .run(binding.id, binding.principal);
+    return { principal: String(owner.principal), sources };
   }
 
   /** Account IDs and identity hashes come from the host's connected-account registry. */

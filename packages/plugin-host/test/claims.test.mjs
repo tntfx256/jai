@@ -65,28 +65,14 @@ test("claims persist, and different lineage or artifact cannot inherit an approv
     deny(() =>
       restarted.approve(current, { declaredProviders: [generic.provider], providers: [generic] }),
     );
-    restarted.replacePluginClaim(old, current);
-    deny(() =>
-      restarted.approve(current, { declaredProviders: [generic.provider], providers: [generic] }),
-    );
-    const replacementPolicy = pickOnlyPolicy("replacement", "subscription");
-    const replacementRoute = {
-      id: "replacement:account2:model",
-      provider: "replacement",
-      accountId: "account2",
-      model: "model",
-      aliases: [],
-      free: false,
-    };
-    approve(restarted, current, replacementPolicy, replacementRoute);
-    deny(() => restarted.authorizeRoute(current, replacementRoute.id, picked));
-    assert.equal(
-      restarted.authorizeRoute(current, replacementRoute.id, {
-        ...picked,
-        preferred: "replacement:model",
-      }).id,
-      replacementRoute.id,
-    );
+    // The new install takes the ID over. The earlier one's account and addresses are gone, so the new one starts clean.
+    const claimed = { declaredProviders: [generic.provider], providers: [generic] };
+    const moved = [];
+    restarted.approve(current, claimed, (...args) => moved.push(args));
+    assert.deepEqual(moved, [[old.principal, [generic.provider]]]);
+    approve(restarted, current);
+    assert.equal(restarted.authorizeRoute(current, route.id, picked).id, route.id);
+    restarted.approve(current, claimed, () => assert.fail("a second run moves nothing"));
     reopened.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -314,6 +300,49 @@ test("only host-reviewed recognized free keyed routes bypass paid consent, and c
     registry.refresh(binding, [{ ...base, ...policy }]);
     deny(() =>
       registry.compactionIntent(binding, base.id, free.id, `openrouter:${model}`, explicit),
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("a claim move that fails, or a new install the host refuses, leaves the earlier claims and the other data whole", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    let current = original;
+    const registry = new ClaimRegistry(db, (binding) => binding.principal === current.principal);
+    approve(registry);
+    current = second;
+    const other = pickOnlyPolicy("other", "api-key");
+    registry.approve(second, { declaredProviders: ["other"], providers: [other] });
+    db.exec("CREATE TABLE picks(value TEXT); INSERT INTO picks VALUES ('sample:model')");
+    const snapshot = () =>
+      [
+        "plugin_claims",
+        "plugin_claim_policies",
+        "plugin_claim_accounts",
+        "plugin_claim_routes",
+        "picks",
+      ].map((table) => db.prepare(`SELECT * FROM ${table}`).all());
+    const before = snapshot();
+    current = { ...original, principal: "lineage-next", sha256: hash("e") };
+    const marked = () => db.exec("UPDATE picks SET value='pick-again'");
+    assert.throws(
+      () =>
+        registry.approve(current, { declaredProviders: ["sample"], providers: [generic] }, () => {
+          marked();
+          throw new Error("stopped here");
+        }),
+      /stopped here/,
+    );
+    assert.deepEqual(snapshot(), before);
+    // The new install asks for a name another plugin holds: nothing of the earlier one is given up.
+    deny(() =>
+      registry.approve(current, { declaredProviders: ["other"], providers: [other] }, marked),
+    );
+    assert.deepEqual(snapshot(), before);
+    deny(() =>
+      registry.approve(original, { declaredProviders: ["sample"], providers: [generic] }, marked),
     );
   } finally {
     db.close();

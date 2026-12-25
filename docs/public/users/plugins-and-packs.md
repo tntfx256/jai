@@ -51,6 +51,7 @@ Each install and update shows the package, its publisher, its signing key and th
 - You can go back to the previous version while its record is valid.
 - Turning a plugin off keeps its data.
 - Removing a plugin keeps its private data by default, so a reinstall can use it. To remove that data and its protected keys, press **Delete Data…** under **Retained plugin data** on the Installed tab.
+- When you install a model plugin again, your saved model picks stay if it comes from the same publisher in the Marketplace. From another publisher, from a file, or signed with a new key, it may be someone else's plugin: your chats and schedules that used it ask you to choose a model again. A chat on Automatic stays on Automatic.
 
 ## Offline and local plugins
 

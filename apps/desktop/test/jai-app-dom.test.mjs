@@ -3800,6 +3800,42 @@ test("what an agent sent is one card: it opens the agent with the whole text on 
   );
 });
 
+test('an open agent pane follows its saved model to "pick again", over the model picked there', async () => {
+  const said = [];
+  agents = { a: [{ ...listed("g1"), workState: "ready", status: "idle", outcome: "completed" }] };
+  agentChats = {
+    g1: { messages: agentMessages("Found it"), preferredRoute: "codex:gpt-6.3-astra" },
+  };
+  more = {
+    routes: async () => codexModels,
+    setPreferredRoute: async () => {},
+    send: async (id, text, preferred) => (said.push(preferred), {}),
+  };
+  const page = await start(["a", "b"]);
+  await dom.click(page.querySelector(".ws-completed-toggle"));
+  await dom.click(page.querySelector('[aria-label="Open the work of Agent g1"]'));
+  const pane = () => page.querySelector("#pane-agents");
+  await until(() => /Found it/.test(pane().textContent));
+  const picker = () => pane().querySelector('[aria-label^="Model"]');
+  await dom.click(picker());
+  await dom.settle(30);
+  const option = [...dom.document.querySelectorAll('[role="menuitemradio"]')].find((item) =>
+    /Sol/.test(item.textContent),
+  );
+  await dom.click(option);
+  await dom.settle(30);
+  assert.match(picker().textContent, /Sol/);
+  // The app marks the pick: nothing else tells an idle agent's pane to read it again.
+  agentChats.g1.preferredRoute = "pick-again";
+  await engine.emit({ chatId: "g1", type: "preferredRoute", preferredRoute: "pick-again" });
+  await until(() => /Choose a model/.test(picker().textContent), "the pane asks for a pick");
+  await typeInto(pane().querySelector("textarea"), "Go on");
+  await dom.click(pane().querySelector('[aria-label="Send message"]'));
+  await dom.settle(60);
+  // The older pick is not sent again.
+  assert.deepEqual(said, ["pick-again"]);
+});
+
 test("an agent's pane has a composer: what is typed goes to the agent, and a refusal puts it back", async () => {
   const said = [];
   let refuse = false;

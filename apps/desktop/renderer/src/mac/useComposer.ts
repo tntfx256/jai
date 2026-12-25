@@ -18,6 +18,7 @@ import {
   matchesModelSelection,
   modelKey,
   pickerModelRoutes,
+  PICK_AGAIN,
 } from "@jai/plugin-api/models";
 import {
   automaticCompatibilityWarning,
@@ -209,6 +210,11 @@ export function useComposer(chat: Chat | undefined, shell: SessionShell, ready =
             : "Plugin setup is unavailable.",
         actionLabel: "Open Plugins",
         onAction: capabilities.openPlugins,
+        blocksSend: true,
+      };
+    if (preferred === PICK_AGAIN)
+      return {
+        message: "Choose a model again. The plugin for your saved model was installed again.",
         blocksSend: true,
       };
     if (needsPick) return { message: "Choose a model to continue.", blocksSend: true };

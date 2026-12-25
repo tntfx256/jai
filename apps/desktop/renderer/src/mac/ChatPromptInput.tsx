@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ArrowUp, ChevronDown, LoaderCircle, Paperclip, Square } from "lucide-react";
-import { modelKey } from "@jai/plugin-api/models";
+import { modelKey, PICK_AGAIN } from "@jai/plugin-api/models";
 import {
   InputGroup,
   InputGroupAddon,
@@ -154,8 +154,11 @@ export function ChatPromptInput({
   const selected = groups
     .flatMap((group) => group.models)
     .find((route) => modelKey(route) === modelValue);
-  const selectedLabel =
-    modelValue === "automatic"
+  // A pick that no longer holds is not a model to name: the menu asks for one.
+  const pickAgain = modelValue === PICK_AGAIN;
+  const selectedLabel = pickAgain
+    ? "Choose a model"
+    : modelValue === "automatic"
       ? showAutomatic
         ? "Automatic"
         : sole
@@ -374,7 +377,7 @@ export function ChatPromptInput({
                   Automatic
                 </DropdownMenuRadioItem>
               )}
-              {unavailableModel && modelValue !== "automatic" && !selected && (
+              {unavailableModel && !pickAgain && modelValue !== "automatic" && !selected && (
                 <DropdownMenuRadioItem value={modelValue} disabled>
                   <span className="pointer-events-auto truncate" title={unavailableModel}>
                     {unavailableModel}

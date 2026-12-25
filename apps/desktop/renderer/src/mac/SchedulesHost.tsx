@@ -13,7 +13,7 @@ import {
 } from "@jai/ui/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@jai/ui/components/ui/dialog";
 import { availableEfforts } from "@jai/plugin-api/effort";
-import { modelKey, pickerModelRoutes } from "@jai/plugin-api/models";
+import { modelKey, PICK_AGAIN, pickerModelRoutes } from "@jai/plugin-api/models";
 import {
   cronToRepeat,
   describeCron,
@@ -233,6 +233,7 @@ export function whenText(iso: string | null | undefined, now = new Date()): stri
 
 export function modelText(route: string, routes: readonly ModelOption[]): string {
   if (!route || route === "automatic") return "Automatic";
+  if (route === PICK_AGAIN) return "Choose a model again";
   const found = routes.find((r) => modelKey(r) === route);
   return found ? modelLabel(found) : route.split(":").slice(1).join(":") || route;
 }
@@ -267,6 +268,7 @@ export function scheduleModelOptions(
       label: `${providerLabel(route.provider)} · ${modelLabel(route)}`,
     })),
   ];
+  if (current === PICK_AGAIN) options.push({ value: current, label: "Choose a model again" });
   if (current && !options.some((option) => option.value === current))
     options.push({
       value: current,
@@ -825,10 +827,11 @@ function EditorSheet({
   });
   const save = async () => {
     if (
-      capabilities.installed &&
-      !capabilities.router &&
-      value.model === "automatic" &&
-      !singleModel(routes)
+      value.model === PICK_AGAIN ||
+      (capabilities.installed &&
+        !capabilities.router &&
+        value.model === "automatic" &&
+        !singleModel(routes))
     )
       return setError("Choose a model for this schedule.");
     // The view's account, which is the first usable one when none was picked, so a new schedule names the mailbox it reads.

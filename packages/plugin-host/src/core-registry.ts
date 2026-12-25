@@ -1,6 +1,6 @@
 import type { ChatEngine, ChatEngineOptions } from "@jai/engine";
 import type { ProviderEntry, Transport } from "@jai/engine/provider-transport";
-import type { JaiPluginManifest, SlotKind } from "@jai/plugin-api/marketplace";
+import { sourceNames, type JaiPluginManifest, type SlotKind } from "@jai/plugin-api/marketplace";
 import type { InstalledState, DurableSettings } from "@jai/plugin-store/ledger";
 import type { InstalledBinding } from "./supervisor.ts";
 import type { ManagedTools, ManagedToolContribution } from "./managed-tools.ts";
@@ -113,7 +113,7 @@ export class CorePluginRegistry {
           if (
             !version.manifest.kinds.includes("provider") ||
             !provider.ids.length ||
-            provider.ids.some((id) => !version.manifest.routes.includes(id))
+            provider.ids.some((id) => !sourceNames(version.manifest).providers.includes(id))
           )
             throw new Error("Provider contribution does not match its verified claims");
         }

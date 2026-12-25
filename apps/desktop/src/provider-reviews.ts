@@ -1,4 +1,5 @@
 import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { sourceNames } from "@jai/plugin-api/marketplace";
 import { isAbsolute, join } from "node:path";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
@@ -61,8 +62,10 @@ export function providerReviews(
     const data = reviews.get(`${binding.id}:${binding.sha256}`);
     if (!data) return;
     const manifest = version.manifest;
-    const provider = manifest.routes[0];
-    if (manifest.routes.length !== 1 || !PROVIDER.test(provider))
+    const { providers } = sourceNames(manifest);
+    const provider = providers[0];
+    // PROVIDER refuses a plugin ID, so a review by hand can't start a plugin with `model`.
+    if (providers.length !== 1 || !PROVIDER.test(provider))
       throw new Error("Invalid provider route");
     if (data.kind === "generic") {
       if (

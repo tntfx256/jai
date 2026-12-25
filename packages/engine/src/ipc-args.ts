@@ -56,7 +56,8 @@ export function validateSendArgs(
     if (
       typeof preferred !== "string" ||
       preferred.trim().length === 0 ||
-      preferred.length > 256 ||
+      // A source name is up to 129 characters and a model ID up to 256, and a long address also holds an account hash.
+      preferred.length > 512 ||
       /[\r\n\0]/.test(preferred)
     ) {
       throw new Error("Invalid preferred route.");

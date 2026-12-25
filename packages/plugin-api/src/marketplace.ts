@@ -86,6 +86,34 @@ export interface JaiPluginManifest {
   migrations: string[];
 }
 
+/**
+ * A plugin's source names: what its model addresses start with, and what its accounts are filed under. With `model` both are the
+ * plugin's ID, which it can't choose. A manifest without it names them itself. The only reader of `routes` and `accountPrefix`.
+ */
+export function sourceNames(
+  manifest: Pick<JaiPluginManifest, "id" | "routes" | "accountPrefix" | "model">,
+): {
+  providers: readonly string[];
+  account: string | null;
+} {
+  return manifest.model
+    ? { providers: [manifest.id], account: manifest.id }
+    : { providers: manifest.routes, account: manifest.accountPrefix };
+}
+
+/**
+ * The names a manifest gives itself, as the install page and the website list them. With `model` there are none to agree to: both
+ * source names are the plugin's ID, which those pages already show.
+ */
+export function declaredNames(manifest: Parameters<typeof sourceNames>[0]) {
+  return manifest.model ? { providers: [], account: null } : sourceNames(manifest);
+}
+
+/** A name a manifest gives in `routes`, or a plugin ID (`publisher/name`). It never holds a colon, so an address splits at the first. */
+const SOURCE_NAME = /^(?:[a-z][a-z0-9-]{0,63}|[a-z0-9][a-z0-9.-]{0,63}\/[a-z0-9][a-z0-9.-]{0,63})$/;
+export const isSourceName = (value: unknown): value is string =>
+  typeof value === "string" && SOURCE_NAME.test(value);
+
 export interface AgentPluginManifest {
   $schema: typeof AGENT_PLUGINS_SCHEMA;
   name: string;

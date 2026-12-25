@@ -1,6 +1,7 @@
 import type { Transport } from "@jai/engine/provider-transport";
 import type { JaiPluginManifest, SettingValue } from "@jai/plugin-api/marketplace";
 import type { InstalledVersion } from "@jai/plugin-store/ledger";
+import { sameIdentity } from "@jai/plugin-store/pack";
 import { PluginRefusal } from "@jai/plugin-host/plugin-failure";
 import { reviewedOrganizer } from "@jai/plugin-host/served-claims";
 import { ClaimRegistry, type ClaimBinding } from "@jai/plugin-host/claims";
@@ -151,6 +152,13 @@ export async function startReviewedInstalledCore(options: ReviewedInstalledCoreO
         storage,
         current,
         review,
+        samePublisher(earlier, binding) {
+          // The list of plugins keeps an install's publisher, also after Delete Data.
+          const { lineages } = ledger.read();
+          const before = lineages.find((item) => item.lineage === earlier)?.identity;
+          const now = lineages.find((item) => item.lineage === binding.principal)?.identity;
+          return Boolean(before && now && sameIdentity(before, now));
+        },
         chatgpt: (binding) => accountBackends.get(binding.principal),
         native,
         nativeKey: options.models.nativeKey,

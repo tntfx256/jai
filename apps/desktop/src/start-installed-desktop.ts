@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { createNativeShellRunner } from "@jai/native-shell/bash-jobs";
-import { PLUGIN_API_VERSION } from "@jai/plugin-api/marketplace";
+import { PLUGIN_API_VERSION, sourceNames } from "@jai/plugin-api/marketplace";
 import { toolImage } from "@jai/plugin-api/media";
 import { createChatGPTAccountBackend } from "@jai/plugin-host/chatgpt-account-backend";
 import type { InstalledBinding } from "@jai/plugin-host/supervisor";
@@ -234,8 +234,10 @@ export async function startInstalledDesktop(options: Options) {
     lineageForProvider(provider: string) {
       return host.marketplace
         .listInstalled()
-        .lineages.find((item) => item.status === "ready" && item.manifest.routes.includes(provider))
-        ?.lineage;
+        .lineages.find(
+          (item) =>
+            item.status === "ready" && sourceNames(item.manifest).providers.includes(provider),
+        )?.lineage;
     },
     async toolKey(id: string) {
       const item = host.marketplace

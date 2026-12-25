@@ -43,8 +43,15 @@ export function useAgentChat(agentId: string, working: boolean) {
       if (live && again) timer = setTimeout(read, READ_MS);
     };
     void read();
+    // A saved pick changed by the app, such as "pick again": an idle agent is not read otherwise.
+    const off = window.jai.onChange((event) => {
+      if (event.chatId !== agentId || event.type !== "preferredRoute") return;
+      clearTimeout(timer);
+      void read();
+    });
     return () => {
       live = false;
+      off();
       clearTimeout(timer);
     };
   }, [agentId, working]);
@@ -53,6 +60,7 @@ export function useAgentChat(agentId: string, working: boolean) {
 const same = (a: Chat, b: Chat) =>
   (a.queuedMessages?.length ?? 0) === (b.queuedMessages?.length ?? 0) &&
   a.draft === b.draft &&
+  a.preferredRoute === b.preferredRoute &&
   a.messages.length === b.messages.length &&
   a.messages.every((message, i) => {
     const other = b.messages[i];

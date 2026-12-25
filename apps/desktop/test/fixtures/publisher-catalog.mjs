@@ -126,6 +126,8 @@ export function publisherCatalog() {
         hosts = [],
         choices = kind === "context" ? [{ kind, tag: "example@1" }] : [],
         code = "export function activate() {return {version:1,hostMethods:[],methods:{}}}",
+        // Any other field of the manifest.
+        declares = {},
       } = settings;
       const manifest = fixture();
       manifest.name = name;
@@ -139,6 +141,7 @@ export function publisherCatalog() {
         kinds: [kind],
         choices,
         hosts,
+        ...declares,
       });
       const content = fixtureFiles(manifest);
       content.set(`${namespace}/entry.mjs`, Buffer.from(code));

@@ -6,6 +6,7 @@ import type {
   OfflineMarketplaceProof,
   PluginPack,
 } from "@jai/plugin-api/marketplace";
+import { sourceNames } from "@jai/plugin-api/marketplace";
 import { settingAccepts } from "@jai/plugin-api/settings";
 import { ARCHIVE_LIMIT, buildPlugin, inspectPlugin, readPluginFolder } from "./archive.ts";
 import { digest } from "./json.ts";
@@ -573,8 +574,9 @@ export function assertManifestClaims(state: InstalledState) {
     )
       continue;
     const manifest = lineage.current!.manifest;
-    for (const route of manifest.routes) claim(`provider:${route}`, lineage);
-    if (manifest.accountPrefix) claim(`account:${manifest.accountPrefix}`, lineage);
+    const names = sourceNames(manifest);
+    for (const name of names.providers) claim(`provider:${name}`, lineage);
+    if (names.account) claim(`account:${names.account}`, lineage);
     for (const choice of manifest.choices) {
       if (choice.kind !== "tool" && choice.tag === "none@1")
         throw new Error("Built-in none choice cannot be claimed");
