@@ -1,5 +1,5 @@
 import type { ReleaseDownload } from "./release-download.ts";
-import type { CatalogEntry, PluginKind } from "@jai/plugin-api/marketplace";
+import { declaredNames, type CatalogEntry, type PluginKind } from "@jai/plugin-api/marketplace";
 import {
   artifactPath,
   continuityProofPath,
@@ -216,6 +216,7 @@ function packageCard(item: Listing, members: readonly Listing[]): string {
 }
 function declarations(item: Extract<Listing, { kind: "plugin" }>): string {
   const m = item.manifest;
+  const names = declaredNames(m);
   return card(
     "Declared access",
     [
@@ -242,9 +243,9 @@ function declarations(item: Extract<Listing, { kind: "plugin" }>): string {
       ...(m.choices.length
         ? [row("Choices", m.choices.map((choice) => `${choice.kind}: ${choice.tag}`).join(", "))]
         : []),
-      ...(m.routes.length ? [row("Routes", m.routes.join(", "))] : []),
+      ...(names.providers.length ? [row("Routes", names.providers.join(", "))] : []),
       ...(m.things.length ? [row("Capabilities", m.things.join(", "))] : []),
-      ...(m.accountPrefix ? [row("Account prefix", m.accountPrefix)] : []),
+      ...(names.account ? [row("Account prefix", names.account)] : []),
       ...(m.migrations.length ? [row("Data migrations", m.migrations.join(", "))] : []),
     ].join(""),
   );

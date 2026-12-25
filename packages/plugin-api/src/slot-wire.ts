@@ -262,7 +262,8 @@ export function routeFacts(value: Input): Route {
   );
   return {
     id: text(raw.id),
-    provider: text(raw.provider, 128),
+    // A source name can be a plugin ID, which is up to 129 characters.
+    provider: text(raw.provider, 129),
     model: text(raw.model),
     displayName: optional(raw.displayName, text),
     identity: optional(raw.identity, text),

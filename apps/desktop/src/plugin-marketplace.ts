@@ -9,6 +9,7 @@ import type {
   PluginPack,
   PublisherIdentity,
 } from "@jai/plugin-api/marketplace";
+import { declaredNames, sourceNames } from "@jai/plugin-api/marketplace";
 import type {
   InstalledLedger,
   InstalledPack,
@@ -1214,7 +1215,7 @@ function providerKeys(lineages: readonly PluginLineage[]): Set<string> {
         ["active", "inactive"].includes(item.status) &&
         item.approvalHash === current.sha256 &&
         current.manifest.kinds.includes("provider")
-        ? current.manifest.routes.map((provider) =>
+        ? sourceNames(current.manifest).providers.map((provider) =>
             connectionKey({ lineage: item.lineage, hash: current.sha256, provider }),
           )
         : [];
@@ -1364,11 +1365,11 @@ export function declarationChanges(before?: JaiPluginManifest, after?: JaiPlugin
       before.choices.map((item) => `${item.kind}: ${item.tag}`),
       after.choices.map((item) => `${item.kind}: ${item.tag}`),
     ),
-    ...compare("Provider routes", before.routes, after.routes),
+    ...compare("Provider routes", declaredNames(before).providers, declaredNames(after).providers),
     ...compare(
       "Account prefix",
-      before.accountPrefix ? [before.accountPrefix] : [],
-      after.accountPrefix ? [after.accountPrefix] : [],
+      [declaredNames(before).account].filter((name) => name !== null),
+      [declaredNames(after).account].filter((name) => name !== null),
     ),
   ];
 }

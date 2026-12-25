@@ -22,6 +22,7 @@ import {
   screen,
   systemPreferences,
 } from "electron";
+import { sourceNames } from "@jai/plugin-api/marketplace";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -1420,7 +1421,9 @@ async function start() {
     !installedHost ||
     installedHost.marketplace
       .listInstalled()
-      .lineages.some((item) => item.desired === "on" && item.manifest.routes.includes("codex"));
+      .lineages.some(
+        (item) => item.desired === "on" && sourceNames(item.manifest).providers.includes("codex"),
+      );
   let hasChatGPT = readChatGPT();
   // The update notice (update-check.ts): the official app asks GitHub once a day and only says that there is a newer version.
   const version = app.getVersion();
