@@ -1836,6 +1836,31 @@ test("an agent can be started on a model only a pick may start (Claude Code), na
   assert.ok((await engine.agentRoutes()).some((r) => r.id === "pick"));
 });
 
+test("an agent started on a model whose source is a plugin ID saves the short address, not the account's", async (t) => {
+  const long = { id: "vendor/model:hash:large", provider: "vendor/model", model: "large" };
+  const { open } = fixture(t, {
+    routes: [route, long],
+    transport: {
+      async run({ messages, tools }) {
+        if (isAgent(messages)) return "Done.\nEvidence: ok\nOutcome: completed";
+        if (last(messages) === "go")
+          await call(tools, "agent_start", "s", {
+            acceptance: "It is done.",
+            brief: "Review",
+            model: "vendor/model:large",
+          });
+        return "ok";
+      },
+    },
+  });
+  const engine = open();
+  const chat = engine.createChat();
+  await engine.send(chat.id, "go", "one");
+  await engine.whenIdle();
+  const [agent] = agentsOf(engine, chat.id);
+  assert.equal(engine.getChat(agent.id).preferredRoute, "vendor/model:large");
+});
+
 test("a failed agent's report never suggests a model only a pick may start", async (t) => {
   const pickOnly = {
     id: "pick",

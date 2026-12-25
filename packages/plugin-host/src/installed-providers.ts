@@ -4,7 +4,7 @@ import type { ChatEngine, PluginInvocation } from "@jai/engine";
 import { pickerModelLabel } from "@jai/plugin-api/models";
 import { providerPluginEntry, type ProviderEntry } from "@jai/engine/provider-transport";
 import type { ProviderPlugin, Route, RunRequest } from "@jai/plugin-api/contracts";
-import type { JaiPluginManifest } from "@jai/plugin-api/marketplace";
+import { sourceNames, type JaiPluginManifest } from "@jai/plugin-api/marketplace";
 import type { ModelSession, RetryOptions } from "@jai/engine/rounds";
 import type { ApprovedRoute, ClaimRegistry, ProviderPolicy, RouteIntent } from "./claims.ts";
 import { pickOnlyPolicy } from "./claims.ts";
@@ -44,11 +44,19 @@ export type ProviderSetting =
   | { kind: "signIn"; accountId?: string };
 
 export interface InstalledProvidersOptions {
-  engine: Pick<ChatEngine, "currentPluginInvocation" | "onPluginInvocationEnd" | "getSettings">;
+  engine: Pick<
+    ChatEngine,
+    "currentPluginInvocation" | "onPluginInvocationEnd" | "getSettings" | "markPicksAgain"
+  >;
   supervisor(): PluginSupervisor;
   claims: ClaimRegistry;
   storage: PluginStorage;
   current(binding: InstalledBinding): boolean;
+  /**
+   * Whether the earlier install of this plugin ID came from the same publisher, so the person's saved picks still hold. Absent or
+   * false asks for a new pick.
+   */
+  samePublisher?(earlier: string, binding: InstalledBinding): boolean;
   /** Host review of the exact verified artifact. A name, manifest publisher or local package is never proof of JAI origin. */
   review(binding: InstalledBinding, manifest: JaiPluginManifest): ReviewedProvider | undefined;
   /** The host's verified, lineage-specific protected backend. Must return the same instance while authorized. */
@@ -135,8 +143,8 @@ function reviewedManifest(
     manifest.id !== binding.id ||
     manifest.version !== binding.version ||
     !manifest.kinds.includes("provider") ||
-    manifest.routes.length !== 1 ||
-    manifest.routes[0] !== policy.provider ||
+    sourceNames(manifest).providers.length !== 1 ||
+    sourceNames(manifest).providers[0] !== policy.provider ||
     !manifest.operations.some((operation) => operation.id === "provider.send") ||
     (review.kind === "keyed" && binding.id !== `jai/${review.provider}`) ||
     (review.kind === "chatgpt" && binding.id !== "jai/chatgpt") ||
@@ -567,8 +575,9 @@ export class InstalledProviders {
     const policy = reviewedManifest(binding, manifest, review);
     if (review.kind === "chatgpt" && !this.#options.chatgpt?.(binding)) throw unavailable();
     if (review.kind === "native" && !this.#options.native) throw unavailable();
+    this.#takeOver(binding);
     this.#options.claims.approve(binding, {
-      declaredProviders: [...manifest.routes],
+      declaredProviders: [...sourceNames(manifest).providers],
       providers: [policy],
     });
     let prepared: Prepared;
@@ -638,6 +647,15 @@ export class InstalledProviders {
     prepared = { binding, review, manifest, policy, accounts: [], proxy, entry: installedEntry };
     this.#prepared.set(binding.principal, prepared);
     return { providers: [prepared.entry] };
+  }
+  /** Moves the claims of an earlier install of this ID to this one. Another publisher also loses the saved picks. */
+  #takeOver(binding: InstalledBinding): void {
+    let announce = () => {};
+    this.#options.claims.moveClaims(binding, (earlier, sources) => {
+      if (!this.#options.samePublisher?.(earlier, binding))
+        announce = this.#options.engine.markPicksAgain(sources);
+    });
+    announce();
   }
   async settings(binding: InstalledBinding, setting: ProviderSetting): Promise<unknown> {
     const prepared = this.#prepared.get(binding.principal);

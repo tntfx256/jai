@@ -65,27 +65,18 @@ test("claims persist, and different lineage or artifact cannot inherit an approv
     deny(() =>
       restarted.approve(current, { declaredProviders: [generic.provider], providers: [generic] }),
     );
-    restarted.replacePluginClaim(old, current);
-    deny(() =>
-      restarted.approve(current, { declaredProviders: [generic.provider], providers: [generic] }),
-    );
-    const replacementPolicy = pickOnlyPolicy("replacement", "subscription");
-    const replacementRoute = {
-      id: "replacement:account2:model",
-      provider: "replacement",
-      accountId: "account2",
-      model: "model",
-      aliases: [],
-      free: false,
-    };
-    approve(restarted, current, replacementPolicy, replacementRoute);
-    deny(() => restarted.authorizeRoute(current, replacementRoute.id, picked));
+    // The new install takes the ID over. The earlier one's account and addresses are gone, so the new one starts clean.
+    const moved = [];
     assert.equal(
-      restarted.authorizeRoute(current, replacementRoute.id, {
-        ...picked,
-        preferred: "replacement:model",
-      }).id,
-      replacementRoute.id,
+      restarted.moveClaims(current, (...args) => moved.push(args)),
+      true,
+    );
+    assert.deepEqual(moved, [[old.principal, [generic.provider]]]);
+    approve(restarted, current);
+    assert.equal(restarted.authorizeRoute(current, route.id, picked).id, route.id);
+    assert.equal(
+      restarted.moveClaims(current, () => assert.fail("a second run moves nothing")),
+      false,
     );
     reopened.close();
   } finally {
@@ -315,6 +306,38 @@ test("only host-reviewed recognized free keyed routes bypass paid consent, and c
     deny(() =>
       registry.compactionIntent(binding, base.id, free.id, `openrouter:${model}`, explicit),
     );
+  } finally {
+    db.close();
+  }
+});
+
+test("a failure in the middle of the claim move leaves the earlier claims and the other data whole", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    let current = original;
+    const registry = new ClaimRegistry(db, (binding) => binding.principal === current.principal);
+    approve(registry);
+    db.exec("CREATE TABLE picks(value TEXT); INSERT INTO picks VALUES ('sample:model')");
+    const snapshot = () =>
+      [
+        "plugin_claims",
+        "plugin_claim_policies",
+        "plugin_claim_accounts",
+        "plugin_claim_routes",
+        "picks",
+      ].map((table) => db.prepare(`SELECT * FROM ${table}`).all());
+    const before = snapshot();
+    current = { ...original, principal: "lineage-next", sha256: hash("e") };
+    assert.throws(
+      () =>
+        registry.moveClaims(current, () => {
+          db.exec("UPDATE picks SET value='pick-again'");
+          throw new Error("stopped here");
+        }),
+      /stopped here/,
+    );
+    assert.deepEqual(snapshot(), before);
+    deny(() => registry.moveClaims(original, () => {}));
   } finally {
     db.close();
   }

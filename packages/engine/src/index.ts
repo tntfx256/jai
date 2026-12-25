@@ -9,6 +9,7 @@ import { moveTarget } from "./worktrees.ts";
 import { canonicalZone } from "./zoned-time.ts";
 import { availableEfforts, isEffort, matchesRoute, resolveEffort } from "@jai/plugin-api/effort";
 import { continuedPlan, routerTag, NONE_ROUTER } from "@jai/plugin-api/router";
+import { isSourceName } from "@jai/plugin-api/marketplace";
 import { filterAdmission } from "./admission.ts";
 import {
   latestModelRoutes,
@@ -17,6 +18,7 @@ import {
   matchesModelKey,
   matchesModelSelection,
   modelKey,
+  PICK_AGAIN,
   pickerModelLabel,
   pickerModelRoutes,
 } from "@jai/plugin-api/models";
@@ -122,6 +124,12 @@ import type {
 /** The send gate's card: its two options, in this order. */
 const SEND_YES = "Send";
 const SEND_NO = "Don't send";
+/** A model as the settings name it, `source:model`. A source name can be a plugin ID, `publisher/name`. */
+const isModelAddress = (value: unknown) =>
+  typeof value === "string" &&
+  value.includes(":") &&
+  isSourceName(value.slice(0, value.indexOf(":"))) &&
+  /^[^\s]{1,200}$/.test(value.slice(value.indexOf(":") + 1));
 const modelSelectionRequired = () =>
   Object.assign(new Error("Choose a model or install a Router plugin to use Automatic."), {
     code: "MODEL_SELECTION_REQUIRED",
@@ -4495,6 +4503,60 @@ export class ChatEngine extends EventEmitter {
     this.resumeModelSelection(id);
   }
 
+  /**
+   * Marks every saved pick of these model sources as "pick again": chats, schedules and their open cards, and the model settings.
+   * It never makes a pick Automatic. Call it inside the database change that takes the sources away; the returned function tells
+   * the window, after that change is kept.
+   */
+  markPicksAgain(sources: readonly string[]): () => void {
+    const gone = (pick: unknown) =>
+      typeof pick === "string" && pick.includes(":") && sources.includes(pick.split(":")[0]);
+    const chats = (
+      this.db.prepare("SELECT id,role,preferred_route AS pick FROM chats").all() as {
+        id: string;
+        role: string;
+        pick: string;
+      }[]
+    ).filter((chat) => gone(chat.pick));
+    for (const chat of chats)
+      this.db.prepare("UPDATE chats SET preferred_route=? WHERE id=?").run(PICK_AGAIN, chat.id);
+    let schedules = false;
+    for (const row of this.db.prepare("SELECT id,route FROM schedules").all()) {
+      if (!gone(row.route)) continue;
+      this.db.prepare("UPDATE schedules SET route=? WHERE id=?").run(PICK_AGAIN, String(row.id));
+      schedules = true;
+    }
+    // A card not answered yet would save its old model later.
+    for (const row of this.db
+      .prepare("SELECT id,payload FROM schedule_proposals WHERE state='asking'")
+      .all()) {
+      const payload = parse(row.payload as string) as { route?: unknown } | null;
+      if (!payload || !gone(payload.route)) continue;
+      this.db
+        .prepare("UPDATE schedule_proposals SET payload=? WHERE id=?")
+        .run(JSON.stringify({ ...payload, route: PICK_AGAIN }), String(row.id));
+    }
+    let settings = false;
+    for (const key of ["automaticQuick", "automaticReasoning", "compactionModel"] as const) {
+      if (!gone(this.getSettings()[key])) continue;
+      this.db
+        .prepare("UPDATE settings SET value=? WHERE key=?")
+        .run(JSON.stringify(PICK_AGAIN), key);
+      settings = true;
+    }
+    return () => {
+      for (const chat of chats)
+        if (chat.role !== "agent")
+          this.emit("change", {
+            chatId: chat.id,
+            type: "preferredRoute",
+            preferredRoute: PICK_AGAIN,
+          });
+      if (schedules) this.emit("schedules", { scheduleId: null, type: "schedules" });
+      if (settings) this.emit("settings", this.getSettings());
+    };
+  }
+
   /** The failed reply whose Automatic request is waiting for a model selection. */
   private modelSelectionReply(id: string) {
     const latest = this.db
@@ -4648,8 +4710,7 @@ export class ChatEngine extends EventEmitter {
       key === "automaticReasoning" ||
       key === "compactionModel"
     ) {
-      if (value !== null && !(typeof value === "string" && /^[a-z]+:[^\s]{1,200}$/.test(value)))
-        throw new Error("Invalid setting");
+      if (value !== null && !isModelAddress(value)) throw new Error("Invalid setting");
     } else if (key === "planner") {
       if (value !== null && !isPlannerPrefs(value)) throw new Error("Invalid setting");
       // The window and the accounts each write it whole. A colour is only ever given or changed, so one the writer hasn't
@@ -8948,6 +9009,10 @@ export class ChatEngine extends EventEmitter {
               );
             }
           }
+          if (preferred === PICK_AGAIN)
+            throw new Error(
+              "Choose a model again. The plugin for your saved model was installed again.",
+            );
           throw withSignInGuidance(
             new Error(
               automatic
@@ -12933,11 +12998,13 @@ export class ChatEngine extends EventEmitter {
           throw new Error(
             `No model "${model}" is available. Available: ${[...new Set(pickerModelRoutes(routes).map(modelKey))].join(", ") || "none"}.`,
           );
-        pick = ["codex", "claude", "antigravity", "openrouter", "orcarouter"].includes(
-          matches[0].provider,
-        )
-          ? modelKey(matches[0])
-          : matches[0].id;
+        // A short address, not one tied to an account. A plugin ID as a source name is always saved so.
+        pick =
+          ["codex", "claude", "antigravity", "openrouter", "orcarouter"].includes(
+            matches[0].provider,
+          ) || matches[0].provider.includes("/")
+            ? modelKey(matches[0])
+            : matches[0].id;
       } else if (preferred !== "automatic") {
         // Unnamed, an agent runs on the starter's pick, Claude Code included.
         pick = preferred;

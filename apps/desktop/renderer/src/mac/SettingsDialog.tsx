@@ -29,6 +29,7 @@ import {
   isRemovedPickerModel,
   matchesModelKey,
   modelKey,
+  PICK_AGAIN,
   pickerModelRoutes,
 } from "@jai/plugin-api/models";
 import type { PlannerPrefs } from "@jai/plugin-api/contracts";
@@ -491,6 +492,7 @@ function AutomaticSettings({
   };
   // A saved default the pickers do not show is named, as the composer names such a pin; Automatic still honours it.
   const savedLabel = (stored: string) => {
+    if (stored === PICK_AGAIN) return "Choose a model again";
     const route = subscriptions.find((r) => matchesModelKey(r, stored));
     return route ? `${modelLabel(route)} (not offered)` : "Saved model";
   };

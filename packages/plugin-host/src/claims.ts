@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { isSourceName } from "@jai/plugin-api/marketplace";
 import { matchesModelKey, pickerModelLabel } from "@jai/plugin-api/models";
 import type { InstalledBinding } from "./supervisor.ts";
 import { PluginRpcError } from "./wire.ts";
@@ -73,7 +74,6 @@ export interface ReviewedClaims {
 }
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,511}$/;
-const PROVIDER = /^[a-z][a-z0-9-]{0,63}$/;
 const HASH = /^[a-f0-9]{64}$/;
 const deny = () => new PluginRpcError("PERMISSION_DENIED");
 const invalid = () => new PluginRpcError("INVALID_ARGUMENT");
@@ -85,7 +85,7 @@ function validBinding(binding: ClaimBinding): boolean {
 }
 function validPolicy(policy: ProviderPolicy): boolean {
   return (
-    PROVIDER.test(policy.provider) &&
+    isSourceName(policy.provider) &&
     ["subscription", "api-key"].includes(policy.billing) &&
     ["never", "consent"].includes(policy.background) &&
     ["account", "route"].includes(policy.quotaScope) &&
@@ -294,25 +294,38 @@ export class ClaimRegistry {
     });
   }
 
-  /** Explicit host-reviewed replacement permits the plugin ID, while leaving old provider/account/route/pin reservations intact. */
-  replacePluginClaim(previous: ClaimBinding, next: ClaimBinding): void {
-    this.#check(next, true);
-    if (!validBinding(previous) || previous.id !== next.id || previous.principal === next.principal)
-      throw invalid();
-    this.#transaction(() => {
-      this.#check(next, true);
-      const row = this.#db
+  /**
+   * A new install of a plugin ID that an earlier install claimed. The person agreed to it, so the earlier claims, accounts and
+   * addresses are dropped. `moved` gets the earlier install and its source names, and runs in the same database change: if it fails,
+   * everything stays as it was. Does nothing when the ID has no claim, or this install holds it.
+   */
+  moveClaims(
+    binding: ClaimBinding,
+    moved: (earlier: string, sources: readonly string[]) => void,
+  ): boolean {
+    this.#check(binding, true);
+    return this.#transaction(() => {
+      this.#check(binding, true);
+      const owner = this.#db
         .prepare("SELECT principal FROM plugin_claims WHERE kind='plugin' AND name=?")
-        .get(previous.id);
-      if (row?.principal !== previous.principal) throw deny();
-      this.#db
-        .prepare(
-          "UPDATE plugin_claims SET principal=? WHERE kind='plugin' AND name=? AND principal=?",
-        )
-        .run(next.principal, previous.id, previous.principal);
-      this.#db
-        .prepare("UPDATE plugin_claim_routes SET advertised=0 WHERE plugin=? AND principal=?")
-        .run(previous.id, previous.principal);
+        .get(binding.id);
+      if (!owner || owner.principal === binding.principal) return false;
+      const earlier = String(owner.principal);
+      const sources = this.#db
+        .prepare("SELECT name FROM plugin_claims WHERE kind='provider' AND plugin=?")
+        .all(binding.id)
+        .map((row) => String(row.name));
+      for (const table of [
+        "plugin_claims",
+        "plugin_claim_policies",
+        "plugin_claim_accounts",
+        "plugin_claim_routes",
+      ])
+        this.#db
+          .prepare(`DELETE FROM ${table} WHERE plugin=? AND principal<>?`)
+          .run(binding.id, binding.principal);
+      moved(earlier, sources);
+      return true;
     });
   }
 
