@@ -129,7 +129,15 @@ const isModelAddress = (value: unknown) =>
   typeof value === "string" &&
   value.includes(":") &&
   isSourceName(value.slice(0, value.indexOf(":"))) &&
-  /^[^\s]{1,200}$/.test(value.slice(value.indexOf(":") + 1));
+  /^[^\s]{1,256}$/.test(value.slice(value.indexOf(":") + 1));
+/** What an agent's pick is saved as: a short address, not one tied to an account, where the source's names allow it. */
+const savedAddress = (route: Route) =>
+  ["codex", "claude", "antigravity", "openrouter", "orcarouter"].includes(route.provider) ||
+  route.provider.includes("/")
+    ? modelKey(route)
+    : route.id;
+const pickAgainRequired = () =>
+  new Error("Choose a model again. The plugin for your saved model was installed again.");
 const modelSelectionRequired = () =>
   Object.assign(new Error("Choose a model or install a Router plugin to use Automatic."), {
     code: "MODEL_SELECTION_REQUIRED",
@@ -4503,6 +4511,8 @@ export class ChatEngine extends EventEmitter {
     this.resumeModelSelection(id);
   }
 
+  /** Sources whose saved picks were marked "pick again" while this app ran, so a reply already running leaves them too. */
+  #replacedSources: string[] = [];
   /**
    * Marks every saved pick of these model sources as "pick again": chats, schedules and their open cards, and the model settings.
    * It never makes a pick Automatic. Call it inside the database change that takes the sources away; the returned function tells
@@ -4545,13 +4555,14 @@ export class ChatEngine extends EventEmitter {
       settings = true;
     }
     return () => {
+      this.#replacedSources.push(...sources);
+      // Agents too: an open agent pane reads its agent again.
       for (const chat of chats)
-        if (chat.role !== "agent")
-          this.emit("change", {
-            chatId: chat.id,
-            type: "preferredRoute",
-            preferredRoute: PICK_AGAIN,
-          });
+        this.emit("change", {
+          chatId: chat.id,
+          type: "preferredRoute",
+          preferredRoute: PICK_AGAIN,
+        });
       if (schedules) this.emit("schedules", { scheduleId: null, type: "schedules" });
       if (settings) this.emit("settings", this.getSettings());
     };
@@ -6947,6 +6958,7 @@ export class ChatEngine extends EventEmitter {
     personal: boolean,
   ) {
     this.assertTurnPlugins();
+    const replacedBefore = this.#replacedSources.length;
     const { preferredEffort: savedEffort, role, parentChatId, originMessageId } = this.getChat(id);
     const preferredEffort = savedEffort ?? undefined;
     const identity = this.agentIdentity(id);
@@ -8556,6 +8568,14 @@ export class ChatEngine extends EventEmitter {
       }
       while (true) {
         const automatic = preferred === "automatic";
+        // Before every discovery, so no caller's older pick, and no retry, reaches whoever holds the name now.
+        if (
+          preferred === PICK_AGAIN ||
+          this.db.prepare("SELECT preferred_route AS pick FROM chats WHERE id=?").get(id)?.pick ===
+            PICK_AGAIN ||
+          this.#replacedSources.slice(replacedBefore).includes(preferred.split(":")[0])
+        )
+          throw pickAgainRequired();
         const available = this.routes
           ? typeof this.routes === "function"
             ? await wait(this.routes())
@@ -9009,10 +9029,6 @@ export class ChatEngine extends EventEmitter {
               );
             }
           }
-          if (preferred === PICK_AGAIN)
-            throw new Error(
-              "Choose a model again. The plugin for your saved model was installed again.",
-            );
           throw withSignInGuidance(
             new Error(
               automatic
@@ -12998,16 +13014,11 @@ export class ChatEngine extends EventEmitter {
           throw new Error(
             `No model "${model}" is available. Available: ${[...new Set(pickerModelRoutes(routes).map(modelKey))].join(", ") || "none"}.`,
           );
-        // A short address, not one tied to an account. A plugin ID as a source name is always saved so.
-        pick =
-          ["codex", "claude", "antigravity", "openrouter", "orcarouter"].includes(
-            matches[0].provider,
-          ) || matches[0].provider.includes("/")
-            ? modelKey(matches[0])
-            : matches[0].id;
+        pick = savedAddress(matches[0]);
       } else if (preferred !== "automatic") {
-        // Unnamed, an agent runs on the starter's pick, Claude Code included.
-        pick = preferred;
+        // Unnamed, an agent runs on the starter's pick, Claude Code included. A pick that is one account's address is shortened too.
+        const own = (await this.agentRoutes(chatId)).find((r) => r.id === preferred);
+        pick = own ? savedAddress(own) : preferred;
         effort = preferredEffort;
       }
       if (pick === "automatic") taskClass = "reasoning";

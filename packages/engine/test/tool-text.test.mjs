@@ -41,7 +41,7 @@ const DEFINITIONS = {
           type: "string",
           description:
             "Run the agent on one specific model instead, named as provider:model, for example codex:gpt-5.5.",
-          maxLength: 200,
+          maxLength: 400,
         },
         folder: {
           type: "string",

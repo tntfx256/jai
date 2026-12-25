@@ -1861,6 +1861,38 @@ test("an agent started on a model whose source is a plugin ID saves the short ad
   assert.equal(engine.getChat(agent.id).preferredRoute, "vendor/model:large");
 });
 
+test("an agent that takes its starter's account-tied pick saves the short address, and asks for a pick again once it is marked", async (t) => {
+  const long = { id: "vendor/model:hash:large", provider: "vendor/model", model: "large" };
+  const { open } = fixture(t, {
+    routes: [route, long],
+    restrictBackgroundPlanUsage: true,
+    transport: {
+      async run({ messages, tools }) {
+        if (isAgent(messages)) return "Done.\nEvidence: ok\nOutcome: completed";
+        if (last(messages) === "go")
+          await call(tools, "agent_start", "s", { acceptance: "It is done.", brief: "Review" });
+        return "ok";
+      },
+    },
+  });
+  const engine = open();
+  const chat = engine.createChat();
+  engine.setPreferredRoute(chat.id, long.id);
+  await engine.send(chat.id, "go", long.id);
+  await engine.whenIdle();
+  const [agent] = agentsOf(engine, chat.id);
+  assert.equal(engine.getChat(agent.id).preferredRoute, "vendor/model:large");
+  const events = [];
+  engine.on("change", (event) => event.type === "preferredRoute" && events.push(event.chatId));
+  engine.markPicksAgain(["vendor/model"])();
+  assert.ok(events.includes(agent.id), "an open agent pane is told");
+  await assert.rejects(
+    engine.send(agent.id, "also this", "vendor/model:large"),
+    /Choose a model again\./,
+  );
+  engine.setPreferredRoute(agent.id, "test:fixture");
+});
+
 test("a failed agent's report never suggests a model only a pick may start", async (t) => {
   const pickOnly = {
     id: "pick",

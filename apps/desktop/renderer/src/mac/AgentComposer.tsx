@@ -64,6 +64,15 @@ export function AgentComposer({
       change([returned, typed].filter(Boolean).join("\n\n"));
     window.jai.saveDraft(agent.id, "").catch(() => {});
   }, [chat?.draft]);
+  // The pick made here gives way when the saved one changes, as when the app asks for a pick again.
+  React.useEffect(() => setModel(undefined), [chat?.preferredRoute]);
+  React.useEffect(
+    () =>
+      window.jai.onChange((event) => {
+        if (event.chatId === agent.id && event.type === "preferredRoute") setModel(undefined);
+      }),
+    [agent.id],
+  );
   const preferred = model ?? chat?.preferredRoute ?? "automatic";
   const pinned = routes.find((route) => matchesModelSelection(route, preferred));
   const levels = availableEfforts(
