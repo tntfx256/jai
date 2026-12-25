@@ -66,18 +66,13 @@ test("claims persist, and different lineage or artifact cannot inherit an approv
       restarted.approve(current, { declaredProviders: [generic.provider], providers: [generic] }),
     );
     // The new install takes the ID over. The earlier one's account and addresses are gone, so the new one starts clean.
+    const claimed = { declaredProviders: [generic.provider], providers: [generic] };
     const moved = [];
-    assert.equal(
-      restarted.moveClaims(current, (...args) => moved.push(args)),
-      true,
-    );
+    restarted.approve(current, claimed, (...args) => moved.push(args));
     assert.deepEqual(moved, [[old.principal, [generic.provider]]]);
     approve(restarted, current);
     assert.equal(restarted.authorizeRoute(current, route.id, picked).id, route.id);
-    assert.equal(
-      restarted.moveClaims(current, () => assert.fail("a second run moves nothing")),
-      false,
-    );
+    restarted.approve(current, claimed, () => assert.fail("a second run moves nothing"));
     reopened.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -311,12 +306,15 @@ test("only host-reviewed recognized free keyed routes bypass paid consent, and c
   }
 });
 
-test("a failure in the middle of the claim move leaves the earlier claims and the other data whole", () => {
+test("a claim move that fails, or a new install the host refuses, leaves the earlier claims and the other data whole", () => {
   const db = new DatabaseSync(":memory:");
   try {
     let current = original;
     const registry = new ClaimRegistry(db, (binding) => binding.principal === current.principal);
     approve(registry);
+    current = second;
+    const other = pickOnlyPolicy("other", "api-key");
+    registry.approve(second, { declaredProviders: ["other"], providers: [other] });
     db.exec("CREATE TABLE picks(value TEXT); INSERT INTO picks VALUES ('sample:model')");
     const snapshot = () =>
       [
@@ -328,16 +326,24 @@ test("a failure in the middle of the claim move leaves the earlier claims and th
       ].map((table) => db.prepare(`SELECT * FROM ${table}`).all());
     const before = snapshot();
     current = { ...original, principal: "lineage-next", sha256: hash("e") };
+    const marked = () => db.exec("UPDATE picks SET value='pick-again'");
     assert.throws(
       () =>
-        registry.moveClaims(current, () => {
-          db.exec("UPDATE picks SET value='pick-again'");
+        registry.approve(current, { declaredProviders: ["sample"], providers: [generic] }, () => {
+          marked();
           throw new Error("stopped here");
         }),
       /stopped here/,
     );
     assert.deepEqual(snapshot(), before);
-    deny(() => registry.moveClaims(original, () => {}));
+    // The new install asks for a name another plugin holds: nothing of the earlier one is given up.
+    deny(() =>
+      registry.approve(current, { declaredProviders: ["other"], providers: [other] }, marked),
+    );
+    assert.deepEqual(snapshot(), before);
+    deny(() =>
+      registry.approve(original, { declaredProviders: ["sample"], providers: [generic] }, marked),
+    );
   } finally {
     db.close();
   }

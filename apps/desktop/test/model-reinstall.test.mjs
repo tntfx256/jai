@@ -19,9 +19,9 @@ const declares = {
   routes: ["sample"],
   operations: [{ id: "provider.send", effect: "reaches-others", default: "ask", overrides: {} }],
 };
-const review = () => ({
+const review = (_binding, version) => ({
   kind: "generic",
-  policy: pickOnlyPolicy("sample", "api-key"),
+  policy: pickOnlyPolicy(version.manifest.routes[0] ?? "none", "api-key"),
   accounts: [],
   routes: [],
 });
@@ -93,16 +93,21 @@ async function setup(t) {
       await lifecycle("remove", lineage);
       await lifecycle("delete-data", lineage);
     },
-    claims: () =>
+    claims: (name = "sample") =>
       host.engine.db
-        .prepare("SELECT principal FROM plugin_claims WHERE kind='provider' AND name='sample'")
-        .all()
+        .prepare("SELECT principal FROM plugin_claims WHERE kind='provider' AND name=?")
+        .all(name)
         .map((row) => row.principal),
   };
 }
 
-const provider = (jai, by, version = "1.0.0") =>
-  jai.catalog.plugin(by, "model", { kind: "provider", version, choices: [], declares });
+const provider = (jai, by, version = "1.0.0", { name = "model", source = "sample" } = {}) =>
+  jai.catalog.plugin(by, name, {
+    kind: "provider",
+    version,
+    choices: [],
+    declares: { ...declares, routes: [source] },
+  });
 
 test("the same publisher keeps the saved picks after Delete Data; another publisher and a file do not", async (t) => {
   const jai = await setup(t);
@@ -136,6 +141,64 @@ test("the same publisher keeps the saved picks after Delete Data; another publis
   assert.deepEqual(jai.claims(), [jai.current().lineage]);
   assert.equal(pick(), PICK_AGAIN);
   assert.deepEqual(jai.unavailable, []);
+});
+
+test("a name the same publisher no longer uses is asked for again, before anyone else can take it", async (t) => {
+  const jai = await setup(t);
+  const theirs = signer("example");
+  await jai.install(await provider(jai, theirs));
+  const chat = jai.host.engine.createChat().id;
+  const pick = () => jai.host.engine.getChat(chat).preferredRoute;
+  jai.host.engine.setPreferredRoute(chat, "sample:large");
+
+  await jai.remove();
+  await jai.install(await provider(jai, theirs, "1.0.1", { source: "renamed" }));
+  assert.equal(pick(), PICK_AGAIN);
+  assert.deepEqual(jai.claims(), []);
+
+  // The name is free now: for a later install of this ID, and for another plugin ID.
+  await jai.remove();
+  await jai.install(await provider(jai, signer("example"), "1.0.2"));
+  assert.deepEqual(jai.claims(), [jai.current().lineage]);
+  assert.equal(pick(), PICK_AGAIN);
+  await jai.remove();
+  await jai.install(await provider(jai, signer("example"), "1.0.3", { source: "other" }));
+  await jai.install(await provider(jai, signer("stranger"), "1.0.0", { name: "taker" }));
+  assert.equal(jai.claims().length, 1);
+  assert.equal(pick(), PICK_AGAIN);
+  assert.deepEqual(jai.unavailable, []);
+});
+
+test("the claims and the saved picks change together, and the window is told afterwards", async (t) => {
+  const jai = await setup(t);
+  await jai.install(await provider(jai, signer("example")));
+  const { engine } = jai.host;
+  const chat = engine.createChat().id;
+  engine.setPreferredRoute(chat, "sample:large");
+  const earlier = jai.current().lineage;
+  await jai.remove();
+  const events = [];
+  engine.on("change", (event) => {
+    if (event.type === "preferredRoute") events.push(engine.db.isTransaction);
+  });
+
+  // The marking stops half way through the change.
+  const mark = engine.markPicksAgain.bind(engine);
+  engine.markPicksAgain = (sources) => {
+    mark(sources);
+    throw new Error("stopped here");
+  };
+  await jai.install(await provider(jai, signer("example"), "1.0.1"));
+  assert.deepEqual(jai.unavailable, ["example/model"]);
+  assert.deepEqual(jai.claims(), [earlier]);
+  assert.equal(engine.getChat(chat).preferredRoute, "sample:large");
+  assert.deepEqual(events, []);
+
+  engine.markPicksAgain = mark;
+  await jai.remove();
+  await jai.install(await provider(jai, signer("example"), "1.0.2"));
+  assert.equal(engine.getChat(chat).preferredRoute, PICK_AGAIN);
+  assert.deepEqual(events, [false]);
 });
 
 test("a model plugin that calls itself jai/ without JAI's signature gets nothing", async (t) => {

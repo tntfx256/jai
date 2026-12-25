@@ -228,9 +228,19 @@ export class ClaimRegistry {
     return JSON.parse(String(row.route)) as ApprovedRoute;
   }
 
-  /** Persist host-reviewed policy for this verified artifact. A new hash needs its own approval. */
-  approve(binding: ClaimBinding, claims: ReviewedClaims): void {
-    this.#check(binding);
+  /**
+   * Persist host-reviewed policy for this verified artifact. A new hash needs its own approval.
+   *
+   * With `moved`, a new install of the plugin ID takes over from an earlier one. The person agreed to it, so the earlier claims,
+   * accounts and addresses are dropped, and `moved` gets the earlier install and its source names. It is one database change: if the
+   * approval or `moved` fails, everything stays as it was.
+   */
+  approve(
+    binding: ClaimBinding,
+    claims: ReviewedClaims,
+    moved?: (earlier: string, sources: readonly string[]) => void,
+  ): void {
+    this.#check(binding, Boolean(moved));
     const declared = new Set(claims.declaredProviders);
     const offered = new Set(claims.providers.map((p) => p.provider));
     if (
@@ -246,6 +256,7 @@ export class ClaimRegistry {
     )
       throw invalid();
     this.#transaction(() => {
+      const earlier = moved && this.#release(binding);
       this.#check(binding);
       this.#reserve("plugin", binding.id, binding, binding.id);
       // An explicit policy revision invalidates published routes. The next discovery must pass the new restrictions.
@@ -291,42 +302,30 @@ export class ClaimRegistry {
           }),
         );
       }
+      if (earlier) moved(earlier.principal, earlier.sources);
     });
   }
 
-  /**
-   * A new install of a plugin ID that an earlier install claimed. The person agreed to it, so the earlier claims, accounts and
-   * addresses are dropped. `moved` gets the earlier install and its source names, and runs in the same database change: if it fails,
-   * everything stays as it was. Does nothing when the ID has no claim, or this install holds it.
-   */
-  moveClaims(
-    binding: ClaimBinding,
-    moved: (earlier: string, sources: readonly string[]) => void,
-  ): boolean {
-    this.#check(binding, true);
-    return this.#transaction(() => {
-      this.#check(binding, true);
-      const owner = this.#db
-        .prepare("SELECT principal FROM plugin_claims WHERE kind='plugin' AND name=?")
-        .get(binding.id);
-      if (!owner || owner.principal === binding.principal) return false;
-      const earlier = String(owner.principal);
-      const sources = this.#db
-        .prepare("SELECT name FROM plugin_claims WHERE kind='provider' AND plugin=?")
-        .all(binding.id)
-        .map((row) => String(row.name));
-      for (const table of [
-        "plugin_claims",
-        "plugin_claim_policies",
-        "plugin_claim_accounts",
-        "plugin_claim_routes",
-      ])
-        this.#db
-          .prepare(`DELETE FROM ${table} WHERE plugin=? AND principal<>?`)
-          .run(binding.id, binding.principal);
-      moved(earlier, sources);
-      return true;
-    });
+  /** Drops the claims an earlier install of this plugin ID holds. Undefined when there is none, or this install holds the ID. */
+  #release(binding: ClaimBinding) {
+    const owner = this.#db
+      .prepare("SELECT principal FROM plugin_claims WHERE kind='plugin' AND name=?")
+      .get(binding.id);
+    if (!owner || owner.principal === binding.principal) return;
+    const sources = this.#db
+      .prepare("SELECT name FROM plugin_claims WHERE kind='provider' AND plugin=?")
+      .all(binding.id)
+      .map((row) => String(row.name));
+    for (const table of [
+      "plugin_claims",
+      "plugin_claim_policies",
+      "plugin_claim_accounts",
+      "plugin_claim_routes",
+    ])
+      this.#db
+        .prepare(`DELETE FROM ${table} WHERE plugin=? AND principal<>?`)
+        .run(binding.id, binding.principal);
+    return { principal: String(owner.principal), sources };
   }
 
   /** Account IDs and identity hashes come from the host's connected-account registry. */

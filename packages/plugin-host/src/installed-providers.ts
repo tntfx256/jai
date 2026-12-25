@@ -575,11 +575,7 @@ export class InstalledProviders {
     const policy = reviewedManifest(binding, manifest, review);
     if (review.kind === "chatgpt" && !this.#options.chatgpt?.(binding)) throw unavailable();
     if (review.kind === "native" && !this.#options.native) throw unavailable();
-    this.#takeOver(binding);
-    this.#options.claims.approve(binding, {
-      declaredProviders: [...sourceNames(manifest).providers],
-      providers: [policy],
-    });
+    this.#approve(binding, manifest, policy);
     let prepared: Prepared;
     const proxy = providerProxy({
       supervisor: this.#options.supervisor(),
@@ -648,13 +644,22 @@ export class InstalledProviders {
     this.#prepared.set(binding.principal, prepared);
     return { providers: [prepared.entry] };
   }
-  /** Moves the claims of an earlier install of this ID to this one. Another publisher also loses the saved picks. */
-  #takeOver(binding: InstalledBinding): void {
+  /**
+   * Claims this install's source names, taking over from an earlier install of the ID in the same database change. Saved picks stay
+   * only where the publisher is the same and still uses the name: any other name is free for another plugin, so they are asked for again.
+   */
+  #approve(binding: InstalledBinding, manifest: JaiPluginManifest, policy: ProviderPolicy): void {
+    const { providers } = sourceNames(manifest);
     let announce = () => {};
-    this.#options.claims.moveClaims(binding, (earlier, sources) => {
-      if (!this.#options.samePublisher?.(earlier, binding))
-        announce = this.#options.engine.markPicksAgain(sources);
-    });
+    this.#options.claims.approve(
+      binding,
+      { declaredProviders: [...providers], providers: [policy] },
+      (earlier, sources) => {
+        const same = this.#options.samePublisher?.(earlier, binding);
+        const gone = sources.filter((name) => !same || !providers.includes(name));
+        if (gone.length) announce = this.#options.engine.markPicksAgain(gone);
+      },
+    );
     announce();
   }
   async settings(binding: InstalledBinding, setting: ProviderSetting): Promise<unknown> {
